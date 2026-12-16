@@ -104,6 +104,30 @@ Remove-Item -LiteralPath $dataFile -Force
 $sql = $sql.Replace("utf8mb4_general_ci", "utf8mb4_unicode_ci")
 $sql = $sql.Replace("utf8mb4_0900_ai_ci", "utf8mb4_unicode_ci")
 $sql = $sql.Replace("utf8mb4_uca1400_ai_ci", "utf8mb4_unicode_ci")
+
+# MySQL 5.7 rejects explicit DEFAULT clauses on TEXT/BLOB columns.
+# Nullable columns already receive an implicit NULL default on both engines.
+$sql = [regex]::Replace(
+    $sql,
+    '(?im)^(\s*`[^`]+`\s+(?:tinytext|text|mediumtext|longtext)\b[^,\r\n]*?)\s+DEFAULT\s+NULL(,?)\s*
+$encoding = New-Object System.Text.UTF8Encoding -ArgumentList $false
+[System.IO.File]::WriteAllText((Resolve-Path $outFile), $sql, $encoding)
+
+if (
+    $sql -notmatch 'CREATE TABLE' -or
+    $sql.Contains('utf8mb4_0900_ai_ci') -or
+    $sql.Contains('utf8mb4_uca1400_ai_ci') -or
+    $sql -match '(?im)^\s*`[^`]+`\s+(?:tinytext|text|mediumtext|longtext)\b[^,\r\n]*\s+DEFAULT\s+'
+) {
+    Remove-Item -LiteralPath $outFile -Force
+    throw "Hasil ekspor tidak memenuhi format kompatibilitas docs/12 §12.9."
+}
+
+Write-Host "Skema resmi Shield/Settings diekspor ke $outFile." -ForegroundColor Green
+Write-Host "Tabel hasil migrasi: $($tables -join ', ')"
+,
+    '$1$2'
+)
 $encoding = New-Object System.Text.UTF8Encoding -ArgumentList $false
 [System.IO.File]::WriteAllText((Resolve-Path $outFile), $sql, $encoding)
 

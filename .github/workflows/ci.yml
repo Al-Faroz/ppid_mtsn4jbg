@@ -15,17 +15,26 @@ on:
 
 jobs:
   php-and-database:
+    name: Foundation CI (${{ matrix.database.name }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        database:
+          - name: MariaDB 10.4
+            image: mariadb:10.4
+          - name: MySQL 5.7
+            image: mysql:5.7
     services:
-      mariadb:
-        image: mariadb:10.4
+      database:
+        image: ${{ matrix.database.image }}
         env:
           MYSQL_ROOT_PASSWORD: root
           MYSQL_DATABASE: ppid_test
         ports:
           - 3306:3306
         options: >-
-          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
           --health-interval=10s
           --health-timeout=5s
           --health-retries=10
