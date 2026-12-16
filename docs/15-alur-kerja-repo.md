@@ -92,7 +92,7 @@ git add . ; git commit -m "CI4 awal" ; git push -u origin main
 param([string]$Db = "ppid", [switch]$Test)
 $ErrorActionPreference = "Stop"
 if ($Test) { $Db = "ppid_test" }
-$mysql = if ($env:MYSQL_BIN) { $env:MYSQL_BIN } else { "E:\\xampp\\mysql\\bin\\mysql.exe" }
+$mysql = if ($env:MYSQL_BIN) { $env:MYSQL_BIN } else { "E:\xampp\mysql\bin\mysql.exe" }
 # kredensial: user root; password lewat $env:MYSQL_PWD bila ada
 & $mysql -u root -e "DROP DATABASE IF EXISTS $Db; CREATE DATABASE $Db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
 # 'source' membaca file langsung (aman dari masalah encoding pipe di PowerShell 5.1)
