@@ -40,8 +40,10 @@ jobs:
           extensions: intl, mbstring, mysqli, curl, gd, zip, fileinfo
           coverage: pcov
 
-      - name: Resolve Composer dependencies
-        run: composer update --no-interaction --prefer-dist --with-all-dependencies
+      - name: Validate and install locked Composer dependencies
+        run: |
+          composer validate --strict
+          composer install --no-interaction --prefer-dist --no-progress --optimize-autoloader
 
       - name: Configure isolated test database
         run: |
@@ -66,10 +68,7 @@ jobs:
           PPID_SUPERADMIN_PASSWORD = ${CI_ADMIN_PASSWORD}
           EOF
 
-      - name: Export official package schema with PowerShell
-        run: pwsh -File scripts/export-vendor-schema.ps1 -DatabaseName ppid_test
-
-      - name: Reset isolated test database with project script
+      - name: Reset isolated test database from committed SQL artifacts
         run: pwsh -File scripts/db-reset.ps1 -Test
 
       - name: Run idempotent PPID seeders

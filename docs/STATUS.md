@@ -5,16 +5,18 @@
 
 ## Posisi saat ini
 
-- **Tahap aktif:** Tahap 1 — Fondasi (implementasi awal di branch `tahap-1-fondasi`; validasi lokal menunggu).
+- **Tahap aktif:** Tahap 1 — Fondasi (audit penerimaan akhir pada branch `tahap-1-fondasi`).
 - **Terakhir selesai:** Tahap 0 — pemeriksaan lingkungan lokal.
-- **Berikutnya:** sinkronkan dependensi Composer, hasilkan `database/vendor-shield.sql` melalui migrasi resmi Shield/Settings, lalu jalankan reset DB lokal dan DB tes. Jangan merge sebelum hasil validasi lokal diterima.
+- **Validasi lokal:** dilaporkan PASS oleh pemilik proyek pada 16 Des 2026: dependensi Composer, ekspor skema resmi Shield/Settings, reset DB utama dan DB tes, seeder dua kali, PHPUnit, serta uji akses file sensitif melalui Apache.
+- **Validasi CI:** commit `d1d202d` PASS untuk event push dan pull request. Workflow sedang diperbaiki agar menguji `composer.lock` dan `database/vendor-shield.sql` yang benar-benar di-commit; tunggu CI commit perbaikan.
+- **Sisa kriteria Tahap 1:** impor `database/schema.sql` pada MariaDB hosting belum dapat diverifikasi karena lingkungan/akses hosting belum disediakan. Jangan tandai Tahap 1 selesai dan jangan merge sebelum kriteria ini diselesaikan atau pemilik proyek menetapkan pengecualian.
 
 ## Tahap (file 10)
 
 | # | Tahap | Status | Catatan |
 |---|---|---|---|
 | 0 | Cek lingkungan lokal | ☑ | PHP 8.2.12, ekstensi wajib, MariaDB 10.4.32, Composer 2.11.1, Git 2.56.0 terverifikasi. Hosting diperiksa menjelang Tahap 12. |
-| 1 | Fondasi (setup CI4, hosting, `schema.sql`, seeder) | ◐ | CI PASS: ekspor/reset PowerShell, migrasi resmi, seeder dua kali, jumlah data, JSON, PHP syntax, PHPUnit. Validasi lokal XAMPP dan commit artefak hasil lokal masih menunggu. |
+| 1 | Fondasi (setup CI4, hosting, `schema.sql`, seeder) | ◐ | Validasi lokal XAMPP dilaporkan PASS; CI commit `d1d202d` PASS. Menunggu CI yang menguji artefak commit terbaru dan impor skema pada MariaDB hosting sesuai file 10 §10.4. |
 | 2 | Admin: Auth, layout Sneat, dashboard | ☐ | |
 | 3 | Modul master (menu, sub-menu, kategori, tahun, user, setting) | ☐ | |
 | 4 | Modul konten (CRUD multi-jenis, upload gambar, struktur organisasi, datatable server-side) | ☐ | |
@@ -36,6 +38,7 @@ Legenda: ☐ belum · ◐ berjalan · ☑ selesai dan teruji
 | 16 Des 2026 | PHP lokal tetap 8.2.12 sesuai XAMPP; versi PHP hosting diverifikasi terpisah sebelum deploy. | Instruksi pemilik proyek |
 | 16 Des 2026 | MariaDB lokal 10.4.32; database `ppid` terverifikasi kosong pada awal Tahap 1. | Pemeriksaan lokal |
 | 16 Des 2026 | Super Admin awal hanya dibuat bila `PPID_SUPERADMIN_EMAIL` dan `PPID_SUPERADMIN_PASSWORD` tersedia di `.env`; tidak ada password default di source. | Keamanan seeder |
+| 16 Des 2026 | Repository GitHub tetap Public untuk sementara atas instruksi pemilik proyek; ini pengecualian sementara dari default Private pada file 15. Tidak boleh ada `.env`, kredensial, token, atau data rahasia di commit. | Instruksi pemilik proyek |
 
 ## File kode yang sudah ada
 
@@ -58,18 +61,16 @@ Legenda: ☐ belum · ◐ berjalan · ☑ selesai dan teruji
 
 ## Masalah yang diketahui
 
-- `composer.json` sudah memuat Shield, Settings, dan HTMLPurifier; `composer.lock` belum diperbarui. Jalankan `scripts/update-dependencies.ps1`.
-- `database/vendor-shield.sql` belum tersedia. Hasilkan setelah dependensi terpasang, menggunakan database `ppid` yang masih kosong.
-- GitHub Actions PASS pada commit `69b15eaa`: PHP 8.2; MariaDB 10.4; migrasi resmi Shield/Settings; ekspor `vendor-shield.sql`; reset database melalui skrip PowerShell; seeder dua kali; Super Admin + grup Shield; validasi JSON; PHP syntax; PHPUnit 6 tes / 26 assertion.
-- CI memverifikasi jumlah seed: 8 menu, 33 sub-menu, 35 halaman, 4 kategori, 1 tahun, 13 jenis konten, 24 jenis objek. Artefak CI bersifat sementara.
-- Validasi lokal XAMPP belum dilakukan. Tahap 1 belum PASS sampai `composer.lock`, `database/vendor-shield.sql`, import lokal, seeder, dan PHPUnit diverifikasi.
-- Seeder Super Admin melewati pembuatan akun bila dua variabel kredensial belum diisi di `.env`.
-- Visibilitas repository GitHub masih perlu diselaraskan dengan aturan file 15: repository harus **Private**.
+- Workflow CI sebelumnya menjalankan ekspor skema vendor sebelum reset, sehingga file `database/vendor-shield.sql` hasil commit tertimpa dan tidak diuji. Perbaikan workflow menghapus ekspor ulang dari job validasi dan menggunakan `composer install` agar lockfile yang diuji.
+- CI pada commit `d1d202d`: dua workflow (`push` dan `pull_request`) berstatus completed/success. Hasil ini belum mencakup perubahan workflow yang sedang dibuat.
+- Impor skema ke MariaDB hosting belum diverifikasi. Ini tetap kriteria Tahap 1 menurut file 10 §10.4; lakukan sebelum merge/deploy sesuai akses hosting yang disediakan.
+- Super Admin seeder melewati pembuatan akun bila `PPID_SUPERADMIN_EMAIL` dan `PPID_SUPERADMIN_PASSWORD` belum diisi di `.env`.
+- Repository berstatus Public sementara atas keputusan pemilik proyek. Pertahankan larangan menyimpan rahasia dan kredensial di repository.
 
 ## Catatan lingkungan
 
 - PHP CLI lokal: 8.2.12 (`E:\\xampp\\php\\php.exe`) · Ekstensi: curl, fileinfo, gd, intl, json, mbstring, mysqli, openssl, zip tersedia.
-- DB lokal: MariaDB 10.4.32 · database `ppid` tersedia (0 tabel pada pemeriksaan awal) · executable `E:\\xampp\\mysql\\bin\\mysql.exe`.
+- DB lokal: MariaDB 10.4.32 · database `ppid` dan `ppid_test` berhasil dibangun ulang (masing-masing 28 tabel) · executable `E:\\xampp\\mysql\\bin\\mysql.exe`.
 - Composer: 2.11.1 · Git: 2.56.0.windows.4 · Base URL: `http://localhost/ppid/`.
-- PHP/DB hosting: belum diverifikasi.
+- PHP/DB hosting: belum diverifikasi; impor skema Tahap 1 belum diuji pada hosting.
 - Cara menjalankan lokal: `php spark serve` atau Apache XAMPP melalui `http://localhost/ppid/`.
