@@ -54,6 +54,9 @@ jobs:
           composer validate --strict
           composer install --no-interaction --prefer-dist --no-progress --optimize-autoloader
 
+      - name: Verify vendor directory guard survives Composer install
+        run: test -f vendor/.htaccess
+
       - name: Configure isolated test database
         run: |
           CI_ADMIN_PASSWORD="$(openssl rand -hex 24)"

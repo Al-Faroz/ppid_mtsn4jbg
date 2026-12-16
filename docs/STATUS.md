@@ -63,7 +63,7 @@ Legenda: ☐ belum · ◐ berjalan · ☑ selesai dan teruji
 
 - Workflow CI sebelumnya menjalankan ekspor skema vendor sebelum reset, sehingga file `database/vendor-shield.sql` hasil commit tertimpa dan tidak diuji. Perbaikan workflow menghapus ekspor ulang dari job validasi dan menggunakan `composer install` agar lockfile yang diuji.
 - CI pada commit `d1d202d`: dua workflow (`push` dan `pull_request`) berstatus completed/success. Hasil ini belum mencakup perubahan workflow yang sedang dibuat.
-- Impor skema ke MariaDB hosting belum diverifikasi. Ini tetap kriteria Tahap 1 menurut file 10 §10.4; lakukan sebelum merge/deploy sesuai akses hosting yang disediakan.
+- Guard `vendor/.htaccess` dan fallback Apache 2.2 pada root `.htaccess` ditambahkan sesuai file 06 §6.3; verifikasi akses HTTP lokal perlu diulang setelah pull. Ini tetap kriteria Tahap 1 menurut file 10 §10.4; lakukan sebelum merge/deploy sesuai akses hosting yang disediakan.
 - Super Admin seeder melewati pembuatan akun bila `PPID_SUPERADMIN_EMAIL` dan `PPID_SUPERADMIN_PASSWORD` belum diisi di `.env`.
 - Repository berstatus Public sementara atas keputusan pemilik proyek. Pertahankan larangan menyimpan rahasia dan kredensial di repository.
 

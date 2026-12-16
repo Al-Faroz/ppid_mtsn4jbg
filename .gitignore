@@ -83,7 +83,8 @@ php_errors.log
 #-------------------------
 # Composer
 #-------------------------
-vendor/
+/vendor/*
+!/vendor/.htaccess
 
 #-------------------------
 # IDE / Development Files
