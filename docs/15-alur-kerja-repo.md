@@ -35,7 +35,7 @@ Catatan: CI4 bawaan memakai folder `public/`; hosting hanya `public_html` (file 
 ## 15.3 `AGENTS.md` (isi yang disarankan)
 
 ```
-Proyek: CMS PPID MTsN 4 Jombang (CodeIgniter 4, PHP 8.3).
+Proyek: CMS PPID MTsN 4 Jombang (CodeIgniter 4, PHP 8.2 untuk lokal; versi hosting diverifikasi terpisah).
 Sebelum bekerja baca: docs/00-ringkasan-ai.md, STATUS.md, lalu file docs yang relevan.
 Patuhi larangan di docs/09-*.md dan aturan R-01…R-14.
 Skema = database/schema.sql + database/patches/*.sql. DILARANG membuat migrasi CI4.
@@ -92,7 +92,7 @@ git add . ; git commit -m "CI4 awal" ; git push -u origin main
 param([string]$Db = "ppid", [switch]$Test)
 $ErrorActionPreference = "Stop"
 if ($Test) { $Db = "ppid_test" }
-$mysql = if ($env:MYSQL_BIN) { $env:MYSQL_BIN } else { "mysql" }
+$mysql = if ($env:MYSQL_BIN) { $env:MYSQL_BIN } else { "E:\\xampp\\mysql\\bin\\mysql.exe" }
 # kredensial: user root; password lewat $env:MYSQL_PWD bila ada
 & $mysql -u root -e "DROP DATABASE IF EXISTS $Db; CREATE DATABASE $Db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
 # 'source' membaca file langsung (aman dari masalah encoding pipe di PowerShell 5.1)
