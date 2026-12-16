@@ -50,7 +50,7 @@
 | K42 | Seluruh default OPEN-QUESTIONS disetujui pemilik proyek (kecuali OQ-21, 22, 23 yang menunggu data) | 15 Des 2026 | Final |
 | K43 | Skema = `database/schema.sql` buatan tangan + patch SQL; **tanpa migrasi CI4 buatan sendiri** (pengecualian: tabel Shield/Settings dari migrasi resmi paketnya, diekspor ke `vendor-shield.sql`); seeder CI4 tetap dipakai | 16 Des 2026 | Final |
 | K44 | Skema kompatibel MySQL (lokal) dan MariaDB (hosting) sesuai file 12 §12.9; kolom JSON = LONGTEXT | 16 Des 2026 | Final |
-| K45 | PHP 8.3 di lokal dan hosting | 16 Des 2026 | Final |
+| K45 | PHP 8.2 untuk lingkungan lokal (saat ini CLI 8.2.12); versi PHP hosting diverifikasi terpisah dan harus kompatibel dengan aplikasi | 16 Des 2026 | Final |
 | K46 | Pengujian otomatis dengan PHPUnit CI4 + DB tes terpisah (file 10 §10.7) | 16 Des 2026 | Final |
 | K47 | Alur kerja repo: lokal pasang CI4 → push GitHub → AI mengerjakan di branch per tahap → lokal pull, uji, merge (file 15) | 16 Des 2026 | Final |
 | K48 | Lokal memakai PowerShell; hosting punya terminal bash → deploy `git pull` + `composer install --no-dev -o` bila tersedia (file 15) | 16 Des 2026 | Final |
