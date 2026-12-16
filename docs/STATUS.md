@@ -5,10 +5,10 @@
 
 ## Posisi saat ini
 
-- **Tahap aktif:** Tahap 1 — Fondasi (audit penerimaan akhir pada branch `tahap-1-fondasi`).
-- **Terakhir selesai:** Tahap 0 — pemeriksaan lingkungan lokal.
-- **Validasi lokal:** pemilik proyek melaporkan PASS pada 16 Des 2026: Composer, ekspor skema resmi Shield/Settings, reset DB utama dan DB tes, seeder dua kali, PHPUnit, serta uji Apache untuk `/.env`, `/app/`, dan `/writable/`. Uji HTTP tambahan pada daftar lengkap file 06 §6.3 perlu diulang setelah penambahan guard `vendor/.htaccess`.
-- **Validasi CI:** head `10cf488` PASS untuk event push dan pull request pada MySQL 5.7 serta MariaDB 10.4. CI menggunakan `composer.lock` dan mengimpor artefak SQL yang di-commit.
+- **Tahap aktif:** Tahap 1 — Fondasi (menunggu verifikasi impor database di MariaDB hosting).
+- **Terakhir selesai:** Tahap 0 — pemeriksaan lingkungan lokal; validasi lokal Tahap 1 dan CI Tahap 1 telah lulus.
+- **Validasi lokal:** PASS dilaporkan pemilik proyek pada 16 Des 2026: Composer, ekspor skema resmi Shield/Settings, reset DB utama dan DB tes, seeder dua kali, PHPUnit, serta uji Apache lengkap setelah pull `6354bec`. Keenam path file 06 §6.3 (`/.env`, `/app/Config/App.php`, `/writable/logs/`, `/vendor/autoload.php`, `/composer.json`, `/.git/config`) menghasilkan HTTP 403.
+- **Validasi CI:** head `6354bec` PASS untuk event push dan pull request pada MySQL 5.7 serta MariaDB 10.4. CI menggunakan `composer.lock` dan mengimpor artefak SQL yang di-commit.
 - **Sisa kriteria Tahap 1:** (1) uji HTTP lokal seluruh path sensitif sesuai file 06 §6.3 setelah pull; (2) impor `database/vendor-shield.sql` + `database/schema.sql` pada MariaDB hosting dan verifikasi jumlah data. Hosting belum tersedia untuk diverifikasi. Jangan merge sebelum kriteria ini terpenuhi atau pemilik proyek menetapkan pengecualian eksplisit.
 
 ## Tahap (file 10)
@@ -16,7 +16,7 @@
 | # | Tahap | Status | Catatan |
 |---|---|---|---|
 | 0 | Cek lingkungan lokal | ☑ | PHP 8.2.12, ekstensi wajib, MariaDB 10.4.32, Composer 2.11.1, Git 2.56.0 terverifikasi. Hosting diperiksa menjelang Tahap 12. |
-| 1 | Fondasi (setup CI4, hosting, `schema.sql`, seeder) | ◐ | CI head `10cf488` PASS pada MySQL 5.7 + MariaDB 10.4 (push dan PR); validasi lokal dilaporkan PASS. Uji HTTP lokal lengkap dan impor pada hosting masih pending. |
+| 1 | Fondasi (setup CI4, hosting, `schema.sql`, seeder) | ◐ | CI head `6354bec` PASS pada MySQL 5.7 + MariaDB 10.4 (push dan PR); validasi lokal termasuk keenam path HTTP sensitif PASS. Impor pada hosting masih pending. |
 | 2 | Admin: Auth, layout Sneat, dashboard | ☐ | |
 | 3 | Modul master (menu, sub-menu, kategori, tahun, user, setting) | ☐ | |
 | 4 | Modul konten (CRUD multi-jenis, upload gambar, struktur organisasi, datatable server-side) | ☐ | |
@@ -65,7 +65,7 @@ Legenda: ☐ belum · ◐ berjalan · ☑ selesai dan teruji
 
 - CI sebelumnya menimpa `database/vendor-shield.sql` hasil commit dengan ekspor baru sebelum pengujian. Sudah diperbaiki: CI sekarang mengimpor artefak yang benar-benar di-commit.
 - CI head `10cf488` PASS pada push dan pull request untuk MySQL 5.7 dan MariaDB 10.4. Pemeriksaan mencakup 28 tabel total, 8 menu, 33 sub-menu, 35 halaman, 4 kategori, 1 tahun, 13 jenis konten, 24 jenis objek, 48 objek, 48 referensi halaman-objek, 8 struktur organisasi, 33 indeks pencarian, akun/grup Super Admin, validitas JSON, PHP syntax, dan PHPUnit.
-- Root `.htaccess` memiliki fallback Apache lama; `vendor/.htaccess` ditambahkan dan dipastikan tetap ada setelah `composer install`. Uji HTTP lokal seluruh path sensitif file 06 §6.3 masih perlu dilakukan setelah pull: `/.env`, `/app/Config/App.php`, `/writable/logs/`, `/vendor/autoload.php`, `/composer.json`, dan `/.git/config` harus 403/404.
+- Root `.htaccess` memiliki fallback Apache lama; `vendor/.htaccess` ditambahkan dan dipastikan tetap ada setelah `composer install`. Uji HTTP lokal seluruh path sensitif file 06 §6.3 setelah pull `6354bec`: keenam path menghasilkan 403 pada 16 Des 2026.
 - Impor skema pada MariaDB hosting belum diverifikasi. Ini tetap kriteria Tahap 1 menurut file 10 §10.4.
 - Super Admin seeder melewati pembuatan akun bila `PPID_SUPERADMIN_EMAIL` dan `PPID_SUPERADMIN_PASSWORD` belum diisi di `.env`.
 - Repository berstatus Public sementara atas keputusan pemilik proyek. Jangan menyimpan rahasia dan kredensial di repository.
