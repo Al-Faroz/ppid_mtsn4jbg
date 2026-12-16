@@ -1,0 +1,94 @@
+name: PPID Foundation CI
+
+concurrency:
+  group: ppid-foundation-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  push:
+    branches:
+      - main
+      - tahap-*
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  php-and-database:
+    runs-on: ubuntu-latest
+    services:
+      mariadb:
+        image: mariadb:10.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: ppid_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up PHP 8.2
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: intl, mbstring, mysqli, curl, gd, zip, fileinfo
+          coverage: pcov
+
+      - name: Resolve Composer dependencies
+        run: composer update --no-interaction --prefer-dist --with-all-dependencies
+
+      - name: Configure isolated test database
+        run: |
+          CI_ADMIN_PASSWORD="$(openssl rand -hex 24)"
+          cat > .env <<EOF
+          CI_ENVIRONMENT = development
+          app.baseURL = 'http://localhost/ppid/'
+          database.default.hostname = 127.0.0.1
+          database.default.database = ppid_test
+          database.default.username = root
+          database.default.password = root
+          database.default.DBDriver = MySQLi
+          database.default.port = 3306
+          database.tests.hostname = 127.0.0.1
+          database.tests.database = ppid_test
+          database.tests.username = root
+          database.tests.password = root
+          database.tests.DBDriver = MySQLi
+          database.tests.port = 3306
+          PPID_SUPERADMIN_USERNAME = ci-superadmin
+          PPID_SUPERADMIN_EMAIL = ci-superadmin@example.test
+          PPID_SUPERADMIN_PASSWORD = ${CI_ADMIN_PASSWORD}
+          EOF
+
+      - name: Export official package schema with PowerShell
+        run: pwsh -File scripts/export-vendor-schema.ps1 -DatabaseName ppid_test
+
+      - name: Reset isolated test database with project script
+        run: pwsh -File scripts/db-reset.ps1 -Test
+
+      - name: Run idempotent PPID seeders
+        run: |
+          php spark db:seed DatabaseSeeder
+          php spark db:seed DatabaseSeeder
+          counts="$(mysql --batch --skip-column-names --host=127.0.0.1 --user=root --password=root ppid_test -e "SELECT (SELECT COUNT(*) FROM menu), (SELECT COUNT(*) FROM sub_menu), (SELECT COUNT(*) FROM kategori_data), (SELECT COUNT(*) FROM tahun), (SELECT COUNT(*) FROM jenis_konten), (SELECT COUNT(*) FROM jenis_objek), (SELECT COUNT(*) FROM halaman);")"
+          actual="$(printf '%s' "$counts" | tr '\t' ' ')"
+          test "$actual" = "8 33 4 1 13 24 35"
+          admin_count="$(mysql --batch --skip-column-names --host=127.0.0.1 --user=root --password=root ppid_test -e "SELECT COUNT(*) FROM users WHERE username='ci-superadmin';")"
+          group_count="$(mysql --batch --skip-column-names --host=127.0.0.1 --user=root --password=root ppid_test -e "SELECT COUNT(*) FROM auth_groups_users WHERE \`group\`='superadmin';")"
+          test "$admin_count" = "1"
+          test "$group_count" = "1"
+          invalid_json="$(mysql --batch --skip-column-names --host=127.0.0.1 --user=root --password=root ppid_test -e "SELECT (SELECT COUNT(*) FROM jenis_objek WHERE JSON_VALID(skema_field)=0 OR JSON_VALID(konfigurasi_default)=0) + (SELECT COUNT(*) FROM jenis_konten WHERE JSON_VALID(objek_diizinkan)=0) + (SELECT COUNT(*) FROM objek WHERE JSON_VALID(data)=0 OR JSON_VALID(konfigurasi)=0);")"
+          test "$invalid_json" = "0"
+
+      - name: PHP syntax check
+        run: |
+          find app tests -type f -name '*.php' -print0 | xargs -0 -n1 php -l
+
+      - name: Run PHPUnit
+        run: vendor/bin/phpunit

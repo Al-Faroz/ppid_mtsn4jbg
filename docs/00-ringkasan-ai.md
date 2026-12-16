@@ -1,6 +1,6 @@
 # 00 — Ringkasan untuk AI (BACA INI PERTAMA)
 
-> Master Dokumen **v2.2** (16 Des 2026) — keputusan desain sudah final; sisa data yang dinanti: OQ-21, 22, 23
+> Master Dokumen **v2.3** (16 Des 2026) — keputusan desain sudah final; sisa data yang dinanti: OQ-21, 22, 23
 
 Proyek: **Website PPID MTsN 4 Jombang** — CMS (CMA admin + CDA frontend).
 Stack: **CodeIgniter 4 · PHP 8.2 (lokal; CLI 8.2.12) · Bootstrap 5 (frontend) · Sneat Free (admin) · MariaDB 10.4.32 (lokal) / MariaDB (hosting) · shared hosting (Apache + .htaccess)**. Versi PHP hosting diverifikasi terpisah sebelum deploy.

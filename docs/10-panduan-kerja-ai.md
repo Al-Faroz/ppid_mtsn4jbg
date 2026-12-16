@@ -1,6 +1,6 @@
 # 10 — Panduan Kerja AI
 
-> Versi 2.0 · Ringkasan cepat: file 00. File ini = urutan tahap, kriteria selesai, rencana pengujian.
+> Versi 2.1 · Ringkasan cepat: file 00. File ini = urutan tahap, kriteria selesai, rencana pengujian.
 
 ## 10.1 Cara Memakai Master Dokumen
 

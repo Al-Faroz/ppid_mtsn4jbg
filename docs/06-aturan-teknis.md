@@ -1,14 +1,14 @@
 # 06 — Aturan Teknis
 
-> Versi 2.0 · Daftar larangan: file 09 (tidak diulang).
+> Versi 2.1 · Daftar larangan: file 09 (tidak diulang).
 
 ## 6.1 Environment
 
 | Komponen | Persyaratan |
 |---|---|
-| PHP | **8.3** (lokal dan hosting sama) |
+| PHP | **8.2** (lokal; XAMPP CLI 8.2.12). Versi hosting diverifikasi terpisah sebelum deploy. |
 | Ekstensi PHP | intl, mbstring, json, curl, gd atau imagick, mysqli, openssl, fileinfo, zip |
-| Database | Lokal **MySQL**, hosting **MariaDB**; skema wajib kompatibel keduanya (file 12 §12.9); minimal MariaDB 10.4+ / MySQL 5.7+, `utf8mb4` (OQ-18) |
+| Database | Lokal **MariaDB 10.4.32**, hosting **MariaDB**; skema mengikuti kompatibilitas file 12 §12.9; minimal MariaDB 10.4+ / MySQL 5.7+, `utf8mb4` (OQ-18) |
 | Web server | Apache + `.htaccess` (mod_rewrite) |
 | Composer | 2.5+ |
 | Terminal | Lokal: **PowerShell**; hosting: terminal bash (file 15) |

@@ -1,0 +1,18 @@
+# Uploaded images are public assets; executable scripts are never allowed here.
+Options -Indexes
+<IfModule mod_authz_core.c>
+    <FilesMatch "(?i)\.(php[0-9]?|phtml|phar|pht|phps)$">
+        Require all denied
+    </FilesMatch>
+</IfModule>
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule \.(php[0-9]?|phtml|phar|pht|phps)$ - [F,L,NC]
+</IfModule>
+
+<IfModule !mod_authz_core.c>
+    <FilesMatch "(?i)\.(php[0-9]?|phtml|phar|pht|phps)$">
+        Order allow,deny
+        Deny from all
+    </FilesMatch>
+</IfModule>

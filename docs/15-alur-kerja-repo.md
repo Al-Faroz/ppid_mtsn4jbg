@@ -1,6 +1,6 @@
 # 15 — Alur Kerja Repo, Lingkungan, dan Deploy
 
-> Versi 2.2 · Pola kerja: lokal pasang CI4 → push ke GitHub → AI mengerjakan di repo → lokal pull, uji, push (K47).
+> Versi 2.3 · Pola kerja: lokal pasang CI4 → push ke GitHub → AI mengerjakan di repo → lokal pull, uji, push (K47).
 > Perintah **lokal = PowerShell**; perintah **hosting = bash**. Jika sebuah perintah berbeda antar-sisi, tulis dua-duanya.
 
 ## 15.1 Pembagian peran
@@ -22,9 +22,11 @@ ppid/                      (akar CI4; di hosting = isi public_html, lihat file 0
 │   ├── vendor-shield.sql
 │   └── patches/           (NNN_deskripsi.sql, setelah ada data di hosting)
 ├── scripts/
+│   ├── update-dependencies.ps1
+│   ├── export-vendor-schema.ps1
 │   └── db-reset.ps1
 ├── app/  tests/  public/ ...
-├── .env.example           (di-commit)
+├── .env.example           (di-commit; salinan aman tanpa rahasia)
 └── .env                   (TIDAK di-commit)
 ```
 
@@ -86,31 +88,38 @@ git add . ; git commit -m "CI4 awal" ; git push -u origin main
 
 (Gunakan `;` bukan `&&` agar jalan di Windows PowerShell 5.1.) Setelah itu AI bekerja di repo.
 
-## 15.6 `scripts/db-reset.ps1` (kerangka — AI melengkapi dan mengujinya)
+## 15.6 Skrip fondasi database dan dependensi
+
+Jalankan dari root repository. `.env` lokal tidak pernah ditimpa oleh skrip.
+
+**Pertama kali setelah checkout Tahap 1:**
 
 ```powershell
-param([string]$Db = "ppid", [switch]$Test)
-$ErrorActionPreference = "Stop"
-if ($Test) { $Db = "ppid_test" }
-$mysql = if ($env:MYSQL_BIN) { $env:MYSQL_BIN } else { "E:\xampp\mysql\bin\mysql.exe" }
-# kredensial: user root; password lewat $env:MYSQL_PWD bila ada
-& $mysql -u root -e "DROP DATABASE IF EXISTS $Db; CREATE DATABASE $Db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
-# 'source' membaca file langsung (aman dari masalah encoding pipe di PowerShell 5.1)
-& $mysql -u root --default-character-set=utf8mb4 $Db -e "source database/vendor-shield.sql"
-& $mysql -u root --default-character-set=utf8mb4 $Db -e "source database/schema.sql"
-if (-not $Test) { php spark db:seed DatabaseSeeder }
+.\scripts\update-dependencies.ps1
+.\scripts\export-vendor-schema.ps1
+.\scripts\db-reset.ps1
+.\scripts\db-reset.ps1 -Test
 ```
+
+- `update-dependencies.ps1` menyelaraskan `composer.lock` dengan `composer.json` untuk Shield, Settings, dan HTMLPurifier.
+- `export-vendor-schema.ps1` menjalankan migrasi resmi Shield/Settings pada database lokal yang masih kosong, lalu mengekspor tabel paket menjadi `database/vendor-shield.sql`. Database harus kosong sebelum langkah ini.
+- `db-reset.ps1` membangun ulang **hanya database yang disebutkan** dari `vendor-shield.sql` + `schema.sql`, lalu menjalankan `DatabaseSeeder`. Default target `ppid`; opsi `-Test` hanya menargetkan `ppid_test` dan tidak menjalankan seeder.
+- Kredensial koneksi dibaca dari `.env`/variabel lingkungan. Password database dapat diberikan melalui `$env:MYSQL_PWD`; jangan menaruhnya di repository.
+
+Skrip reset bersifat destruktif terhadap tabel di database target. Pastikan nama database benar sebelum menjalankannya.
 
 ## 15.7 Rutinitas lokal setiap kali pull
 
 ```powershell
 git fetch ; git checkout tahap-N-nama ; git pull
 composer install
-.\scripts\db-reset.ps1            # DB dev baru
-.\scripts\db-reset.ps1 -Test      # DB tes
+.\scripts\db-reset.ps1
+.\scripts\db-reset.ps1 -Test
 vendor\bin\phpunit
-php spark serve                   # cek manual di browser
+php spark serve
 ```
+
+Jika `composer.json` berubah, jalankan `scripts\update-dependencies.ps1` sebelum `composer install`. Jika file `vendor-shield.sql` belum ada pada instalasi awal, jalankan `scripts\export-vendor-schema.ps1` satu kali sebelum reset.
 
 Lalu: (1) jalankan kriteria selesai tahap (file 10 §10.4) dan skenario manual §10.7; (2) lihat diff: cari hardcode menu/kategori/tahun, form internal, `.env`/rahasia ter-commit, SQL khusus satu server (file 09 nomor 1–7, 38–39); (3) lolos → merge ke `main`; gagal → tempel pesan error/tes gagal ke AI di branch yang sama.
 
