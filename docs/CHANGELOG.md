@@ -1,0 +1,54 @@
+# CHANGELOG — Master Dokumen PPID MTsN 4 Jombang
+
+## v2.3 — 16 Des 2026 (tampilan Beranda)
+
+- **Opsi B dipilih** untuk Beranda; file 14 §14.3 diperbarui + §14.8 (kedalaman visual); K49.
+- Footer memuat kredit "By : LemahTeles @2026" (Setting `footer_kredit`, file 12/07/14).
+- Setting Beranda: tombol hero 1 dan 2 (label + URL).
+
+## v2.2 — 16 Des 2026 (lingkungan dan alur repo)
+
+- **Tanpa migrasi CI4:** skema = `database/schema.sql` + patch SQL; seeder CI4 idempoten (K43, file 12 §12.7). Larangan 33 dan 36 (file 09) disesuaikan; kalimat "jangan ubah migrasi lama" diganti aturan patch SQL.
+- **Kompatibilitas MySQL (lokal) ↔ MariaDB (hosting):** file 12 §12.9; kolom JSON → LONGTEXT (K44).
+- **PHP 8.3** lokal dan hosting (K45); **PHPUnit** dengan DB tes terpisah, pemetaan T-xx otomatis/manual (file 10 §10.7, K46).
+- **PowerShell** lokal, bash di hosting; **file 15 baru** (alur repo, `AGENTS.md`, `db-reset.ps1`, cek lingkungan, deploy) (K47, K48); Tahap 0 ditambahkan.
+- Uji akses `/.git/config` ditambahkan (file 06).
+
+## v2.1 — 15 Des 2026 (keputusan pemilik proyek)
+
+- **OQ-16:** hosting hanya `public_html` → file 06 §6.3 menjadi satu struktur (semua di `public_html`) + `.htaccess` berlapis + uji akses file sensitif wajib; larangan 31 (file 09) disesuaikan; K39 diperbarui.
+- **OQ-03:** tidak ada halaman Berita → `berita_wp` dihapus dari registry (file 03); paginasi dan `wp_jumlah_berita` dihapus (04, 12, 13); wireframe 14 memakai tautan ke portal WP; K41.
+- **Semua default lain disetujui:** K31–K42 berstatus Final; kolom "Blokir" di file 10 dibersihkan; jumlah `jenis_konten` seed = 13.
+- OPEN-QUESTIONS diubah menjadi catatan keputusan; sisa 3 data: OQ-21, 22, 23.
+
+## v2.0 — 15 Des 2026 (penyusunan ulang)
+
+### File
+| File | Perubahan |
+|---|---|
+| 00 | **Baru.** Ringkasan 1–2 halaman untuk AI: aturan inti R-01…R-12, peta file, cara kerja, template prompt |
+| 01 | Jumlah halaman dipastikan (8 grup, 33 sub-menu, 2 menu langsung, 35 halaman); "Humasy" → "Humas"; DB; prinsip dipindah ke 02 |
+| 02 | Larangan dipindah ke 09; prinsip dasar digabung; rezim halaman + hubungan entitas diperbarui (kontainer, URL) |
+| 03 | Entitas, kontainer, `objek_diizinkan` per jenis konten, kode objek, `item_konten`; `profil_pejabat` di `fulltext`; `berita_wp` (usulan, nonaktif) |
+| 04 | Beranda read-only di manajemen halaman; menu tanpa slug; Cek Link; indeks pencarian; Shield; HTMLPurifier wajib; tambah 4.15 (detail item) dan 4.16 (halaman sistem) |
+| 05 | Baris slug menu dihapus; tambah aksi yang sebelumnya hilang (†); aturan K10 dioperasikan |
+| 06 | MariaDB 10.4+/MySQL 5.7+; pustaka wajib/opsional; library frontend; struktur folder Varian A/B; `.env`; backup; web-cron |
+| 07 | Merujuk file 11; aturan `is_mockup`; daftar periksa go-live; pengecualian 4.H dan 7.F |
+| 08 | K1–K30 tetap; tambah K31–K40 (Usulan); tambah P11 |
+| 09 | Satu-satunya sumber larangan; 29 butir asli + 9 butir tambahan |
+| 10 | Tahap dengan kriteria selesai, 38 skenario uji (T-01…T-38), template prompt; prinsip "tanya" diganti "pakai default" |
+| 11 | **Baru.** Konversi Excel: menu, 35 halaman, pemetaan jenis, arahan isi seed, link eksternal |
+| 12 | **Baru.** Skema database lengkap, Setting, aturan data, urutan migrasi/seeder |
+| 13 | **Baru.** Kontrak Drive (final), WP dan SAPA (asumsi + antarmuka tetap) |
+| 14 | **Baru.** Token desain, kerangka UI, menu admin, aksesibilitas (draf default) |
+| OPEN-QUESTIONS | **Baru.** 25 butir keputusan terbuka beserta default |
+| STATUS | **Baru.** Template progres lintas sesi AI |
+
+### Masalah v1 yang diselesaikan
+Excel tidak ikut dokumen; tidak ada skema DB; entitas "Konten" menggantung; folder `.env` kontradiktif; kontrak SAPA/WP kosong; slug menu vs halaman; search di atas file cache; keputusan setengah jadi (Beranda, template, HTMLPurifier); versi DB tidak realistis; makna `data` di audit log; larangan tiga salinan; tidak ada kriteria selesai/rencana uji; prinsip "tanya" vs tujuan "cepat"; tidak ada konteks lintas sesi; desain belum ada; nama file 08 dan typo "Humasy".
+
+### Belum final (butuh Anda)
+Lihat `OPEN-QUESTIONS.md`: terutama OQ-03 (Berita), OQ-16 (folder hosting), OQ-21 (verifikasi pejabat), OQ-22 (contoh respons WP/SAPA), OQ-23 (logo/warna).
+
+## v1.0
+Master Dokumen asli (file 01–10).
