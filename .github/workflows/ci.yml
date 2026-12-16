@@ -87,14 +87,16 @@ jobs:
         run: |
           php spark db:seed DatabaseSeeder
           php spark db:seed DatabaseSeeder
-          counts="$(mysql --batch --skip-column-names --host=127.0.0.1 --user=root --password=root ppid_test -e "SELECT (SELECT COUNT(*) FROM menu), (SELECT COUNT(*) FROM sub_menu), (SELECT COUNT(*) FROM kategori_data), (SELECT COUNT(*) FROM tahun), (SELECT COUNT(*) FROM jenis_konten), (SELECT COUNT(*) FROM jenis_objek), (SELECT COUNT(*) FROM halaman);")"
+          table_count="$(mysql --batch --skip-column-names --host=127.0.0.1 --user=root --password=root ppid_test -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='ppid_test';")"
+          test "$table_count" = "28"
+          counts="$(mysql --batch --skip-column-names --host=127.0.0.1 --user=root --password=root ppid_test -e "SELECT (SELECT COUNT(*) FROM menu), (SELECT COUNT(*) FROM sub_menu), (SELECT COUNT(*) FROM kategori_data), (SELECT COUNT(*) FROM tahun), (SELECT COUNT(*) FROM jenis_konten), (SELECT COUNT(*) FROM jenis_objek), (SELECT COUNT(*) FROM halaman), (SELECT COUNT(*) FROM objek), (SELECT COUNT(*) FROM halaman_objek), (SELECT COUNT(*) FROM struktur_organisasi), (SELECT COUNT(*) FROM indeks_pencarian);")"
           actual="$(printf '%s' "$counts" | tr '\t' ' ')"
-          test "$actual" = "8 33 4 1 13 24 35"
+          test "$actual" = "8 33 4 1 13 24 35 48 48 8 33"
           admin_count="$(mysql --batch --skip-column-names --host=127.0.0.1 --user=root --password=root ppid_test -e "SELECT COUNT(*) FROM users WHERE username='ci-superadmin';")"
           group_count="$(mysql --batch --skip-column-names --host=127.0.0.1 --user=root --password=root ppid_test -e "SELECT COUNT(*) FROM auth_groups_users WHERE \`group\`='superadmin';")"
           test "$admin_count" = "1"
           test "$group_count" = "1"
-          invalid_json="$(mysql --batch --skip-column-names --host=127.0.0.1 --user=root --password=root ppid_test -e "SELECT (SELECT COUNT(*) FROM jenis_objek WHERE JSON_VALID(skema_field)=0 OR JSON_VALID(konfigurasi_default)=0) + (SELECT COUNT(*) FROM jenis_konten WHERE JSON_VALID(objek_diizinkan)=0) + (SELECT COUNT(*) FROM objek WHERE JSON_VALID(data)=0 OR JSON_VALID(konfigurasi)=0);")"
+          invalid_json="$(mysql --batch --skip-column-names --host=127.0.0.1 --user=root --password=root ppid_test -e "SELECT (SELECT COUNT(*) FROM jenis_objek WHERE JSON_VALID(skema_field)=0 OR JSON_VALID(konfigurasi_default)=0) + (SELECT COUNT(*) FROM jenis_konten WHERE JSON_VALID(objek_diizinkan)=0) + (SELECT COUNT(*) FROM objek WHERE JSON_VALID(data)=0 OR JSON_VALID(konfigurasi)=0) + (SELECT COUNT(*) FROM halaman_objek WHERE konfigurasi_override IS NOT NULL AND JSON_VALID(konfigurasi_override)=0);")"
           test "$invalid_json" = "0"
 
       - name: PHP syntax check
