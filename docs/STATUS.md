@@ -7,7 +7,7 @@
 
 - **Tahap aktif:** Tahap 0 — Cek lingkungan (verifikasi lokal selesai; hosting belum diverifikasi)
 - **Terakhir selesai:** penyusunan Master Dokumen dan verifikasi dasar lingkungan lokal
-- **Berikutnya:** lanjutkan **Tahap 1 — Fondasi** setelah verifikasi lingkungan hosting diperlukan menjelang deploy. Database lokal `ppid` sudah tersedia dan kosong (0 tabel).
+- **Berikutnya:** mulai **Tahap 1 — Fondasi** di lingkungan lokal. Verifikasi lingkungan hosting dilakukan menjelang **Tahap 12 — Deploy**, tidak menghambat pengembangan lokal. Database lokal `ppid` sudah tersedia dan kosong (0 tabel).
 
 ## Tahap (file 10)
 
