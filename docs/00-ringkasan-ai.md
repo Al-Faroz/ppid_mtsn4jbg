@@ -3,7 +3,7 @@
 > Master Dokumen **v2.2** (16 Des 2026) — keputusan desain sudah final; sisa data yang dinanti: OQ-21, 22, 23
 
 Proyek: **Website PPID MTsN 4 Jombang** — CMS (CMA admin + CDA frontend).
-Stack: **CodeIgniter 4 · PHP 8.3 · Bootstrap 5 (frontend) · Sneat Free (admin) · MySQL (lokal) / MariaDB (hosting) · shared hosting (Apache + .htaccess)**.
+Stack: **CodeIgniter 4 · PHP 8.2 (lokal; CLI 8.2.12) · Bootstrap 5 (frontend) · Sneat Free (admin) · MariaDB 10.4.32 (lokal) / MariaDB (hosting) · shared hosting (Apache + .htaccess)**. Versi PHP hosting diverifikasi terpisah sebelum deploy.
 Lingkungan: lokal **PowerShell**, hosting terminal bash. Alur kerja repo: file 15.
 
 Dokumen ini ringkasan 1–2 halaman. Untuk detail, buka file yang relevan (peta di bawah). **Jangan mengerjakan apa pun sebelum membaca `STATUS.md`.**
