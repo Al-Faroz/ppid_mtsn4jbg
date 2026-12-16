@@ -1,19 +1,19 @@
 # STATUS — Progres Pengerjaan CMS PPID MTsN 4 Jombang
 
 > Tempel file ini di awal setiap sesi AI. Akhiri sesi dengan meminta AI menulis ulang file ini versi terbaru.
-> Terakhir diperbarui: 15 Des 2026 · Versi Master Dokumen: **v2.2** (keputusan final disetujui)
+> Terakhir diperbarui: 16 Des 2026 · Versi Master Dokumen: **v2.3** (penyesuaian lingkungan lokal PHP 8.2 dan verifikasi database)
 
 ## Posisi saat ini
 
-- **Tahap aktif:** belum mulai (Tahap 1 — Fondasi)
-- **Terakhir selesai:** penyusunan Master Dokumen v2.0 (file 00–14, OPEN-QUESTIONS, CHANGELOG)
-- **Berikutnya:** **Tahap 0 (cek lingkungan, file 15 §15.4)** lalu **Tahap 1 — Fondasi** (semua keputusan desain sudah final; tidak ada OQ yang memblokir).
+- **Tahap aktif:** Tahap 0 — Cek lingkungan (verifikasi lokal selesai; hosting belum diverifikasi)
+- **Terakhir selesai:** penyusunan Master Dokumen dan verifikasi dasar lingkungan lokal
+- **Berikutnya:** lanjutkan **Tahap 1 — Fondasi** setelah verifikasi lingkungan hosting diperlukan menjelang deploy. Database lokal `ppid` sudah tersedia dan kosong (0 tabel).
 
 ## Tahap (file 10)
 
 | # | Tahap | Status | Catatan |
 |---|---|---|---|
-| 0 | Cek lingkungan (versi PHP/DB/Composer/Git lokal + hosting) | ☐ | |
+| 0 | Cek lingkungan (versi PHP/DB/Composer/Git lokal + hosting) | ◐ | Lingkungan lokal terverifikasi; hosting belum diverifikasi |
 | 1 | Fondasi (setup CI4, hosting, `schema.sql`, seeder) | ☐ | |
 | 2 | Admin: Auth, layout Sneat, dashboard | ☐ | |
 | 3 | Modul master (menu, sub-menu, kategori, tahun, user, setting) | ☐ | |
@@ -33,7 +33,7 @@ Legenda: ☐ belum · ◐ berjalan · ☑ selesai dan teruji
 
 | Tanggal | Keputusan | Sumber (OQ/sesi) |
 |---|---|---|
-| | | |
+| 16 Des 2026 | PHP lokal tetap 8.2.12 sesuai lingkungan XAMPP yang ada; versi hosting dicatat dan diverifikasi terpisah. Database lokal `ppid` kosong (0 tabel). | Instruksi pemilik proyek + pemeriksaan lokal |
 
 ## File kode yang sudah ada
 
@@ -47,5 +47,5 @@ Legenda: ☐ belum · ◐ berjalan · ☑ selesai dan teruji
 
 ## Catatan lingkungan
 
-- PHP: 8.3 (lokal + hosting) · DB lokal: MySQL … · DB hosting: MariaDB … · Composer: … · Git: … · Base URL: …
+- PHP CLI lokal: 8.2.12 (`E:\\xampp\\php\\php.exe`) · Ekstensi: curl, fileinfo, gd, intl, json, mbstring, mysqli, openssl, zip tersedia · DB lokal: MariaDB 10.4.32, database `ppid` tersedia (0 tabel) · Composer: 2.11.1 · Git: 2.56.0.windows.4 · Base URL: `http://localhost/ppid/` · PHP/DB hosting: belum diverifikasi.
 - Cara menjalankan lokal: …
