@@ -93,6 +93,7 @@ Legenda: ☐ belum · ◐ berjalan · ☑ selesai dan teruji
 
 ## Pembaruan penerimaan Tahap 2 — 17 Des 2026
 
-- Bukti browser pemilik proyek: Dashboard Super Admin tampil; Area Super Admin terlihat dan `/manager/system` dapat dibuka. Dashboard Operator tampil dan menu Area Super Admin tidak terlihat.
-- Operator saat membuka `/manager/system` dikembalikan ke Dashboard. Ini membuktikan route tidak dapat diakses, tetapi belum memenuhi kriteria eksplisit HTTP 403 pada file 10 §10.4.
-- Koreksi implementasi dibuat pada branch `tahap-2-admin-auth`: filter `App\Filters\SuperAdminOnly` mengembalikan status HTTP 403 untuk pengguna non-Super Admin; route memakai alias `superadminOnly`. Menunggu pull dan verifikasi lokal.
+- Bukti browser pemilik proyek: Dashboard Super Admin tampil; Area Super Admin terlihat dan /manager/system dapat dibuka. Dashboard Operator tampil dan menu Area Super Admin tidak terlihat.
+- Setelah commit c2ef0a0, filter SuperAdminOnly semula mengembalikan HTTP 403 tetapi merender view errors/html/error_403 yang tidak tersedia pada aplikasi; uji lokal menghasilkan ViewException.
+- Perbaikan pada commit 7c0b92c menghilangkan ketergantungan pada view yang tidak tersedia. Filter kini mengembalikan status HTTP 403 dengan body teks sederhana untuk pengguna non-Super Admin.
+- Menunggu pemilik proyek menarik commit 7c0b92c, menjalankan PHPUnit, dan menguji ulang akses Operator ke /manager/system. Tahap 2 dan PR #2 tetap belum diterima/merge sampai hasil tersebut PASS.
