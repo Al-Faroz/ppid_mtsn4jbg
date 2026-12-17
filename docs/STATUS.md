@@ -117,3 +117,10 @@ Legenda: ☐ belum · ◐ berjalan · ☑ selesai dan teruji
 - CI pada head `69716fd`: Push run #241 dan Pull Request run #242 keduanya success.
 - Review menemukan form edit User Shield mengakses `$row['id']`, padahal entitas User berupa objek. Diperbaiki pada commit `c67dc98` agar ID akun dibaca melalui `$row->id`; tes regresi ditambahkan pada commit `e52b89b`.
 - Head setelah perbaikan: `e52b89b` (CI terbaru dan PHPUnit lokal setelah perubahan ini masih harus diverifikasi). Uji browser seluruh CRUD, role, Setting, dan Activity Log masih menunggu pemilik proyek.
+
+### Perbaikan Area Super Admin — 17 Des 2026
+
+- Uji browser pemilik proyek memperlihatkan `/manager/system` masih memakai placeholder Tahap 2, padahal modul Pengguna, Menu, Activity Log, dan grup Setting sudah menjadi cakupan Tahap 3.
+- Tampilan `app/Views/manager/system.php` diganti menjadi pusat navigasi Area Super Admin dengan tautan langsung ke Pengguna, Menu & Sub-menu, Activity Log, serta Pengaturan Umum, Sosial Media, Link Eksternal, WordPress, SAPA, dan SEO.
+- Ditambahkan tes regresi yang memastikan tautan modul tersedia dan teks placeholder lama tidak muncul.
+- Perlu uji browser ulang oleh pemilik proyek setelah menarik commit perbaikan; akses route tetap dibatasi filter `superadminOnly`.
