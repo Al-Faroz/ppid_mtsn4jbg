@@ -1,0 +1,1 @@
+<?php if ($sync === null) : ?><span class="sync-badge sync-muted">Belum pernah</span><?php else : ?><span class="sync-meta"><span class="sync-badge <?= ($sync['status'] ?? '') === 'sukses' ? 'sync-ok' : 'sync-failed' ?>"><?= esc(ucfirst((string) ($sync['status'] ?? 'Tidak diketahui'))) ?></span><small><?= esc((string) ($sync['created_at'] ?? '')) ?></small></span><?php endif ?>
