@@ -92,7 +92,7 @@ final class MasterModuleConfigurationTest extends CIUnitTestCase
         $routes = file_get_contents(APPPATH.'Config/Routes.php');
         $view = file_get_contents(APPPATH.'Views/manager/master/index.php');
         $this->assertStringContainsString("strtotime('-1 year')", $controller);
-        $this->assertStringContainsString("where('created_at <', $cutoff)", $controller);
+        $this->assertStringContainsString("where('created_at <', \$cutoff)", $controller);
         $this->assertStringContainsString('purgeActivity', $routes);
         $this->assertStringContainsString('manager/master/activity/purge', $view);
         $this->assertStringContainsString('Hapus Log di Atas 1 Tahun', $view);
