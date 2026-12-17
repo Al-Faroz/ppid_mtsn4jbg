@@ -1,69 +1,83 @@
-# CodeIgniter 4 Application Starter
+# CMS PPID MTsN 4 Jombang
 
-## What is CodeIgniter?
+Aplikasi CMS PPID dengan dua bagian: **CMA** (Content Management Application/admin) dan **CDA** (Content Delivery Application/frontend publik), dibangun menggunakan CodeIgniter 4.
 
-CodeIgniter is a PHP full-stack web framework that is light, fast, flexible and secure.
-More information can be found at the [official site](https://codeigniter.com).
+> **Status:** Tahap 1 — Fondasi sedang dikerjakan. Lihat [docs/STATUS.md](docs/STATUS.md) untuk progres yang terverifikasi.
 
-This repository holds a composer-installable app starter.
-It has been built from the
-[development repository](https://github.com/codeigniter4/CodeIgniter4).
+## Master Dokumen
 
-More information about the plans for version 4 can be found in [CodeIgniter 4](https://forum.codeigniter.com/forumdisplay.php?fid=28) on the forums.
+Master Dokumen di folder [docs/](docs/) adalah sumber kebenaran proyek. Sebelum mengubah kode, baca berurutan:
 
-You can read the [user guide](https://codeigniter.com/user_guide/)
-corresponding to the latest version of the framework.
+1. [00 — Ringkasan untuk AI](docs/00-ringkasan-ai.md)
+2. [STATUS — Progres pengerjaan](docs/STATUS.md)
+3. Dokumen relevan dengan tahap yang sedang dikerjakan.
+4. [09 — Yang tidak boleh dilakukan AI](docs/09-yang-tidak-boleh-dilakukan-ai.md)
 
-## Installation & updates
+Keputusan desain final dan alur kerja repo tercatat di dokumen 08, 10, dan 15. Acuan visual Beranda Opsi B tersedia di `docs/Opsi B — Hero split + panel statistik-html.zip`.
 
-`composer create-project codeigniter4/appstarter` then `composer update` whenever
-there is a new release of the framework.
+## Stack dan lingkungan
 
-When updating, check the release notes to see if there are any changes you might need to apply
-to your `app` folder. The affected files can be copied or merged from
-`vendor/codeigniter4/framework/app`.
+- CodeIgniter 4
+- PHP 8.2 untuk XAMPP lokal (CLI saat ini 8.2.12); versi PHP hosting diverifikasi terpisah sebelum deploy.
+- MariaDB lokal 10.4.32; skema disiapkan kompatibel dengan MariaDB dan MySQL sesuai dokumen 12.
+- Bootstrap 5 untuk frontend
+- Sneat Free untuk admin
+- CodeIgniter Shield untuk autentikasi
+- `codeigniter4/settings` untuk pengaturan
+- PHPUnit dengan database tes terpisah `ppid_test`
 
-## Setup
+Ekstensi PHP lokal yang diperlukan: `curl`, `fileinfo`, `gd`, `intl`, `json`, `mbstring`, `mysqli`, `openssl`, dan `zip`.
 
-Copy `env` to `.env` and tailor for your app, specifically the baseURL
-and any database settings.
+## Setup lokal Windows / PowerShell
 
-## Important Change with index.php
+Jalankan dari root repository:
 
-`index.php` is no longer in the root of the project! It has been moved inside the *public* folder,
-for better security and separation of components.
+```powershell
+# Pertama kali atau ketika dependensi berubah:
+.\scripts\update-dependencies.ps1
 
-This means that you should configure your web server to "point" to your project's *public* folder, and
-not to the project root. A better practice would be to configure a virtual host to point there. A poor practice would be to point your web server to the project root and expect to enter *public/...*, as the rest of your logic and the
-framework are exposed.
+# Database ppid harus kosong saat mengekspor migrasi resmi paket:
+.\scripts\export-vendor-schema.ps1
 
-**Please** read the user guide for a better explanation of how CI4 works!
+# Bangun database aplikasi dan database tes:
+.\scripts\db-reset.ps1
+.\scripts\db-reset.ps1 -Test
 
-## Repository Management
+# Tes dan server pengembangan:
+vendor\bin\phpunit
+php spark serve
+```
 
-We use GitHub issues, in our main repository, to track **BUGS** and to track approved **DEVELOPMENT** work packages.
-We use our [forum](http://forum.codeigniter.com) to provide SUPPORT and to discuss
-FEATURE REQUESTS.
+`db-reset.ps1` bersifat destruktif terhadap tabel pada database target. Default target adalah `ppid`; opsi `-Test` hanya menggunakan `ppid_test`. Pastikan target benar sebelum menjalankan.
 
-This repository is a "distribution" one, built by our release preparation script.
-Problems with it can be raised on our forum, or as issues in the main repository.
+Skrip membaca parameter koneksi CLI dari `.env`. Variabel lingkungan `MYSQL_BIN`, `MYSQLDUMP_BIN`, `MYSQL_USER`, `MYSQL_PWD`, `MYSQL_HOST`, dan `MYSQL_PORT` dapat digunakan untuk override.
 
-## Server Requirements
+### Akun Super Admin awal
 
-PHP version 8.2 or higher is required, with the following extensions installed:
+Seeder membuat akun Super Admin hanya jika variabel berikut diisi pada file `.env` lokal:
 
-- [intl](http://php.net/manual/en/intl.requirements.php)
-- [mbstring](http://php.net/manual/en/mbstring.installation.php)
+```ini
+PPID_SUPERADMIN_USERNAME = superadmin
+PPID_SUPERADMIN_EMAIL = alamat-email-admin
+PPID_SUPERADMIN_PASSWORD = password-kuat-dan-unik
+```
 
-> [!WARNING]
-> - The end of life date for PHP 7.4 was November 28, 2022.
-> - The end of life date for PHP 8.0 was November 26, 2023.
-> - The end of life date for PHP 8.1 was December 31, 2025.
-> - If you are still using below PHP 8.2, you should upgrade immediately.
-> - The end of life date for PHP 8.2 will be December 31, 2026.
+Tidak ada kredensial default di source code. Jangan mengirim atau melakukan commit file `.env`.
 
-Additionally, make sure that the following extensions are enabled in your PHP:
+## Struktur penting
 
-- json (enabled by default - don't turn it off)
-- [mysqlnd](http://php.net/manual/en/mysqlnd.install.php) if you plan to use MySQL
-- [libcurl](http://php.net/manual/en/curl.requirements.php) if you plan to use the HTTP\CURLRequest library
+- `app/` — kode aplikasi CI4
+- `database/schema.sql` — skema tabel aplikasi PPID
+- `database/vendor-shield.sql` — hasil ekspor skema migrasi resmi Shield/Settings
+- `scripts/` — skrip PowerShell fondasi
+- `tests/` — PHPUnit
+- `docs/` — Master Dokumen dan acuan visual
+
+## Aturan penting
+
+- Jangan membuat migrasi CI4 buatan sendiri; skema aplikasi dikelola melalui `database/schema.sql` dan patch SQL.
+- Data menu, halaman, kategori, tahun, dan metrik harus berasal dari database.
+- Halaman dinamis mereferensikan Objek; jangan menggandakan konten objek ke halaman.
+- Tidak ada modul Berita internal; Berita WordPress hanya berupa grid di Beranda.
+- Jangan commit `.env`, `vendor/`, data runtime, atau unggahan pengguna.
+- Jangan merge tahap sebelum tes dan kriteria penerimaan di Master Dokumen lulus.

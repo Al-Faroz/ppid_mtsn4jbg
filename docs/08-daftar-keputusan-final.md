@@ -1,6 +1,6 @@
 # 08 — Daftar Keputusan Final
 
-> Versi 2.2 · K1–K30 = keputusan asli (tidak diubah). K31–K42 = keputusan v2 yang sudah **disetujui pemilik proyek**.
+> Versi 2.3 · K1–K30 = keputusan asli (tidak diubah). K31–K42 = keputusan v2 yang sudah **disetujui pemilik proyek**.
 
 ## 8.1 Keputusan
 

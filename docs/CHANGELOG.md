@@ -1,16 +1,18 @@
 # CHANGELOG — Master Dokumen PPID MTsN 4 Jombang
 
-## v2.3 — 16 Des 2026 (tampilan Beranda)
+## v2.3 — 16 Des 2026 (tampilan Beranda dan lingkungan lokal)
 
 - **Opsi B dipilih** untuk Beranda; file 14 §14.3 diperbarui + §14.8 (kedalaman visual); K49.
 - Footer memuat kredit "By : LemahTeles @2026" (Setting `footer_kredit`, file 12/07/14).
 - Setting Beranda: tombol hero 1 dan 2 (label + URL).
+- PHP lokal ditetapkan 8.2.12 sesuai XAMPP; versi hosting diverifikasi terpisah sebelum deploy. MariaDB lokal 10.4.32.
+- File 06/10/15 dan K45 diselaraskan dengan lingkungan lokal; DB lokal `ppid` tercatat kosong pada awal Tahap 1.
 
 ## v2.2 — 16 Des 2026 (lingkungan dan alur repo)
 
 - **Tanpa migrasi CI4:** skema = `database/schema.sql` + patch SQL; seeder CI4 idempoten (K43, file 12 §12.7). Larangan 33 dan 36 (file 09) disesuaikan; kalimat "jangan ubah migrasi lama" diganti aturan patch SQL.
 - **Kompatibilitas MySQL (lokal) ↔ MariaDB (hosting):** file 12 §12.9; kolom JSON → LONGTEXT (K44).
-- **PHP 8.3** lokal dan hosting (K45); **PHPUnit** dengan DB tes terpisah, pemetaan T-xx otomatis/manual (file 10 §10.7, K46).
+- **PHP 8.2** lokal dan verifikasi PHP hosting terpisah (K45 direvisi pada v2.3); **PHPUnit** dengan DB tes terpisah, pemetaan T-xx otomatis/manual (file 10 §10.7, K46).
 - **PowerShell** lokal, bash di hosting; **file 15 baru** (alur repo, `AGENTS.md`, `db-reset.ps1`, cek lingkungan, deploy) (K47, K48); Tahap 0 ditambahkan.
 - Uji akses `/.git/config` ditambahkan (file 06).
 

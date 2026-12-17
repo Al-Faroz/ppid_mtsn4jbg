@@ -251,7 +251,7 @@ Perbedaan kecil di sini adalah sumber error impor yang paling sering. Aturan waj
 1. Setiap tabel: `ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`. **Dilarang** collation `utf8mb4_0900_ai_ci` (hanya MySQL 8) dan `utf8mb4_uca1400_ai_ci` (hanya MariaDB baru). Jangan memakai dump phpMyAdmin/`mysqldump` dari lokal sebagai `schema.sql`; kalau terpaksa, periksa dan bersihkan collation tersebut.
 2. **Tanpa tipe `JSON`** (MySQL: tipe asli; MariaDB: alias LONGTEXT). Pakai `LONGTEXT`.
 3. **Tanpa** `ADD COLUMN IF NOT EXISTS`, `CREATE INDEX IF NOT EXISTS`, `RETURNING`, `SEQUENCE` (hanya MariaDB), dan tanpa fungsi khusus salah satu server (`JSON_TABLE`, `REGEXP_*` lanjutan, window function untuk logika inti).
-4. `DEFAULT` hanya konstanta atau `CURRENT_TIMESTAMP`; **tanpa** `DEFAULT (ekspresi)`, generated column, dan constraint `CHECK`.
+4. `DEFAULT` hanya konstanta atau `CURRENT_TIMESTAMP`; **tanpa** `DEFAULT (ekspresi)`, generated column, dan constraint `CHECK`. Untuk kolom `TEXT`/`BLOB`, jangan tulis klausa `DEFAULT` eksplisit (termasuk `DEFAULT NULL`); kolom nullable otomatis memiliki default `NULL` dan MySQL 5.7 menolak klausa tersebut.
 5. Beri nama eksplisit pada index dan foreign key (`idx_…`, `uq_…`, `fk_…`).
 6. Query harus patuh `ONLY_FULL_GROUP_BY` (aktif di MySQL 8): `GROUP BY` lengkap.
 7. Semua query aplikasi lewat Query Builder CI4 dengan binding; SQL mentah hanya jika perlu dan wajib diuji di kedua server.

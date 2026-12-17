@@ -83,7 +83,8 @@ php_errors.log
 #-------------------------
 # Composer
 #-------------------------
-vendor/
+/vendor/*
+!/vendor/.htaccess
 
 #-------------------------
 # IDE / Development Files
@@ -111,3 +112,11 @@ vendor/
 
 # Visual Studio Code
 .vscode/
+
+# Public uploads: keep only directory placeholder; uploaded content is not versioned.
+/uploads/*
+!/uploads/.gitkeep
+!/uploads/.htaccess
+
+# Generated export from temporary package migrations.
+/database/vendor-migrations-data.sql
