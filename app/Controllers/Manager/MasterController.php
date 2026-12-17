@@ -81,6 +81,7 @@ class MasterController extends BaseController
     public function delete(string $resource, int $id)
     {
         if (! $this->canManage($resource)) return $this->forbidden();
+        if ($resource==='users') { $user=(new UserModel())->find($id); if (!$user) return $this->response->setStatusCode(404); $user->deactivate(); (new AuditLogger())->record('nonaktifkan','user',$id,'Menonaktifkan akun pengguna'); return redirect()->back()->with('message','Akun pengguna dinonaktifkan.'); }
         $db=db_connect(); $table=$this->table($resource); if (!$table) return $this->response->setStatusCode(404);
         if (in_array($resource,['kategori','tahun'],true)) {
             $column=$resource==='kategori'?'kategori_id':'tahun_id';
@@ -99,6 +100,7 @@ class MasterController extends BaseController
     public function restore(string $resource, int $id)
     {
         if (! $this->canManage($resource)) return $this->forbidden();
+        if ($resource==='users') { $user=(new UserModel())->find($id); if (!$user) return $this->response->setStatusCode(404); $user->activate(); (new AuditLogger())->record('pulihkan','user',$id,'Mengaktifkan kembali akun pengguna'); return redirect()->back()->with('message','Akun pengguna diaktifkan kembali.'); }
         $table=$this->table($resource); if (!$table) return $this->response->setStatusCode(404);
         db_connect()->table($table)->where('id',$id)->update(['deleted_at'=>null,'updated_at'=>date('Y-m-d H:i:s')]);
         if ($resource==='menu') db_connect()->table('sub_menu')->where('menu_id',$id)->update(['deleted_at'=>null,'updated_at'=>date('Y-m-d H:i:s')]);
