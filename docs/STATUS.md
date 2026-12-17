@@ -17,7 +17,7 @@
 |---|---|---|---|
 | 0 | Cek lingkungan lokal | ☑ | PHP 8.2.12, ekstensi wajib, MariaDB 10.4.32, Composer 2.11.1, Git 2.56.0 terverifikasi. Hosting diperiksa menjelang Tahap 12. |
 | 1 | Fondasi (setup CI4, `schema.sql`, seeder) | ☑ | PASS: reset DB + seeder lokal, PHPUnit, enam path HTTP sensitif 403, CI MySQL 5.7 + MariaDB 10.4 (push dan PR). Hosting dipindahkan ke Tahap 12. |
-| 2 | Admin: Auth, layout Sneat, dashboard | ◐ | Implementasi di `tahap-2-admin-auth`: Shield login/logout POST, registrasi/magic-link/remember-me off, `/manager` untuk Super Admin + Operator, `/manager/system` khusus Super Admin, lockout 5 gagal/15 menit, sesi idle 30 menit/absolut 8 jam, dashboard dinamis. CI PR #2 PASS (MySQL 5.7 + MariaDB 10.4; 20 tes/55 assertions). Menunggu uji manual lokal dan penyelesaian aset visual Sneat Free. |
+| 2 | Admin: Auth, layout Sneat, dashboard | ◐ | Shield login/logout POST, registrasi/magic-link/remember-me off, `/manager` untuk Super Admin + Operator, `/manager/system` khusus Super Admin, lockout 5 gagal/15 menit, sesi idle 30 menit/absolut 8 jam, dashboard dinamis. Aset resmi Sneat Free v3.0.0 (MIT + atribusi ThemeSelection) telah ditambahkan; login, dashboard, status sinkronisasi, dan area Super Admin memakai komponen/layout Sneat lokal tanpa CDN. Menunggu CI ulang dan uji manual browser lokal. |
 | 3 | Modul master (menu, sub-menu, kategori, tahun, user, setting) | ☐ | |
 | 4 | Modul konten (CRUD multi-jenis, upload gambar, struktur organisasi, datatable server-side) | ☐ | |
 | 5 | Frontend (layout, render semua jenis, routing dinamis, Beranda) | ☐ | Beranda Opsi B sesuai file 14 dan ZIP acuan. |
@@ -49,10 +49,10 @@ Legenda: ☐ belum · ◐ berjalan · ☑ selesai dan teruji
 - `app/Filters/LoginAttemptThrottle.php`: blokir IP setelah 5 kegagalan login dalam jendela 15 menit; masa blokir 15 menit sejak kegagalan terakhir.
 - `app/Filters/AdminSessionTimeout.php`: idle timeout 30 menit dan absolute lifetime 8 jam; waktu absolut dimulai dari event login Shield. `Session.expiration` dibatasi 8 jam; cookie produksi Secure, HttpOnly, SameSite=Lax.
 - `app/Controllers/Manager/DashboardController.php`: ringkasan halaman, item, draft, mockup, serta status sinkron WP/SAPA dihitung dari database.
-- `app/Views/Auth/*`, `app/Views/manager/*`, `public/assets/css/admin.css`: halaman login dan shell dashboard responsif.
+- `app/Views/Auth/*`, `app/Views/manager/*`: login dan dashboard menggunakan layout Sneat Free v3.0.0; aset vendor disimpan lokal di `public/assets/sneat/`, tanpa CDN. `public/assets/css/ppid-admin.css` hanya untuk identitas PPID dan penyesuaian kecil.
 - Tes: `tests/unit/AdminSessionPolicyTest.php`, `tests/unit/LoginAttemptPolicyTest.php`, `tests/unit/AdminAuthConfigurationTest.php`, `tests/unit/AdminRouteConfigurationTest.php`, `tests/feature/AdminAccessTest.php`. PHPUnit CI PASS 20 tes/55 assertions pada kedua engine DB.
 - `app/Config/Settings.php` menggunakan Array handler hanya saat PHPUnit agar feature test tidak bergantung pada fixture DB yang di-reset; runtime lokal/production tetap memakai Database handler.
-- Catatan visual: repo belum memiliki aset resmi Sneat Free/Bootstrap lokal. Shell responsif sementara dibuat lokal tanpa CDN; kriteria visual Sneat belum final. Uji manual login/role, lockout, timeout, dan CSRF masih diperlukan di Apache lokal.
+- Aset resmi Sneat Free v3.0.0 dipin pada tag rilis `v3.0.0` (commit upstream `c6424a81f04adefce888f2e9dc8ef27745c8553e`); lisensi MIT disertakan di `public/assets/sneat/LICENSE`. Atribusi ThemeSelection ditampilkan pada footer admin. Font memakai fallback sistem sesuai file 14; tidak ada Google Fonts/CDN. Uji manual login/role, lockout, timeout, dan CSRF masih diperlukan di Apache lokal.
 ## File kode yang sudah ada
 
 | Path | Fungsi | Tahap |
