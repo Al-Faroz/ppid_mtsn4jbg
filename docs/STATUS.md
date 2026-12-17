@@ -1,15 +1,15 @@
 # STATUS — Progres Pengerjaan CMS PPID MTsN 4 Jombang
 
 > Tempel file ini di awal setiap sesi AI. Akhiri sesi dengan meminta AI menulis ulang file ini versi terbaru.
-> Terakhir diperbarui: 16 Des 2026 · Versi Master Dokumen: **v2.3** (PHP lokal 8.2.12, MariaDB 10.4.32, Opsi B Beranda)
+> Terakhir diperbarui: 17 Des 2026 · Versi Master Dokumen: **v2.3** (PHP lokal 8.2.12, MariaDB 10.4.32, Opsi B Beranda)
 
 ## Posisi saat ini
 
-- **Tahap aktif:** Tahap 2 — Admin: Auth & layout (setelah PR Tahap 1 ditinjau dan digabung).
-- **Terakhir selesai:** Tahap 0 — pemeriksaan lingkungan lokal; Tahap 1 — Fondasi, seluruh kriteria lokal dan CI telah lulus. Hosting secara sengaja ditunda sampai aplikasi lokal siap dan masuk Tahap 12 — Deploy.
+- **Tahap aktif:** Tahap 2 — Admin: Auth & layout (branch `tahap-2-admin-auth`, PR menyusul setelah validasi CI).
+- **Terakhir selesai:** Tahap 0 dan Tahap 1 — Fondasi. PR #1 telah di-merge ke `main` pada 17 Des 2026 (Squash Merge `1b45956`). Hosting tetap ditunda sampai Tahap 12 — Deploy.
 - **Validasi lokal:** PASS dilaporkan pemilik proyek pada 16 Des 2026: Composer, ekspor skema resmi Shield/Settings, reset DB utama dan DB tes, seeder dua kali, PHPUnit, serta uji Apache lengkap setelah pull `6354bec`. Keenam path file 06 §6.3 (`/.env`, `/app/Config/App.php`, `/writable/logs/`, `/vendor/autoload.php`, `/composer.json`, `/.git/config`) menghasilkan HTTP 403.
-- **Validasi CI:** head `7809c1f` PASS untuk event push dan pull request pada MySQL 5.7 serta MariaDB 10.4. CI menggunakan `composer.lock` dan mengimpor artefak SQL yang di-commit.
-- **Kriteria Tahap 1:** PASS berdasarkan reset DB + seeder lokal, PHPUnit, pemeriksaan Apache, dan CI MySQL 5.7/MariaDB 10.4. Tidak ada blocker Tahap 1 yang terkait hosting. Verifikasi hosting, impor skema, konfigurasi production, dan uji go-live dipindahkan ke Tahap 12 — Deploy.
+- **Validasi CI Tahap 1:** commit `de64d8d` PASS untuk push dan pull request pada MySQL 5.7 serta MariaDB 10.4. Validasi Tahap 2 sedang berjalan pada branch `tahap-2-admin-auth`.
+- **Kriteria Tahap 1:** PASS dan PR #1 merged. Tidak ada blocker Tahap 1 terkait hosting; verifikasi hosting dipindahkan ke Tahap 12 — Deploy.
 
 ## Tahap (file 10)
 
@@ -17,7 +17,7 @@
 |---|---|---|---|
 | 0 | Cek lingkungan lokal | ☑ | PHP 8.2.12, ekstensi wajib, MariaDB 10.4.32, Composer 2.11.1, Git 2.56.0 terverifikasi. Hosting diperiksa menjelang Tahap 12. |
 | 1 | Fondasi (setup CI4, `schema.sql`, seeder) | ☑ | PASS: reset DB + seeder lokal, PHPUnit, enam path HTTP sensitif 403, CI MySQL 5.7 + MariaDB 10.4 (push dan PR). Hosting dipindahkan ke Tahap 12. |
-| 2 | Admin: Auth, layout Sneat, dashboard | ☐ | |
+| 2 | Admin: Auth, layout Sneat, dashboard | ◐ | Implementasi awal di `tahap-2-admin-auth`: Shield login/logout, route dashboard terlindungi, filter role, lockout login 5 gagal/15 menit, sesi idle 30 menit/absolut 8 jam, ringkasan dashboard dinamis, tes unit/feature. Menunggu CI dan uji manual lokal. Aset resmi Sneat Free belum tersedia di repo; tampilan saat ini adalah shell admin lokal responsif. |
 | 3 | Modul master (menu, sub-menu, kategori, tahun, user, setting) | ☐ | |
 | 4 | Modul konten (CRUD multi-jenis, upload gambar, struktur organisasi, datatable server-side) | ☐ | |
 | 5 | Frontend (layout, render semua jenis, routing dinamis, Beranda) | ☐ | Beranda Opsi B sesuai file 14 dan ZIP acuan. |
@@ -42,6 +42,16 @@ Legenda: ☐ belum · ◐ berjalan · ☑ selesai dan teruji
 | 16 Des 2026 | Dump vendor meniadakan `DEFAULT NULL` eksplisit pada kolom `TEXT` agar kompatibel dengan MySQL 5.7; kolom nullable tetap memiliki default NULL implisit. | docs/12 §12.9 + validasi CI |
 | 17 Des 2026 | Pengembangan dan penerimaan dilakukan di lingkungan lokal terlebih dahulu. Hosting tidak menjadi blocker Tahap 1 atau tahap pengembangan; verifikasi hosting dan deployment dikerjakan pada Tahap 12 setelah aplikasi lokal siap. | Instruksi pemilik proyek |
 
+## Implementasi Tahap 2 (sedang dikerjakan)
+
+- `app/Config/Auth.php`: Shield login-only; registrasi, magic-link, dan remember-me dinonaktifkan.
+- `app/Config/Routes.php`: login/logout POST dengan CSRF; `/manager` dilindungi Shield session + group.
+- `app/Filters/LoginAttemptThrottle.php`: blokir IP setelah 5 kegagalan login dalam jendela 15 menit; masa blokir 15 menit sejak kegagalan terakhir.
+- `app/Filters/AdminSessionTimeout.php`: idle timeout 30 menit dan absolute lifetime 8 jam.
+- `app/Controllers/Manager/DashboardController.php`: ringkasan halaman, item, draft, mockup, serta status sinkron WP/SAPA dihitung dari database.
+- `app/Views/Auth/*`, `app/Views/manager/*`, `public/assets/css/admin.css`: halaman login dan shell dashboard responsif.
+- Tes: `tests/unit/AdminSessionPolicyTest.php`, `tests/unit/LoginAttemptPolicyTest.php`, `tests/unit/AdminAuthConfigurationTest.php`, `tests/feature/AdminAccessTest.php`.
+- Catatan visual: repo belum memiliki aset resmi Sneat Free/Bootstrap lokal. Shell responsif sementara dibuat lokal tanpa CDN; jangan tandai kriteria visual Sneat sebagai final sebelum aset/visual diperiksa.
 ## File kode yang sudah ada
 
 | Path | Fungsi | Tahap |
