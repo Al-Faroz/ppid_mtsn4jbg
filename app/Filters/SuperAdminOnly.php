@@ -19,7 +19,8 @@ class SuperAdminOnly implements FilterInterface
 
         return service('response')
             ->setStatusCode(403)
-            ->setBody(view('errors/html/error_403'));
+            ->setHeader('Content-Type', 'text/plain; charset=UTF-8')
+            ->setBody('403 Forbidden');
     }
 
     public function after(RequestInterface $request, ResponseInterface $response, $arguments = null)
