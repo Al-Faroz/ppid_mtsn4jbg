@@ -86,6 +86,18 @@ final class MasterModuleConfigurationTest extends CIUnitTestCase
         $this->assertStringContainsString('Super Admin terakhir tidak boleh diturunkan hak aksesnya.', $source);
     }
 
+    public function testActivityLogRetentionCanOnlyPurgeRecordsOlderThanOneYear(): void
+    {
+        $controller = file_get_contents(APPPATH.'Controllers/Manager/MasterController.php');
+        $routes = file_get_contents(APPPATH.'Config/Routes.php');
+        $view = file_get_contents(APPPATH.'Views/manager/master/index.php');
+        $this->assertStringContainsString("strtotime('-1 year')", $controller);
+        $this->assertStringContainsString("where('created_at <', $cutoff)", $controller);
+        $this->assertStringContainsString('purgeActivity', $routes);
+        $this->assertStringContainsString('manager/master/activity/purge', $view);
+        $this->assertStringContainsString('Hapus Log di Atas 1 Tahun', $view);
+    }
+
     public function testShieldFiltersRemainRegistered(): void
     {
         $filters=new Filters();
