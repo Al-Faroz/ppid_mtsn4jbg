@@ -38,6 +38,15 @@ final class MasterModuleConfigurationTest extends CIUnitTestCase
         $this->assertStringNotContainsString("CREATE TABLE IF NOT EXISTS setting ", $schema);
     }
 
+    public function testUserCreationUsesShieldIdentityLifecycle(): void
+    {
+        $source=file_get_contents(APPPATH.'Controllers/Manager/MasterController.php');
+        $this->assertStringContainsString("'email' => \$email", $source);
+        $this->assertStringContainsString("'password' => \$password", $source);
+        $this->assertStringContainsString('$model->save($user)', $source);
+        $this->assertStringNotContainsString('addEmailIdentity', $source);
+    }
+
     public function testShieldFiltersRemainRegistered(): void
     {
         $filters=new Filters();
