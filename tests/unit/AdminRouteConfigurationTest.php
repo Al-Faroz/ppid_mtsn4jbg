@@ -9,6 +9,7 @@ final class AdminRouteConfigurationTest extends CIUnitTestCase
         $routes = file_get_contents(APPPATH . 'Config/Routes.php');
         $this->assertIsString($routes);
         $this->assertStringContainsString("'filter' => ['session', 'ppidSession', 'group:superadmin,operator']", $routes);
+        $this->assertStringContainsString("'filter' => ['session', 'ppidSession', 'group:superadmin']", $routes);
     }
 
     public function testLogoutIsPostOnlyAndLoginUsesThrottle(): void
