@@ -30,3 +30,15 @@ $routes->get('manager/system', 'Manager\\DashboardController::system', [
     'as' => 'manager-system',
     'filter' => ['session', 'ppidSession', 'superadminOnly'],
 ]);
+
+$routes->group('manager/master', ['filter' => ['session', 'ppidSession', 'group:superadmin,operator']], static function ($routes) {
+    $routes->get('(:segment)', 'Manager\\MasterController::index/$1');
+    $routes->get('(:segment)/new', 'Manager\\MasterController::create/$1');
+    $routes->post('(:segment)', 'Manager\\MasterController::store/$1');
+    $routes->get('(:segment)/(:num)/edit', 'Manager\\MasterController::edit/$1/$2');
+    $routes->post('(:segment)/(:num)', 'Manager\\MasterController::update/$1/$2');
+    $routes->post('(:segment)/(:num)/delete', 'Manager\\MasterController::delete/$1/$2');
+    $routes->post('(:segment)/(:num)/restore', 'Manager\\MasterController::restore/$1/$2');
+    $routes->get('setting/(:segment)', 'Manager\\MasterController::settings/$1');
+    $routes->post('setting/(:segment)', 'Manager\\MasterController::saveSettings/$1');
+});
