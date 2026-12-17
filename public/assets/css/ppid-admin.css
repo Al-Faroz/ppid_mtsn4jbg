@@ -1,0 +1,74 @@
+:root {
+    --ppid-green: #1b6b4a;
+    --ppid-green-dark: #0f4a33;
+}
+
+.ppid-brand-mark {
+    display: inline-flex;
+    width: 2.35rem;
+    height: 2.35rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: .65rem;
+    background: var(--ppid-green);
+    color: #fff;
+    font-size: 1.25rem;
+    font-weight: 800;
+    box-shadow: 0 3px 8px rgba(15, 74, 51, .2);
+}
+
+.ppid-user-avatar {
+    display: inline-flex;
+    width: 2.35rem;
+    height: 2.35rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #e6f2ec;
+    color: var(--ppid-green-dark);
+    font-weight: 700;
+}
+
+.ppid-menu-note {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    margin: 1rem 1.5rem;
+    padding: .75rem;
+    border-radius: .5rem;
+    background: rgba(27, 107, 74, .07);
+    color: #52606d;
+    font-size: .75rem;
+}
+
+.ppid-status-dot {
+    display: inline-block;
+    width: .5rem;
+    height: .5rem;
+    border-radius: 50%;
+    background: #28a66a;
+    vertical-align: middle;
+}
+
+.layout-menu .menu-inner > .menu-item.disabled {
+    opacity: .55;
+    pointer-events: none;
+}
+
+.layout-menu .menu-inner > .menu-item.disabled .menu-link {
+    cursor: default;
+}
+
+.authentication-wrapper .app-brand {
+    margin-bottom: 1.5rem;
+}
+
+@media (max-width: 575.98px) {
+    .ppid-menu-note {
+        margin-inline: 1rem;
+    }
+
+    #layout-navbar .navbar-nav-right {
+        min-width: 0;
+    }
+}
