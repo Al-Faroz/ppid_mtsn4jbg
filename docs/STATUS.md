@@ -124,3 +124,21 @@ Legenda: ☐ belum · ◐ berjalan · ☑ selesai dan teruji
 - Tampilan `app/Views/manager/system.php` diganti menjadi pusat navigasi Area Super Admin dengan tautan langsung ke Pengguna, Menu & Sub-menu, Activity Log, serta Pengaturan Umum, Sosial Media, Link Eksternal, WordPress, SAPA, dan SEO.
 - Ditambahkan tes regresi yang memastikan tautan modul tersedia dan teks placeholder lama tidak muncul.
 - Perlu uji browser ulang oleh pemilik proyek setelah menarik commit perbaikan; akses route tetap dibatasi filter `superadminOnly`.
+### Rekonsiliasi menyeluruh Tahap 3 — 17 Desember 2026
+
+Acuan: Master Dokumen v2.3 (docs/00, 05, 09, 10 §10.3–10.7, 11, 12, 15) dan implementasi pada branch ini.
+
+#### Perbaikan hasil review
+- Area Super Admin yang sebelumnya placeholder sudah menjadi pusat navigasi ke Pengguna, Menu & Sub-menu, Activity Log, serta enam grup pengaturan. Tes regresi memastikan placeholder tidak muncul kembali.
+- Form edit User memakai properti entitas Shield ($row->id), bukan akses array.
+- Kunci wp_endpoint dihapus dari grup Settings karena tidak tercantum pada daftar kunci resmi Master Dokumen v2.3.
+- URL Settings sekarang dibatasi ke HTTP/HTTPS atau path lokal satu garis miring; skema lain, URL protokol-relatif (//host), karakter kontrol, dan backslash ditolak.
+- Nilai wp_ttl, wp_timeout, wp_jumlah_beranda, dan sapa_timeout divalidasi sebagai integer dengan batas; form menampilkan input numerik dengan batas yang sama.
+- Ditambahkan perlindungan agar akun yang sedang login tidak dapat menghapus dirinya sendiri, serta Super Admin terakhir tidak dapat dihapus atau diturunkan menjadi Operator.
+- Tes regresi ditambahkan untuk tautan Area Super Admin, kesesuaian kunci Settings, validasi numerik/URL, dan pencegahan lockout Super Admin.
+
+#### Batas penerimaan yang masih harus dibuktikan
+- PHPUnit dan CI wajib dijalankan ulang pada HEAD terbaru setelah perubahan review ini.
+- Pemilik proyek perlu menguji alur CRUD, Settings, Activity Log, dan pembatasan Operator pada browser lokal. Bukti browser yang tersedia sejauh ini: halaman /manager/system telah berubah dan menampilkan Area Super Admin baru.
+- Kriteria Tahap 3 menyebut menu nonaktif tidak tampil di navigasi publik. Integrasi navigasi publik merupakan Tahap 5; perilaku akhirnya harus diverifikasi ketika Tahap 5 dikerjakan. Jangan mengklaim kriteria ini telah lulus pada Tahap 3.
+- Tahap 3 belum PASS dan PR #3 belum boleh di-merge sebelum tes terbaru dan penerimaan browser selesai.
