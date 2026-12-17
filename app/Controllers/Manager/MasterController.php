@@ -59,6 +59,7 @@ class MasterController extends BaseController
     public function edit(string $resource, int $id)
     {
         if (! $this->canManage($resource)) return $this->forbidden();
+        if ($resource === 'users') { $row=(new UserModel())->find($id); if (!$row) return $this->response->setStatusCode(404); return view('manager/master/form', ['resource'=>$resource,'row'=>$row,'menus'=>[],'pages'=>[]]); }
         $table = $this->table($resource); if (! $table) return $this->response->setStatusCode(404);
         $row = db_connect()->table($table)->where('id',$id)->get()->getRowArray();
         if (! $row) return $this->response->setStatusCode(404);
@@ -140,8 +141,8 @@ class MasterController extends BaseController
         $model=new UserModel(); $user=$id ? $model->find($id) : null;
         if ($id && ! $user) return $this->response->setStatusCode(404);
         if (! $id && strlen($password)<12) return redirect()->back()->withInput()->with('error','Password awal minimal 12 karakter.');
-        if ($user) { $user->fill(['username'=>$username]); $model->save($user); }
-        else { $user=$model->create(['username'=>$username,'email'=>$email,'password'=>$password]); $model->save($user); $user=$model->find($model->getInsertID()); $user->activate(); }
+        if ($user) { $user->fill(['username'=>$username]); $model->save($user); if ($email !== '' && $email !== $user->email) { return redirect()->back()->withInput()->with('error','Perubahan email akun tidak didukung pada form ini.'); } }
+        else { $user=new \\CodeIgniter\\Shield\\Entities\\User(); $user->fill(['username'=>$username]); $user->setPassword($password); $model->save($user); $user=$model->find($model->getInsertID()); $user->addEmailIdentity(['email'=>$email,'password'=>$password]); $user->activate(); }
         $user->syncGroups($group);
         if ($password !== '' && $id) { $user->setPassword($password); $model->save($user); }
         (new AuditLogger())->record($id?'ubah':'buat','user',(int)$user->id,'Memperbarui akun pengguna');
