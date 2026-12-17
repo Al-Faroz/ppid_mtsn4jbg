@@ -56,3 +56,18 @@ Events::on('pre_system', static function (): void {
         }
     }
 });
+
+
+// Start the absolute session clock at the successful Shield login event,
+// not on a later dashboard request.
+Events::on('login', static function (): void {
+    $now = time();
+    session()->set([
+        'ppid_auth_started_at' => $now,
+        'ppid_last_activity_at' => $now,
+    ]);
+});
+
+Events::on('logout', static function (): void {
+    session()->remove(['ppid_auth_started_at', 'ppid_last_activity_at']);
+});
