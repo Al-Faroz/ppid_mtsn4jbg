@@ -1,0 +1,46 @@
+<?php
+
+use CodeIgniter\Test\CIUnitTestCase;
+use Config\Filters;
+
+/** @internal */
+final class MasterModuleConfigurationTest extends CIUnitTestCase
+{
+    public function testMasterRoutesRequireAuthenticatedAdminGroup(): void
+    {
+        $routes=file_get_contents(APPPATH.'Config/Routes.php');
+        $this->assertStringContainsString("manager/master", $routes);
+        $this->assertStringContainsString("group:superadmin,operator", $routes);
+    }
+
+    public function testRoleRestrictionsAreEnforcedInController(): void
+    {
+        $source=file_get_contents(APPPATH.'Controllers/Manager/MasterController.php');
+        foreach (["'menu','submenu','users','activity'", "'beranda'", "isSuperAdmin()", "403"] as $needle) {
+            $this->assertStringContainsString($needle,$source);
+        }
+    }
+
+    public function testAuditLoggerDoesNotAcceptOldOrNewValues(): void
+    {
+        $source=file_get_contents(APPPATH.'Libraries/AuditLogger.php');
+        $this->assertStringContainsString("ringkasan", $source);
+        $this->assertStringNotContainsString("nilai_lama", $source);
+        $this->assertStringNotContainsString("nilai_baru", $source);
+        $this->assertStringNotContainsString("isi_lama", $source);
+    }
+
+    public function testSettingsUseExistingSettingsLibrary(): void
+    {
+        $settings=file_get_contents(APPPATH.'Config/Settings.php');
+        $schema=file_get_contents(ROOTPATH.'database/schema.sql');
+        $this->assertStringContainsString("CodeIgniter\\Settings\\Config\\Settings", $settings);
+        $this->assertStringNotContainsString("CREATE TABLE IF NOT EXISTS setting ", $schema);
+    }
+
+    public function testShieldFiltersRemainRegistered(): void
+    {
+        $filters=new Filters();
+        $this->assertArrayHasKey('superadminOnly',$filters->aliases);
+    }
+}
