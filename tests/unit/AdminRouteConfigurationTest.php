@@ -15,7 +15,7 @@ final class AdminRouteConfigurationTest extends CIUnitTestCase
     {
         $routes = file_get_contents(APPPATH . 'Config/Routes.php');
         $this->assertIsString($routes);
-        $this->assertStringContainsString("\\$routes->post('logout'", $routes);
+        $this->assertStringContainsString('$routes->post(\'logout\'', $routes);
         $this->assertStringContainsString("'filter' => ['auth-rates', 'loginAttemptThrottle']", $routes);
     }
 
