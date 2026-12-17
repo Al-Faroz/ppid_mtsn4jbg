@@ -107,4 +107,6 @@ Legenda: ☐ belum · ◐ berjalan · ☑ selesai dan teruji
 - Ditambahkan tampilan daftar/form master dan form Setting, serta tautan menu admin berbasis role.
 - Route modul master memakai autentikasi dan grup Super Admin/Operator; controller mengulang pemeriksaan role untuk menu, user, activity log, dan Setting selain Beranda.
 - Kategori/Tahun yang masih direferensikan `item_konten` ditolak saat soft delete. Hapus menu melakukan soft delete sub-menu terkait; pulihkan menu memulihkan sub-menu.
-- Belum dinyatakan PASS: CI dan pengujian lokal/browser belum selesai. Pemeriksaan lanjut diperlukan pada validasi CRUD, perilaku Shield Identity untuk pembuatan akun, penghapusan/restore, pembatasan Operator, dan konsistensi data.
+- Validasi lokal pemilik proyek pada commit `289ec70`: lima file PHP lolos `php -l`; PHPUnit 28 tes/77 assertions tanpa kegagalan (satu warning runner karena code coverage driver tidak tersedia); route `manager/master/*` terdaftar; tabel database `ppid` tersedia. Bukti ini mendahului perbaikan whitelist CRUD.
+- Perbaikan lanjutan: `canManage()` kini membatasi CRUD hanya ke `kategori`, `tahun`, `menu`, `submenu`, dan `users`; `activity` dan `beranda` tidak lagi diperlakukan sebagai resource CRUD. Tes konfigurasi ditambahkan. Menunggu CI pada head terbaru dan pengujian lokal ulang.
+- Belum dinyatakan PASS: pengujian browser CRUD/role/Setting/Activity Log dan penerimaan pemilik proyek belum dilaporkan. Kriteria menu nonaktif pada navigasi publik perlu diverifikasi saat modul navigasi frontend Tahap 5 tersedia.
