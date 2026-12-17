@@ -53,6 +53,12 @@ final class MasterModuleConfigurationTest extends CIUnitTestCase
         $this->assertStringContainsString("! in_array(\$resource, ['kategori', 'tahun', 'menu', 'submenu', 'users'], true)", $source);
     }
 
+    public function testUserEditFormUsesShieldEntityId(): void
+    {
+        $source=file_get_contents(APPPATH.'Views/manager/master/form.php');
+        $this->assertStringContainsString("\$row->id", $source);
+    }
+
     public function testShieldFiltersRemainRegistered(): void
     {
         $filters=new Filters();
