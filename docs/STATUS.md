@@ -17,7 +17,7 @@
 |---|---|---|---|
 | 0 | Cek lingkungan lokal | ☑ | PHP 8.2.12, ekstensi wajib, MariaDB 10.4.32, Composer 2.11.1, Git 2.56.0 terverifikasi. Hosting diperiksa menjelang Tahap 12. |
 | 1 | Fondasi (setup CI4, `schema.sql`, seeder) | ☑ | PASS: reset DB + seeder lokal, PHPUnit, enam path HTTP sensitif 403, CI MySQL 5.7 + MariaDB 10.4 (push dan PR). Hosting dipindahkan ke Tahap 12. |
-| 2 | Admin: Auth, layout Sneat, dashboard | ◐ | Shield login/logout POST, registrasi/magic-link/remember-me off, `/manager` untuk Super Admin + Operator, `/manager/system` khusus Super Admin, lockout 5 gagal/15 menit, sesi idle 30 menit/absolut 8 jam, dashboard dinamis. Aset resmi Sneat Free v3.0.0 (MIT + atribusi ThemeSelection) memakai aset lokal tanpa CDN; lokasi aset dikoreksi ke `assets/` pada commit `7505add` dan pemilik proyek mengonfirmasi tampilan login Sneat sudah benar. Uji Dashboard menemukan pemanggilan partial sinkronisasi memakai `$this->include()` dengan array data yang diperlakukan sebagai opsi include, sehingga `$sync` tidak diteruskan. Diperbaiki pada commit `acdf6d0` dengan helper `view()` dan data eksplisit. Menunggu pull serta uji Dashboard dan role Super Admin/Operator. |
+| 2 | Admin: Auth, layout Sneat, dashboard | ◐ | Shield login/logout POST, registrasi/magic-link/remember-me off, `/manager` untuk Super Admin + Operator, `/manager/system` khusus Super Admin, lockout 5 gagal/15 menit, sesi idle 30 menit/absolut 8 jam, dashboard dinamis. Aset resmi Sneat Free v3.0.0 (MIT + atribusi ThemeSelection) memakai aset lokal tanpa CDN; lokasi aset dikoreksi ke `assets/` pada commit `7505add` dan pemilik proyek mengonfirmasi tampilan login Sneat sudah benar. Uji Dashboard menemukan pemanggilan partial sinkronisasi memakai `$this->include()` dengan array data yang diperlakukan sebagai opsi include, sehingga `$sync` tidak diteruskan. Diperbaiki pada commit `acdf6d0` dengan helper `view()` dan data eksplisit. Uji lokal pemilik proyek: Dashboard Super Admin dan Operator tampil normal; route `/manager/system` hanya dapat dibuka Super Admin. Uji Operator menunjukkan akses ditolak dengan redirect kembali ke Dashboard, bukan HTTP 403 sebagaimana kriteria Tahap 2. Ditemukan ketidaksesuaian: konfigurasi Shield `group_denied` mengarahkan ke `manager`. Diperbaiki dengan filter `superadminOnly` yang mengembalikan HTTP 403 secara eksplisit; menunggu pull, PHPUnit, dan uji ulang status 403. |
 | 3 | Modul master (menu, sub-menu, kategori, tahun, user, setting) | ☐ | |
 | 4 | Modul konten (CRUD multi-jenis, upload gambar, struktur organisasi, datatable server-side) | ☐ | |
 | 5 | Frontend (layout, render semua jenis, routing dinamis, Beranda) | ☐ | Beranda Opsi B sesuai file 14 dan ZIP acuan. |
@@ -45,7 +45,7 @@ Legenda: ☐ belum · ◐ berjalan · ☑ selesai dan teruji
 ## Implementasi Tahap 2 (sedang dikerjakan)
 
 - `app/Config/Auth.php`: Shield login-only; registrasi, magic-link, dan remember-me dinonaktifkan.
-- `app/Config/Routes.php`: login/logout POST dengan CSRF; `/manager` untuk Super Admin + Operator dan `/manager/system` khusus Super Admin. Route filter Shield didaftarkan eksplisit; route filter multi-alias memakai array.
+- `app/Config/Routes.php`: login/logout POST dengan CSRF; `/manager` untuk Super Admin + Operator dan `/manager/system` khusus Super Admin. Route `/manager/system` memakai filter `superadminOnly` agar Operator menerima HTTP 403 eksplisit, bukan redirect Shield.
 - `app/Filters/LoginAttemptThrottle.php`: blokir IP setelah 5 kegagalan login dalam jendela 15 menit; masa blokir 15 menit sejak kegagalan terakhir.
 - `app/Filters/AdminSessionTimeout.php`: idle timeout 30 menit dan absolute lifetime 8 jam; waktu absolut dimulai dari event login Shield. `Session.expiration` dibatasi 8 jam; cookie produksi Secure, HttpOnly, SameSite=Lax.
 - `app/Controllers/Manager/DashboardController.php`: ringkasan halaman, item, draft, mockup, serta status sinkron WP/SAPA dihitung dari database.
@@ -89,3 +89,10 @@ Legenda: ☐ belum · ◐ berjalan · ☑ selesai dan teruji
 - Composer: 2.11.1 · Git: 2.56.0.windows.4 · Base URL: `http://localhost/ppid/`.
 - PHP/DB hosting: belum diverifikasi; sengaja dijadwalkan pada Tahap 12 — Deploy setelah aplikasi lokal siap.
 - Cara menjalankan lokal: `php spark serve` atau Apache XAMPP melalui `http://localhost/ppid/`.
+
+
+## Pembaruan penerimaan Tahap 2 — 17 Des 2026
+
+- Bukti browser pemilik proyek: Dashboard Super Admin tampil; Area Super Admin terlihat dan `/manager/system` dapat dibuka. Dashboard Operator tampil dan menu Area Super Admin tidak terlihat.
+- Operator saat membuka `/manager/system` dikembalikan ke Dashboard. Ini membuktikan route tidak dapat diakses, tetapi belum memenuhi kriteria eksplisit HTTP 403 pada file 10 §10.4.
+- Koreksi implementasi dibuat pada branch `tahap-2-admin-auth`: filter `App\Filters\SuperAdminOnly` mengembalikan status HTTP 403 untuk pengguna non-Super Admin; route memakai alias `superadminOnly`. Menunggu pull dan verifikasi lokal.
