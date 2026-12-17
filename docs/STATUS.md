@@ -151,3 +151,10 @@ Acuan: Master Dokumen v2.3 (docs/00, 05, 09, 10 §10.3–10.7, 11, 12, 15) dan i
 - Tes regresi kontrak ditambahkan untuk batas satu tahun, route, dan kontrol UI.
 - Pemeriksaan skema memastikan relasi langsung Kategori/Tahun yang membatasi penghapusan adalah `item_konten.kategori_id` dan `item_konten.tahun_id`; pemeriksaan existing pada `item_konten` dipertahankan, tidak menambah asumsi relasi lain.
 - Tes lokal dan CI pada revisi setelah penambahan retensi masih menunggu.
+
+### Koreksi tes retensi Activity Log — 17 Desember 2026
+
+- Pemilik proyek menjalankan PHPUnit pada commit `750cf10`: 34 tes, 92 assertions; satu error `Undefined variable $cutoff` pada tes kontrak retensi, bukan pada controller.
+- Penyebab: assertion memakai string PHP bertanda kutip ganda sehingga `$cutoff` diinterpolasi ketika tes berjalan.
+- Diperbaiki dengan meng-escape `$cutoff` agar assertion memeriksa ekspresi kode secara literal. Commit koreksi: `d77a160`.
+- Menunggu validasi ulang PHPUnit lokal dan CI pada head `d77a160`; jangan menyatakan Tahap 3 PASS sebelum hasilnya tersedia.
