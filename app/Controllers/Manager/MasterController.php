@@ -143,10 +143,22 @@ class MasterController extends BaseController
         $model=new UserModel(); $user=$id ? $model->find($id) : null;
         if ($id && ! $user) return $this->response->setStatusCode(404);
         if (! $id && strlen($password)<12) return redirect()->back()->withInput()->with('error','Password awal minimal 12 karakter.');
-        if ($user) { $user->fill(['username'=>$username]); $model->save($user); if ($email !== '' && $email !== $user->email) { return redirect()->back()->withInput()->with('error','Perubahan email akun tidak didukung pada form ini.'); } }
-        else { $user=new \CodeIgniter\Shield\Entities\User(); $user->fill(['username'=>$username]); $user->setPassword($password); $model->save($user); $user=$model->find($model->getInsertID()); $user->addEmailIdentity(['email'=>$email,'password'=>$password]); $user->activate(); }
+        if ($user) {
+            $user->username = $username;
+            $user->setEmail($email);
+            if ($password !== '') $user->setPassword($password);
+            $model->save($user);
+        } else {
+            $user = new \CodeIgniter\Shield\Entities\User([
+                'username' => $username,
+                'email' => $email,
+                'password' => $password,
+            ]);
+            $model->save($user);
+            $user = $model->findById($model->getInsertID());
+            $user->activate();
+        }
         $user->syncGroups($group);
-        if ($password !== '' && $id) { $user->setPassword($password); $model->save($user); }
         (new AuditLogger())->record($id?'ubah':'buat','user',(int)$user->id,'Memperbarui akun pengguna');
         return redirect()->to(site_url('manager/master/users'))->with('message','Pengguna berhasil disimpan.');
     }
