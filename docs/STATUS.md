@@ -110,3 +110,10 @@ Legenda: ☐ belum · ◐ berjalan · ☑ selesai dan teruji
 - Validasi lokal pemilik proyek pada commit `289ec70`: lima file PHP lolos `php -l`; PHPUnit 28 tes/77 assertions tanpa kegagalan (satu warning runner karena code coverage driver tidak tersedia); route `manager/master/*` terdaftar; tabel database `ppid` tersedia. Bukti ini mendahului perbaikan whitelist CRUD.
 - Perbaikan lanjutan: `canManage()` kini membatasi CRUD hanya ke `kategori`, `tahun`, `menu`, `submenu`, dan `users`; `activity` dan `beranda` tidak lagi diperlakukan sebagai resource CRUD. Tes konfigurasi ditambahkan. Menunggu CI pada head terbaru dan pengujian lokal ulang.
 - Belum dinyatakan PASS: pengujian browser CRUD/role/Setting/Activity Log dan penerimaan pemilik proyek belum dilaporkan. Kriteria menu nonaktif pada navigasi publik perlu diverifikasi saat modul navigasi frontend Tahap 5 tersedia.
+
+### Review lanjutan Tahap 3 — 17 Des 2026
+
+- Validasi lokal pemilik proyek pada head `69716fd`: `php -l` untuk `MasterController.php` dan `MasterModuleConfigurationTest.php` PASS; PHPUnit 29 tes/78 assertions PASS. Satu warning runner karena driver code coverage tidak tersedia.
+- CI pada head `69716fd`: Push run #241 dan Pull Request run #242 keduanya success.
+- Review menemukan form edit User Shield mengakses `$row['id']`, padahal entitas User berupa objek. Diperbaiki pada commit `c67dc98` agar ID akun dibaca melalui `$row->id`; tes regresi ditambahkan pada commit `e52b89b`.
+- Head setelah perbaikan: `e52b89b` (CI terbaru dan PHPUnit lokal setelah perubahan ini masih harus diverifikasi). Uji browser seluruh CRUD, role, Setting, dan Activity Log masih menunggu pemilik proyek.
