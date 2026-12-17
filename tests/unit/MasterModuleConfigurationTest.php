@@ -68,6 +68,24 @@ final class MasterModuleConfigurationTest extends CIUnitTestCase
         $this->assertStringNotContainsString("disiapkan untuk pengelolaan", $source);
     }
 
+    public function testSettingsKeysAndValidationFollowMasterDocument(): void
+    {
+        $source=file_get_contents(APPPATH.'Controllers/Manager/MasterController.php');
+        $view=file_get_contents(APPPATH.'Views/manager/master/settings.php');
+        $this->assertStringNotContainsString("'wp_endpoint'", $source);
+        $this->assertStringContainsString("isAllowedSettingUrl", $source);
+        $this->assertStringContainsString("wp_jumlah_beranda", $source);
+        $this->assertStringContainsString("type=" . '"number"', $view);
+    }
+
+    public function testSuperAdminAccountCannotBeLockedOutBySelfService(): void
+    {
+        $source=file_get_contents(APPPATH.'Controllers/Manager/MasterController.php');
+        $this->assertStringContainsString('Akun yang sedang digunakan tidak boleh menghapus dirinya sendiri.', $source);
+        $this->assertStringContainsString('Super Admin terakhir tidak boleh dihapus.', $source);
+        $this->assertStringContainsString('Super Admin terakhir tidak boleh diturunkan hak aksesnya.', $source);
+    }
+
     public function testShieldFiltersRemainRegistered(): void
     {
         $filters=new Filters();
