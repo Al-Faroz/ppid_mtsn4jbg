@@ -142,3 +142,12 @@ Acuan: Master Dokumen v2.3 (docs/00, 05, 09, 10 §10.3–10.7, 11, 12, 15) dan i
 - Pemilik proyek perlu menguji alur CRUD, Settings, Activity Log, dan pembatasan Operator pada browser lokal. Bukti browser yang tersedia sejauh ini: halaman /manager/system telah berubah dan menampilkan Area Super Admin baru.
 - Kriteria Tahap 3 menyebut menu nonaktif tidak tampil di navigasi publik. Integrasi navigasi publik merupakan Tahap 5; perilaku akhirnya harus diverifikasi ketika Tahap 5 dikerjakan. Jangan mengklaim kriteria ini telah lulus pada Tahap 3.
 - Tahap 3 belum PASS dan PR #3 belum boleh di-merge sebelum tes terbaru dan penerimaan browser selesai.
+
+### Penutupan temuan retensi Activity Log — 17 Desember 2026
+
+- Keputusan K18 Master Dokumen v2.3 mensyaratkan retensi satu tahun dan opsi penghapusan dari admin.
+- Ditambahkan aksi POST khusus `manager/master/activity/purge`, hanya Super Admin, yang menghapus permanen catatan `log_audit` dengan `created_at` lebih lama dari satu tahun. Catatan audit atas aksi purge tetap dibuat setelah penghapusan.
+- Halaman Activity Log menampilkan rentang retensi dan tombol penghapusan log kedaluwarsa dengan konfirmasi.
+- Tes regresi kontrak ditambahkan untuk batas satu tahun, route, dan kontrol UI.
+- Pemeriksaan skema memastikan relasi langsung Kategori/Tahun yang membatasi penghapusan adalah `item_konten.kategori_id` dan `item_konten.tahun_id`; pemeriksaan existing pada `item_konten` dipertahankan, tidak menambah asumsi relasi lain.
+- Tes lokal dan CI pada revisi setelah penambahan retensi masih menunggu.
