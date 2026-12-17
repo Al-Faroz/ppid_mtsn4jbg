@@ -9,7 +9,7 @@ final class AdminRouteConfigurationTest extends CIUnitTestCase
         $routes = file_get_contents(APPPATH . 'Config/Routes.php');
         $this->assertIsString($routes);
         $this->assertStringContainsString("'filter' => ['session', 'ppidSession', 'group:superadmin,operator']", $routes);
-        $this->assertStringContainsString("'filter' => ['session', 'ppidSession', 'group:superadmin']", $routes);
+        $this->assertStringContainsString("'filter' => ['session', 'ppidSession', 'superadminOnly']", $routes);
     }
 
     public function testLogoutIsPostOnlyAndLoginUsesThrottle(): void
@@ -23,7 +23,7 @@ final class AdminRouteConfigurationTest extends CIUnitTestCase
     public function testShieldFiltersAreExplicitlyRegistered(): void
     {
         $filters = new Filters();
-        foreach (['session', 'group', 'auth-rates', 'ppidSession', 'loginAttemptThrottle'] as $alias) {
+        foreach (['session', 'group', 'auth-rates', 'ppidSession', 'loginAttemptThrottle', 'superadminOnly'] as $alias) {
             $this->assertArrayHasKey($alias, $filters->aliases);
         }
     }
