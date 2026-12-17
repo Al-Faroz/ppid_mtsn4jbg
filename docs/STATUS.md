@@ -19,7 +19,7 @@
 | 1 | Fondasi (setup CI4, `schema.sql`, seeder) | ☑ | PASS: reset DB + seeder lokal, PHPUnit, enam path HTTP sensitif 403, CI MySQL 5.7 + MariaDB 10.4 (push dan PR). Hosting dipindahkan ke Tahap 12. |
 | 2 | Admin: Auth, layout Sneat, dashboard | ☑ | PASS: login/logout Shield, role Super Admin/Operator, dashboard Sneat, throttling, session timeout, CSRF dan pembatasan route. Operator menerima HTTP 403 saat membuka `/manager/system` (uji browser pemilik proyek). PHPUnit lokal pada head `ee14d9f`: 20 tes/56 assertions, tanpa kegagalan; satu warning karena driver code coverage tidak tersedia. CI run #199 pada head `ee14d9f`: success. PR #2 squash-merged ke `main` pada 17 Des 2026, merge commit `8f512743d534f0b0cb008dd25f1fbd2afd27f87e`.
 | 3 | Modul master (menu, sub-menu, kategori, tahun, user, setting) | ☑ | PR #3 squash-merged ke `main` pada 17 Des 2026, merge commit `80d97f79fa3e33ee721f3a78907aad1c9433343b`. PHPUnit lokal pemilik proyek 35 tes/102 assertions PASS; CI PASS; penerimaan browser setelah perbaikan Activity Log dilaporkan OK. |
-| 4A | Modul Halaman | ◐ | Branch `tahap-4a-modul-halaman`. CRUD metadata Halaman, Jenis Konten dari registry, soft delete/pulihkan, proteksi Beranda, dan redirect 301 saat slug berubah sedang diimplementasikan. Belum dinyatakan PASS sebelum CI, PHPUnit lokal, dan uji browser. |
+| 4A | Modul Halaman | ◐ | Branch `tahap-4a-modul-halaman`. Implementasi selesai; PHPUnit lokal 62/185 PASS, uji browser Super Admin lulus dan alur Operator dibuktikan tes feature + catatan Activity Log. Menunggu CI terbaru sebelum merge dan Tahap 4B. |
 | 4B | Modul Objek | ☐ | Dikerjakan setelah Tahap 4A selesai dan merged. |
 | 4C | Modul Item Konten | ☐ | Dikerjakan setelah Tahap 4B selesai dan merged. |
 | 4D | Upload dan Google Drive | ☐ | Dikerjakan setelah Tahap 4C selesai dan merged. |
@@ -184,3 +184,46 @@ Acuan: Master Dokumen v2.3 (docs/00, 05, 09, 10 §10.3–10.7, 11, 12, 15) dan i
 - Aksi pembuatan, perubahan, penghapusan, dan pemulihan dicatat melalui `AuditLogger`.
 - Route modul memakai filter session, ppidSession, dan grup Super Admin/Operator; tautan Halaman ditambahkan pada navigasi admin.
 - Tes kontrak ditambahkan di `tests/unit/HalamanModuleContractTest.php`. Hasil PHPUnit lokal dan CI pada branch ini belum tersedia; uji browser pemilik proyek juga belum dilakukan.
+
+### Review dan perbaikan Tahap 4A — 17 Desember 2026
+
+- Review menemukan dua kondisi yang perlu dijaga: Halaman dengan Jenis Konten nonaktif harus tetap dapat disimpan ketika tipenya tidak berubah; perubahan tipe tidak boleh membuat Referensi Objek yang ada melanggar registry `objek_diizinkan`.
+- `HalamanController` kini mengizinkan tipe nonaktif yang sedang dipakai hanya untuk penyimpanan ulang Halaman tersebut. Pemilihan tipe nonaktif untuk Halaman baru atau penggantian tipe tetap ditolak.
+- Perubahan Jenis Konten sekarang memeriksa Referensi yang ada terhadap registry tujuan dan menolak perubahan bila ada Objek yang tidak diizinkan. Kebijakan ini diuji di `tests/unit/PageContentTypePolicyTest.php`, dengan pemeriksaan kontrak controller di `tests/unit/HalamanModuleContractTest.php`.
+- Verifikasi lokal 17 Des 2026: PHP 8.2.12 `php -l` pada empat file yang berubah/ditambahkan PASS; `git diff --check` PASS; pemeriksaan kebijakan langsung mengizinkan Objek yang sesuai dan menolak yang tidak sesuai. `vendor\bin\phpunit --no-coverage` PASS: 46 tes/124 assertions pada konfigurasi database `ppid_test`. Perintah PHPUnit biasa menyelesaikan 46 tes/124 assertions tetapi mengembalikan exit code 1 karena warning driver code coverage tidak tersedia.
+- Tidak ada perubahan skema, seeder, atau database aplikasi. CI untuk revisi terbaru dan uji browser belum dilakukan; Tahap 4A tetap ◐.
+- Catatan uji manual untuk Super Admin dan Operator: buka `/manager/halaman`; pastikan Beranda hanya tampil read-only; edit Halaman bertipe nonaktif tanpa mengganti tipenya lalu simpan; ganti tipe Halaman yang memiliki Referensi Objek ke tipe yang tidak mengizinkan Objek tersebut dan pastikan perubahan ditolak; ubah slug Halaman sederhana dan pastikan database hanya menyimpan rantai redirect langsung; lakukan soft delete lalu pulihkan. Pastikan aksi tercatat di Activity Log. Uji perubahan ditolak tidak mengubah data.
+- Tes feature `tests/feature/HalamanManagementTest.php` ditambahkan untuk daftar, pembuatan, Jenis Konten aktif/nonaktif, kompatibilitas Referensi, redirect 301 tanpa rantai, proteksi landing, soft delete/pulihkan, dan Activity Log. Seluruh fixture memakai database `ppid_test` dan dibersihkan setelah tes.
+- Suite penuh mengungkap tes contoh CI4 `ExampleDatabaseTest` memundurkan semua riwayat migrasi pada `ppid_test`, sehingga tabel Shield terhapus sebelum tes Halaman. Fixture contoh diperbaiki agar tidak melakukan refresh schema, menjalankan migrasi/seed sekali, dan seed berulang secara idempoten.
+- Setelah `scripts/db-reset.ps1 -Test`, verifikasi penuh 17 Des 2026: `vendor\bin\phpunit --no-coverage` PASS, 54 tes/158 assertions; `$env:XDEBUG_MODE = 'coverage'; vendor\bin\phpunit` PASS, 54 tes/158 assertions. Coverage seluruh app meningkat menjadi 18.50% baris (185/1000), 17.19% metode (11/64), dan 25.00% kelas (6/24). `HalamanController`: 89.55% baris (120/134), 36.36% metode (4/11). `git diff --check` PASS.
+- CI dan penerimaan browser oleh pemilik proyek masih belum dilakukan; Tahap 4A tetap ◐. Uji manual tetap mengikuti daftar pada butir sebelumnya.
+
+### Pemulihan status Halaman — 17 Desember 2026
+
+- Acuan `docs/04-aturan-per-area.md` §4.9 menyatakan status saat memulihkan Halaman dipilih admin. Form daftar terhapus kini menyediakan pilihan Draft/Publish; aksi restore mewajibkan nilai valid dan mempertahankan Halaman tetap terhapus jika input tidak valid.
+- Tes feature membuktikan pemulihan dengan status Publish menyimpan status tersebut, dan input status tidak valid tidak memulihkan Halaman.
+- Verifikasi setelah perubahan: suite lengkap dengan Xdebug PASS, 55 tes/164 assertions; coverage keseluruhan 19.09% baris (192/1006), 17.19% metode (11/64), 25.00% kelas (6/24). `HalamanController` 90.00% baris (126/140). PHP syntax check controller dan view PASS; `git diff --check` PASS.
+- Uji browser pemilik proyek dan CI revisi terbaru masih menunggu. Tahap 4A tetap ◐.
+
+### Perluasan uji CRUD Halaman — 17 Desember 2026
+
+- Ditambahkan skenario form edit dengan Jenis Konten nonaktif saat ini, penolakan slug yang sudah digunakan Halaman lain, form tambah hanya menampilkan Jenis Konten aktif non-landing, slug Halaman terhapus tetap dicadangkan, canonical URL skema terlarang, penghapusan redirect yang berbenturan dengan slug aktif, dan filter daftar terhapus.
+- Tes feature Halaman: 16 tes/61 assertions PASS. Suite penuh dengan Xdebug: 62 tes/185 assertions PASS.
+- Coverage terbaru: seluruh app 19.98% baris (201/1006), 25.00% metode (16/64), 25.00% kelas (6/24); `HalamanController` 96.43% baris (135/140), 81.82% metode (9/11).
+- Uji browser pemilik proyek dan CI revisi terbaru masih menunggu. Tahap 4A tetap ◐.
+
+### Pemeriksaan browser dan verifikasi lanjutan Tahap 4A — 17 Desember 2026
+
+- Browser lokal sebagai Super Admin: daftar Halaman berhasil dimuat; `Beranda Landing` hanya tampil sebagai “Diatur melalui Beranda” tanpa aksi edit/hapus.
+- Uji manual Super Admin berhasil: membuat Halaman uji `Uji Penerimaan Tahap 4A`, mengubah judulnya, melakukan soft delete, memulihkannya, lalu soft delete kembali. Daftar Halaman aktif sudah tidak menampilkan data uji; record uji tetap di daftar terhapus agar dapat dipulihkan dan tidak dihapus permanen.
+- Activity Log menampilkan aksi `buat`, `ubah`, `hapus` (soft delete), dan `pulihkan` untuk entitas Halaman. Ini memverifikasi pencatatan aksi dari alur browser.
+- PHPUnit suite terbaru berjalan dengan Xdebug pada database `ppid_test`: **62 tes, 185 assertions PASS**. Cakupan: 19.98% baris (201/1006), 25.00% metode (16/64), 25.00% kelas (6/24); `HalamanController` 96.43% baris dan 81.82% metode. Eksekusi memerlukan workaround bootstrap lokal sementara; konfigurasi repositori tidak diubah.
+- Tes otomatis feature mencakup slug duplikat, kompatibilitas Jenis Konten/Referensi, redirect 301 tanpa rantai, proteksi Beranda, dan validasi/pemulihan. Skenario-skenario tersebut belum seluruhnya dicoba manual di browser. Tes feature berjalan sebagai pengguna ber-grup Operator untuk seluruh alur CRUD Halaman. Activity Log browser juga memuat aksi soft delete dan pulihkan oleh Operator; ini mendukung verifikasi aksi tersebut.
+- Tidak ada perubahan skema atau database aplikasi; test suite menggunakan `ppid_test`. Tidak ada commit.
+- `git diff --check` PASS. Tahap 4A masih ◐ sampai CI terbaru lulus. Uji browser khusus perubahan slug dan penolakan kompatibilitas belum dilakukan; skenario itu tercakup dalam tes feature.
+### Verifikasi akses Operator Tahap 4A — 17 Desember 2026
+
+- Pemeriksaan implementasi: seluruh skenario `HalamanManagementTest` mengautentikasi pengguna fixture yang hanya berada di grup `operator`; route modul Halaman juga dibatasi ke grup `superadmin,operator` bersama filter sesi.
+- Suite lokal dijalankan ulang melalui konfigurasi PHPUnit sementara karena bootstrap default tak terbaca oleh PHP pada lingkungan kerja. Hasil: **62 tes, 185 assertions PASS** pada database `ppid_test`; tidak ada file konfigurasi sementara yang tertinggal.
+- Activity Log browser mencatat aksi `hapus` (soft delete) dan `pulihkan` oleh `Operator`, selain aksi Super Admin. Uji browser dibatasi pada aksi yang memang muncul dalam log; perubahan slug dan penolakan kompatibilitas dibuktikan melalui tes feature.
+- Tidak ada perubahan pada database aplikasi atau skema. `git diff --check` PASS. CI untuk revisi branch saat ini belum berjalan; Tahap 4A tetap ◐ dan Tahap 4B belum dimulai sesuai urutan kerja.

@@ -4,6 +4,7 @@ namespace App\Controllers\Manager;
 
 use App\Controllers\BaseController;
 use App\Libraries\AuditLogger;
+use App\Libraries\PageContentTypePolicy;
 
 class HalamanController extends BaseController
 {
@@ -71,10 +72,13 @@ class HalamanController extends BaseController
         if (! $current) return $this->response->setStatusCode(404)->setBody('404 Not Found');
         if ($current['rezim'] === 'landing') return $this->response->setStatusCode(403)->setBody('Halaman Beranda tidak dapat diubah melalui modul Halaman.');
 
-        $data = $this->validatedPage();
+        $data = $this->validatedPage((int) $current['jenis_konten_id']);
         if ($data instanceof \CodeIgniter\HTTP\ResponseInterface) return $data;
         if ($this->slugExists($data['slug'], $id)) {
             return redirect()->back()->withInput()->with('error', 'Slug sudah digunakan, termasuk oleh Halaman yang terhapus.');
+        }
+        if ($data['jenis_konten_id'] !== (int) $current['jenis_konten_id'] && ! $this->referencesFitContentType($id, $data['jenis_konten_id'])) {
+            return redirect()->back()->withInput()->with('error', 'Jenis Konten baru tidak mengizinkan semua Objek yang sudah direferensikan Halaman ini.');
         }
 
         $now = date('Y-m-d H:i:s');
@@ -122,12 +126,20 @@ class HalamanController extends BaseController
         $row = $db->table('halaman')->where('id', $id)->where('deleted_at IS NOT NULL', null, false)->get()->getRowArray();
         if (! $row || $row['rezim'] === 'landing') return $this->response->setStatusCode(404)->setBody('404 Not Found');
 
-        $db->table('halaman')->where('id', $id)->update(['deleted_at' => null, 'updated_at' => date('Y-m-d H:i:s')]);
+        if (! $this->validate(['status' => 'required|in_list[draft,publish]'])) {
+            return redirect()->back()->withInput()->with('error', 'Pilih status Draft atau Publish untuk memulihkan Halaman.');
+        }
+
+        $db->table('halaman')->where('id', $id)->update([
+            'deleted_at' => null,
+            'status' => $this->request->getPost('status'),
+            'updated_at' => date('Y-m-d H:i:s'),
+        ]);
         (new AuditLogger())->record('pulihkan', 'halaman', $id, 'Memulihkan Halaman');
         return redirect()->to(site_url('manager/halaman?terhapus=1'))->with('message', 'Halaman berhasil dipulihkan.');
     }
 
-    private function validatedPage()
+    private function validatedPage(?int $currentTypeId = null)
     {
         $rules = [
             'judul' => 'required|max_length[200]',
@@ -147,7 +159,10 @@ class HalamanController extends BaseController
 
         $post = $this->request->getPost();
         $typeId = (int) $post['jenis_konten_id'];
-        $type = db_connect()->table('jenis_konten')->where('id', $typeId)->where('aktif', 1)->where('kode !=', 'landing')->get()->getRowArray();
+        $typeQuery = db_connect()->table('jenis_konten')->where('id', $typeId)->where('kode !=', 'landing');
+        $typeQuery->groupStart()->where('aktif', 1);
+        if ($currentTypeId !== null) $typeQuery->orWhere('id', $currentTypeId);
+        $type = $typeQuery->groupEnd()->get()->getRowArray();
         if (! $type) {
             return redirect()->back()->withInput()->with('error', 'Jenis Konten tidak aktif atau tidak ditemukan.');
         }
@@ -186,5 +201,23 @@ class HalamanController extends BaseController
         $builder = db_connect()->table('halaman')->where('slug', $slug);
         if ($exceptId !== null) $builder->where('id !=', $exceptId);
         return $builder->countAllResults() > 0;
+    }
+
+    private function referencesFitContentType(int $pageId, int $typeId): bool
+    {
+        $db = db_connect();
+        $type = $db->table('jenis_konten')->select('objek_diizinkan')->where('id', $typeId)->get()->getRowArray();
+        $allowed = json_decode((string) ($type['objek_diizinkan'] ?? ''), true);
+        if (! is_array($allowed)) return false;
+
+        $references = $db->table('halaman_objek ho')
+            ->select('jo.kode')
+            ->join('objek o', 'o.id = ho.objek_id')
+            ->join('jenis_objek jo', 'jo.id = o.jenis_objek_id')
+            ->where('ho.halaman_id', $pageId)
+            ->get()
+            ->getResultArray();
+
+        return PageContentTypePolicy::allows($allowed, array_column($references, 'kode'));
     }
 }

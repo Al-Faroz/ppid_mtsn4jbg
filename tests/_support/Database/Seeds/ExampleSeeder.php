@@ -33,6 +33,7 @@ class ExampleSeeder extends Seeder
         ];
 
         $builder = $this->db->table('factories');
+        $builder->emptyTable();
 
         foreach ($factories as $factory) {
             $builder->insert($factory);

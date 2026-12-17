@@ -1,0 +1,362 @@
+<?php
+
+use CodeIgniter\Shield\Entities\User;
+use CodeIgniter\Shield\Test\AuthenticationTesting;
+use CodeIgniter\Test\CIUnitTestCase;
+use CodeIgniter\Test\FeatureTestTrait;
+use Config\Database;
+
+/**
+ * @internal
+ */
+final class HalamanManagementTest extends CIUnitTestCase
+{
+    use AuthenticationTesting;
+    use FeatureTestTrait;
+
+    private $fixtureDb;
+    private string $suffix;
+    private ?int $operatorId = null;
+    private array $typeIds = [];
+    private array $objectTypeIds = [];
+    private array $objectIds = [];
+    private array $pageIds = [];
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->fixtureDb = Database::connect('tests');
+        $this->suffix = strtolower(bin2hex(random_bytes(5)));
+        $this->createContentType('allowed_' . $this->suffix, ['teks_kaya'], true);
+        $this->createContentType('other_' . $this->suffix, ['tree'], true);
+        $this->createContentType('inactive_' . $this->suffix, ['teks_kaya'], false);
+        $this->createContentType('landing', [], true);
+        $this->createObjectType('teks_kaya');
+        $this->createObjectType('tree');
+
+        $this->fixtureDb->table('users')->insert([
+            'username' => 'page-' . $this->suffix,
+            'active' => 1,
+            'created_at' => date('Y-m-d H:i:s'),
+            'updated_at' => date('Y-m-d H:i:s'),
+        ]);
+        $this->operatorId = (int) $this->fixtureDb->insertID();
+        $this->fixtureDb->table('auth_groups_users')->insert([
+            'user_id' => $this->operatorId,
+            'group' => 'operator',
+            'created_at' => date('Y-m-d H:i:s'),
+        ]);
+        $user = new User(['id' => $this->operatorId, 'username' => 'page-' . $this->suffix, 'active' => 1]);
+        $user->setGroupsCache(['operator']);
+        $user->setIdentities([]);
+        $this->actingAs($user);
+        $this->withSession($_SESSION);
+    }
+
+    protected function tearDown(): void
+    {
+        if (auth()->loggedIn()) auth()->logout();
+        $_SESSION = [];
+        $this->withSession([]);
+
+        if ($this->fixtureDb !== null) {
+            if ($this->pageIds !== []) {
+                $this->fixtureDb->table('halaman_objek')->whereIn('halaman_id', $this->pageIds)->delete();
+                $this->fixtureDb->table('redirect')->like('dari_path', $this->suffix, 'before')->delete();
+                $this->fixtureDb->table('redirect')->like('ke_path', $this->suffix, 'before')->delete();
+                $this->fixtureDb->table('log_audit')->where('entitas', 'halaman')->whereIn('entitas_id', $this->pageIds)->delete();
+                $this->fixtureDb->table('halaman')->whereIn('id', $this->pageIds)->delete();
+            }
+            if ($this->objectIds !== []) $this->fixtureDb->table('objek')->whereIn('id', $this->objectIds)->delete();
+            if ($this->objectTypeIds !== []) $this->fixtureDb->table('jenis_objek')->whereIn('id', $this->objectTypeIds)->delete();
+            if ($this->typeIds !== []) $this->fixtureDb->table('jenis_konten')->whereIn('id', $this->typeIds)->delete();
+            if ($this->operatorId !== null) {
+                foreach (['auth_groups_users', 'auth_identities', 'auth_logins', 'auth_remember_tokens', 'auth_token_logins'] as $table) {
+                    $this->fixtureDb->table($table)->where('user_id', $this->operatorId)->delete();
+                }
+                $this->fixtureDb->table('users')->where('id', $this->operatorId)->delete();
+            }
+        }
+
+        parent::tearDown();
+    }
+
+    public function testIndexShowsTheFixturePage(): void
+    {
+        $pageId = $this->createPage('daftar');
+
+        $response = $this->get('/manager/halaman');
+        $response->assertOK();
+        $response->assertSee('Halaman Uji ' . $this->suffix);
+    }
+
+    public function testCreateFormListsActiveRegistryTypesAndExcludesLanding(): void
+    {
+        $response = $this->get('/manager/halaman/new');
+
+        $response->assertOK();
+        $response->assertSee('Jenis Uji allowed_' . $this->suffix);
+        $response->assertDontSee('Jenis Uji landing (landing)');
+    }
+
+    public function testStoreCreatesPageUsingActiveRegistryType(): void
+    {
+        $response = $this->postWithCsrf('/manager/halaman', $this->pageInput('baru'));
+
+        $response->assertRedirectTo('/manager/halaman');
+        $row = $this->fixtureDb->table('halaman')->where('slug', 'baru-' . $this->suffix)->get()->getRowArray();
+        $this->assertIsArray($row);
+        $this->pageIds[] = (int) $row['id'];
+        $this->assertSame('dinamis', $row['rezim']);
+        $this->assertSame('draft', $row['status']);
+        $this->assertSame((string) $this->operatorId, (string) $row['dibuat_oleh']);
+        $this->assertSame(1, $this->fixtureDb->table('log_audit')->where('entitas_id', $row['id'])->where('aksi', 'buat')->countAllResults());
+    }
+
+    public function testStoreRejectsInactiveRegistryType(): void
+    {
+        $input = $this->pageInput('inactive');
+        $input['jenis_konten_id'] = $this->typeIds['inactive'];
+
+        $this->postWithCsrf('/manager/halaman', $input)->assertRedirect();
+        $this->assertSame(0, $this->fixtureDb->table('halaman')->where('slug', $input['slug'])->countAllResults());
+    }
+
+    public function testStoreRejectsAReservedSlugFromASoftDeletedPage(): void
+    {
+        $pageId = $this->createPage('reserved');
+        $this->fixtureDb->table('halaman')->where('id', $pageId)->update(['deleted_at' => date('Y-m-d H:i:s')]);
+        $input = $this->pageInput('reserved');
+
+        $this->postWithCsrf('/manager/halaman', $input)->assertRedirect();
+
+        $this->assertSame(1, $this->fixtureDb->table('halaman')->where('slug', $input['slug'])->countAllResults());
+    }
+
+    public function testStoreRejectsCanonicalUrlsOutsideHttpAndHttps(): void
+    {
+        $input = $this->pageInput('invalid-canonical');
+        $input['canonical_url'] = 'javascript:alert(1)';
+
+        $this->postWithCsrf('/manager/halaman', $input)->assertRedirect();
+
+        $this->assertSame(0, $this->fixtureDb->table('halaman')->where('slug', $input['slug'])->countAllResults());
+    }
+
+    public function testEditingPageAllowsItsUnchangedInactiveType(): void
+    {
+        $pageId = $this->createPage('unchanged-inactive', $this->typeIds['inactive']);
+        $input = $this->pageInput('unchanged-inactive');
+        $input['jenis_konten_id'] = $this->typeIds['inactive'];
+
+        $this->postWithCsrf('/manager/halaman/' . $pageId, $input)->assertRedirectTo('/manager/halaman');
+        $this->assertSame((string) $this->typeIds['inactive'], (string) $this->fixtureDb->table('halaman')->where('id', $pageId)->get()->getRow('jenis_konten_id'));
+    }
+
+    public function testEditFormIncludesTheCurrentInactiveRegistryType(): void
+    {
+        $pageId = $this->createPage('edit-inactive', $this->typeIds['inactive']);
+
+        $response = $this->get('/manager/halaman/' . $pageId . '/edit');
+
+        $response->assertOK();
+        $response->assertSee('Jenis Uji inactive_' . $this->suffix . ' (inactive_' . $this->suffix . ')');
+    }
+
+    public function testUpdateRejectsSlugUsedByAnotherPage(): void
+    {
+        $pageId = $this->createPage('original');
+        $otherPageId = $this->createPage('already-used');
+        $otherSlug = 'already-used-' . $this->suffix;
+        $input = $this->pageInput('replacement');
+        $input['slug'] = $otherSlug;
+
+        $this->postWithCsrf('/manager/halaman/' . $pageId, $input)->assertRedirect();
+
+        $this->assertSame('original-' . $this->suffix, $this->fixtureDb->table('halaman')->where('id', $pageId)->get()->getRow('slug'));
+        $this->assertSame($otherSlug, $this->fixtureDb->table('halaman')->where('id', $otherPageId)->get()->getRow('slug'));
+    }
+
+    public function testChangingTypeIsRejectedWhenItWouldInvalidateAnObjectReference(): void
+    {
+        $pageId = $this->createPage('type-guard');
+        $objectId = $this->createObject('teks_kaya');
+        $this->fixtureDb->table('halaman_objek')->insert(['halaman_id' => $pageId, 'objek_id' => $objectId, 'urutan' => 1, 'aktif' => 1]);
+
+        $input = $this->pageInput('type-guard');
+        $input['jenis_konten_id'] = $this->typeIds['other'];
+        $this->withHeaders(['Referer' => site_url('manager/halaman/' . $pageId . '/edit')])
+            ->postWithCsrf('/manager/halaman/' . $pageId, $input)
+            ->assertRedirect();
+
+        $this->assertSame((string) $this->typeIds['allowed'], (string) $this->fixtureDb->table('halaman')->where('id', $pageId)->get()->getRow('jenis_konten_id'));
+    }
+
+    public function testChangingSlugCreatesDirectPermanentRedirectAndUpdatesOldSources(): void
+    {
+        $pageId = $this->createPage('redirect-old');
+        $this->fixtureDb->table('redirect')->insert([
+            'dari_path' => '/historic-' . $this->suffix,
+            'ke_path' => '/redirect-old-' . $this->suffix,
+            'kode_http' => 301,
+        ]);
+        $input = $this->pageInput('redirect-new');
+
+        $this->postWithCsrf('/manager/halaman/' . $pageId, $input)->assertRedirectTo('/manager/halaman');
+
+        $redirects = $this->fixtureDb->table('redirect')->where('ke_path', '/redirect-new-' . $this->suffix)->get()->getResultArray();
+        $this->assertCount(2, $redirects);
+        foreach ($redirects as $redirect) $this->assertSame(301, (int) $redirect['kode_http']);
+        $this->assertSame(0, $this->fixtureDb->table('redirect')->where('ke_path', '/redirect-old-' . $this->suffix)->countAllResults());
+    }
+
+    public function testChangingSlugRemovesRedirectSourceThatWouldShadowTheNewPage(): void
+    {
+        $pageId = $this->createPage('collision-old');
+        $newPath = '/collision-new-' . $this->suffix;
+        $this->fixtureDb->table('redirect')->insert(['dari_path' => $newPath, 'ke_path' => '/other-' . $this->suffix, 'kode_http' => 301]);
+
+        $this->postWithCsrf('/manager/halaman/' . $pageId, $this->pageInput('collision-new'))->assertRedirectTo('/manager/halaman');
+
+        $this->assertSame(0, $this->fixtureDb->table('redirect')->where('dari_path', $newPath)->countAllResults());
+        $this->assertSame(1, $this->fixtureDb->table('redirect')->where('dari_path', '/collision-old-' . $this->suffix)->where('ke_path', $newPath)->countAllResults());
+    }
+
+    public function testDeletedPageAppearsInDeletedListOnly(): void
+    {
+        $pageId = $this->createPage('deleted-list');
+        $this->postWithCsrf('/manager/halaman/' . $pageId . '/delete')->assertRedirectTo('/manager/halaman');
+
+        $activeList = $this->get('/manager/halaman');
+        $activeList->assertDontSee('Halaman Uji ' . $this->suffix);
+        $deletedList = $this->get('/manager/halaman?terhapus=1');
+        $deletedList->assertSee('Halaman Uji ' . $this->suffix);
+        $deletedList->assertSee('Status setelah dipulihkan');
+    }
+
+    public function testLandingPageIsReadOnlyAndCannotBeDeleted(): void
+    {
+        $pageId = $this->createPage('landing', $this->typeIds['landing'], 'landing');
+
+        $this->get('/manager/halaman/' . $pageId . '/edit')->assertStatus(403);
+        $this->postWithCsrf('/manager/halaman/' . $pageId . '/delete')->assertStatus(403);
+        $this->assertNull($this->fixtureDb->table('halaman')->where('id', $pageId)->get()->getRow('deleted_at'));
+    }
+
+    public function testSoftDeleteAndRestoreKeepThePageAndWriteAuditEvents(): void
+    {
+        $pageId = $this->createPage('soft-delete');
+
+        $this->postWithCsrf('/manager/halaman/' . $pageId . '/delete')->assertRedirectTo('/manager/halaman');
+        $deleted = $this->fixtureDb->table('halaman')->where('id', $pageId)->get()->getRowArray();
+        $this->assertNotEmpty($deleted['deleted_at']);
+        $this->assertSame('draft', $deleted['status']);
+
+        $this->postWithCsrf('/manager/halaman/' . $pageId . '/restore', ['status' => 'publish'])->assertRedirectTo('/manager/halaman?terhapus=1');
+        $restored = $this->fixtureDb->table('halaman')->where('id', $pageId)->get()->getRowArray();
+        $this->assertNull($restored['deleted_at']);
+        $this->assertSame('publish', $restored['status']);
+        $this->assertSame(1, $this->fixtureDb->table('log_audit')->where('entitas_id', $pageId)->where('aksi', 'hapus')->countAllResults());
+        $this->assertSame(1, $this->fixtureDb->table('log_audit')->where('entitas_id', $pageId)->where('aksi', 'pulihkan')->countAllResults());
+    }
+
+    public function testRestoreRequiresAnExplicitValidPublicationStatus(): void
+    {
+        $pageId = $this->createPage('restore-status');
+        $this->postWithCsrf('/manager/halaman/' . $pageId . '/delete')->assertRedirectTo('/manager/halaman');
+
+        $this->postWithCsrf('/manager/halaman/' . $pageId . '/restore', ['status' => 'published'])->assertRedirect();
+
+        $row = $this->fixtureDb->table('halaman')->where('id', $pageId)->get()->getRowArray();
+        $this->assertNotEmpty($row['deleted_at']);
+        $this->assertSame('draft', $row['status']);
+    }
+
+    private function createContentType(string $code, array $allowedObjects, bool $active): int
+    {
+        $this->fixtureDb->table('jenis_konten')->insert([
+            'kode' => $code,
+            'nama' => 'Jenis Uji ' . $code,
+            'template_render' => 'default',
+            'objek_diizinkan' => json_encode($allowedObjects, JSON_THROW_ON_ERROR),
+            'butuh_file' => 0,
+            'butuh_kategori' => 0,
+            'butuh_tahun' => 0,
+            'sumber_data' => 'internal',
+            'aktif' => $active ? 1 : 0,
+        ]);
+        $id = (int) $this->fixtureDb->insertID();
+        $this->typeIds[str_starts_with($code, 'allowed_') ? 'allowed' : (str_starts_with($code, 'other_') ? 'other' : (str_starts_with($code, 'inactive_') ? 'inactive' : 'landing'))] = $id;
+        return $id;
+    }
+
+    private function createObjectType(string $code): int
+    {
+        $this->fixtureDb->table('jenis_objek')->insert([
+            'kode' => $code,
+            'nama' => 'Objek Uji ' . $code,
+            'template_render' => 'default',
+            'skema_field' => '{}',
+            'konfigurasi_default' => '{}',
+            'kontainer' => 0,
+            'aktif' => 1,
+        ]);
+        $id = (int) $this->fixtureDb->insertID();
+        $this->objectTypeIds[$code] = $id;
+        return $id;
+    }
+
+    private function createObject(string $code): int
+    {
+        $this->fixtureDb->table('objek')->insert([
+            'jenis_objek_id' => $this->objectTypeIds[$code],
+            'nama' => 'Objek Uji ' . $this->suffix,
+            'data' => '{}',
+            'aktif' => 1,
+        ]);
+        $id = (int) $this->fixtureDb->insertID();
+        $this->objectIds[] = $id;
+        return $id;
+    }
+
+    private function createPage(string $slugSuffix, ?int $typeId = null, string $regime = 'dinamis'): int
+    {
+        $this->fixtureDb->table('halaman')->insert([
+            'judul' => 'Halaman Uji ' . $this->suffix,
+            'slug' => $slugSuffix . '-' . $this->suffix,
+            'jenis_konten_id' => $typeId ?? $this->typeIds['allowed'],
+            'rezim' => $regime,
+            'template' => 'default',
+            'status' => 'draft',
+        ]);
+        $id = (int) $this->fixtureDb->insertID();
+        $this->pageIds[] = $id;
+        return $id;
+    }
+
+    private function pageInput(string $slugSuffix): array
+    {
+        return [
+            'judul' => 'Halaman Uji ' . $this->suffix,
+            'slug' => $slugSuffix . '-' . $this->suffix,
+            'jenis_konten_id' => $this->typeIds['allowed'],
+            'status' => 'draft',
+            'ringkasan' => 'Ringkasan pengujian',
+            'meta_title' => '',
+            'meta_description' => '',
+            'meta_keywords' => '',
+            'canonical_url' => '',
+            'robots' => '',
+        ];
+    }
+
+    private function postWithCsrf(string $path, array $params = []): \CodeIgniter\Test\TestResponse
+    {
+        $params[csrf_token()] = csrf_hash();
+        $response = $this->post($path, $params);
+        $this->withSession($_SESSION);
+
+        return $response;
+    }
+}

@@ -42,4 +42,19 @@ final class HalamanModuleContractTest extends CIUnitTestCase
         $this->assertStringNotContainsString("table('objek')", $controller);
         $this->assertStringNotContainsString("table('item_konten')", $controller);
     }
+
+    public function testEditingPageKeepsItsExistingInactiveContentTypeSelectable(): void
+    {
+        $controller = file_get_contents(APPPATH . 'Controllers/Manager/HalamanController.php');
+        $this->assertStringContainsString('validatedPage((int) $current[\'jenis_konten_id\'])', $controller);
+        $this->assertStringContainsString('orWhere(\'id\', $currentTypeId)', $controller);
+    }
+
+    public function testChangingContentTypeChecksExistingObjectReferences(): void
+    {
+        $controller = file_get_contents(APPPATH . 'Controllers/Manager/HalamanController.php');
+        $this->assertStringContainsString('referencesFitContentType', $controller);
+        $this->assertStringContainsString("table('halaman_objek ho')", $controller);
+        $this->assertStringContainsString('PageContentTypePolicy::allows', $controller);
+    }
 }

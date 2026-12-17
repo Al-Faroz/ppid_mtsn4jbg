@@ -28,7 +28,7 @@
                     <td><?= $row['is_mockup'] ? 'Ya' : 'Tidak' ?></td>
                     <td class="text-nowrap">
                     <?php if ($row['deleted_at']): ?>
-                        <form method="post" action="<?= site_url('manager/halaman/' . $row['id'] . '/restore') ?>" class="d-inline"><?= csrf_field() ?><button class="btn btn-sm btn-outline-success">Pulihkan</button></form>
+                        <form method="post" action="<?= site_url('manager/halaman/' . $row['id'] . '/restore') ?>" class="d-inline-flex align-items-center gap-1"><?= csrf_field() ?><label class="visually-hidden" for="restore-status-<?= (int) $row['id'] ?>">Status setelah dipulihkan</label><select id="restore-status-<?= (int) $row['id'] ?>" class="form-select form-select-sm" name="status" aria-label="Status setelah dipulihkan"><option value="draft" selected>Draft</option><option value="publish">Publish</option></select><button class="btn btn-sm btn-outline-success">Pulihkan</button></form>
                     <?php elseif ($row['rezim'] !== 'landing'): ?>
                         <a class="btn btn-sm btn-outline-primary" href="<?= site_url('manager/halaman/' . $row['id'] . '/edit') ?>">Ubah</a>
                         <form method="post" action="<?= site_url('manager/halaman/' . $row['id'] . '/delete') ?>" class="d-inline" onsubmit="return confirm('Pindahkan Halaman ini ke daftar terhapus?')"><?= csrf_field() ?><button class="btn btn-sm btn-outline-danger">Hapus</button></form>
