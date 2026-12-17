@@ -47,6 +47,12 @@ final class MasterModuleConfigurationTest extends CIUnitTestCase
         $this->assertStringNotContainsString('addEmailIdentity', $source);
     }
 
+    public function testCrudWhitelistExcludesSettingsAndActivityResources(): void
+    {
+        $source=file_get_contents(APPPATH.'Controllers/Manager/MasterController.php');
+        $this->assertStringContainsString("! in_array($resource, ['kategori', 'tahun', 'menu', 'submenu', 'users'], true)", $source);
+    }
+
     public function testShieldFiltersRemainRegistered(): void
     {
         $filters=new Filters();
