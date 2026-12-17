@@ -87,7 +87,7 @@ class MasterController extends BaseController
             $model = new UserModel();
             $target = $model->find($id);
             if (! $target) return $this->response->setStatusCode(404);
-            if ((int) $target->id === (int) auth()->id()) {
+            if ((int) $target->id === (int) auth()->user()->id) {
                 return redirect()->back()->with('error','Akun yang sedang digunakan tidak boleh menghapus dirinya sendiri.');
             }
             if ($target->inGroup('superadmin') && $this->countSuperAdmins() <= 1) {
