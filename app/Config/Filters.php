@@ -26,7 +26,7 @@ class Filters extends BaseFilters
         'cors' => Cors::class,
         'forcehttps' => ForceHTTPS::class,
         'pagecache' => PageCache::class,
-        'performance' => PerformanceMetrics::class,
+        'performance' => PerformanceMetrics::class,\n        'session' => SessionAuth::class,\n        'group' => GroupFilter::class,\n        'auth-rates' => AuthRates::class,
         'ppidSession' => AdminSessionTimeout::class,
         'loginAttemptThrottle' => LoginAttemptThrottle::class,
     ];
