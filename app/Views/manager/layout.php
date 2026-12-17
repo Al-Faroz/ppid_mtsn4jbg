@@ -39,15 +39,21 @@ $currentPath = trim(service('uri')->getPath(), '/');
                 </li>
                 <li class="menu-header small text-uppercase"><span class="menu-header-text">Pengelolaan</span></li>
                 <li class="menu-item disabled"><a href="#" class="menu-link" aria-disabled="true"><i class="menu-icon tf-icons">▤</i><div>Konten</div><span class="badge bg-label-secondary">Tahap 4</span></a></li>
-                <li class="menu-item disabled"><a href="#" class="menu-link" aria-disabled="true"><i class="menu-icon tf-icons">▧</i><div>Kategori Data &amp; Tahun</div><span class="badge bg-label-secondary">Tahap 3</span></a></li>
-                <li class="menu-item disabled"><a href="#" class="menu-link" aria-disabled="true"><i class="menu-icon tf-icons">⌂</i><div>Pengaturan Beranda</div><span class="badge bg-label-secondary">Tahap 3</span></a></li>
+                <li class="menu-item"><a href="<?= site_url('manager/master/kategori') ?>" class="menu-link"><i class="menu-icon tf-icons">▧</i><div>Kategori Data</div></a></li>
+                <li class="menu-item"><a href="<?= site_url('manager/master/tahun') ?>" class="menu-link"><i class="menu-icon tf-icons">▦</i><div>Tahun</div></a></li>
+                <li class="menu-item"><a href="<?= site_url('manager/master/setting/beranda') ?>" class="menu-link"><i class="menu-icon tf-icons">⌂</i><div>Pengaturan Beranda</div></a></li>
                 <?php if ($isSuperAdmin) : ?>
                     <li class="menu-header small text-uppercase"><span class="menu-header-text">Administrasi Sistem</span></li>
-                    <li class="menu-item disabled"><a href="#" class="menu-link" aria-disabled="true"><i class="menu-icon tf-icons">☷</i><div>Navigasi</div><span class="badge bg-label-secondary">Tahap 3</span></a></li>
+                    <li class="menu-item"><a href="<?= site_url('manager/master/menu') ?>" class="menu-link"><i class="menu-icon tf-icons">☷</i><div>Menu &amp; Sub-menu</div></a></li>
                     <li class="menu-item <?= $currentPath === 'manager/system' ? 'active' : '' ?>">
                         <a href="<?= url_to('manager-system') ?>" class="menu-link"><i class="menu-icon tf-icons">⚙</i><div>Area Super Admin</div></a>
                     </li>
-                    <li class="menu-item disabled"><a href="#" class="menu-link" aria-disabled="true"><i class="menu-icon tf-icons">♙</i><div>Pengguna &amp; Activity Log</div><span class="badge bg-label-secondary">Tahap 3</span></a></li>
+                    <li class="menu-item"><a href="<?= site_url('manager/master/users') ?>" class="menu-link"><i class="menu-icon tf-icons">♙</i><div>Pengguna</div></a></li>
+                    <li class="menu-item"><a href="<?= site_url('manager/master/activity') ?>" class="menu-link"><i class="menu-icon tf-icons">☷</i><div>Activity Log</div></a></li>
+                    <li class="menu-header small text-uppercase"><span class="menu-header-text">Pengaturan</span></li>
+                    <?php foreach (['umum'=>'Umum','sosial'=>'Sosial Media','link'=>'Link Eksternal','wp'=>'WordPress','sapa'=>'SAPA','seo'=>'SEO'] as $key=>$label): ?>
+                    <li class="menu-item"><a href="<?= site_url('manager/master/setting/'.$key) ?>" class="menu-link"><i class="menu-icon tf-icons">⚙</i><div><?= esc($label) ?></div></a></li>
+                    <?php endforeach ?>
                 <?php endif ?>
             </ul>
             <div class="ppid-menu-note"><span class="ppid-status-dot"></span><span>Lingkungan lokal</span></div>
