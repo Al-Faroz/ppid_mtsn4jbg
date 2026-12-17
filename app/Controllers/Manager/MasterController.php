@@ -30,7 +30,7 @@ class MasterController extends BaseController
             'tahun' => $db->table('tahun')->orderBy('tahun','DESC')->get()->getResultArray(),
             'menu' => $db->table('menu')->orderBy('urutan')->get()->getResultArray(),
             'submenu' => $db->table('sub_menu')->orderBy('menu_id')->orderBy('urutan')->get()->getResultArray(),
-            'users' => (new UserModel())->findAll(),
+            'users' => (new UserModel())->withDeleted()->findAll(),
             default => $db->table('log_audit')->orderBy('created_at','DESC')->limit(200)->get()->getResultArray(),
         };
         return view('manager/master/index', ['resource'=>$resource,'rows'=>$rows]);
@@ -83,7 +83,13 @@ class MasterController extends BaseController
     public function delete(string $resource, int $id)
     {
         if (! $this->canManage($resource)) return $this->forbidden();
-        if ($resource==='users') { $user=(new UserModel())->find($id); if (!$user) return $this->response->setStatusCode(404); $user->deactivate(); (new AuditLogger())->record('nonaktifkan','user',$id,'Menonaktifkan akun pengguna'); return redirect()->back()->with('message','Akun pengguna dinonaktifkan.'); }
+        if ($resource==='users') {
+            $model = new UserModel();
+            if (! $model->find($id)) return $this->response->setStatusCode(404);
+            $model->delete($id);
+            (new AuditLogger())->record('hapus','user',$id,'Menghapus akun pengguna (soft delete)');
+            return redirect()->back()->with('message','Akun pengguna dipindahkan ke daftar terhapus.');
+        }
         $db=db_connect(); $table=$this->table($resource); if (!$table) return $this->response->setStatusCode(404);
         if (! $db->table($table)->where('id',$id)->countAllResults()) return $this->response->setStatusCode(404);
         if (in_array($resource,['kategori','tahun'],true)) {
@@ -103,7 +109,14 @@ class MasterController extends BaseController
     public function restore(string $resource, int $id)
     {
         if (! $this->canManage($resource)) return $this->forbidden();
-        if ($resource==='users') { $user=(new UserModel())->find($id); if (!$user) return $this->response->setStatusCode(404); $user->activate(); (new AuditLogger())->record('pulihkan','user',$id,'Mengaktifkan kembali akun pengguna'); return redirect()->back()->with('message','Akun pengguna diaktifkan kembali.'); }
+        if ($resource==='users') {
+            $model = (new UserModel())->withDeleted();
+            $user = $model->find($id);
+            if (! $user || empty($user->deleted_at)) return $this->response->setStatusCode(404);
+            $model->builder()->where('id',$id)->update(['deleted_at'=>null]);
+            (new AuditLogger())->record('pulihkan','user',$id,'Memulihkan akun pengguna');
+            return redirect()->back()->with('message','Akun pengguna berhasil dipulihkan.');
+        }
         $table=$this->table($resource); if (!$table) return $this->response->setStatusCode(404);
         $db = db_connect();
         if (! $db->table($table)->where('id',$id)->where('deleted_at IS NOT NULL',null,false)->countAllResults()) return $this->response->setStatusCode(404);
