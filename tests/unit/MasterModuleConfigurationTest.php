@@ -59,6 +59,15 @@ final class MasterModuleConfigurationTest extends CIUnitTestCase
         $this->assertStringContainsString("\$row->id", $source);
     }
 
+    public function testSuperAdminAreaLinksToImplementedModules(): void
+    {
+        $source=file_get_contents(APPPATH.'Views/manager/system.php');
+        foreach (["manager/master/users", "manager/master/menu", "manager/master/activity", "manager/master/setting/"] as $path) {
+            $this->assertStringContainsString($path, $source);
+        }
+        $this->assertStringNotContainsString("disiapkan untuk pengelolaan", $source);
+    }
+
     public function testShieldFiltersRemainRegistered(): void
     {
         $filters=new Filters();
