@@ -199,7 +199,14 @@ class MasterController extends BaseController
     }
 
     private function table(string $resource): ?string { return ['kategori'=>'kategori_data','tahun'=>'tahun','menu'=>'menu','submenu'=>'sub_menu'][$resource] ?? null; }
-    private function canManage(string $resource): bool { return $this->isSuperAdmin() || (in_array($resource,['kategori','tahun'],true) || ($resource==='beranda')); }
+    private function canManage(string $resource): bool
+    {
+        if (! in_array($resource, ['kategori', 'tahun', 'menu', 'submenu', 'users'], true)) {
+            return false;
+        }
+
+        return $this->isSuperAdmin() || in_array($resource, ['kategori', 'tahun'], true);
+    }
     private function isSuperAdmin(): bool { return auth()->loggedIn() && auth()->user()->inGroup('superadmin'); }
     private function forbidden() { return $this->response->setStatusCode(403)->setBody('403 Forbidden'); }
 }
