@@ -1,7 +1,7 @@
 <?= $this->extend('manager/layout') ?>
 <?= $this->section('title') ?>Form <?= esc($resource) ?><?= $this->endSection() ?>
 <?= $this->section('content') ?>
-<?php $editing=!empty($row); $action=$editing?site_url('manager/master/'.$resource.'/'.$row['id']):site_url('manager/master/'.$resource); ?>
+<?php $editing=!empty($row); $rowId=$resource==='users' ? ($row->id ?? null) : ($row['id'] ?? null); $action=$editing?site_url('manager/master/'.$resource.'/'.$rowId):site_url('manager/master/'.$resource); ?>
 <h4 class="fw-bold mb-4"><?= $editing?'Ubah':'Tambah' ?> <?= esc($resource) ?></h4>
 <?php if(session('error')): ?><div class="alert alert-danger"><?= esc(session('error')) ?></div><?php endif ?>
 <form method="post" action="<?= $action ?>" class="card"><div class="card-body row g-3"><?= csrf_field() ?>
