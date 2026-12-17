@@ -5,8 +5,8 @@
 
 ## Posisi saat ini
 
-- **Tahap aktif:** Tahap 3 — Modul master (menu, sub-menu, kategori, tahun, user, Setting, soft delete/pulihkan, activity log). Implementasi awal berada di branch `tahap-3-modul-master`; belum dinyatakan PASS sampai CI dan uji lokal pemilik proyek selesai.
-- **Terakhir selesai:** Tahap 0, Tahap 1 — Fondasi (PR #1 squash merge `1b45956`) dan Tahap 2 — Admin: Auth & layout (PR #2 squash merge `8f51274`, 17 Des 2026). Hosting tetap ditunda sampai Tahap 12 — Deploy.
+- **Tahap aktif:** Tahap 4A — Modul Halaman, branch `tahap-4a-modul-halaman` (berbasis merge commit PR #3 `80d97f7`). Cakupan dibatasi pada CRUD metadata Halaman, registry Jenis Konten, soft delete/pulihkan, dan redirect 301 saat slug berubah. Objek, Referensi, Item Konten, Upload, dan Drive belum dikerjakan.
+- **Terakhir selesai:** Tahap 0, Tahap 1 — Fondasi (PR #1 squash merge `1b45956`), Tahap 2 — Admin: Auth & layout (PR #2 squash merge `8f51274`), dan Tahap 3 — Modul Master (PR #3 squash merge `80d97f7`, 17 Des 2026). Validasi lokal Tahap 3: PHPUnit 35 tes/102 assertions PASS dan penerimaan browser pemilik proyek dilaporkan OK setelah perbaikan Activity Log. Hosting tetap ditunda sampai Tahap 12 — Deploy.
 - **Validasi lokal:** PASS dilaporkan pemilik proyek pada 16 Des 2026: Composer, ekspor skema resmi Shield/Settings, reset DB utama dan DB tes, seeder dua kali, PHPUnit, serta uji Apache lengkap setelah pull `6354bec`. Keenam path file 06 §6.3 (`/.env`, `/app/Config/App.php`, `/writable/logs/`, `/vendor/autoload.php`, `/composer.json`, `/.git/config`) menghasilkan HTTP 403.
 - **Validasi CI Tahap 1:** commit `de64d8d` PASS untuk push dan pull request pada MySQL 5.7 serta MariaDB 10.4. **Validasi CI Tahap 2:** PR #2, commit `44fa32e`, PASS pada MySQL 5.7 dan MariaDB 10.4; masing-masing 20 tes dan 55 assertions.
 - **Kriteria Tahap 1:** PASS dan PR #1 merged. Tidak ada blocker Tahap 1 terkait hosting; verifikasi hosting dipindahkan ke Tahap 12 — Deploy.
@@ -18,8 +18,11 @@
 | 0 | Cek lingkungan lokal | ☑ | PHP 8.2.12, ekstensi wajib, MariaDB 10.4.32, Composer 2.11.1, Git 2.56.0 terverifikasi. Hosting diperiksa menjelang Tahap 12. |
 | 1 | Fondasi (setup CI4, `schema.sql`, seeder) | ☑ | PASS: reset DB + seeder lokal, PHPUnit, enam path HTTP sensitif 403, CI MySQL 5.7 + MariaDB 10.4 (push dan PR). Hosting dipindahkan ke Tahap 12. |
 | 2 | Admin: Auth, layout Sneat, dashboard | ☑ | PASS: login/logout Shield, role Super Admin/Operator, dashboard Sneat, throttling, session timeout, CSRF dan pembatasan route. Operator menerima HTTP 403 saat membuka `/manager/system` (uji browser pemilik proyek). PHPUnit lokal pada head `ee14d9f`: 20 tes/56 assertions, tanpa kegagalan; satu warning karena driver code coverage tidak tersedia. CI run #199 pada head `ee14d9f`: success. PR #2 squash-merged ke `main` pada 17 Des 2026, merge commit `8f512743d534f0b0cb008dd25f1fbd2afd27f87e`.
-| 3 | Modul master (menu, sub-menu, kategori, tahun, user, setting) | ◐ | Branch `tahap-3-modul-master`; CRUD dasar, role gating, audit log, soft delete/pulihkan, dan form Setting sedang diimplementasikan. Menunggu CI + uji lokal/browser. |
-| 4 | Modul konten (CRUD multi-jenis, upload gambar, struktur organisasi, datatable server-side) | ☐ | |
+| 3 | Modul master (menu, sub-menu, kategori, tahun, user, setting) | ☑ | PR #3 squash-merged ke `main` pada 17 Des 2026, merge commit `80d97f79fa3e33ee721f3a78907aad1c9433343b`. PHPUnit lokal pemilik proyek 35 tes/102 assertions PASS; CI PASS; penerimaan browser setelah perbaikan Activity Log dilaporkan OK. |
+| 4A | Modul Halaman | ◐ | Branch `tahap-4a-modul-halaman`. CRUD metadata Halaman, Jenis Konten dari registry, soft delete/pulihkan, proteksi Beranda, dan redirect 301 saat slug berubah sedang diimplementasikan. Belum dinyatakan PASS sebelum CI, PHPUnit lokal, dan uji browser. |
+| 4B | Modul Objek | ☐ | Dikerjakan setelah Tahap 4A selesai dan merged. |
+| 4C | Modul Item Konten | ☐ | Dikerjakan setelah Tahap 4B selesai dan merged. |
+| 4D | Upload dan Google Drive | ☐ | Dikerjakan setelah Tahap 4C selesai dan merged. |
 | 5 | Frontend (layout, render semua jenis, routing dinamis, Beranda) | ☐ | Beranda Opsi B sesuai file 14 dan ZIP acuan. |
 | 6 | Integrasi WP | ☐ | Menunggu OQ-22 |
 | 7 | Integrasi SAPA | ☐ | Menunggu OQ-22 |
@@ -168,3 +171,16 @@ Acuan: Master Dokumen v2.3 (docs/00, 05, 09, 10 §10.3–10.7, 11, 12, 15) dan i
 - Ditambahkan tests/database/AuditLoggerIntegrationTest.php: menjalankan logger pada koneksi PHPUnit ppid_test, membaca kembali baris yang ditulis, memeriksa kolom inti, lalu membersihkan fixture dalam blok finally.
 - Status verifikasi: perubahan sudah dikirim ke branch tahap-3-modul-master; PHPUnit lokal pemilik proyek dan CI setelah perubahan ini masih harus dijalankan. Jika tes integrasi PASS tetapi Activity Log lokal tetap kosong, langkah diagnosis berikutnya adalah memeriksa koneksi/database aktual dan error log aplikasi pada saat aksi CRUD—tanpa mengubah .env atau database utama.
 - Tahap 3 tetap belum PASS; PR #3 tetap terbuka sampai tes otomatis dan penerimaan browser Activity Log terbukti.
+
+
+## Implementasi Tahap 4A — Modul Halaman (branch tahap-4a-modul-halaman)
+
+- PR #3 Tahap 3 telah diverifikasi merged ke `main` pada merge commit `80d97f79fa3e33ee721f3a78907aad1c9433343b`.
+- Branch `tahap-4a-modul-halaman` dibuat dari `main` setelah merge PR #3.
+- Ditambahkan `HalamanController` dan tampilan daftar/form untuk metadata Halaman: judul, slug, Jenis Konten registry, template, ringkasan, status, dan metadata SEO.
+- Jenis Konten diambil dari tabel `jenis_konten`; tipe `landing` dikecualikan agar komposisi dan pengelolaan Beranda tetap melalui jalur khusus sesuai R-05.
+- Ditambahkan soft delete/pulihkan. Halaman Beranda tidak dapat diedit atau dihapus melalui modul Halaman.
+- Perubahan slug membuat redirect HTTP 301, memperbarui redirect yang sebelumnya menunjuk slug lama, dan mencegah rantai/loop redirect.
+- Aksi pembuatan, perubahan, penghapusan, dan pemulihan dicatat melalui `AuditLogger`.
+- Route modul memakai filter session, ppidSession, dan grup Super Admin/Operator; tautan Halaman ditambahkan pada navigasi admin.
+- Tes kontrak ditambahkan di `tests/unit/HalamanModuleContractTest.php`. Hasil PHPUnit lokal dan CI pada branch ini belum tersedia; uji browser pemilik proyek juga belum dilakukan.
