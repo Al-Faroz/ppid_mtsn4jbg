@@ -12,7 +12,7 @@ class MasterController extends BaseController
         'umum' => ['nama_situs','nama_madrasah','alamat','email','telepon','footer_teks','footer_kredit'],
         'sosial' => ['instagram','youtube','x','facebook','whatsapp'],
         'link' => ['link_sapa','link_permohonan','link_keberatan','link_pengaduan','link_kotak_lapor','link_buku_tamu','tampil_disclaimer_keluar'],
-        'wp' => ['wp_base_url','wp_endpoint','wp_ttl','wp_timeout','wp_jumlah_beranda','wp_atribusi_teks','wp_atribusi_url'],
+        'wp' => ['wp_base_url','wp_ttl','wp_timeout','wp_jumlah_beranda','wp_atribusi_teks','wp_atribusi_url'],
         'sapa' => ['sapa_url_sumber','sapa_timeout','sapa_jadwal_aktif'],
         'seo' => ['seo_judul_default','seo_deskripsi_default','seo_og_default','seo_robots_default'],
         'beranda' => ['hero_judul','hero_teks','hero_tombol1_label','hero_tombol1_url','hero_tombol2_label','hero_tombol2_url'],
@@ -85,7 +85,14 @@ class MasterController extends BaseController
         if (! $this->canManage($resource)) return $this->forbidden();
         if ($resource==='users') {
             $model = new UserModel();
-            if (! $model->find($id)) return $this->response->setStatusCode(404);
+            $target = $model->find($id);
+            if (! $target) return $this->response->setStatusCode(404);
+            if ((int) $target->id === (int) auth()->id()) {
+                return redirect()->back()->with('error','Akun yang sedang digunakan tidak boleh menghapus dirinya sendiri.');
+            }
+            if ($target->inGroup('superadmin') && $this->countSuperAdmins() <= 1) {
+                return redirect()->back()->with('error','Super Admin terakhir tidak boleh dihapus.');
+            }
             $model->delete($id);
             (new AuditLogger())->record('hapus','user',$id,'Menghapus akun pengguna (soft delete)');
             return redirect()->back()->with('message','Akun pengguna dipindahkan ke daftar terhapus.');
@@ -146,9 +153,24 @@ class MasterController extends BaseController
         $settings=service('settings');
         foreach(self::SETTINGS[$group] as $key) {
             $value=$this->request->getPost($key);
-            if (str_starts_with($key,'link_') || str_ends_with($key,'_url') || in_array($key,['wp_base_url','wp_endpoint','sapa_url_sumber','seo_og_default'],true)) {
-                if ($value !== '' && ! filter_var($value,FILTER_VALIDATE_URL) && ! str_starts_with($value,'/')) return redirect()->back()->withInput()->with('error','URL tidak valid.');
-                if (preg_match('/^\s*javascript:/i',(string)$value)) return redirect()->back()->withInput()->with('error','Skema URL tidak diizinkan.');
+            $value = is_string($value) ? trim($value) : $value;
+            if (str_starts_with($key,'link_') || str_ends_with($key,'_url') || in_array($key,['wp_base_url','sapa_url_sumber','seo_og_default'],true)) {
+                if ($value !== '' && ! $this->isAllowedSettingUrl((string) $value)) {
+                    return redirect()->back()->withInput()->with('error','URL harus menggunakan HTTP/HTTPS atau path lokal yang valid.');
+                }
+            }
+            $limits = [
+                'wp_ttl' => [0, 86400],
+                'wp_timeout' => [1, 60],
+                'wp_jumlah_beranda' => [1, 24],
+                'sapa_timeout' => [1, 60],
+            ];
+            if (isset($limits[$key])) {
+                [$min, $max] = $limits[$key];
+                if (filter_var($value, FILTER_VALIDATE_INT) === false || (int) $value < $min || (int) $value > $max) {
+                    return redirect()->back()->withInput()->with('error','Nilai '.$key.' harus berupa angka antara '.$min.' dan '.$max.'.');
+                }
+                $value = (string) (int) $value;
             }
             $settings->set('Ppid.'.$key, $value ?? '');
         }
@@ -166,6 +188,12 @@ class MasterController extends BaseController
         $model=new UserModel(); $user=$id ? $model->find($id) : null;
         if ($id && ! $user) return $this->response->setStatusCode(404);
         if (! $id && strlen($password)<12) return redirect()->back()->withInput()->with('error','Password awal minimal 12 karakter.');
+        if ($user && (int) $user->id === (int) auth()->id() && $group !== 'superadmin') {
+            return redirect()->back()->withInput()->with('error','Akun Super Admin yang sedang digunakan tidak boleh menurunkan hak akses dirinya sendiri.');
+        }
+        if ($user && $user->inGroup('superadmin') && $group !== 'superadmin' && $this->countSuperAdmins() <= 1) {
+            return redirect()->back()->withInput()->with('error','Super Admin terakhir tidak boleh diturunkan hak aksesnya.');
+        }
         if ($user) {
             $user->username = $username;
             $user->setEmail($email);
@@ -196,6 +224,28 @@ class MasterController extends BaseController
             'submenu' => $this->validate(['menu_id'=>'required|is_natural_no_zero','halaman_id'=>'required|is_natural_no_zero','nama'=>'required|max_length[150]']) ? ['menu_id'=>(int)$post['menu_id'],'halaman_id'=>(int)$post['halaman_id'],'nama'=>trim($post['nama']),'urutan'=>(int)($post['urutan']??0),'aktif'=>(int)($post['aktif']??1)] : redirect()->back()->withInput()->with('error','Data sub-menu tidak valid.'),
             default => redirect()->back()->with('error','Resource tidak didukung.'),
         };
+    }
+
+    private function countSuperAdmins(): int
+    {
+        return (int) db_connect()->table('auth_groups_users agu')
+            ->join('auth_groups ag', 'ag.id = agu.group_id')
+            ->where('ag.name', 'superadmin')
+            ->countAllResults();
+    }
+
+    private function isAllowedSettingUrl(string $value): bool
+    {
+        if ($value === '' || preg_match('/[\\x00-\\x20\\\\]/', $value)) {
+            return false;
+        }
+        if (str_starts_with($value, '/')) {
+            return ! str_starts_with($value, '//');
+        }
+        $parts = parse_url($value);
+        return is_array($parts)
+            && isset($parts['scheme'], $parts['host'])
+            && in_array(strtolower($parts['scheme']), ['http', 'https'], true);
     }
 
     private function table(string $resource): ?string { return ['kategori'=>'kategori_data','tahun'=>'tahun','menu'=>'menu','submenu'=>'sub_menu'][$resource] ?? null; }
