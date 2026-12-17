@@ -5,7 +5,7 @@
 
 ## Posisi saat ini
 
-- **Tahap aktif:** Tahap 3 — Modul master (menu, sub-menu, kategori, tahun, user, Setting).
+- **Tahap aktif:** Tahap 3 — Modul master (menu, sub-menu, kategori, tahun, user, Setting, soft delete/pulihkan, activity log). Implementasi awal berada di branch `tahap-3-modul-master`; belum dinyatakan PASS sampai CI dan uji lokal pemilik proyek selesai.
 - **Terakhir selesai:** Tahap 0, Tahap 1 — Fondasi (PR #1 squash merge `1b45956`) dan Tahap 2 — Admin: Auth & layout (PR #2 squash merge `8f51274`, 17 Des 2026). Hosting tetap ditunda sampai Tahap 12 — Deploy.
 - **Validasi lokal:** PASS dilaporkan pemilik proyek pada 16 Des 2026: Composer, ekspor skema resmi Shield/Settings, reset DB utama dan DB tes, seeder dua kali, PHPUnit, serta uji Apache lengkap setelah pull `6354bec`. Keenam path file 06 §6.3 (`/.env`, `/app/Config/App.php`, `/writable/logs/`, `/vendor/autoload.php`, `/composer.json`, `/.git/config`) menghasilkan HTTP 403.
 - **Validasi CI Tahap 1:** commit `de64d8d` PASS untuk push dan pull request pada MySQL 5.7 serta MariaDB 10.4. **Validasi CI Tahap 2:** PR #2, commit `44fa32e`, PASS pada MySQL 5.7 dan MariaDB 10.4; masing-masing 20 tes dan 55 assertions.
@@ -18,7 +18,7 @@
 | 0 | Cek lingkungan lokal | ☑ | PHP 8.2.12, ekstensi wajib, MariaDB 10.4.32, Composer 2.11.1, Git 2.56.0 terverifikasi. Hosting diperiksa menjelang Tahap 12. |
 | 1 | Fondasi (setup CI4, `schema.sql`, seeder) | ☑ | PASS: reset DB + seeder lokal, PHPUnit, enam path HTTP sensitif 403, CI MySQL 5.7 + MariaDB 10.4 (push dan PR). Hosting dipindahkan ke Tahap 12. |
 | 2 | Admin: Auth, layout Sneat, dashboard | ☑ | PASS: login/logout Shield, role Super Admin/Operator, dashboard Sneat, throttling, session timeout, CSRF dan pembatasan route. Operator menerima HTTP 403 saat membuka `/manager/system` (uji browser pemilik proyek). PHPUnit lokal pada head `ee14d9f`: 20 tes/56 assertions, tanpa kegagalan; satu warning karena driver code coverage tidak tersedia. CI run #199 pada head `ee14d9f`: success. PR #2 squash-merged ke `main` pada 17 Des 2026, merge commit `8f512743d534f0b0cb008dd25f1fbd2afd27f87e`.
-| 3 | Modul master (menu, sub-menu, kategori, tahun, user, setting) | ☐ | |
+| 3 | Modul master (menu, sub-menu, kategori, tahun, user, setting) | ◐ | Branch `tahap-3-modul-master`; CRUD dasar, role gating, audit log, soft delete/pulihkan, dan form Setting sedang diimplementasikan. Menunggu CI + uji lokal/browser. |
 | 4 | Modul konten (CRUD multi-jenis, upload gambar, struktur organisasi, datatable server-side) | ☐ | |
 | 5 | Frontend (layout, render semua jenis, routing dinamis, Beranda) | ☐ | Beranda Opsi B sesuai file 14 dan ZIP acuan. |
 | 6 | Integrasi WP | ☐ | Menunggu OQ-22 |
@@ -97,3 +97,14 @@ Legenda: ☐ belum · ◐ berjalan · ☑ selesai dan teruji
 - Setelah commit c2ef0a0, filter SuperAdminOnly semula mengembalikan HTTP 403 tetapi merender view errors/html/error_403 yang tidak tersedia pada aplikasi; uji lokal menghasilkan ViewException.
 - Perbaikan pada commit 7c0b92c menghilangkan ketergantungan pada view yang tidak tersedia. Filter kini mengembalikan status HTTP 403 dengan body teks sederhana untuk pengguna non-Super Admin.
 - Penerimaan akhir: pemilik proyek menarik head `ee14d9f`, menjalankan PHPUnit (20 tes/56 assertions PASS; warning code coverage saja), dan mengonfirmasi browser Operator menerima `403 Forbidden` di `/manager/system`. CI run #199 PASS. PR #2 diubah menjadi Ready for review lalu squash-merged pada 17 Des 2026; merge commit `8f512743d534f0b0cb008dd25f1fbd2afd27f87e`. Tahap 2 dinyatakan selesai.
+
+
+## Implementasi Tahap 3 — branch tahap-3-modul-master
+
+- Dibuat satu branch tahap: `tahap-3-modul-master`, berbasis `main` head `bd404a94`.
+- Ditambahkan `MasterController` untuk kategori, tahun, menu, sub-menu, user Shield, Setting per grup, Activity Log, soft delete dan pulihkan.
+- Ditambahkan `AuditLogger`; ringkasan log hanya menyebut jenis kejadian/entitas, tidak menyimpan nilai lama atau isi konten.
+- Ditambahkan tampilan daftar/form master dan form Setting, serta tautan menu admin berbasis role.
+- Route modul master memakai autentikasi dan grup Super Admin/Operator; controller mengulang pemeriksaan role untuk menu, user, activity log, dan Setting selain Beranda.
+- Kategori/Tahun yang masih direferensikan `item_konten` ditolak saat soft delete. Hapus menu melakukan soft delete sub-menu terkait; pulihkan menu memulihkan sub-menu.
+- Belum dinyatakan PASS: CI dan pengujian lokal/browser belum selesai. Pemeriksaan lanjut diperlukan pada validasi CRUD, perilaku Shield Identity untuk pembuatan akun, penghapusan/restore, pembatasan Operator, dan konsistensi data.
