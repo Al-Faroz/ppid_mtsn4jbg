@@ -32,6 +32,7 @@ $routes->get('manager/system', 'Manager\\DashboardController::system', [
 ]);
 
 $routes->group('manager/master', ['filter' => ['session', 'ppidSession', 'group:superadmin,operator']], static function ($routes) {
+    $routes->post('activity/purge', 'Manager\\MasterController::purgeActivity');
     $routes->get('(:segment)', 'Manager\\MasterController::index/$1');
     $routes->get('(:segment)/new', 'Manager\\MasterController::create/$1');
     $routes->post('(:segment)', 'Manager\\MasterController::store/$1');
