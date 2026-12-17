@@ -4,6 +4,7 @@ namespace Config;
 
 use App\Filters\AdminSessionTimeout;
 use App\Filters\LoginAttemptThrottle;
+use App\Filters\SuperAdminOnly;
 use CodeIgniter\Config\Filters as BaseFilters;
 use CodeIgniter\Filters\Cors;
 use CodeIgniter\Filters\CSRF;
@@ -35,6 +36,7 @@ class Filters extends BaseFilters
         'auth-rates' => AuthRates::class,
         'ppidSession' => AdminSessionTimeout::class,
         'loginAttemptThrottle' => LoginAttemptThrottle::class,
+        'superadminOnly' => SuperAdminOnly::class,
     ];
 
     public array $required = [
