@@ -14,7 +14,7 @@ $routes->get('login', '\CodeIgniter\Shield\Controllers\LoginController::loginVie
     'filter' => 'auth-rates',
 ]);
 $routes->post('login', '\CodeIgniter\Shield\Controllers\LoginController::loginAction', [
-    'filter' => 'auth-rates,loginAttemptThrottle',
+    'filter' => ['auth-rates', 'loginAttemptThrottle'],
 ]);
 $routes->post('logout', '\CodeIgniter\Shield\Controllers\LoginController::logoutAction', [
     'as' => 'logout',
@@ -23,5 +23,5 @@ $routes->post('logout', '\CodeIgniter\Shield\Controllers\LoginController::logout
 
 $routes->get('manager', 'Manager\DashboardController::index', [
     'as' => 'manager',
-    'filter' => 'session,ppidSession,group:superadmin,operator',
+    'filter' => ['session', 'ppidSession', 'group:superadmin,operator'],
 ]);
