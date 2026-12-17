@@ -12,6 +12,12 @@ final class ExampleDatabaseTest extends CIUnitTestCase
 {
     use DatabaseTestTrait;
 
+    // The application schema is imported from SQL and must not be regressed by
+    // this starter example's migration fixture.
+    protected $refresh = false;
+    protected $migrateOnce = true;
+    protected $seedOnce = true;
+
     protected $seed = ExampleSeeder::class;
 
     public function testModelFindAll(): void

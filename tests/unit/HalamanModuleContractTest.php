@@ -1,0 +1,60 @@
+<?php
+
+use CodeIgniter\Test\CIUnitTestCase;
+
+/** @internal */
+final class HalamanModuleContractTest extends CIUnitTestCase
+{
+    public function testPageRoutesAreRestrictedToAuthenticatedAdminRoles(): void
+    {
+        $routes = file_get_contents(APPPATH . 'Config/Routes.php');
+        $this->assertStringContainsString("manager/halaman", $routes);
+        $this->assertStringContainsString("group:superadmin,operator", $routes);
+        $this->assertStringContainsString("HalamanController::restore", $routes);
+    }
+
+    public function testPageModuleUsesRegistryAndAuditLogger(): void
+    {
+        $controller = file_get_contents(APPPATH . 'Controllers/Manager/HalamanController.php');
+        $this->assertStringContainsString("table('jenis_konten')", $controller);
+        $this->assertStringContainsString("new AuditLogger()", $controller);
+        $this->assertStringContainsString("'halaman'", $controller);
+    }
+
+    public function testSlugChangesCreate301RedirectsAndPreventChains(): void
+    {
+        $controller = file_get_contents(APPPATH . 'Controllers/Manager/HalamanController.php');
+        $this->assertStringContainsString("'kode_http' => 301", $controller);
+        $this->assertStringContainsString("where('ke_path', \$oldPath)->update", $controller);
+        $this->assertStringContainsString("where('dari_path', \$newPath)->delete", $controller);
+    }
+
+    public function testLandingPageCannotBeEditedOrDeletedInPageModule(): void
+    {
+        $controller = file_get_contents(APPPATH . 'Controllers/Manager/HalamanController.php');
+        $this->assertStringContainsString("Halaman Beranda tidak dapat diubah", $controller);
+        $this->assertStringContainsString("Halaman Beranda tidak dapat dihapus", $controller);
+    }
+
+    public function testPageModuleDoesNotImplementObjectOrItemCrud(): void
+    {
+        $controller = file_get_contents(APPPATH . 'Controllers/Manager/HalamanController.php');
+        $this->assertStringNotContainsString("table('objek')", $controller);
+        $this->assertStringNotContainsString("table('item_konten')", $controller);
+    }
+
+    public function testEditingPageKeepsItsExistingInactiveContentTypeSelectable(): void
+    {
+        $controller = file_get_contents(APPPATH . 'Controllers/Manager/HalamanController.php');
+        $this->assertStringContainsString('validatedPage((int) $current[\'jenis_konten_id\'])', $controller);
+        $this->assertStringContainsString('orWhere(\'id\', $currentTypeId)', $controller);
+    }
+
+    public function testChangingContentTypeChecksExistingObjectReferences(): void
+    {
+        $controller = file_get_contents(APPPATH . 'Controllers/Manager/HalamanController.php');
+        $this->assertStringContainsString('referencesFitContentType', $controller);
+        $this->assertStringContainsString("table('halaman_objek ho')", $controller);
+        $this->assertStringContainsString('PageContentTypePolicy::allows', $controller);
+    }
+}

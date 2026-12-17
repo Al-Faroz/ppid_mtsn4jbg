@@ -31,6 +31,16 @@ $routes->get('manager/system', 'Manager\\DashboardController::system', [
     'filter' => ['session', 'ppidSession', 'superadminOnly'],
 ]);
 
+$routes->group('manager/halaman', ['filter' => ['session', 'ppidSession', 'group:superadmin,operator']], static function ($routes) {
+    $routes->get('/', 'Manager\\HalamanController::index');
+    $routes->get('new', 'Manager\\HalamanController::create');
+    $routes->post('/', 'Manager\\HalamanController::store');
+    $routes->get('(:num)/edit', 'Manager\\HalamanController::edit/$1');
+    $routes->post('(:num)', 'Manager\\HalamanController::update/$1');
+    $routes->post('(:num)/delete', 'Manager\\HalamanController::delete/$1');
+    $routes->post('(:num)/restore', 'Manager\\HalamanController::restore/$1');
+});
+
 $routes->group('manager/master', ['filter' => ['session', 'ppidSession', 'group:superadmin,operator']], static function ($routes) {
     $routes->post('activity/purge', 'Manager\\MasterController::purgeActivity');
     $routes->get('(:segment)', 'Manager\\MasterController::index/$1');
