@@ -78,11 +78,11 @@
             <div class="card-body">
                 <div class="d-flex flex-wrap justify-content-between align-items-center py-3 border-bottom">
                     <div><h6 class="mb-1">WordPress</h6><small class="text-muted">Sinkronisasi berita portal</small></div>
-                    <?= $this->include('manager/partials/sync_status', ['sync' => $wpSync]) ?>
+                    <?= view('manager/partials/sync_status', ['sync' => $wpSync]) ?>
                 </div>
                 <div class="d-flex flex-wrap justify-content-between align-items-center py-3">
                     <div><h6 class="mb-1">SAPA</h6><small class="text-muted">Snapshot statistik madrasah</small></div>
-                    <?= $this->include('manager/partials/sync_status', ['sync' => $sapaSync]) ?>
+                    <?= view('manager/partials/sync_status', ['sync' => $sapaSync]) ?>
                 </div>
             </div>
         </div>
