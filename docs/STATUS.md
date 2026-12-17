@@ -5,7 +5,7 @@
 
 ## Posisi saat ini
 
-- **Tahap aktif:** Tahap 3 — Modul master (menu, sub-menu, kategori, tahun, user, Setting).
+- **Tahap aktif:** Tahap 3 — Modul master (menu, sub-menu, kategori, tahun, user, Setting, soft delete/pulihkan, activity log). Implementasi awal berada di branch `tahap-3-modul-master`; belum dinyatakan PASS sampai CI dan uji lokal pemilik proyek selesai.
 - **Terakhir selesai:** Tahap 0, Tahap 1 — Fondasi (PR #1 squash merge `1b45956`) dan Tahap 2 — Admin: Auth & layout (PR #2 squash merge `8f51274`, 17 Des 2026). Hosting tetap ditunda sampai Tahap 12 — Deploy.
 - **Validasi lokal:** PASS dilaporkan pemilik proyek pada 16 Des 2026: Composer, ekspor skema resmi Shield/Settings, reset DB utama dan DB tes, seeder dua kali, PHPUnit, serta uji Apache lengkap setelah pull `6354bec`. Keenam path file 06 §6.3 (`/.env`, `/app/Config/App.php`, `/writable/logs/`, `/vendor/autoload.php`, `/composer.json`, `/.git/config`) menghasilkan HTTP 403.
 - **Validasi CI Tahap 1:** commit `de64d8d` PASS untuk push dan pull request pada MySQL 5.7 serta MariaDB 10.4. **Validasi CI Tahap 2:** PR #2, commit `44fa32e`, PASS pada MySQL 5.7 dan MariaDB 10.4; masing-masing 20 tes dan 55 assertions.
@@ -18,7 +18,7 @@
 | 0 | Cek lingkungan lokal | ☑ | PHP 8.2.12, ekstensi wajib, MariaDB 10.4.32, Composer 2.11.1, Git 2.56.0 terverifikasi. Hosting diperiksa menjelang Tahap 12. |
 | 1 | Fondasi (setup CI4, `schema.sql`, seeder) | ☑ | PASS: reset DB + seeder lokal, PHPUnit, enam path HTTP sensitif 403, CI MySQL 5.7 + MariaDB 10.4 (push dan PR). Hosting dipindahkan ke Tahap 12. |
 | 2 | Admin: Auth, layout Sneat, dashboard | ☑ | PASS: login/logout Shield, role Super Admin/Operator, dashboard Sneat, throttling, session timeout, CSRF dan pembatasan route. Operator menerima HTTP 403 saat membuka `/manager/system` (uji browser pemilik proyek). PHPUnit lokal pada head `ee14d9f`: 20 tes/56 assertions, tanpa kegagalan; satu warning karena driver code coverage tidak tersedia. CI run #199 pada head `ee14d9f`: success. PR #2 squash-merged ke `main` pada 17 Des 2026, merge commit `8f512743d534f0b0cb008dd25f1fbd2afd27f87e`.
-| 3 | Modul master (menu, sub-menu, kategori, tahun, user, setting) | ☐ | |
+| 3 | Modul master (menu, sub-menu, kategori, tahun, user, setting) | ◐ | Branch `tahap-3-modul-master`; CRUD dasar, role gating, audit log, soft delete/pulihkan, dan form Setting sedang diimplementasikan. Menunggu CI + uji lokal/browser. |
 | 4 | Modul konten (CRUD multi-jenis, upload gambar, struktur organisasi, datatable server-side) | ☐ | |
 | 5 | Frontend (layout, render semua jenis, routing dinamis, Beranda) | ☐ | Beranda Opsi B sesuai file 14 dan ZIP acuan. |
 | 6 | Integrasi WP | ☐ | Menunggu OQ-22 |
@@ -97,3 +97,74 @@ Legenda: ☐ belum · ◐ berjalan · ☑ selesai dan teruji
 - Setelah commit c2ef0a0, filter SuperAdminOnly semula mengembalikan HTTP 403 tetapi merender view errors/html/error_403 yang tidak tersedia pada aplikasi; uji lokal menghasilkan ViewException.
 - Perbaikan pada commit 7c0b92c menghilangkan ketergantungan pada view yang tidak tersedia. Filter kini mengembalikan status HTTP 403 dengan body teks sederhana untuk pengguna non-Super Admin.
 - Penerimaan akhir: pemilik proyek menarik head `ee14d9f`, menjalankan PHPUnit (20 tes/56 assertions PASS; warning code coverage saja), dan mengonfirmasi browser Operator menerima `403 Forbidden` di `/manager/system`. CI run #199 PASS. PR #2 diubah menjadi Ready for review lalu squash-merged pada 17 Des 2026; merge commit `8f512743d534f0b0cb008dd25f1fbd2afd27f87e`. Tahap 2 dinyatakan selesai.
+
+
+## Implementasi Tahap 3 — branch tahap-3-modul-master
+
+- Dibuat satu branch tahap: `tahap-3-modul-master`, berbasis `main` head `bd404a94`.
+- Ditambahkan `MasterController` untuk kategori, tahun, menu, sub-menu, user Shield, Setting per grup, Activity Log, soft delete dan pulihkan.
+- Ditambahkan `AuditLogger`; ringkasan log hanya menyebut jenis kejadian/entitas, tidak menyimpan nilai lama atau isi konten.
+- Ditambahkan tampilan daftar/form master dan form Setting, serta tautan menu admin berbasis role.
+- Route modul master memakai autentikasi dan grup Super Admin/Operator; controller mengulang pemeriksaan role untuk menu, user, activity log, dan Setting selain Beranda.
+- Kategori/Tahun yang masih direferensikan `item_konten` ditolak saat soft delete. Hapus menu melakukan soft delete sub-menu terkait; pulihkan menu memulihkan sub-menu.
+- Validasi lokal pemilik proyek pada commit `289ec70`: lima file PHP lolos `php -l`; PHPUnit 28 tes/77 assertions tanpa kegagalan (satu warning runner karena code coverage driver tidak tersedia); route `manager/master/*` terdaftar; tabel database `ppid` tersedia. Bukti ini mendahului perbaikan whitelist CRUD.
+- Perbaikan lanjutan: `canManage()` kini membatasi CRUD hanya ke `kategori`, `tahun`, `menu`, `submenu`, dan `users`; `activity` dan `beranda` tidak lagi diperlakukan sebagai resource CRUD. Tes konfigurasi ditambahkan. Menunggu CI pada head terbaru dan pengujian lokal ulang.
+- Belum dinyatakan PASS: pengujian browser CRUD/role/Setting/Activity Log dan penerimaan pemilik proyek belum dilaporkan. Kriteria menu nonaktif pada navigasi publik perlu diverifikasi saat modul navigasi frontend Tahap 5 tersedia.
+
+### Review lanjutan Tahap 3 — 17 Des 2026
+
+- Validasi lokal pemilik proyek pada head `69716fd`: `php -l` untuk `MasterController.php` dan `MasterModuleConfigurationTest.php` PASS; PHPUnit 29 tes/78 assertions PASS. Satu warning runner karena driver code coverage tidak tersedia.
+- CI pada head `69716fd`: Push run #241 dan Pull Request run #242 keduanya success.
+- Review menemukan form edit User Shield mengakses `$row['id']`, padahal entitas User berupa objek. Diperbaiki pada commit `c67dc98` agar ID akun dibaca melalui `$row->id`; tes regresi ditambahkan pada commit `e52b89b`.
+- Head setelah perbaikan: `e52b89b` (CI terbaru dan PHPUnit lokal setelah perubahan ini masih harus diverifikasi). Uji browser seluruh CRUD, role, Setting, dan Activity Log masih menunggu pemilik proyek.
+
+### Perbaikan Area Super Admin — 17 Des 2026
+
+- Uji browser pemilik proyek memperlihatkan `/manager/system` masih memakai placeholder Tahap 2, padahal modul Pengguna, Menu, Activity Log, dan grup Setting sudah menjadi cakupan Tahap 3.
+- Tampilan `app/Views/manager/system.php` diganti menjadi pusat navigasi Area Super Admin dengan tautan langsung ke Pengguna, Menu & Sub-menu, Activity Log, serta Pengaturan Umum, Sosial Media, Link Eksternal, WordPress, SAPA, dan SEO.
+- Ditambahkan tes regresi yang memastikan tautan modul tersedia dan teks placeholder lama tidak muncul.
+- Perlu uji browser ulang oleh pemilik proyek setelah menarik commit perbaikan; akses route tetap dibatasi filter `superadminOnly`.
+### Rekonsiliasi menyeluruh Tahap 3 — 17 Desember 2026
+
+Acuan: Master Dokumen v2.3 (docs/00, 05, 09, 10 §10.3–10.7, 11, 12, 15) dan implementasi pada branch ini.
+
+#### Perbaikan hasil review
+- Area Super Admin yang sebelumnya placeholder sudah menjadi pusat navigasi ke Pengguna, Menu & Sub-menu, Activity Log, serta enam grup pengaturan. Tes regresi memastikan placeholder tidak muncul kembali.
+- Form edit User memakai properti entitas Shield ($row->id), bukan akses array.
+- Kunci wp_endpoint dihapus dari grup Settings karena tidak tercantum pada daftar kunci resmi Master Dokumen v2.3.
+- URL Settings sekarang dibatasi ke HTTP/HTTPS atau path lokal satu garis miring; skema lain, URL protokol-relatif (//host), karakter kontrol, dan backslash ditolak.
+- Nilai wp_ttl, wp_timeout, wp_jumlah_beranda, dan sapa_timeout divalidasi sebagai integer dengan batas; form menampilkan input numerik dengan batas yang sama.
+- Ditambahkan perlindungan agar akun yang sedang login tidak dapat menghapus dirinya sendiri, serta Super Admin terakhir tidak dapat dihapus atau diturunkan menjadi Operator.
+- Tes regresi ditambahkan untuk tautan Area Super Admin, kesesuaian kunci Settings, validasi numerik/URL, dan pencegahan lockout Super Admin.
+
+#### Batas penerimaan yang masih harus dibuktikan
+- PHPUnit dan CI wajib dijalankan ulang pada HEAD terbaru setelah perubahan review ini.
+- Pemilik proyek perlu menguji alur CRUD, Settings, Activity Log, dan pembatasan Operator pada browser lokal. Bukti browser yang tersedia sejauh ini: halaman /manager/system telah berubah dan menampilkan Area Super Admin baru.
+- Kriteria Tahap 3 menyebut menu nonaktif tidak tampil di navigasi publik. Integrasi navigasi publik merupakan Tahap 5; perilaku akhirnya harus diverifikasi ketika Tahap 5 dikerjakan. Jangan mengklaim kriteria ini telah lulus pada Tahap 3.
+- Tahap 3 belum PASS dan PR #3 belum boleh di-merge sebelum tes terbaru dan penerimaan browser selesai.
+
+### Penutupan temuan retensi Activity Log — 17 Desember 2026
+
+- Keputusan K18 Master Dokumen v2.3 mensyaratkan retensi satu tahun dan opsi penghapusan dari admin.
+- Ditambahkan aksi POST khusus `manager/master/activity/purge`, hanya Super Admin, yang menghapus permanen catatan `log_audit` dengan `created_at` lebih lama dari satu tahun. Catatan audit atas aksi purge tetap dibuat setelah penghapusan.
+- Halaman Activity Log menampilkan rentang retensi dan tombol penghapusan log kedaluwarsa dengan konfirmasi.
+- Tes regresi kontrak ditambahkan untuk batas satu tahun, route, dan kontrol UI.
+- Pemeriksaan skema memastikan relasi langsung Kategori/Tahun yang membatasi penghapusan adalah `item_konten.kategori_id` dan `item_konten.tahun_id`; pemeriksaan existing pada `item_konten` dipertahankan, tidak menambah asumsi relasi lain.
+- Tes lokal dan CI pada revisi setelah penambahan retensi masih menunggu.
+
+### Koreksi tes retensi Activity Log — 17 Desember 2026
+
+- Pemilik proyek menjalankan PHPUnit pada commit `750cf10`: 34 tes, 92 assertions; satu error `Undefined variable $cutoff` pada tes kontrak retensi, bukan pada controller.
+- Penyebab: assertion memakai string PHP bertanda kutip ganda sehingga `$cutoff` diinterpolasi ketika tes berjalan.
+- Diperbaiki dengan meng-escape `$cutoff` agar assertion memeriksa ekspresi kode secara literal. Commit koreksi: `d77a160`.
+- Menunggu validasi ulang PHPUnit lokal dan CI pada head `d77a160`; jangan menyatakan Tahap 3 PASS sebelum hasilnya tersedia.
+
+
+### Investigasi Activity Log — 17 Desember 2026
+
+- Penerimaan browser pemilik proyek: Kategori/Tahun, Menu/Sub-menu, Pengguna, Setting, dan pembatasan Operator dinyatakan OK; Activity Log belum menampilkan catatan.
+- Penelusuran kode memastikan aksi CRUD memanggil AuditLogger::record() setelah operasi tulis dan halaman Activity Log membaca log_audit (urut terbaru, batas 200 baris). Penyebab runtime pada database lokal belum dapat dipastikan hanya dari source repository.
+- AuditLogger diperkuat: memakai null-safe access untuk identitas pengguna dan memeriksa hasil INSERT serta affectedRows(). Kegagalan penyimpanan sekarang menghasilkan exception yang eksplisit, tidak diam-diam dianggap berhasil.
+- Ditambahkan tests/database/AuditLoggerIntegrationTest.php: menjalankan logger pada koneksi PHPUnit ppid_test, membaca kembali baris yang ditulis, memeriksa kolom inti, lalu membersihkan fixture dalam blok finally.
+- Status verifikasi: perubahan sudah dikirim ke branch tahap-3-modul-master; PHPUnit lokal pemilik proyek dan CI setelah perubahan ini masih harus dijalankan. Jika tes integrasi PASS tetapi Activity Log lokal tetap kosong, langkah diagnosis berikutnya adalah memeriksa koneksi/database aktual dan error log aplikasi pada saat aksi CRUD—tanpa mengubah .env atau database utama.
+- Tahap 3 tetap belum PASS; PR #3 tetap terbuka sampai tes otomatis dan penerimaan browser Activity Log terbukti.

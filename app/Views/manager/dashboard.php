@@ -93,8 +93,8 @@
                 <span class="badge bg-label-success mb-3">Tahap pengembangan</span>
                 <h5 class="card-title">Fondasi administrasi siap</h5>
                 <p class="text-muted">Autentikasi, pembatasan akses, dan sesi administrasi aktif. Modul pengelolaan berikutnya akan dibuka bertahap sesuai Master Dokumen.</p>
-                <div class="progress mb-2" style="height:8px"><div class="progress-bar" role="progressbar" style="width:16.67%" aria-valuenow="16.67" aria-valuemin="0" aria-valuemax="100"></div></div>
-                <small class="text-muted">Tahap 2 dari 12 · Pengembangan lokal</small>
+                <div class="progress mb-2" style="height:8px"><div class="progress-bar" role="progressbar" style="width:25%" aria-valuenow="25" aria-valuemin="0" aria-valuemax="100"></div></div>
+                <small class="text-muted">Tahap 3 dari 12 · Pengembangan lokal</small>
             </div>
         </div>
     </div>

@@ -1,0 +1,106 @@
+<?php
+
+use CodeIgniter\Test\CIUnitTestCase;
+use Config\Filters;
+
+/** @internal */
+final class MasterModuleConfigurationTest extends CIUnitTestCase
+{
+    public function testMasterRoutesRequireAuthenticatedAdminGroup(): void
+    {
+        $routes=file_get_contents(APPPATH.'Config/Routes.php');
+        $this->assertStringContainsString("manager/master", $routes);
+        $this->assertStringContainsString("group:superadmin,operator", $routes);
+    }
+
+    public function testRoleRestrictionsAreEnforcedInController(): void
+    {
+        $source=file_get_contents(APPPATH.'Controllers/Manager/MasterController.php');
+        foreach (["'menu','submenu','users','activity'", "'beranda'", "isSuperAdmin()", "403"] as $needle) {
+            $this->assertStringContainsString($needle,$source);
+        }
+    }
+
+    public function testAuditLoggerDoesNotAcceptOldOrNewValues(): void
+    {
+        $source=file_get_contents(APPPATH.'Libraries/AuditLogger.php');
+        $this->assertStringContainsString("ringkasan", $source);
+        $this->assertStringNotContainsString("nilai_lama", $source);
+        $this->assertStringNotContainsString("nilai_baru", $source);
+        $this->assertStringNotContainsString("isi_lama", $source);
+    }
+
+    public function testSettingsUseExistingSettingsLibrary(): void
+    {
+        $settings=file_get_contents(APPPATH.'Config/Settings.php');
+        $schema=file_get_contents(ROOTPATH.'database/schema.sql');
+        $this->assertStringContainsString("CodeIgniter\\Settings\\Config\\Settings", $settings);
+        $this->assertStringNotContainsString("CREATE TABLE IF NOT EXISTS setting ", $schema);
+    }
+
+    public function testUserCreationUsesShieldIdentityLifecycle(): void
+    {
+        $source=file_get_contents(APPPATH.'Controllers/Manager/MasterController.php');
+        $this->assertStringContainsString("'email' => \$email", $source);
+        $this->assertStringContainsString("'password' => \$password", $source);
+        $this->assertStringContainsString('$model->save($user)', $source);
+        $this->assertStringNotContainsString('addEmailIdentity', $source);
+    }
+
+    public function testCrudWhitelistExcludesSettingsAndActivityResources(): void
+    {
+        $source=file_get_contents(APPPATH.'Controllers/Manager/MasterController.php');
+        $this->assertStringContainsString("! in_array(\$resource, ['kategori', 'tahun', 'menu', 'submenu', 'users'], true)", $source);
+    }
+
+    public function testUserEditFormUsesShieldEntityId(): void
+    {
+        $source=file_get_contents(APPPATH.'Views/manager/master/form.php');
+        $this->assertStringContainsString("\$row->id", $source);
+    }
+
+    public function testSuperAdminAreaLinksToImplementedModules(): void
+    {
+        $source=file_get_contents(APPPATH.'Views/manager/system.php');
+        foreach (["manager/master/users", "manager/master/menu", "manager/master/activity", "manager/master/setting/"] as $path) {
+            $this->assertStringContainsString($path, $source);
+        }
+        $this->assertStringNotContainsString("disiapkan untuk pengelolaan", $source);
+    }
+
+    public function testSettingsKeysAndValidationFollowMasterDocument(): void
+    {
+        $source=file_get_contents(APPPATH.'Controllers/Manager/MasterController.php');
+        $view=file_get_contents(APPPATH.'Views/manager/master/settings.php');
+        $this->assertStringNotContainsString("'wp_endpoint'", $source);
+        $this->assertStringContainsString("isAllowedSettingUrl", $source);
+        $this->assertStringContainsString("wp_jumlah_beranda", $source);
+        $this->assertStringContainsString("type=" . '"number"', $view);
+    }
+
+    public function testSuperAdminAccountCannotBeLockedOutBySelfService(): void
+    {
+        $source=file_get_contents(APPPATH.'Controllers/Manager/MasterController.php');
+        $this->assertStringContainsString('Akun yang sedang digunakan tidak boleh menghapus dirinya sendiri.', $source);
+        $this->assertStringContainsString('Super Admin terakhir tidak boleh dihapus.', $source);
+        $this->assertStringContainsString('Super Admin terakhir tidak boleh diturunkan hak aksesnya.', $source);
+    }
+
+    public function testActivityLogRetentionCanOnlyPurgeRecordsOlderThanOneYear(): void
+    {
+        $controller = file_get_contents(APPPATH.'Controllers/Manager/MasterController.php');
+        $routes = file_get_contents(APPPATH.'Config/Routes.php');
+        $view = file_get_contents(APPPATH.'Views/manager/master/index.php');
+        $this->assertStringContainsString("strtotime('-1 year')", $controller);
+        $this->assertStringContainsString("where('created_at <', \$cutoff)", $controller);
+        $this->assertStringContainsString('purgeActivity', $routes);
+        $this->assertStringContainsString('manager/master/activity/purge', $view);
+        $this->assertStringContainsString('Hapus Log di Atas 1 Tahun', $view);
+    }
+
+    public function testShieldFiltersRemainRegistered(): void
+    {
+        $filters=new Filters();
+        $this->assertArrayHasKey('superadminOnly',$filters->aliases);
+    }
+}

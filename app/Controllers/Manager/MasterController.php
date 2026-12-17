@@ -1,0 +1,285 @@
+<?php
+
+namespace App\Controllers\Manager;
+
+use App\Controllers\BaseController;
+use App\Libraries\AuditLogger;
+use CodeIgniter\Shield\Models\UserModel;
+
+class MasterController extends BaseController
+{
+    private const SETTINGS = [
+        'umum' => ['nama_situs','nama_madrasah','alamat','email','telepon','footer_teks','footer_kredit'],
+        'sosial' => ['instagram','youtube','x','facebook','whatsapp'],
+        'link' => ['link_sapa','link_permohonan','link_keberatan','link_pengaduan','link_kotak_lapor','link_buku_tamu','tampil_disclaimer_keluar'],
+        'wp' => ['wp_base_url','wp_ttl','wp_timeout','wp_jumlah_beranda','wp_atribusi_teks','wp_atribusi_url'],
+        'sapa' => ['sapa_url_sumber','sapa_timeout','sapa_jadwal_aktif'],
+        'seo' => ['seo_judul_default','seo_deskripsi_default','seo_og_default','seo_robots_default'],
+        'beranda' => ['hero_judul','hero_teks','hero_tombol1_label','hero_tombol1_url','hero_tombol2_label','hero_tombol2_url'],
+    ];
+
+    public function index(string $resource = 'kategori')
+    {
+        $allowed = ['kategori','tahun','menu','submenu','users','activity'];
+        if (! in_array($resource, $allowed, true)) return $this->response->setStatusCode(404)->setBody('404 Not Found');
+        if (in_array($resource, ['menu','submenu','users','activity'], true) && ! $this->isSuperAdmin()) return $this->forbidden();
+
+        $db = db_connect();
+        $rows = match ($resource) {
+            'kategori' => $db->table('kategori_data')->orderBy('urutan')->get()->getResultArray(),
+            'tahun' => $db->table('tahun')->orderBy('tahun','DESC')->get()->getResultArray(),
+            'menu' => $db->table('menu')->orderBy('urutan')->get()->getResultArray(),
+            'submenu' => $db->table('sub_menu')->orderBy('menu_id')->orderBy('urutan')->get()->getResultArray(),
+            'users' => (new UserModel())->withDeleted()->findAll(),
+            default => $db->table('log_audit')->orderBy('created_at','DESC')->limit(200)->get()->getResultArray(),
+        };
+        return view('manager/master/index', ['resource'=>$resource,'rows'=>$rows]);
+    }
+
+    public function create(string $resource)
+    {
+        if (! $this->canManage($resource)) return $this->forbidden();
+        return view('manager/master/form', ['resource'=>$resource,'row'=>[],'menus'=>db_connect()->table('menu')->where('deleted_at',null)->get()->getResultArray(),'pages'=>db_connect()->table('halaman')->where('deleted_at',null)->get()->getResultArray()]);
+    }
+
+    public function store(string $resource)
+    {
+        if (! $this->canManage($resource)) return $this->forbidden();
+        if ($resource === 'users') return $this->saveUser();
+        $db = db_connect(); $now = date('Y-m-d H:i:s'); $data = $this->validatedData($resource);
+        if ($data instanceof \CodeIgniter\HTTP\ResponseInterface) return $data;
+        $data['created_at'] = $now; $data['updated_at'] = $now;
+        $table = $this->table($resource);
+        if (! $table) return $this->response->setStatusCode(404);
+        $db->table($table)->insert($data); $id = (int) $db->insertID();
+        (new AuditLogger())->record('buat',$resource,$id,'Membuat data '.$resource);
+        return redirect()->to(site_url('manager/master/'.$resource))->with('message','Data berhasil ditambahkan.');
+    }
+
+    public function edit(string $resource, int $id)
+    {
+        if (! $this->canManage($resource)) return $this->forbidden();
+        if ($resource === 'users') { $row=(new UserModel())->find($id); if (!$row) return $this->response->setStatusCode(404); return view('manager/master/form', ['resource'=>$resource,'row'=>$row,'menus'=>[],'pages'=>[]]); }
+        $table = $this->table($resource); if (! $table) return $this->response->setStatusCode(404);
+        $row = db_connect()->table($table)->where('id',$id)->get()->getRowArray();
+        if (! $row) return $this->response->setStatusCode(404);
+        return view('manager/master/form', ['resource'=>$resource,'row'=>$row,'menus'=>db_connect()->table('menu')->where('deleted_at',null)->get()->getResultArray(),'pages'=>db_connect()->table('halaman')->where('deleted_at',null)->get()->getResultArray()]);
+    }
+
+    public function update(string $resource, int $id)
+    {
+        if (! $this->canManage($resource)) return $this->forbidden();
+        if ($resource === 'users') return $this->saveUser($id);
+        $table = $this->table($resource); if (! $table) return $this->response->setStatusCode(404);
+        $db = db_connect();
+        if (! $db->table($table)->where('id',$id)->countAllResults()) return $this->response->setStatusCode(404);
+        $data = $this->validatedData($resource); if ($data instanceof \CodeIgniter\HTTP\ResponseInterface) return $data;
+        $data['updated_at'] = date('Y-m-d H:i:s');
+        $db->table($table)->where('id',$id)->update($data);
+        (new AuditLogger())->record('ubah',$resource,$id,'Memperbarui data '.$resource);
+        return redirect()->to(site_url('manager/master/'.$resource))->with('message','Data berhasil diperbarui.');
+    }
+
+    public function delete(string $resource, int $id)
+    {
+        if (! $this->canManage($resource)) return $this->forbidden();
+        if ($resource==='users') {
+            $model = new UserModel();
+            $target = $model->find($id);
+            if (! $target) return $this->response->setStatusCode(404);
+            if ((int) $target->id === (int) auth()->user()->id) {
+                return redirect()->back()->with('error','Akun yang sedang digunakan tidak boleh menghapus dirinya sendiri.');
+            }
+            if ($target->inGroup('superadmin') && $this->countSuperAdmins() <= 1) {
+                return redirect()->back()->with('error','Super Admin terakhir tidak boleh dihapus.');
+            }
+            $model->delete($id);
+            (new AuditLogger())->record('hapus','user',$id,'Menghapus akun pengguna (soft delete)');
+            return redirect()->back()->with('message','Akun pengguna dipindahkan ke daftar terhapus.');
+        }
+        $db=db_connect(); $table=$this->table($resource); if (!$table) return $this->response->setStatusCode(404);
+        if (! $db->table($table)->where('id',$id)->countAllResults()) return $this->response->setStatusCode(404);
+        if (in_array($resource,['kategori','tahun'],true)) {
+            $column=$resource==='kategori'?'kategori_id':'tahun_id';
+            if ($db->table('item_konten')->where($column,$id)->countAllResults()>0) {
+                return redirect()->back()->with('error','Data masih digunakan oleh item konten dan tidak dapat dihapus.');
+            }
+        }
+        $deletedAt = date('Y-m-d H:i:s');
+        if ($resource==='menu') {
+            $db->table('sub_menu')->where('menu_id',$id)->where('deleted_at',null)->update(['deleted_at'=>$deletedAt,'updated_at'=>$deletedAt]);
+        }
+        $db->table($table)->where('id',$id)->update(['deleted_at'=>$deletedAt,'updated_at'=>$deletedAt]);
+        (new AuditLogger())->record('hapus',$resource,$id,'Menghapus (soft delete) '.$resource);
+        return redirect()->back()->with('message','Data dipindahkan ke daftar terhapus.');
+    }
+
+    public function restore(string $resource, int $id)
+    {
+        if (! $this->canManage($resource)) return $this->forbidden();
+        if ($resource==='users') {
+            $model = (new UserModel())->withDeleted();
+            $user = $model->find($id);
+            if (! $user || empty($user->deleted_at)) return $this->response->setStatusCode(404);
+            $model->builder()->where('id',$id)->update(['deleted_at'=>null]);
+            (new AuditLogger())->record('pulihkan','user',$id,'Memulihkan akun pengguna');
+            return redirect()->back()->with('message','Akun pengguna berhasil dipulihkan.');
+        }
+        $table=$this->table($resource); if (!$table) return $this->response->setStatusCode(404);
+        $db = db_connect();
+        if (! $db->table($table)->where('id',$id)->where('deleted_at IS NOT NULL',null,false)->countAllResults()) return $this->response->setStatusCode(404);
+        $deletedAt = $resource==='menu' ? $db->table($table)->select('deleted_at')->where('id',$id)->get()->getRow('deleted_at') : null;
+        $now = date('Y-m-d H:i:s');
+        $db->table($table)->where('id',$id)->update(['deleted_at'=>null,'updated_at'=>$now]);
+        if ($resource==='menu' && $deletedAt !== null) {
+            $db->table('sub_menu')->where('menu_id',$id)->where('deleted_at',$deletedAt)->update(['deleted_at'=>null,'updated_at'=>$now]);
+        }
+        (new AuditLogger())->record('pulihkan',$resource,$id,'Memulihkan '.$resource);
+        return redirect()->back()->with('message','Data berhasil dipulihkan.');
+    }
+
+    public function purgeActivity()
+    {
+        if (! $this->isSuperAdmin()) return $this->forbidden();
+
+        $cutoff = date('Y-m-d H:i:s', strtotime('-1 year'));
+        $db = db_connect();
+        $deleted = $db->table('log_audit')->where('created_at <', $cutoff)->countAllResults();
+
+        if ($deleted > 0) {
+            $db->table('log_audit')->where('created_at <', $cutoff)->delete();
+        }
+
+        (new AuditLogger())->record(
+            'hapus_retensi',
+            'activity',
+            null,
+            'Menghapus '.$deleted.' catatan Activity Log yang berusia lebih dari satu tahun'
+        );
+
+        return redirect()->to(site_url('manager/master/activity'))
+            ->with('message', $deleted.' catatan Activity Log berusia lebih dari satu tahun dihapus.');
+    }
+
+    public function settings(string $group)
+    {
+        if (! isset(self::SETTINGS[$group])) return $this->response->setStatusCode(404);
+        if ($group !== 'beranda' && ! $this->isSuperAdmin()) return $this->forbidden();
+        $values=[]; foreach(self::SETTINGS[$group] as $key) $values[$key]=service('settings')->get('Ppid.'.$key);
+        return view('manager/master/settings',['group'=>$group,'keys'=>self::SETTINGS[$group],'values'=>$values]);
+    }
+
+    public function saveSettings(string $group)
+    {
+        if (! isset(self::SETTINGS[$group])) return $this->response->setStatusCode(404);
+        if ($group !== 'beranda' && ! $this->isSuperAdmin()) return $this->forbidden();
+        $settings=service('settings');
+        foreach(self::SETTINGS[$group] as $key) {
+            $value=$this->request->getPost($key);
+            $value = is_string($value) ? trim($value) : $value;
+            if (str_starts_with($key,'link_') || str_ends_with($key,'_url') || in_array($key,['wp_base_url','sapa_url_sumber','seo_og_default'],true)) {
+                if ($value !== '' && ! $this->isAllowedSettingUrl((string) $value)) {
+                    return redirect()->back()->withInput()->with('error','URL harus menggunakan HTTP/HTTPS atau path lokal yang valid.');
+                }
+            }
+            $limits = [
+                'wp_ttl' => [0, 86400],
+                'wp_timeout' => [1, 60],
+                'wp_jumlah_beranda' => [1, 24],
+                'sapa_timeout' => [1, 60],
+            ];
+            if (isset($limits[$key])) {
+                [$min, $max] = $limits[$key];
+                if (filter_var($value, FILTER_VALIDATE_INT) === false || (int) $value < $min || (int) $value > $max) {
+                    return redirect()->back()->withInput()->with('error','Nilai '.$key.' harus berupa angka antara '.$min.' dan '.$max.'.');
+                }
+                $value = (string) (int) $value;
+            }
+            $settings->set('Ppid.'.$key, $value ?? '');
+        }
+        (new AuditLogger())->record('ubah','setting',null,'Memperbarui pengaturan '.$group);
+        return redirect()->back()->with('message','Pengaturan berhasil disimpan.');
+    }
+
+    private function saveUser(?int $id=null)
+    {
+        $email=trim((string)$this->request->getPost('email'));
+        $username=trim((string)$this->request->getPost('username'));
+        $password=(string)$this->request->getPost('password');
+        $group=(string)$this->request->getPost('group');
+        if (! filter_var($email,FILTER_VALIDATE_EMAIL) || $username==='' || !in_array($group,['superadmin','operator'],true)) return redirect()->back()->withInput()->with('error','Data pengguna tidak valid.');
+        $model=new UserModel(); $user=$id ? $model->find($id) : null;
+        if ($id && ! $user) return $this->response->setStatusCode(404);
+        if (! $id && strlen($password)<12) return redirect()->back()->withInput()->with('error','Password awal minimal 12 karakter.');
+        if ($user && (int) $user->id === (int) auth()->user()->id && $group !== 'superadmin') {
+            return redirect()->back()->withInput()->with('error','Akun Super Admin yang sedang digunakan tidak boleh menurunkan hak akses dirinya sendiri.');
+        }
+        if ($user && $user->inGroup('superadmin') && $group !== 'superadmin' && $this->countSuperAdmins() <= 1) {
+            return redirect()->back()->withInput()->with('error','Super Admin terakhir tidak boleh diturunkan hak aksesnya.');
+        }
+        if ($user) {
+            $user->username = $username;
+            $user->setEmail($email);
+            if ($password !== '') $user->setPassword($password);
+            $model->save($user);
+        } else {
+            $user = new \CodeIgniter\Shield\Entities\User([
+                'username' => $username,
+                'email' => $email,
+                'password' => $password,
+            ]);
+            $model->save($user);
+            $user = $model->findById($model->getInsertID());
+            $user->activate();
+        }
+        $user->syncGroups($group);
+        (new AuditLogger())->record($id?'ubah':'buat','user',(int)$user->id,'Memperbarui akun pengguna');
+        return redirect()->to(site_url('manager/master/users'))->with('message','Pengguna berhasil disimpan.');
+    }
+
+    private function validatedData(string $resource)
+    {
+        $post=$this->request->getPost(); $now=date('Y-m-d H:i:s');
+        return match($resource) {
+            'kategori' => $this->validate(['nama'=>'required|max_length[100]','slug'=>'required|alpha_dash|max_length[100]']) ? ['nama'=>trim($post['nama']),'slug'=>strtolower(trim($post['slug'])),'urutan'=>(int)($post['urutan']??0),'aktif'=>(int)($post['aktif']??1)] : redirect()->back()->withInput()->with('error','Nama dan slug kategori wajib valid.'),
+            'tahun' => $this->validate(['tahun'=>'required|integer|greater_than[1990]|less_than[2200]']) ? ['tahun'=>(int)$post['tahun'],'aktif'=>(int)($post['aktif']??1)] : redirect()->back()->withInput()->with('error','Tahun tidak valid.'),
+            'menu' => $this->validate(['nama'=>'required|max_length[100]']) ? ['nama'=>trim($post['nama']),'halaman_id'=>($post['halaman_id']??'')===''?null:(int)$post['halaman_id'],'urutan'=>(int)($post['urutan']??0),'aktif'=>(int)($post['aktif']??1)] : redirect()->back()->withInput()->with('error','Nama menu wajib diisi.'),
+            'submenu' => $this->validate(['menu_id'=>'required|is_natural_no_zero','halaman_id'=>'required|is_natural_no_zero','nama'=>'required|max_length[150]']) ? ['menu_id'=>(int)$post['menu_id'],'halaman_id'=>(int)$post['halaman_id'],'nama'=>trim($post['nama']),'urutan'=>(int)($post['urutan']??0),'aktif'=>(int)($post['aktif']??1)] : redirect()->back()->withInput()->with('error','Data sub-menu tidak valid.'),
+            default => redirect()->back()->with('error','Resource tidak didukung.'),
+        };
+    }
+
+    private function countSuperAdmins(): int
+    {
+        return (int) db_connect()->table('auth_groups_users agu')
+            ->join('auth_groups ag', 'ag.id = agu.group_id')
+            ->where('ag.name', 'superadmin')
+            ->countAllResults();
+    }
+
+    private function isAllowedSettingUrl(string $value): bool
+    {
+        if ($value === '' || preg_match('/[\\x00-\\x20\\\\]/', $value)) {
+            return false;
+        }
+        if (str_starts_with($value, '/')) {
+            return ! str_starts_with($value, '//');
+        }
+        $parts = parse_url($value);
+        return is_array($parts)
+            && isset($parts['scheme'], $parts['host'])
+            && in_array(strtolower($parts['scheme']), ['http', 'https'], true);
+    }
+
+    private function table(string $resource): ?string { return ['kategori'=>'kategori_data','tahun'=>'tahun','menu'=>'menu','submenu'=>'sub_menu'][$resource] ?? null; }
+    private function canManage(string $resource): bool
+    {
+        if (! in_array($resource, ['kategori', 'tahun', 'menu', 'submenu', 'users'], true)) {
+            return false;
+        }
+
+        return $this->isSuperAdmin() || in_array($resource, ['kategori', 'tahun'], true);
+    }
+    private function isSuperAdmin(): bool { return auth()->loggedIn() && auth()->user()->inGroup('superadmin'); }
+    private function forbidden() { return $this->response->setStatusCode(403)->setBody('403 Forbidden'); }
+}
