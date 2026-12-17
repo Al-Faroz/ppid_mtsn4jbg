@@ -133,7 +133,6 @@ class HalamanController extends BaseController
             'judul' => 'required|max_length[200]',
             'slug' => 'required|alpha_dash|max_length[200]',
             'jenis_konten_id' => 'required|is_natural_no_zero',
-            'template' => 'required|alpha_dash|max_length[50]',
             'ringkasan' => 'permit_empty|max_length[65535]',
             'status' => 'required|in_list[draft,publish]',
             'meta_title' => 'permit_empty|max_length[200]',
@@ -148,15 +147,23 @@ class HalamanController extends BaseController
 
         $post = $this->request->getPost();
         $typeId = (int) $post['jenis_konten_id'];
-        if (! db_connect()->table('jenis_konten')->where('id', $typeId)->where('aktif', 1)->where('kode !=', 'landing')->countAllResults()) {
+        $type = db_connect()->table('jenis_konten')->where('id', $typeId)->where('aktif', 1)->where('kode !=', 'landing')->get()->getRowArray();
+        if (! $type) {
             return redirect()->back()->withInput()->with('error', 'Jenis Konten tidak aktif atau tidak ditemukan.');
+        }
+        $canonical = trim((string) ($post['canonical_url'] ?? ''));
+        if ($canonical !== '') {
+            $parts = parse_url($canonical);
+            if (! is_array($parts) || ! isset($parts['scheme'], $parts['host']) || ! in_array(strtolower($parts['scheme']), ['http', 'https'], true)) {
+                return redirect()->back()->withInput()->with('error', 'Canonical URL hanya boleh menggunakan HTTP atau HTTPS.');
+            }
         }
 
         return [
             'judul' => trim($post['judul']),
             'slug' => strtolower(trim($post['slug'])),
             'jenis_konten_id' => $typeId,
-            'template' => trim($post['template']),
+            'template' => $type['template_render'],
             'ringkasan' => trim((string) ($post['ringkasan'] ?? '')),
             'status' => $post['status'],
             'meta_title' => trim((string) ($post['meta_title'] ?? '')) ?: null,
