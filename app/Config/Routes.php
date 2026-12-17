@@ -28,5 +28,5 @@ $routes->get('manager', 'Manager\DashboardController::index', [
 
 $routes->get('manager/system', 'Manager\\DashboardController::system', [
     'as' => 'manager-system',
-    'filter' => ['session', 'ppidSession', 'group:superadmin'],
+    'filter' => ['session', 'ppidSession', 'superadminOnly'],
 ]);
