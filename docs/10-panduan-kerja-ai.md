@@ -40,7 +40,7 @@ Prioritas jika bertentangan: **09 > 11/12 > file lain > Excel lama**. Keputusan 
 
 ## 10.3 Definisi Selesai (berlaku untuk semua tahap)
 
-- Berjalan tanpa error pada PHP 8.2 di lingkungan lokal; DB kosong → `schema.sql` + seeder sukses di MariaDB lokal dan MariaDB hosting. Versi PHP hosting dicatat dan diverifikasi terpisah sebelum deploy.
+- Berjalan tanpa error pada PHP 8.2 di lingkungan lokal; DB kosong → `schema.sql` + seeder sukses di MariaDB lokal. Kompatibilitas SQL lintas MySQL/MariaDB dibuktikan melalui CI. Verifikasi versi PHP/DB dan impor skema pada hosting dilakukan pada Tahap 12 (Deploy), bukan sebagai syarat penerimaan tahap pengembangan lokal.
 - Ada tes PHPUnit untuk logika baru dan seluruh tes hijau (§10.7).
 - Tidak melanggar larangan di file 09.
 - Aksi admin tercatat di audit log (jika menyangkut data).
@@ -52,7 +52,7 @@ Prioritas jika bertentangan: **09 > 11/12 > file lain > Excel lama**. Keputusan 
 | # | Tahap | Isi | Kriteria selesai (tambahan) | Blokir |
 |---|---|---|---|---|
 | 0 | **Cek lingkungan** | Jalankan perintah cek di file 15 §15.4; catat versi PHP, MySQL/MariaDB, Composer, Git lokal dan hosting di `STATUS.md` | Versi dan ekstensi PHP lokal tercatat; lingkungan hosting diverifikasi sebelum deploy | – |
-| 1 | **Fondasi** | Setup CI4, struktur folder (06), `.env`, koneksi DB, `database/schema.sql` (12) + `scripts\db-reset.ps1`, seeder: jenis_objek, jenis_konten, kategori, tahun, setting, struktur organisasi, menu/halaman/objek (11), indeks pencarian | Setelah `scripts\db-reset.ps1` (schema + seed), dan `schema.sql` terimpor tanpa error di lokal **dan** hosting: 8 menu, 33 sub-menu, 35 halaman, 4 kategori, 1 tahun, 13 jenis_konten, 24 jenis_objek. Akses `/.env`, `/app`, `/writable` = 403/404 – |
+| 1 | **Fondasi** | Setup CI4, struktur folder (06), `.env`, koneksi DB, `database/schema.sql` (12) + `scripts\db-reset.ps1`, seeder: jenis_objek, jenis_konten, kategori, tahun, setting, struktur organisasi, menu/halaman/objek (11), indeks pencarian | Setelah `scripts\db-reset.ps1` (schema + seed) di MariaDB lokal: 8 menu, 33 sub-menu, 35 halaman, 4 kategori, 1 tahun, 13 jenis_konten, 24 jenis_objek. CI membuktikan kompatibilitas MySQL/MariaDB. Akses `/.env`, `/app`, `/writable` = 403/404. Impor dan verifikasi hosting dilakukan pada Tahap 12 (Deploy), bukan blocker Tahap 1. –
 | 2 | **Admin: Auth & layout** | Shield (grup superadmin/operator), filter, throttling, expiry session, layout Sneat Free, dashboard | Operator ke route Super Admin = 403; tanpa login → redirect; login salah 5× → diblokir 15 menit; session idle 30 menit habis; CSRF aktif – |
 | 3 | **Modul master** | CRUD menu, sub-menu, kategori, tahun, user, Setting (umum, sosial, link, wp, sapa, seo, beranda), soft delete/pulihkan, audit log | Hapus kategori/tahun terpakai ditolak; menu nonaktif tidak tampil; log tercatat tanpa isi lama; Operator tidak melihat menu Super Admin – |
 | 4 | **Modul konten** | CRUD halaman/objek/referensi, item konten per jenis, upload gambar (validasi + re-encode), file Drive (parse URL, Cek Link), struktur organisasi, datatable admin server-side, filter tahun, soft delete/pulihkan/hapus permanen, daftar "Belum diverifikasi", peringatan "objek dipakai di N halaman", ubah slug + redirect | Upload `.php` ditolak; slug berubah → redirect 301 terbentuk; Operator tidak bisa hapus permanen; `indeks_pencarian` ikut ter-update – |
