@@ -138,6 +138,29 @@ class MasterController extends BaseController
         return redirect()->back()->with('message','Data berhasil dipulihkan.');
     }
 
+    public function purgeActivity()
+    {
+        if (! $this->isSuperAdmin()) return $this->forbidden();
+
+        $cutoff = date('Y-m-d H:i:s', strtotime('-1 year'));
+        $db = db_connect();
+        $deleted = $db->table('log_audit')->where('created_at <', $cutoff)->countAllResults();
+
+        if ($deleted > 0) {
+            $db->table('log_audit')->where('created_at <', $cutoff)->delete();
+        }
+
+        (new AuditLogger())->record(
+            'hapus_retensi',
+            'activity',
+            null,
+            'Menghapus '.$deleted.' catatan Activity Log yang berusia lebih dari satu tahun'
+        );
+
+        return redirect()->to(site_url('manager/master/activity'))
+            ->with('message', $deleted.' catatan Activity Log berusia lebih dari satu tahun dihapus.');
+    }
+
     public function settings(string $group)
     {
         if (! isset(self::SETTINGS[$group])) return $this->response->setStatusCode(404);
