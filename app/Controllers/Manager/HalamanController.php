@@ -148,7 +148,7 @@ class HalamanController extends BaseController
 
         $post = $this->request->getPost();
         $typeId = (int) $post['jenis_konten_id'];
-        if (! db_connect()->table('jenis_konten')->where('id', $typeId)->where('aktif', 1)->countAllResults()) {
+        if (! db_connect()->table('jenis_konten')->where('id', $typeId)->where('aktif', 1)->where('kode !=', 'landing')->countAllResults()) {
             return redirect()->back()->withInput()->with('error', 'Jenis Konten tidak aktif atau tidak ditemukan.');
         }
 
@@ -169,7 +169,7 @@ class HalamanController extends BaseController
 
     private function contentTypes(?int $selected = null): array
     {
-        $builder = db_connect()->table('jenis_konten')->orderBy('nama')->groupStart()->where('aktif', 1);
+        $builder = db_connect()->table('jenis_konten')->orderBy('nama')->groupStart()->where('aktif', 1)->where('kode !=', 'landing');
         if ($selected !== null) $builder->orWhere('id', $selected);
         return $builder->groupEnd()->get()->getResultArray();
     }
