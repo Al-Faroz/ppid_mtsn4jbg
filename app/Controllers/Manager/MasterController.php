@@ -188,7 +188,7 @@ class MasterController extends BaseController
         $model=new UserModel(); $user=$id ? $model->find($id) : null;
         if ($id && ! $user) return $this->response->setStatusCode(404);
         if (! $id && strlen($password)<12) return redirect()->back()->withInput()->with('error','Password awal minimal 12 karakter.');
-        if ($user && (int) $user->id === (int) auth()->id() && $group !== 'superadmin') {
+        if ($user && (int) $user->id === (int) auth()->user()->id && $group !== 'superadmin') {
             return redirect()->back()->withInput()->with('error','Akun Super Admin yang sedang digunakan tidak boleh menurunkan hak akses dirinya sendiri.');
         }
         if ($user && $user->inGroup('superadmin') && $group !== 'superadmin' && $this->countSuperAdmins() <= 1) {
