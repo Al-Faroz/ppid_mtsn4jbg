@@ -19,7 +19,7 @@
 | 1 | Fondasi (setup CI4, `schema.sql`, seeder) | ☑ | PASS: reset DB + seeder lokal, PHPUnit, enam path HTTP sensitif 403, CI MySQL 5.7 + MariaDB 10.4 (push dan PR). Hosting dipindahkan ke Tahap 12. |
 | 2 | Admin: Auth, layout Sneat, dashboard | ☑ | PASS: login/logout Shield, role Super Admin/Operator, dashboard Sneat, throttling, session timeout, CSRF dan pembatasan route. Operator menerima HTTP 403 saat membuka `/manager/system` (uji browser pemilik proyek). PHPUnit lokal pada head `ee14d9f`: 20 tes/56 assertions, tanpa kegagalan; satu warning karena driver code coverage tidak tersedia. CI run #199 pada head `ee14d9f`: success. PR #2 squash-merged ke `main` pada 17 Des 2026, merge commit `8f512743d534f0b0cb008dd25f1fbd2afd27f87e`.
 | 3 | Modul master (menu, sub-menu, kategori, tahun, user, setting) | ☑ | PR #3 squash-merged ke `main` pada 17 Des 2026, merge commit `80d97f79fa3e33ee721f3a78907aad1c9433343b`. PHPUnit lokal pemilik proyek 35 tes/102 assertions PASS; CI PASS; penerimaan browser setelah perbaikan Activity Log dilaporkan OK. |
-| 4A | Modul Halaman | ◐ | Branch `tahap-4a-modul-halaman`. Implementasi selesai; PHPUnit lokal 62/185 PASS, uji browser Super Admin lulus dan alur Operator dibuktikan tes feature + catatan Activity Log. Menunggu CI terbaru sebelum merge dan Tahap 4B. |
+| 4A | Modul Halaman | ◐ | Branch `tahap-4a-modul-halaman`. Implementasi dan PHPUnit lokal 62/185 PASS; GitHub Actions pada commit `d72de20` lulus di MySQL 5.7 dan MariaDB 10.4. Menunggu PR #4 di-merge sebelum Tahap 4B. |
 | 4B | Modul Objek | ☐ | Dikerjakan setelah Tahap 4A selesai dan merged. |
 | 4C | Modul Item Konten | ☐ | Dikerjakan setelah Tahap 4B selesai dan merged. |
 | 4D | Upload dan Google Drive | ☐ | Dikerjakan setelah Tahap 4C selesai dan merged. |
@@ -232,4 +232,4 @@ Acuan: Master Dokumen v2.3 (docs/00, 05, 09, 10 §10.3–10.7, 11, 12, 15) dan i
 - Setelah commit `9e90eda` di-push ke PR #4, CI MySQL 5.7 dan MariaDB 10.4 gagal pada 16 skenario `HalamanManagementTest`: fixture membuat kode registry `landing` yang sudah disediakan oleh seeder CI. Ini bukan kegagalan fitur Operator.
 - Fixture diperbaiki agar memakai ulang `jenis_konten` dan `jenis_objek` dasar bila tersedia, membuat baris hanya jika belum ada, dan hanya menghapus baris registry yang dibuatnya sendiri saat teardown.
 - Verifikasi lokal database kosong: PHPUnit **62 tes/185 assertions PASS**. Verifikasi kondisi CI: `DatabaseSeeder` dijalankan dua kali pada `ppid_test`, lalu PHPUnit **62 tes/185 assertions PASS**. Database aplikasi tidak disentuh.
-- Perubahan perbaikan fixture belum di-commit/push; CI PR #4 belum dapat memverifikasi revisi ini. Tahap 4A tetap ◐ sampai revisi dipush dan CI MySQL 5.7 serta MariaDB 10.4 lulus.
+- Perbaikan fixture di-commit sebagai `d72de20` dan dipush ke PR #4. CI terbaru pada commit tersebut lulus untuk MySQL 5.7 dan MariaDB 10.4. Tahap 4A tetap ◐ sampai PR #4 di-merge; Tahap 4B belum dimulai sesuai urutan kerja.
