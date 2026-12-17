@@ -98,10 +98,11 @@ class MasterController extends BaseController
                 return redirect()->back()->with('error','Data masih digunakan oleh item konten dan tidak dapat dihapus.');
             }
         }
+        $deletedAt = date('Y-m-d H:i:s');
         if ($resource==='menu') {
-            $db->table('sub_menu')->where('menu_id',$id)->where('deleted_at',null)->update(['deleted_at'=>date('Y-m-d H:i:s'),'updated_at'=>date('Y-m-d H:i:s')]);
+            $db->table('sub_menu')->where('menu_id',$id)->where('deleted_at',null)->update(['deleted_at'=>$deletedAt,'updated_at'=>$deletedAt]);
         }
-        $db->table($table)->where('id',$id)->update(['deleted_at'=>date('Y-m-d H:i:s'),'updated_at'=>date('Y-m-d H:i:s')]);
+        $db->table($table)->where('id',$id)->update(['deleted_at'=>$deletedAt,'updated_at'=>$deletedAt]);
         (new AuditLogger())->record('hapus',$resource,$id,'Menghapus (soft delete) '.$resource);
         return redirect()->back()->with('message','Data dipindahkan ke daftar terhapus.');
     }
@@ -120,8 +121,12 @@ class MasterController extends BaseController
         $table=$this->table($resource); if (!$table) return $this->response->setStatusCode(404);
         $db = db_connect();
         if (! $db->table($table)->where('id',$id)->where('deleted_at IS NOT NULL',null,false)->countAllResults()) return $this->response->setStatusCode(404);
-        $db->table($table)->where('id',$id)->update(['deleted_at'=>null,'updated_at'=>date('Y-m-d H:i:s')]);
-        if ($resource==='menu') db_connect()->table('sub_menu')->where('menu_id',$id)->update(['deleted_at'=>null,'updated_at'=>date('Y-m-d H:i:s')]);
+        $deletedAt = $resource==='menu' ? $db->table($table)->select('deleted_at')->where('id',$id)->get()->getRow('deleted_at') : null;
+        $now = date('Y-m-d H:i:s');
+        $db->table($table)->where('id',$id)->update(['deleted_at'=>null,'updated_at'=>$now]);
+        if ($resource==='menu' && $deletedAt !== null) {
+            $db->table('sub_menu')->where('menu_id',$id)->where('deleted_at',$deletedAt)->update(['deleted_at'=>null,'updated_at'=>$now]);
+        }
         (new AuditLogger())->record('pulihkan',$resource,$id,'Memulihkan '.$resource);
         return redirect()->back()->with('message','Data berhasil dipulihkan.');
     }
