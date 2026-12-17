@@ -5,18 +5,18 @@
 
 ## Posisi saat ini
 
-- **Tahap aktif:** Tahap 1 — Fondasi (menunggu verifikasi impor database di MariaDB hosting).
-- **Terakhir selesai:** Tahap 0 — pemeriksaan lingkungan lokal; validasi lokal Tahap 1 dan CI Tahap 1 telah lulus.
+- **Tahap aktif:** Tahap 2 — Admin: Auth & layout (setelah PR Tahap 1 ditinjau dan digabung).
+- **Terakhir selesai:** Tahap 0 — pemeriksaan lingkungan lokal; Tahap 1 — Fondasi, seluruh kriteria lokal dan CI telah lulus. Hosting secara sengaja ditunda sampai aplikasi lokal siap dan masuk Tahap 12 — Deploy.
 - **Validasi lokal:** PASS dilaporkan pemilik proyek pada 16 Des 2026: Composer, ekspor skema resmi Shield/Settings, reset DB utama dan DB tes, seeder dua kali, PHPUnit, serta uji Apache lengkap setelah pull `6354bec`. Keenam path file 06 §6.3 (`/.env`, `/app/Config/App.php`, `/writable/logs/`, `/vendor/autoload.php`, `/composer.json`, `/.git/config`) menghasilkan HTTP 403.
-- **Validasi CI:** head `6354bec` PASS untuk event push dan pull request pada MySQL 5.7 serta MariaDB 10.4. CI menggunakan `composer.lock` dan mengimpor artefak SQL yang di-commit.
-- **Sisa kriteria Tahap 1:** (1) uji HTTP lokal seluruh path sensitif sesuai file 06 §6.3 setelah pull; (2) impor `database/vendor-shield.sql` + `database/schema.sql` pada MariaDB hosting dan verifikasi jumlah data. Hosting belum tersedia untuk diverifikasi. Jangan merge sebelum kriteria ini terpenuhi atau pemilik proyek menetapkan pengecualian eksplisit.
+- **Validasi CI:** head `7809c1f` PASS untuk event push dan pull request pada MySQL 5.7 serta MariaDB 10.4. CI menggunakan `composer.lock` dan mengimpor artefak SQL yang di-commit.
+- **Kriteria Tahap 1:** PASS berdasarkan reset DB + seeder lokal, PHPUnit, pemeriksaan Apache, dan CI MySQL 5.7/MariaDB 10.4. Tidak ada blocker Tahap 1 yang terkait hosting. Verifikasi hosting, impor skema, konfigurasi production, dan uji go-live dipindahkan ke Tahap 12 — Deploy.
 
 ## Tahap (file 10)
 
 | # | Tahap | Status | Catatan |
 |---|---|---|---|
 | 0 | Cek lingkungan lokal | ☑ | PHP 8.2.12, ekstensi wajib, MariaDB 10.4.32, Composer 2.11.1, Git 2.56.0 terverifikasi. Hosting diperiksa menjelang Tahap 12. |
-| 1 | Fondasi (setup CI4, hosting, `schema.sql`, seeder) | ◐ | CI head `6354bec` PASS pada MySQL 5.7 + MariaDB 10.4 (push dan PR); validasi lokal termasuk keenam path HTTP sensitif PASS. Impor pada hosting masih pending. |
+| 1 | Fondasi (setup CI4, `schema.sql`, seeder) | ☑ | PASS: reset DB + seeder lokal, PHPUnit, enam path HTTP sensitif 403, CI MySQL 5.7 + MariaDB 10.4 (push dan PR). Hosting dipindahkan ke Tahap 12. |
 | 2 | Admin: Auth, layout Sneat, dashboard | ☐ | |
 | 3 | Modul master (menu, sub-menu, kategori, tahun, user, setting) | ☐ | |
 | 4 | Modul konten (CRUD multi-jenis, upload gambar, struktur organisasi, datatable server-side) | ☐ | |
@@ -27,7 +27,7 @@
 | 9 | Responsif | ☐ | |
 | 10 | Keamanan | ☐ | |
 | 11 | Pengujian | ☐ | |
-| 12 | Deploy | ☐ | Verifikasi PHP dan MariaDB hosting dilakukan pada tahap ini. |
+| 12 | Deploy | ☐ | Verifikasi versi PHP/MariaDB hosting, impor skema + seeder, konfigurasi production, HTTPS, akses file sensitif, dan go-live dilakukan setelah aplikasi lokal siap. |
 
 Legenda: ☐ belum · ◐ berjalan · ☑ selesai dan teruji
 
@@ -40,6 +40,7 @@ Legenda: ☐ belum · ◐ berjalan · ☑ selesai dan teruji
 | 16 Des 2026 | Super Admin awal hanya dibuat bila `PPID_SUPERADMIN_EMAIL` dan `PPID_SUPERADMIN_PASSWORD` tersedia di `.env`; tidak ada password default di source. | Keamanan seeder |
 | 16 Des 2026 | Repository GitHub tetap Public untuk sementara atas instruksi pemilik proyek; ini pengecualian sementara dari default Private pada file 15. Tidak boleh ada `.env`, kredensial, token, atau data rahasia di commit. | Instruksi pemilik proyek |
 | 16 Des 2026 | Dump vendor meniadakan `DEFAULT NULL` eksplisit pada kolom `TEXT` agar kompatibel dengan MySQL 5.7; kolom nullable tetap memiliki default NULL implisit. | docs/12 §12.9 + validasi CI |
+| 17 Des 2026 | Pengembangan dan penerimaan dilakukan di lingkungan lokal terlebih dahulu. Hosting tidak menjadi blocker Tahap 1 atau tahap pengembangan; verifikasi hosting dan deployment dikerjakan pada Tahap 12 setelah aplikasi lokal siap. | Instruksi pemilik proyek |
 
 ## File kode yang sudah ada
 
@@ -66,7 +67,7 @@ Legenda: ☐ belum · ◐ berjalan · ☑ selesai dan teruji
 - CI sebelumnya menimpa `database/vendor-shield.sql` hasil commit dengan ekspor baru sebelum pengujian. Sudah diperbaiki: CI sekarang mengimpor artefak yang benar-benar di-commit.
 - CI head `10cf488` PASS pada push dan pull request untuk MySQL 5.7 dan MariaDB 10.4. Pemeriksaan mencakup 28 tabel total, 8 menu, 33 sub-menu, 35 halaman, 4 kategori, 1 tahun, 13 jenis konten, 24 jenis objek, 48 objek, 48 referensi halaman-objek, 8 struktur organisasi, 33 indeks pencarian, akun/grup Super Admin, validitas JSON, PHP syntax, dan PHPUnit.
 - Root `.htaccess` memiliki fallback Apache lama; `vendor/.htaccess` ditambahkan dan dipastikan tetap ada setelah `composer install`. Uji HTTP lokal seluruh path sensitif file 06 §6.3 setelah pull `6354bec`: keenam path menghasilkan 403 pada 16 Des 2026.
-- Impor skema pada MariaDB hosting belum diverifikasi. Ini tetap kriteria Tahap 1 menurut file 10 §10.4.
+- Impor skema pada MariaDB hosting belum dilakukan dan memang ditunda sampai Tahap 12 — Deploy; hal ini bukan blocker Tahap 1.
 - Super Admin seeder melewati pembuatan akun bila `PPID_SUPERADMIN_EMAIL` dan `PPID_SUPERADMIN_PASSWORD` belum diisi di `.env`.
 - Repository berstatus Public sementara atas keputusan pemilik proyek. Jangan menyimpan rahasia dan kredensial di repository.
 
@@ -75,5 +76,5 @@ Legenda: ☐ belum · ◐ berjalan · ☑ selesai dan teruji
 - PHP CLI lokal: 8.2.12 (`E:\\xampp\\php\\php.exe`) · Ekstensi: curl, fileinfo, gd, intl, json, mbstring, mysqli, openssl, zip tersedia.
 - DB lokal: MariaDB 10.4.32 · database `ppid` dan `ppid_test` berhasil dibangun ulang (masing-masing 28 tabel) · executable `E:\\xampp\\mysql\\bin\\mysql.exe`.
 - Composer: 2.11.1 · Git: 2.56.0.windows.4 · Base URL: `http://localhost/ppid/`.
-- PHP/DB hosting: belum diverifikasi; impor skema Tahap 1 belum diuji pada hosting.
+- PHP/DB hosting: belum diverifikasi; sengaja dijadwalkan pada Tahap 12 — Deploy setelah aplikasi lokal siap.
 - Cara menjalankan lokal: `php spark serve` atau Apache XAMPP melalui `http://localhost/ppid/`.
