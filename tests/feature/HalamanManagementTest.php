@@ -18,7 +18,9 @@ final class HalamanManagementTest extends CIUnitTestCase
     private string $suffix;
     private ?int $operatorId = null;
     private array $typeIds = [];
+    private array $ownedTypeIds = [];
     private array $objectTypeIds = [];
+    private array $ownedObjectTypeIds = [];
     private array $objectIds = [];
     private array $pageIds = [];
 
@@ -69,8 +71,8 @@ final class HalamanManagementTest extends CIUnitTestCase
                 $this->fixtureDb->table('halaman')->whereIn('id', $this->pageIds)->delete();
             }
             if ($this->objectIds !== []) $this->fixtureDb->table('objek')->whereIn('id', $this->objectIds)->delete();
-            if ($this->objectTypeIds !== []) $this->fixtureDb->table('jenis_objek')->whereIn('id', $this->objectTypeIds)->delete();
-            if ($this->typeIds !== []) $this->fixtureDb->table('jenis_konten')->whereIn('id', $this->typeIds)->delete();
+            if ($this->ownedObjectTypeIds !== []) $this->fixtureDb->table('jenis_objek')->whereIn('id', $this->ownedObjectTypeIds)->delete();
+            if ($this->ownedTypeIds !== []) $this->fixtureDb->table('jenis_konten')->whereIn('id', $this->ownedTypeIds)->delete();
             if ($this->operatorId !== null) {
                 foreach (['auth_groups_users', 'auth_identities', 'auth_logins', 'auth_remember_tokens', 'auth_token_logins'] as $table) {
                     $this->fixtureDb->table($table)->where('user_id', $this->operatorId)->delete();
@@ -275,34 +277,46 @@ final class HalamanManagementTest extends CIUnitTestCase
 
     private function createContentType(string $code, array $allowedObjects, bool $active): int
     {
-        $this->fixtureDb->table('jenis_konten')->insert([
-            'kode' => $code,
-            'nama' => 'Jenis Uji ' . $code,
-            'template_render' => 'default',
-            'objek_diizinkan' => json_encode($allowedObjects, JSON_THROW_ON_ERROR),
-            'butuh_file' => 0,
-            'butuh_kategori' => 0,
-            'butuh_tahun' => 0,
-            'sumber_data' => 'internal',
-            'aktif' => $active ? 1 : 0,
-        ]);
-        $id = (int) $this->fixtureDb->insertID();
+        $existing = $this->fixtureDb->table('jenis_konten')->where('kode', $code)->get()->getRowArray();
+        if ($existing !== null) {
+            $id = (int) $existing['id'];
+        } else {
+            $this->fixtureDb->table('jenis_konten')->insert([
+                'kode' => $code,
+                'nama' => 'Jenis Uji ' . $code,
+                'template_render' => 'default',
+                'objek_diizinkan' => json_encode($allowedObjects, JSON_THROW_ON_ERROR),
+                'butuh_file' => 0,
+                'butuh_kategori' => 0,
+                'butuh_tahun' => 0,
+                'sumber_data' => 'internal',
+                'aktif' => $active ? 1 : 0,
+            ]);
+            $id = (int) $this->fixtureDb->insertID();
+            $this->ownedTypeIds[] = $id;
+        }
         $this->typeIds[str_starts_with($code, 'allowed_') ? 'allowed' : (str_starts_with($code, 'other_') ? 'other' : (str_starts_with($code, 'inactive_') ? 'inactive' : 'landing'))] = $id;
         return $id;
     }
 
     private function createObjectType(string $code): int
     {
-        $this->fixtureDb->table('jenis_objek')->insert([
-            'kode' => $code,
-            'nama' => 'Objek Uji ' . $code,
-            'template_render' => 'default',
-            'skema_field' => '{}',
-            'konfigurasi_default' => '{}',
-            'kontainer' => 0,
-            'aktif' => 1,
-        ]);
-        $id = (int) $this->fixtureDb->insertID();
+        $existing = $this->fixtureDb->table('jenis_objek')->where('kode', $code)->get()->getRowArray();
+        if ($existing !== null) {
+            $id = (int) $existing['id'];
+        } else {
+            $this->fixtureDb->table('jenis_objek')->insert([
+                'kode' => $code,
+                'nama' => 'Objek Uji ' . $code,
+                'template_render' => 'default',
+                'skema_field' => '{}',
+                'konfigurasi_default' => '{}',
+                'kontainer' => 0,
+                'aktif' => 1,
+            ]);
+            $id = (int) $this->fixtureDb->insertID();
+            $this->ownedObjectTypeIds[] = $id;
+        }
         $this->objectTypeIds[$code] = $id;
         return $id;
     }

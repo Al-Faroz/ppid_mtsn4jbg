@@ -227,3 +227,9 @@ Acuan: Master Dokumen v2.3 (docs/00, 05, 09, 10 §10.3–10.7, 11, 12, 15) dan i
 - Suite lokal dijalankan ulang melalui konfigurasi PHPUnit sementara karena bootstrap default tak terbaca oleh PHP pada lingkungan kerja. Hasil: **62 tes, 185 assertions PASS** pada database `ppid_test`; tidak ada file konfigurasi sementara yang tertinggal.
 - Activity Log browser mencatat aksi `hapus` (soft delete) dan `pulihkan` oleh `Operator`, selain aksi Super Admin. Uji browser dibatasi pada aksi yang memang muncul dalam log; perubahan slug dan penolakan kompatibilitas dibuktikan melalui tes feature.
 - Tidak ada perubahan pada database aplikasi atau skema. `git diff --check` PASS. CI untuk revisi branch saat ini belum berjalan; Tahap 4A tetap ◐ dan Tahap 4B belum dimulai sesuai urutan kerja.
+### Perbaikan kegagalan CI fixture Tahap 4A — 17 Desember 2026
+
+- Setelah commit `9e90eda` di-push ke PR #4, CI MySQL 5.7 dan MariaDB 10.4 gagal pada 16 skenario `HalamanManagementTest`: fixture membuat kode registry `landing` yang sudah disediakan oleh seeder CI. Ini bukan kegagalan fitur Operator.
+- Fixture diperbaiki agar memakai ulang `jenis_konten` dan `jenis_objek` dasar bila tersedia, membuat baris hanya jika belum ada, dan hanya menghapus baris registry yang dibuatnya sendiri saat teardown.
+- Verifikasi lokal database kosong: PHPUnit **62 tes/185 assertions PASS**. Verifikasi kondisi CI: `DatabaseSeeder` dijalankan dua kali pada `ppid_test`, lalu PHPUnit **62 tes/185 assertions PASS**. Database aplikasi tidak disentuh.
+- Perubahan perbaikan fixture belum di-commit/push; CI PR #4 belum dapat memverifikasi revisi ini. Tahap 4A tetap ◐ sampai revisi dipush dan CI MySQL 5.7 serta MariaDB 10.4 lulus.
