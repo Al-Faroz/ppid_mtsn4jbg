@@ -71,9 +71,11 @@ class MasterController extends BaseController
         if (! $this->canManage($resource)) return $this->forbidden();
         if ($resource === 'users') return $this->saveUser($id);
         $table = $this->table($resource); if (! $table) return $this->response->setStatusCode(404);
+        $db = db_connect();
+        if (! $db->table($table)->where('id',$id)->countAllResults()) return $this->response->setStatusCode(404);
         $data = $this->validatedData($resource); if ($data instanceof \CodeIgniter\HTTP\ResponseInterface) return $data;
         $data['updated_at'] = date('Y-m-d H:i:s');
-        db_connect()->table($table)->where('id',$id)->update($data);
+        $db->table($table)->where('id',$id)->update($data);
         (new AuditLogger())->record('ubah',$resource,$id,'Memperbarui data '.$resource);
         return redirect()->to(site_url('manager/master/'.$resource))->with('message','Data berhasil diperbarui.');
     }
@@ -83,6 +85,7 @@ class MasterController extends BaseController
         if (! $this->canManage($resource)) return $this->forbidden();
         if ($resource==='users') { $user=(new UserModel())->find($id); if (!$user) return $this->response->setStatusCode(404); $user->deactivate(); (new AuditLogger())->record('nonaktifkan','user',$id,'Menonaktifkan akun pengguna'); return redirect()->back()->with('message','Akun pengguna dinonaktifkan.'); }
         $db=db_connect(); $table=$this->table($resource); if (!$table) return $this->response->setStatusCode(404);
+        if (! $db->table($table)->where('id',$id)->countAllResults()) return $this->response->setStatusCode(404);
         if (in_array($resource,['kategori','tahun'],true)) {
             $column=$resource==='kategori'?'kategori_id':'tahun_id';
             if ($db->table('item_konten')->where($column,$id)->countAllResults()>0) {
@@ -102,7 +105,9 @@ class MasterController extends BaseController
         if (! $this->canManage($resource)) return $this->forbidden();
         if ($resource==='users') { $user=(new UserModel())->find($id); if (!$user) return $this->response->setStatusCode(404); $user->activate(); (new AuditLogger())->record('pulihkan','user',$id,'Mengaktifkan kembali akun pengguna'); return redirect()->back()->with('message','Akun pengguna diaktifkan kembali.'); }
         $table=$this->table($resource); if (!$table) return $this->response->setStatusCode(404);
-        db_connect()->table($table)->where('id',$id)->update(['deleted_at'=>null,'updated_at'=>date('Y-m-d H:i:s')]);
+        $db = db_connect();
+        if (! $db->table($table)->where('id',$id)->where('deleted_at IS NOT NULL',null,false)->countAllResults()) return $this->response->setStatusCode(404);
+        $db->table($table)->where('id',$id)->update(['deleted_at'=>null,'updated_at'=>date('Y-m-d H:i:s')]);
         if ($resource==='menu') db_connect()->table('sub_menu')->where('menu_id',$id)->update(['deleted_at'=>null,'updated_at'=>date('Y-m-d H:i:s')]);
         (new AuditLogger())->record('pulihkan',$resource,$id,'Memulihkan '.$resource);
         return redirect()->back()->with('message','Data berhasil dipulihkan.');
