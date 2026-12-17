@@ -144,7 +144,7 @@ class MasterController extends BaseController
         if ($id && ! $user) return $this->response->setStatusCode(404);
         if (! $id && strlen($password)<12) return redirect()->back()->withInput()->with('error','Password awal minimal 12 karakter.');
         if ($user) { $user->fill(['username'=>$username]); $model->save($user); if ($email !== '' && $email !== $user->email) { return redirect()->back()->withInput()->with('error','Perubahan email akun tidak didukung pada form ini.'); } }
-        else { $user=new \\CodeIgniter\\Shield\\Entities\\User(); $user->fill(['username'=>$username]); $user->setPassword($password); $model->save($user); $user=$model->find($model->getInsertID()); $user->addEmailIdentity(['email'=>$email,'password'=>$password]); $user->activate(); }
+        else { $user=new \CodeIgniter\Shield\Entities\User(); $user->fill(['username'=>$username]); $user->setPassword($password); $model->save($user); $user=$model->find($model->getInsertID()); $user->addEmailIdentity(['email'=>$email,'password'=>$password]); $user->activate(); }
         $user->syncGroups($group);
         if ($password !== '' && $id) { $user->setPassword($password); $model->save($user); }
         (new AuditLogger())->record($id?'ubah':'buat','user',(int)$user->id,'Memperbarui akun pengguna');
