@@ -14,6 +14,9 @@ use CodeIgniter\Filters\InvalidChars;
 use CodeIgniter\Filters\PageCache;
 use CodeIgniter\Filters\PerformanceMetrics;
 use CodeIgniter\Filters\SecureHeaders;
+use CodeIgniter\Shield\Filters\AuthRates;
+use CodeIgniter\Shield\Filters\GroupFilter;
+use CodeIgniter\Shield\Filters\SessionAuth;
 
 class Filters extends BaseFilters
 {
@@ -26,7 +29,10 @@ class Filters extends BaseFilters
         'cors' => Cors::class,
         'forcehttps' => ForceHTTPS::class,
         'pagecache' => PageCache::class,
-        'performance' => PerformanceMetrics::class,\n        'session' => SessionAuth::class,\n        'group' => GroupFilter::class,\n        'auth-rates' => AuthRates::class,
+        'performance' => PerformanceMetrics::class,
+        'session' => SessionAuth::class,
+        'group' => GroupFilter::class,
+        'auth-rates' => AuthRates::class,
         'ppidSession' => AdminSessionTimeout::class,
         'loginAttemptThrottle' => LoginAttemptThrottle::class,
     ];
