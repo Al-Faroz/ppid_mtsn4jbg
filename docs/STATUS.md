@@ -8,7 +8,7 @@
 - **Tahap aktif:** Tahap 2 — Admin: Auth & layout (branch `tahap-2-admin-auth`, PR menyusul setelah validasi CI).
 - **Terakhir selesai:** Tahap 0 dan Tahap 1 — Fondasi. PR #1 telah di-merge ke `main` pada 17 Des 2026 (Squash Merge `1b45956`). Hosting tetap ditunda sampai Tahap 12 — Deploy.
 - **Validasi lokal:** PASS dilaporkan pemilik proyek pada 16 Des 2026: Composer, ekspor skema resmi Shield/Settings, reset DB utama dan DB tes, seeder dua kali, PHPUnit, serta uji Apache lengkap setelah pull `6354bec`. Keenam path file 06 §6.3 (`/.env`, `/app/Config/App.php`, `/writable/logs/`, `/vendor/autoload.php`, `/composer.json`, `/.git/config`) menghasilkan HTTP 403.
-- **Validasi CI Tahap 1:** commit `de64d8d` PASS untuk push dan pull request pada MySQL 5.7 serta MariaDB 10.4. Validasi Tahap 2 sedang berjalan pada branch `tahap-2-admin-auth`.
+- **Validasi CI Tahap 1:** commit `de64d8d` PASS untuk push dan pull request pada MySQL 5.7 serta MariaDB 10.4. **Validasi CI Tahap 2:** PR #2, commit `75ac6f6`, PASS pada MySQL 5.7 dan MariaDB 10.4; masing-masing 18 tes dan 51 assertions.
 - **Kriteria Tahap 1:** PASS dan PR #1 merged. Tidak ada blocker Tahap 1 terkait hosting; verifikasi hosting dipindahkan ke Tahap 12 — Deploy.
 
 ## Tahap (file 10)
@@ -17,7 +17,7 @@
 |---|---|---|---|
 | 0 | Cek lingkungan lokal | ☑ | PHP 8.2.12, ekstensi wajib, MariaDB 10.4.32, Composer 2.11.1, Git 2.56.0 terverifikasi. Hosting diperiksa menjelang Tahap 12. |
 | 1 | Fondasi (setup CI4, `schema.sql`, seeder) | ☑ | PASS: reset DB + seeder lokal, PHPUnit, enam path HTTP sensitif 403, CI MySQL 5.7 + MariaDB 10.4 (push dan PR). Hosting dipindahkan ke Tahap 12. |
-| 2 | Admin: Auth, layout Sneat, dashboard | ◐ | Implementasi awal di `tahap-2-admin-auth`: Shield login/logout, route dashboard terlindungi, filter role, lockout login 5 gagal/15 menit, sesi idle 30 menit/absolut 8 jam, ringkasan dashboard dinamis, tes unit/feature. Menunggu CI dan uji manual lokal. Aset resmi Sneat Free belum tersedia di repo; tampilan saat ini adalah shell admin lokal responsif. |
+| 2 | Admin: Auth, layout Sneat, dashboard | ◐ | Implementasi awal di `tahap-2-admin-auth`: Shield login/logout POST, registrasi/magic-link/remember-me off, route dashboard terlindungi, filter role, lockout 5 gagal/15 menit, sesi idle 30 menit/absolut 8 jam, dashboard dinamis. CI PR #2 PASS (MySQL 5.7 + MariaDB 10.4; 18 tes/51 assertions). Menunggu uji manual lokal dan penyelesaian aset visual Sneat Free. |
 | 3 | Modul master (menu, sub-menu, kategori, tahun, user, setting) | ☐ | |
 | 4 | Modul konten (CRUD multi-jenis, upload gambar, struktur organisasi, datatable server-side) | ☐ | |
 | 5 | Frontend (layout, render semua jenis, routing dinamis, Beranda) | ☐ | Beranda Opsi B sesuai file 14 dan ZIP acuan. |
@@ -45,13 +45,13 @@ Legenda: ☐ belum · ◐ berjalan · ☑ selesai dan teruji
 ## Implementasi Tahap 2 (sedang dikerjakan)
 
 - `app/Config/Auth.php`: Shield login-only; registrasi, magic-link, dan remember-me dinonaktifkan.
-- `app/Config/Routes.php`: login/logout POST dengan CSRF; `/manager` dilindungi Shield session + group.
+- `app/Config/Routes.php`: login/logout POST dengan CSRF; `/manager` dilindungi Shield session + group. Route filter Shield didaftarkan eksplisit; route filter multi-alias memakai array.
 - `app/Filters/LoginAttemptThrottle.php`: blokir IP setelah 5 kegagalan login dalam jendela 15 menit; masa blokir 15 menit sejak kegagalan terakhir.
-- `app/Filters/AdminSessionTimeout.php`: idle timeout 30 menit dan absolute lifetime 8 jam.
+- `app/Filters/AdminSessionTimeout.php`: idle timeout 30 menit dan absolute lifetime 8 jam; waktu absolut dimulai dari event login Shield. `Session.expiration` dibatasi 8 jam; cookie produksi Secure, HttpOnly, SameSite=Lax.
 - `app/Controllers/Manager/DashboardController.php`: ringkasan halaman, item, draft, mockup, serta status sinkron WP/SAPA dihitung dari database.
 - `app/Views/Auth/*`, `app/Views/manager/*`, `public/assets/css/admin.css`: halaman login dan shell dashboard responsif.
-- Tes: `tests/unit/AdminSessionPolicyTest.php`, `tests/unit/LoginAttemptPolicyTest.php`, `tests/unit/AdminAuthConfigurationTest.php`, `tests/feature/AdminAccessTest.php`.
-- Catatan visual: repo belum memiliki aset resmi Sneat Free/Bootstrap lokal. Shell responsif sementara dibuat lokal tanpa CDN; jangan tandai kriteria visual Sneat sebagai final sebelum aset/visual diperiksa.
+- Tes: `tests/unit/AdminSessionPolicyTest.php`, `tests/unit/LoginAttemptPolicyTest.php`, `tests/unit/AdminAuthConfigurationTest.php`, `tests/unit/AdminRouteConfigurationTest.php`. PHPUnit CI PASS 18 tes/51 assertions pada kedua engine DB.
+- Catatan visual: repo belum memiliki aset resmi Sneat Free/Bootstrap lokal. Shell responsif sementara dibuat lokal tanpa CDN; kriteria visual Sneat belum final. Uji manual login/role, lockout, timeout, dan CSRF masih diperlukan di Apache lokal.
 ## File kode yang sudah ada
 
 | Path | Fungsi | Tahap |
