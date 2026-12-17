@@ -2,7 +2,7 @@
 <?= $this->section('title') ?><?= esc(ucfirst($resource)) ?><?= $this->endSection() ?>
 <?= $this->section('content') ?>
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
- <div><h4 class="fw-bold mb-1"><?= esc(ucfirst($resource)) ?></h4><p class="text-muted mb-0">Kelola data master PPID.</p></div>
+ <div><h4 class="fw-bold mb-1"><?= esc(ucfirst($resource)) ?></h4><p class="text-muted mb-0">Kelola data master PPID.</p><?php if($resource==='menu'): ?><a class="btn btn-sm btn-outline-primary mt-2" href="<?= site_url('manager/master/submenu') ?>">Kelola Sub-menu</a><?php endif ?></div>
  <?php if (!in_array($resource,['activity'],true)): ?><a class="btn btn-primary" href="<?= site_url('manager/master/'.$resource.'/new') ?>">Tambah Data</a><?php endif ?>
 </div>
 <?php if(session('message')): ?><div class="alert alert-success"><?= esc(session('message')) ?></div><?php endif ?>
