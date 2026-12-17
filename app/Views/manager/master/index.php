@@ -2,7 +2,8 @@
 <?= $this->section('title') ?><?= esc(ucfirst($resource)) ?><?= $this->endSection() ?>
 <?= $this->section('content') ?>
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
- <div><h4 class="fw-bold mb-1"><?= esc(ucfirst($resource)) ?></h4><p class="text-muted mb-0">Kelola data master PPID.</p><?php if($resource==='menu'): ?><a class="btn btn-sm btn-outline-primary mt-2" href="<?= site_url('manager/master/submenu') ?>">Kelola Sub-menu</a><?php endif ?></div>
+ <div><h4 class="fw-bold mb-1"><?= $resource==='activity'?'Activity Log':esc(ucfirst($resource)) ?></h4><p class="text-muted mb-0"><?= $resource==='activity'?'Riwayat aktivitas disimpan selama satu tahun. Penghapusan hanya berlaku untuk catatan yang lebih lama dari satu tahun.':'Kelola data master PPID.' ?></p><?php if($resource==='menu'): ?><a class="btn btn-sm btn-outline-primary mt-2" href="<?= site_url('manager/master/submenu') ?>">Kelola Sub-menu</a><?php endif ?></div>
+ <?php if($resource==='activity'): ?><form method="post" action="<?= site_url('manager/master/activity/purge') ?>" onsubmit="return confirm('Hapus permanen seluruh catatan Activity Log yang berusia lebih dari satu tahun?')"><?= csrf_field() ?><button class="btn btn-outline-danger">Hapus Log di Atas 1 Tahun</button></form><?php endif ?>
  <?php if (!in_array($resource,['activity'],true)): ?><a class="btn btn-primary" href="<?= site_url('manager/master/'.$resource.'/new') ?>">Tambah Data</a><?php endif ?>
 </div>
 <?php if(session('message')): ?><div class="alert alert-success"><?= esc(session('message')) ?></div><?php endif ?>
