@@ -158,3 +158,13 @@ Acuan: Master Dokumen v2.3 (docs/00, 05, 09, 10 §10.3–10.7, 11, 12, 15) dan i
 - Penyebab: assertion memakai string PHP bertanda kutip ganda sehingga `$cutoff` diinterpolasi ketika tes berjalan.
 - Diperbaiki dengan meng-escape `$cutoff` agar assertion memeriksa ekspresi kode secara literal. Commit koreksi: `d77a160`.
 - Menunggu validasi ulang PHPUnit lokal dan CI pada head `d77a160`; jangan menyatakan Tahap 3 PASS sebelum hasilnya tersedia.
+
+
+### Investigasi Activity Log — 17 Desember 2026
+
+- Penerimaan browser pemilik proyek: Kategori/Tahun, Menu/Sub-menu, Pengguna, Setting, dan pembatasan Operator dinyatakan OK; Activity Log belum menampilkan catatan.
+- Penelusuran kode memastikan aksi CRUD memanggil AuditLogger::record() setelah operasi tulis dan halaman Activity Log membaca log_audit (urut terbaru, batas 200 baris). Penyebab runtime pada database lokal belum dapat dipastikan hanya dari source repository.
+- AuditLogger diperkuat: memakai null-safe access untuk identitas pengguna dan memeriksa hasil INSERT serta affectedRows(). Kegagalan penyimpanan sekarang menghasilkan exception yang eksplisit, tidak diam-diam dianggap berhasil.
+- Ditambahkan tests/database/AuditLoggerIntegrationTest.php: menjalankan logger pada koneksi PHPUnit ppid_test, membaca kembali baris yang ditulis, memeriksa kolom inti, lalu membersihkan fixture dalam blok finally.
+- Status verifikasi: perubahan sudah dikirim ke branch tahap-3-modul-master; PHPUnit lokal pemilik proyek dan CI setelah perubahan ini masih harus dijalankan. Jika tes integrasi PASS tetapi Activity Log lokal tetap kosong, langkah diagnosis berikutnya adalah memeriksa koneksi/database aktual dan error log aplikasi pada saat aksi CRUD—tanpa mengubah .env atau database utama.
+- Tahap 3 tetap belum PASS; PR #3 tetap terbuka sampai tes otomatis dan penerimaan browser Activity Log terbukti.
