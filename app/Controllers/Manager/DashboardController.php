@@ -16,6 +16,11 @@ class DashboardController extends BaseController
             'sapaSync' => $this->latestSync($db, 'sapa_log_sinkron'),
         ]);
     }
+    public function system(): string
+    {
+        return view('manager/system');
+    }
+
     private function countActive($db, string $table): int
     {
         return (int) $db->table($table)->where('deleted_at', null)->countAllResults();
