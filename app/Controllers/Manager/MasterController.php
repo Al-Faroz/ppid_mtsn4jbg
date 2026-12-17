@@ -45,10 +45,10 @@ class MasterController extends BaseController
     public function store(string $resource)
     {
         if (! $this->canManage($resource)) return $this->forbidden();
+        if ($resource === 'users') return $this->saveUser();
         $db = db_connect(); $now = date('Y-m-d H:i:s'); $data = $this->validatedData($resource);
         if ($data instanceof \CodeIgniter\HTTP\ResponseInterface) return $data;
         $data['created_at'] = $now; $data['updated_at'] = $now;
-        if ($resource === 'users') return $this->saveUser();
         $table = $this->table($resource);
         if (! $table) return $this->response->setStatusCode(404);
         $db->table($table)->insert($data); $id = (int) $db->insertID();
