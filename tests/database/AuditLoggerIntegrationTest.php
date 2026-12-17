@@ -1,10 +1,10 @@
 <?php
 
-namespace Tests\\Database;
+namespace Tests\Database;
 
-use App\\Libraries\\AuditLogger;
-use CodeIgniter\\Test\\CIUnitTestCase;
-use Config\\Database;
+use App\Libraries\AuditLogger;
+use CodeIgniter\Test\CIUnitTestCase;
+use Config\Database;
 
 /**
  * @internal
