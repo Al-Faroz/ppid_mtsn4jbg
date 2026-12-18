@@ -176,6 +176,7 @@ class MasterController extends BaseController
         if (! isset(self::SETTINGS[$group])) return $this->response->setStatusCode(404);
         if ($group !== 'beranda' && ! $this->isSuperAdmin()) return $this->forbidden();
         $settings=service('settings');
+        $validated = [];
         foreach(self::SETTINGS[$group] as $key) {
             $value=$this->request->getPost($key);
             $value = is_string($value) ? trim($value) : $value;
@@ -209,8 +210,9 @@ class MasterController extends BaseController
                 }
                 $value = (string) (int) $value;
             }
-            $settings->set('Ppid.'.$key, $value ?? '');
+            $validated[$key] = $value ?? '';
         }
+        foreach ($validated as $key => $value) $settings->set('Ppid.'.$key, $value);
         (new AuditLogger())->record('ubah','setting',null,'Memperbarui pengaturan '.$group);
         return redirect()->back()->with('message','Pengaturan berhasil disimpan.');
     }
