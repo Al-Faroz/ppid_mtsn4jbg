@@ -66,6 +66,19 @@
 | K58 | Grafik manual mendukung batang, garis, pie; grafik dan Number Card Content mempunyai pilihan warna/palet yang harmonis dengan referensi portal madrasah (forest/emerald, teal, mint, gold, putih). Gold aksen; warna teks tetap kontras; pilihan berupa swatch terkontrol | 17 Des 2026 | Final |
 | K59 | Master Dokumen disusun ulang agar Tahap 4B mencakup editor Halaman dan Pustaka Objek; 4C Item Konten; 4D Gambar dan Google Drive. Tahap berikutnya bergantung pada penyelesaian tahap sebelumnya; pekerjaan kode 4B yang sudah ada perlu dinilai ulang terhadap kontrak baru | 17 Des 2026 | Final |
 
+
+| K60 | Master CMS v3.0 menjadi spesifikasi normatif baru; dokumen v2.4 yang belum direkonsiliasi menjadi arsip/referensi | 18 Des 2026 | Final |
+| K61 | Rancangan isi website (halaman, hierarki, naskah, data, media final) disusun terpisah oleh pemilik proyek | 18 Des 2026 | Final |
+| K62 | Setiap halaman dinamis baru otomatis memiliki editor/konten dasar Teks Kaya; tidak wajib membuat Objek Teks Kaya terpisah | 18 Des 2026 | Final |
+| K63 | Gambar dapat disisipkan langsung di dalam Teks Kaya melalui Media Library; bukan keharusan membuat Objek Gambar terpisah | 18 Des 2026 | Final |
+| K64 | Objek khusus: Button CTA, Datatable, Grafik, Statistik, Kalender, Album Foto Google Drive, Embed Internal | 18 Des 2026 | Final |
+| K65 | Album Foto memakai folder Google Drive internal tepercaya dan harus mendukung sinkronisasi otomatis | 18 Des 2026 | Final |
+| K66 | Embed Internal menampilkan subdomain/aplikasi madrasah melalui iframe dengan allowlist; bukan HTML/JavaScript bebas | 18 Des 2026 | Final |
+| K67 | Fase 1 membangun CMS termasuk template Landing Page dengan data dummy; data nyata diminta dari pemilik proyek saat dibutuhkan | 18 Des 2026 | Final |
+| K68 | Data konten lama disusun ulang setelah audit repository/dump SQL dan Plan Refactoring disetujui; tidak ada reset pada tahap dokumentasi | 18 Des 2026 | Final |
+| K69 | Urutan wajib: Master Dokumen → audit repository/dump SQL → Plan Refactoring → implementasi CMS → pengisian konten website | 18 Des 2026 | Final |
+| K70 | Pola Git standar main-only: AI commit/push, pemilik proyek pull/test, evaluasi/perbaikan dan acceptance; tanpa branch/PR per tahap | 18 Des 2026 | Final |
+
 ## 8.2 Perubahan di Masa Depan
 
 | # | Perubahan | Prosedur |
