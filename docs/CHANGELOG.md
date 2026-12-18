@@ -1,3 +1,9 @@
+## 18 Desember 2026 — Verifikasi CI Tahap 4C awal
+- CI run #466 pada commit `6f02bafc27dd29999c2d422c44da9ce69b425cf7` **PASS** untuk MySQL 5.7 dan MariaDB 10.4.
+- Masing-masing engine menyelesaikan PHP syntax check dan PHPUnit: **93 tests / 350 assertions PASS**.
+- Reset CI hanya menargetkan `ppid_test`; database aplikasi `ppid` tidak disentuh.
+- Acceptance browser belum dilakukan pada sesi ini dan tetap menunggu pemilik proyek dapat membuka laptop.
+
 ## 18 Desember 2026 — Implementasi awal Tahap 4C Rich Text dan Media Library
 - Mengganti penggunaan `document.execCommand` pada toolbar dengan operasi DOM Range untuk format inline, heading, daftar, tautan, dan kutipan.
 - Menambahkan Media Library untuk upload gambar lokal JPG/PNG/GIF/WebP maksimal 5 MB, metadata judul/teks alternatif, dan soft delete yang memeriksa relasi konten.
