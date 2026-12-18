@@ -3,7 +3,7 @@
 > **Diperbarui:** 18 Desember 2026 · **Master normatif:** v3.0 · **Plan Refactoring:** disetujui · **Pola Git:** main-only.
 
 ## Status aktif
-- **Struktur menu awal:** nama dan hierarki final menurut pemilik proyek, dicatat di `docs/STRUKTUR-MENU-AWAL-WEBSITE.md`. Slug/URL dan sebagian identitas halaman CMS belum diberikan dan tidak boleh ditebak. Navigasi tetap dinamis.
+- **Struktur menu awal:** nama dan hierarki final menurut tabel koreksi pemilik proyek, dicatat di `docs/STRUKTUR-MENU-AWAL-WEBSITE.md`: 7 menu utama (Beranda, Tentang Kami, PPID, Layanan, Info Publikasi, Program Madrasah, Kontak). Lima submenu Program Madrasah dan dua submenu Kontak sudah ditambahkan. Kode resmi lima submenu Program Madrasah, slug/URL, serta sebagian identitas halaman CMS belum diberikan dan tidak boleh ditebak. Navigasi tetap dinamis.
 - **Tahap aktif:** Rekonsiliasi dokumentasi dan perbaikan ulang Tahap 4B. Implementasi awal commit `86ad1d7` belum diterima; hasil PHPUnit lokal terakhir 73/74 tes dengan 1 failure pada `ObjekManagementTest`.
 - **Master CMS v3.0** adalah acuan normatif dan **Plan Refactoring v3.0 telah disetujui pemilik proyek pada 18 Desember 2026**.
 - **Tahap 3A — Penutupan audit teknis: selesai** pada repository `main` commit `bd51d71614a145f16a45c8043d1030ec8023660d`. Tidak ada perubahan kode, skema, seeder, atau database selama audit.
@@ -26,9 +26,10 @@
 7. Implementasi CMS berurutan; setiap tahap harus memenuhi acceptance sebelum tahap berikutnya.
 8. Pengisian konten website berdasarkan rancangan pemilik proyek.
 
-## Keputusan struktur menu awal — 18 Desember 2026
-- Nama dan hierarki menu/submenu final untuk konfigurasi awal; rincian tercatat di `docs/STRUKTUR-MENU-AWAL-WEBSITE.md`.
-- Slug, URL final, serta sebagian identitas halaman induk/halaman CMS belum diberikan.
+## Keputusan struktur menu awal — koreksi 18 Desember 2026
+- Struktur menu final diperbarui berdasarkan tabel koreksi pemilik proyek: tujuh menu utama termasuk Kontak; Program Madrasah kini memiliki lima submenu; Kontak memiliki dua submenu.
+- Dokumen `docs/STRUKTUR-MENU-AWAL-WEBSITE.md` menggantikan daftar sebelumnya yang belum lengkap.
+- Kode resmi lima submenu Program Madrasah, slug, URL final, serta sebagian identitas halaman induk/halaman CMS belum diberikan.
 - Menu dan Halaman CMS terpisah serta dihubungkan dengan relasi. Navigasi CMS tetap dinamis.
 - Konfigurasi awal dimasukkan pada Tahap 4H setelah modul navigasi diterima.
 

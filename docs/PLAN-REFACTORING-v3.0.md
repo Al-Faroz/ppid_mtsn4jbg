@@ -420,7 +420,9 @@ Album Foto Google Drive dan Embed Internal dikerjakan pada tahap integrasi terse
 - Dukung grup tanpa halaman serta menu induk yang sekaligus menunjuk halaman induk/landing.
 - Kelola label, parent, urutan, status aktif, jenis tujuan (halaman internal/URL eksternal/aksi yang diizinkan), target tautan, dan slug/URL secara tervalidasi.
 - Beranda menunjuk Landing Page khusus. Draft/halaman terhapus/nonaktif tidak boleh menjadi tujuan publik.
-- Setelah modul navigasi diterima, masukkan struktur awal final dari `docs/STRUKTUR-MENU-AWAL-WEBSITE.md`. Slug/URL yang belum diberikan tetap menunggu penetapan pemilik proyek.
+- Setelah modul navigasi diterima, masukkan struktur awal final dari `docs/STRUKTUR-MENU-AWAL-WEBSITE.md`: Beranda, Tentang Kami, PPID, Layanan, Info Publikasi, Program Madrasah, dan Kontak beserta seluruh submenu yang tercantum.
+- Kode submenu Program Madrasah dan slug/URL yang belum diberikan tidak boleh ditebak; catat sebagai atribut yang menunggu penetapan pemilik proyek.
+- Kebutuhan mirror Kabar Madrasah dan Pengadaan Barang & Jasa harus mengikuti kontrak integrasi WordPress yang ditetapkan pada tahap integrasi; jangan mengasumsikan embed arbitrary HTML.
 - Indeks pencarian, SEO, canonical, robots, sitemap, redirect, lifecycle, dan audit log direkonsiliasi dengan routing baru.
 
 **Acceptance**
@@ -428,9 +430,8 @@ Album Foto Google Drive dan Embed Internal dikerjakan pada tahap integrasi terse
 - Menu tidak menampilkan halaman draft/terhapus/nonaktif atau tujuan internal tidak valid.
 - Relasi menu dapat dibuat/diubah/dilepas tanpa menghapus halaman CMS.
 - Grup navigasi tanpa halaman dan menu induk yang menunjuk halaman sama-sama berjalan.
-- Struktur awal pemilik proyek dimasukkan tanpa mengubah nama/hierarki dan tanpa mengarang slug/URL.
+- Seluruh struktur awal pemilik proyek dapat dimasukkan tanpa mengubah label/hierarki dan tanpa mengarang kode resmi, slug, atau URL.
 - Pencarian tidak mengindeks draft; perubahan slug tidak membentuk rantai/loop; penghapusan ditolak bila referensi dilindungi.
-
 ### Tahap 4I — Integrasi WordPress dan SAPA
 
 **Pekerjaan**
@@ -555,6 +556,8 @@ Plan ini telah disetujui pemilik proyek pada 18 Desember 2026. Persetujuan membu
 ---
 
 ## Riwayat
+
+- **Koreksi 18 Desember 2026:** struktur menu awal diperbarui berdasarkan tabel lengkap pemilik proyek: menambahkan lima submenu Program Madrasah dan menu Kontak beserta dua submenu. Daftar sebelumnya yang belum lengkap digantikan. Kode lima submenu Program Madrasah serta slug/URL yang belum diberikan tetap belum ditetapkan. Tahap 4H diperbarui. Dokumentasi saja; tidak mengubah kode, skema, seeder, atau database.
 
 - **Revisi 18 Desember 2026:** menambahkan struktur menu awal final; menegaskan atribut teknis yang belum diberikan tetap belum ditetapkan; memisahkan navigasi dari Halaman CMS; memperbarui acceptance 4B agar tidak mempertahankan dua arsitektur aktif; dan menetapkan konfigurasi awal menu pada Tahap 4H. Dokumentasi saja; tidak mengubah kode, skema, seeder, atau database.
 

@@ -1,3 +1,11 @@
+## 18 Desember 2026 — Koreksi struktur menu awal
+- Mengganti daftar menu awal sebelumnya dengan tabel lengkap terbaru dari pemilik proyek.
+- Menambahkan lima submenu Program Madrasah: Program Madrasah, Program Kelas Unggulan, Program SRA, Program Adiwiyata, Program Omat.
+- Menambahkan menu utama Kontak dengan submenu Kontak dan Kanal Layanan.
+- Mempertahankan kode submenu Program Madrasah sebagai belum diberikan; tidak mengarang kode, slug, URL, atau identitas halaman.
+- Memperbarui ringkasan status dan acceptance Tahap 4H.
+- Dokumentasi saja; tidak mengubah kode, skema SQL, seeder, atau database.
+
 ## 18 Desember 2026 — Rekonsiliasi struktur menu dan rencana perbaikan 4B
 - Mencatat nama dan hierarki menu/submenu awal yang final dalam `docs/STRUKTUR-MENU-AWAL-WEBSITE.md`.
 - Memisahkan struktur final dari atribut teknis yang belum diberikan (slug, URL, identitas sebagian halaman CMS, target tautan).
