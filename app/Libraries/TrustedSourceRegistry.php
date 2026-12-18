@@ -4,7 +4,7 @@ namespace App\Libraries;
 
 /**
  * Parses administrator-managed allowlists for trusted external integrations.
- * Configuration is deliberately line-based so operators never submit raw URLs.
+ * Operators select source keys; they never submit arbitrary folder IDs or origins.
  */
 class TrustedSourceRegistry
 {
@@ -12,7 +12,7 @@ class TrustedSourceRegistry
     {
         $raw ??= (string) service('settings')->get('Ppid.drive_album_sources');
         $sources = [];
-        foreach (preg_split('/\r\n|\r|\n/', $raw) ?: [] as $line) {
+        foreach (preg_split('/\R/u', $raw) ?: [] as $line) {
             $line = trim($line);
             if ($line === '' || str_starts_with($line, '#')) continue;
             $parts = array_map('trim', explode('|', $line));
@@ -31,7 +31,7 @@ class TrustedSourceRegistry
     {
         $raw ??= (string) service('settings')->get('Ppid.embed_internal_sources');
         $sources = [];
-        foreach (preg_split('/\r\n|\r|\n/', $raw) ?: [] as $line) {
+        foreach (preg_split('/\R/u', $raw) ?: [] as $line) {
             $line = trim($line);
             if ($line === '' || str_starts_with($line, '#')) continue;
             $parts = array_map('trim', explode('|', $line));
@@ -41,13 +41,15 @@ class TrustedSourceRegistry
             $validOrigin = is_array($url)
                 && strtolower((string) ($url['scheme'] ?? '')) === 'https'
                 && isset($url['host'])
-                && ! array_key_exists('user', $url) && ! array_key_exists('pass', $url) && ! array_key_exists('path', $url) && ! array_key_exists('query', $url) && ! array_key_exists('fragment', $url)
+                && ! array_key_exists('user', $url)
+                && ! array_key_exists('pass', $url)
+                && ! array_key_exists('path', $url)
+                && ! array_key_exists('query', $url)
+                && ! array_key_exists('fragment', $url)
                 && filter_var($origin, FILTER_VALIDATE_URL);
-            $validPrefix = $prefix !== ''
-                && str_starts_with($prefix, '/')
+            $validPrefix = preg_match('#^/[A-Za-z0-9/_~.-]*$#D', $prefix) === 1
                 && ! str_starts_with($prefix, '//')
-                && ! preg_match('/[\x00-\x20\\?#]/', $prefix)
-                && ! in_array('..', explode('/', rawurldecode($prefix)), true);
+                && ! in_array('..', explode('/', $prefix), true);
             if (! preg_match('/^[a-z0-9][a-z0-9_-]{1,49}$/', $key)
                 || $label === '' || mb_strlen($label) > 100
                 || ! $validOrigin || ! $validPrefix || isset($sources[$key])) continue;
@@ -65,14 +67,11 @@ class TrustedSourceRegistry
     {
         $sources ??= self::embedSources();
         if (! isset($sources[$sourceKey])) return null;
-        if ($path === '' || ! str_starts_with($path, '/') || str_starts_with($path, '//')
-            || preg_match('/[\x00-\x20\\?#]/', $path)) return null;
-        $decoded = rawurldecode($path);
-        if (str_contains($decoded, '\\') || in_array('..', explode('/', $decoded), true)) return null;
+        if (preg_match('#^/[A-Za-z0-9/_~.-]+$#D', $path) !== 1
+            || str_starts_with($path, '//')
+            || in_array('..', explode('/', $path), true)) return null;
         $prefix = $sources[$sourceKey]['path_prefix'];
         if ($prefix !== '/' && $path !== $prefix && ! str_starts_with($path, $prefix . '/')) return null;
-        $parts = parse_url($path);
-        if (! is_array($parts) || array_key_exists('scheme', $parts) || array_key_exists('host', $parts) || array_key_exists('user', $parts) || array_key_exists('pass', $parts) || array_key_exists('query', $parts) || array_key_exists('fragment', $parts)) return null;
         return $sources[$sourceKey]['origin'] . $path;
     }
 }
