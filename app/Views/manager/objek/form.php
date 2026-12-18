@@ -10,15 +10,17 @@ $savedData = json_decode((string) ($row['data'] ?? '{}'), true) ?: [];
 $savedConfig = json_decode((string) ($row['konfigurasi'] ?? '{}'), true) ?: [];
 $definition = $typeDefinitions[$selectedType['kode'] ?? ''] ?? ['data' => [], 'config' => []];
 $typeLabels = ['tombol_cta'=>'Button CTA','datatable'=>'Datatable','grafik'=>'Grafik','statistik'=>'Statistik','kalender'=>'Kalender'];
+$returnPageId = $returnPageId ?? null;
 ?>
 <div class="mb-4">
     <h4 class="fw-bold mb-1"><?= !$editing ? 'Tambah Objek' : 'Ubah Objek' ?></h4>
     <p class="text-muted mb-0">Kelola instance reusable. Penempatan Objek pada halaman dilakukan melalui Page Editor.</p>
 </div>
 <?php if (session('error')): ?><div class="alert alert-danger"><?= esc(session('error')) ?></div><?php endif ?>
-<?php if ($usageCount > 0 || $itemUsageCount > 0): ?><div class="alert alert-warning">Objek ini dipakai di <?= $usageCount ?> Halaman dan <?= $itemUsageCount ?> item konten. Perubahan isi dan konfigurasi akan berdampak pada seluruh pemakaian.</div><?php endif ?>
+<?php if ($usageCount > 0 || $itemUsageCount > 0): ?><div class="alert alert-warning"><strong>Dampak perubahan instance reusable</strong><p class="mb-2">Objek ini dipakai di <?= $usageCount ?> Halaman dan <?= $itemUsageCount ?> item konten. Perubahan isi dan konfigurasi akan berdampak pada seluruh pemakaian.</p><?php if (!empty($affectedPages)): ?><ul class="mb-0"><?php foreach ($affectedPages as $affectedPage): ?><li><?= esc($affectedPage['judul']) ?> <span class="text-muted">(/<?= esc($affectedPage['slug']) ?><?= $affectedPage['deleted_at'] ? ' · terhapus' : '' ?>)</span></li><?php endforeach ?></ul><?php endif ?></div><?php endif ?>
 <form method="post" action="<?= site_url(!$editing ? 'manager/objek' : 'manager/objek/' . $row['id']) ?>" <?= ($usageCount > 0 || $itemUsageCount > 0) ? 'onsubmit="return confirm(\'Perubahan akan berdampak pada seluruh pemakaian Objek. Lanjutkan?\')"' : '' ?>>
     <?= csrf_field() ?>
+    <?php if (!$editing && !empty($returnPageId)): ?><input type="hidden" name="halaman_id" value="<?= (int) $returnPageId ?>"><?php endif ?>
     <div class="card mb-4"><div class="card-body">
         <div class="mb-3"><label for="nama" class="form-label">Nama internal</label><input id="nama" name="nama" class="form-control" maxlength="150" required value="<?= esc(old('nama', $row['nama'] ?? '')) ?>"></div>
         <div class="mb-3"><label for="jenis_objek_id" class="form-label">Jenis Objek</label><select id="jenis_objek_id" name="jenis_objek_id" class="form-select" required <?= !$editing ? '' : 'disabled' ?>>

@@ -207,15 +207,23 @@ final class ObjekManagementTest extends CIUnitTestCase
         $this->assertSame(0, $this->fixtureDb->table('halaman_objek')->where('halaman_id',$pageId)->where('objek_id',$objectId)->countAllResults());
     }
 
-    public function testCreatingObjectFromEditorDoesNotCreateLegacyPlacement(): void
+    public function testCreatingObjectFromEditorReturnsToEditorWithoutCreatingPlacement(): void
     {
         $pageId = $this->createPage();
+        $form = $this->get('/manager/objek/new?halaman_id=' . $pageId);
+        $form->assertOK();
+        $form->assertSee('name="halaman_id"', false);
         $this->postWithCsrf('/manager/objek', $this->input() + ['halaman_id'=>$pageId])->assertRedirectTo('/manager/halaman/' . $pageId . '/editor');
         $object = $this->fixtureDb->table('objek')->where('nama','Objek ' . $this->suffix)->get()->getRowArray();
         $this->assertIsArray($object);
         $this->objectIds[] = (int)$object['id'];
         $this->assertSame(0, $this->fixtureDb->table('halaman_objek')->where('halaman_id',$pageId)->where('objek_id',$object['id'])->countAllResults());
         $this->assertSame(0, $this->fixtureDb->table('halaman_blok')->where('halaman_id',$pageId)->where('objek_id',$object['id'])->countAllResults());
+    }
+
+    public function testInvalidReturnPageDoesNotRedirectToArbitraryEditor(): void
+    {
+        $this->postWithCsrf('/manager/objek', $this->input() + ['halaman_id'=>999999])->assertRedirectTo('/manager/objek');
     }
 
     public function testPageEditorRejectsInactiveObjectWithoutCreatingBlock(): void

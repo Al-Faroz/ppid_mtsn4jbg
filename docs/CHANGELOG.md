@@ -136,3 +136,10 @@ Master Dokumen asli (file 01–10).
 - Melindungi objek dari penghapusan bila masih digunakan oleh blok, relasi legacy, atau item konten.
 - Menampilkan dampak penggunaan ulang instance dan membatasi jenis Library pada form yang tersedia.
 - Menyatukan audit dengan transaksi perubahan Objek dan operasi Page Editor.
+
+
+## 18 Desember 2026 — Tahap 4B, perbaikan lanjutan
+- Menambahkan alur membuat instance Library langsung dari Page Editor dengan konteks halaman kembali yang divalidasi; pembuatan instance tidak otomatis memasang blok.
+- Menampilkan daftar halaman yang terdampak ketika instance reusable diedit, termasuk halaman yang sudah soft-deleted.
+- Menambah tes Page Editor untuk sanitasi Rich Text, audit ID blok, reorder, aktif/nonaktif, detach tanpa menghapus instance, serta aksi tidak valid.
+- Acceptance belum selesai; hasil PHPUnit, CI MySQL/MariaDB, dan browser perlu diverifikasi setelah pull.

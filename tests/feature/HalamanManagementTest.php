@@ -75,6 +75,7 @@ final class HalamanManagementTest extends CIUnitTestCase
                     ->whereIn('halaman_id', $allPageIds)->get()->getResultArray(), 'id');
                 if ($blockIds !== []) {
                     $this->fixtureDb->table('halaman_blok_media')->whereIn('halaman_blok_id', $blockIds)->delete();
+                    $this->fixtureDb->table('log_audit')->where('entitas', 'halaman_blok')->whereIn('entitas_id', $blockIds)->delete();
                 }
                 $this->fixtureDb->table('halaman_blok')->whereIn('halaman_id', $allPageIds)->delete();
                 $this->fixtureDb->table('halaman_objek')->whereIn('halaman_id', $allPageIds)->delete();
@@ -112,6 +113,56 @@ final class HalamanManagementTest extends CIUnitTestCase
 
         $response->assertOK();
         $response->assertDontSee('Jenis Konten');
+    }
+
+    public function testPageEditorCanSaveSanitizedRichTextAndWriteBlockAudit(): void
+    {
+        $pageId = $this->createPage('editor-rich');
+        $blockId = (new \App\Services\PageBlockService($this->fixtureDb))->createRichText($pageId);
+        $this->postWithCsrf('/manager/halaman/' . $pageId . '/editor', ['action'=>'save_text','block_id'=>$blockId,'konten'=>'<p>Konten aman</p><script>alert(1)</script>'])
+            ->assertRedirectTo('/manager/halaman/' . $pageId . '/editor');
+        $saved = $this->fixtureDb->table('halaman_blok')->where('id',$blockId)->get()->getRow('konten');
+        $this->assertStringContainsString('Konten aman',$saved);
+        $this->assertStringNotContainsString('<script',$saved);
+        $this->assertSame(1,$this->fixtureDb->table('log_audit')->where('entitas','halaman_blok')->where('entitas_id',$blockId)->where('aksi','ubah')->countAllResults());
+    }
+
+    public function testPageEditorCanReorderToggleAndDetachWithoutDeletingReusableObject(): void
+    {
+        $pageId = $this->createPage('editor-actions');
+        $service = new \App\Services\PageBlockService($this->fixtureDb);
+        $service->createRichText($pageId);
+        $service->createRichText($pageId);
+        $this->createObjectType('tombol_cta');
+        $objectId = $this->createObject('tombol_cta');
+        $this->postWithCsrf('/manager/halaman/' . $pageId . '/editor', ['action'=>'attach_object','objek_id'=>$objectId])
+            ->assertRedirectTo('/manager/halaman/' . $pageId . '/editor');
+        $attached = $this->fixtureDb->table('halaman_blok')->where('halaman_id',$pageId)->where('objek_id',$objectId)->get()->getRowArray();
+        $this->assertIsArray($attached);
+        $blockId = (int)$attached['id'];
+        $this->postWithCsrf('/manager/halaman/' . $pageId . '/editor', ['action'=>'move','block_id'=>$blockId,'direction'=>'up'])
+            ->assertRedirectTo('/manager/halaman/' . $pageId . '/editor');
+        $ordered = $this->fixtureDb->table('halaman_blok')->where('halaman_id',$pageId)->where('deleted_at',null)->orderBy('urutan')->get()->getResultArray();
+        $this->assertSame($blockId,(int)$ordered[1]['id']);
+        $this->postWithCsrf('/manager/halaman/' . $pageId . '/editor', ['action'=>'toggle','block_id'=>$blockId,'aktif'=>'0'])
+            ->assertRedirectTo('/manager/halaman/' . $pageId . '/editor');
+        $this->assertSame(0,(int)$this->fixtureDb->table('halaman_blok')->where('id',$blockId)->get()->getRow('aktif'));
+        $this->postWithCsrf('/manager/halaman/' . $pageId . '/editor', ['action'=>'delete','block_id'=>$blockId])
+            ->assertRedirectTo('/manager/halaman/' . $pageId . '/editor');
+        $this->assertNotNull($this->fixtureDb->table('halaman_blok')->where('id',$blockId)->get()->getRow('deleted_at'));
+        $this->assertNull($this->fixtureDb->table('objek')->where('id',$objectId)->get()->getRow('deleted_at'));
+    }
+
+    public function testInvalidPageEditorActionDoesNotMutateExistingBlocks(): void
+    {
+        $pageId = $this->createPage('editor-invalid');
+        $blockId = (new \App\Services\PageBlockService($this->fixtureDb))->createRichText($pageId);
+        $before = $this->fixtureDb->table('halaman_blok')->where('id',$blockId)->get()->getRowArray();
+        $this->postWithCsrf('/manager/halaman/' . $pageId . '/editor', ['action'=>'unknown'])->assertRedirectTo('/manager/halaman/' . $pageId . '/editor');
+        $after = $this->fixtureDb->table('halaman_blok')->where('id',$blockId)->get()->getRowArray();
+        $this->assertSame($before['konten'],$after['konten']);
+        $this->assertSame((string)$before['urutan'],(string)$after['urutan']);
+        $this->assertSame((string)$before['aktif'],(string)$after['aktif']);
     }
 
     public function testStoreCreatesPageUsingActiveRegistryType(): void

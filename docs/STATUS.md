@@ -77,7 +77,7 @@ Pemilik proyek menyusun rancangan isi tiap halaman secara mandiri. AI tidak memb
 | 2 | Admin: Auth, layout Sneat, dashboard | ☑ | PASS: login/logout Shield, role Super Admin/Operator, dashboard Sneat, throttling, session timeout, CSRF dan pembatasan route. Operator menerima HTTP 403 saat membuka `/manager/system` (uji browser pemilik proyek). PHPUnit lokal pada head `ee14d9f`: 20 tes/56 assertions, tanpa kegagalan; satu warning karena driver code coverage tidak tersedia. CI run #199 pada head `ee14d9f`: success. PR #2 squash-merged ke `main` pada 17 Des 2026, merge commit `8f512743d534f0b0cb008dd25f1fbd2afd27f87e`.
 | 3 | Modul master (menu, sub-menu, kategori, tahun, user, setting) | ☑ | PR #3 squash-merged ke `main` pada 17 Des 2026, merge commit `80d97f79fa3e33ee721f3a78907aad1c9433343b`. PHPUnit lokal pemilik proyek 35 tes/102 assertions PASS; CI PASS; penerimaan browser setelah perbaikan Activity Log dilaporkan OK. |
 | 4A | Modul Halaman | ☑ | PR #4 merged ke `main` pada 17 Des 2026, merge commit `2044f192ce73eb902ad2e34a119046fca93de434`; PHPUnit 62/185 dan CI MySQL 5.7/MariaDB 10.4 PASS. |
-| 4B | Editor Halaman & Pustaka Objek | ◐ | Kontrak v2.4 diterapkan dan ditinjau; PHPUnit lokal 72/241 PASS. CI push #312 pada `d740de6` PASS untuk MySQL 5.7 dan MariaDB 10.4. Menunggu PR dan penerimaan browser sebelum ditutup. |
+| 4B | Editor Halaman & Pustaka Objek | ◐ | Implementasi direkonsiliasi dengan Master v3.0; PHPUnit lokal pada commit `9fac36d`: 76 tes/254 assertions PASS. Perbaikan lanjutan create-from-editor, daftar halaman terdampak, dan tes kontrak editor sedang disiapkan. Browser Super Admin/Operator dan CI MySQL 5.7/MariaDB 10.4 masih menunggu. |
 | 4C | Modul Item Konten | ☐ | Datatable/Kalender; profil dengan dokumen mewajibkan file per item publish, profil tanpa dokumen menyembunyikan field file; audit, pencarian, lifecycle. Dikerjakan setelah 4B selesai dan merged. |
 | 4D | Gambar & Google Drive | ☐ | Upload gambar resmi dan media; metadata/link Drive untuk lampiran item. Dikerjakan setelah 4C selesai dan merged. |
 | 5 | Frontend (layout, render semua jenis, routing dinamis, Beranda) | ☐ | Beranda Opsi B sesuai file 14 dan ZIP acuan. |
@@ -383,3 +383,11 @@ Acuan: Master Dokumen v2.3 (docs/00, 05, 09, 10 §10.3–10.7, 11, 12, 15) dan i
 - Form Library dibatasi pada lima jenis objek yang telah memiliki form; Album Foto Drive dan Embed Internal menunggu tahap 4F/4G.
 - Audit create/update/delete/restore Objek dan operasi Page Editor menggunakan koneksi database yang sama.
 - PHPUnit dan acceptance browser menunggu verifikasi lokal; Tahap 4B belum diterima.
+
+
+## Tahap 4B — status verifikasi lokal 18 Desember 2026
+- Pemilik proyek menarik commit `9fac36d` ke `main`; PHP lint pada `ObjekController`, `HalamanController`, `PageBlockService`, dan `ObjekManagementTest` lulus.
+- `ObjekManagementTest`: 12 tes/59 assertions PASS.
+- PHPUnit penuh: 76 tes/254 assertions PASS.
+- Perbaikan lanjutan sedang menambahkan daftar halaman terdampak saat mengubah instance, alur membuat instance dari Page Editor, serta tes kontrak Rich Text/reorder/status/detach. Hasil pengujian untuk commit lanjutan belum tersedia.
+- Tahap 4B tetap belum diterima sampai tes ulang, CI dua engine DB, dan browser acceptance Super Admin serta Operator selesai.

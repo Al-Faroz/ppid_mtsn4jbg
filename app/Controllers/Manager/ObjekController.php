@@ -43,7 +43,9 @@ class ObjekController extends BaseController
         $selected = trim((string) $this->request->getGet('jenis'));
         $initial = null;
         foreach ($types as $type) if ($type['kode'] === $selected) $initial = $type;
-        return view('manager/objek/form', ['row' => $initial ? ['jenis_objek_id' => $initial['id']] : [], 'types' => $types, 'usageCount' => 0, 'itemUsageCount' => 0, 'categories' => $this->activeCategories(), 'years' => $this->activeYears(), 'images' => $this->availableImages(), 'typeDefinitions' => $this->typeDefinitions()]);
+        $returnPageId = filter_var($this->request->getGet('halaman_id'), FILTER_VALIDATE_INT);
+        $returnPage = $returnPageId !== false && $returnPageId > 0 ? db_connect()->table('halaman')->where('id', (int) $returnPageId)->where('rezim', 'dinamis')->where('deleted_at', null)->get()->getRowArray() : null;
+        return view('manager/objek/form', ['row' => $initial ? ['jenis_objek_id' => $initial['id']] : [], 'types' => $types, 'usageCount' => 0, 'itemUsageCount' => 0, 'returnPageId' => $returnPage ? (int) $returnPage['id'] : null, 'categories' => $this->activeCategories(), 'years' => $this->activeYears(), 'images' => $this->availableImages(), 'typeDefinitions' => $this->typeDefinitions()]);
     }
 
     public function store()
@@ -78,7 +80,8 @@ class ObjekController extends BaseController
         }
 
         $returnPageId = filter_var($this->request->getPost('halaman_id'), FILTER_VALIDATE_INT);
-        $target = $returnPageId !== false && $returnPageId > 0 ? site_url('manager/halaman/' . $returnPageId . '/editor') : site_url('manager/objek');
+        $returnPage = $returnPageId !== false && $returnPageId > 0 ? $db->table('halaman')->where('id', (int) $returnPageId)->where('rezim', 'dinamis')->where('deleted_at', null)->get()->getRowArray() : null;
+        $target = $returnPage ? site_url('manager/halaman/' . $returnPageId . '/editor') : site_url('manager/objek');
         return redirect()->to($target)->with('message', 'Objek berhasil ditambahkan.');
     }
 
@@ -92,6 +95,7 @@ class ObjekController extends BaseController
             'types' => $this->objectTypes((int) $row['jenis_objek_id']),
             'usageCount' => $this->pageUsageCount($id),
             'itemUsageCount' => $this->itemUsageCount($id),
+            'affectedPages' => $this->pageUsageDetails($id),
             'categories' => $this->activeCategories(),
             'years' => $this->activeYears(),
             'images' => $this->availableImages(),
@@ -328,6 +332,17 @@ class ObjekController extends BaseController
     private function itemUsageCount(int $id): int
     {
         return (int) db_connect()->table('item_konten')->where('objek_id', $id)->countAllResults();
+    }
+
+    private function pageUsageDetails(int $id): array
+    {
+        $db = db_connect();
+        $pageIds = [];
+        foreach (['halaman_blok', 'halaman_objek'] as $table) {
+            foreach ($db->table($table)->select('halaman_id')->where('objek_id', $id)->get()->getResultArray() as $row) $pageIds[(int) $row['halaman_id']] = true;
+        }
+        if ($pageIds === []) return [];
+        return $db->table('halaman')->select('id, judul, slug, status, deleted_at')->whereIn('id', array_keys($pageIds))->orderBy('judul')->get()->getResultArray();
     }
 
 }
