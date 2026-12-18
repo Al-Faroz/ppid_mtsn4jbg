@@ -40,6 +40,7 @@ $routes->group('manager/media', ['filter' => ['session', 'ppidSession', 'group:s
     $routes->post('upload', 'Manager\\MediaController::upload');
     $routes->post('(:num)', 'Manager\\MediaController::update/$1');
     $routes->post('(:num)/delete', 'Manager\\MediaController::delete/$1');
+    $routes->post('(:num)/restore', 'Manager\\MediaController::restore/$1');
 });
 
 $routes->group('manager/halaman', ['filter' => ['session', 'ppidSession', 'group:superadmin,operator']], static function ($routes) {
