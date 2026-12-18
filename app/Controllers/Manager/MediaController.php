@@ -134,10 +134,10 @@ class MediaController extends BaseController
             ]);
             (new AuditLogger($db))->record('ubah', 'file', $id, 'Memperbarui metadata Media Library');
             if ($db->transStatus() === false) {
-                throw new \\RuntimeException('Transaksi metadata media gagal.');
+                throw new \RuntimeException('Transaksi metadata media gagal.');
             }
             $db->transCommit();
-        } catch (\\Throwable $exception) {
+        } catch (\Throwable $exception) {
             $db->transRollback();
             log_message('error', 'Metadata Media Library gagal: {message}', ['message' => $exception->getMessage()]);
             return redirect()->back()->withInput()->with('error', 'Metadata gambar gagal diperbarui.');
@@ -169,10 +169,10 @@ class MediaController extends BaseController
             $db->table('file')->where('id', $id)->update(['deleted_at' => $now, 'updated_at' => $now]);
             (new AuditLogger($db))->record('hapus', 'file', $id, 'Menghapus gambar dari Media Library (soft delete)');
             if ($db->transStatus() === false) {
-                throw new \\RuntimeException('Transaksi penghapusan media gagal.');
+                throw new \RuntimeException('Transaksi penghapusan media gagal.');
             }
             $db->transCommit();
-        } catch (\\Throwable $exception) {
+        } catch (\Throwable $exception) {
             $db->transRollback();
             log_message('error', 'Penghapusan Media Library gagal: {message}', ['message' => $exception->getMessage()]);
             return redirect()->to(site_url('manager/media'))->with('error', 'Gambar gagal dihapus.');
