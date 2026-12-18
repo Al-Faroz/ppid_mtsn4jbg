@@ -4,7 +4,7 @@
 
 ## Sumber kebenaran
 - Spesifikasi normatif sistem: [MASTER-CMS-v3.0.md](MASTER-CMS-v3.0.md).
-- Progres aktif: [STATUS.md](STATUS.md).
+- Progres aktif: [STATUS.md](STATUS.md).\n- Rencana implementasi v3.0: [PLAN-REFACTORING-v3.0.md](PLAN-REFACTORING-v3.0.md).
 - Pertanyaan/data menunggu: [OPEN-QUESTIONS.md](OPEN-QUESTIONS.md).
 - Riwayat: [CHANGELOG.md](CHANGELOG.md).
 - Dokumen spesifikasi v2.4 lainnya dipertahankan sebagai arsip/referensi. Jika bertentangan dengan v3.0, v3.0 berlaku.
