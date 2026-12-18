@@ -198,10 +198,10 @@ class MediaController extends BaseController
             ]);
             (new AuditLogger($db))->record('pulihkan', 'file', $id, 'Memulihkan gambar ke Media Library');
             if ($db->transStatus() === false) {
-                throw new \\RuntimeException('Transaksi pemulihan media gagal.');
+                throw new \RuntimeException('Transaksi pemulihan media gagal.');
             }
             $db->transCommit();
-        } catch (\\Throwable $exception) {
+        } catch (\Throwable $exception) {
             $db->transRollback();
             log_message('error', 'Pemulihan Media Library gagal: {message}', ['message' => $exception->getMessage()]);
             return redirect()->to(site_url('manager/media'))->with('error', 'Gambar gagal dipulihkan.');
