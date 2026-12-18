@@ -1,3 +1,12 @@
+## 18 Desember 2026 — Rekonstruksi baseline seeder CMS v3.0
+- Mengoreksi assertion CI dari 24 menjadi tujuh jenis Objek aktif sesuai kontrak Master v3.0.
+- Menghentikan penanaman 13 Jenis Konten legacy pada instalasi baru; tabel dan FK tetap tersedia untuk kompatibilitas historis.
+- Menghentikan seed 35 halaman dan navigasi mockup v2.4; identitas halaman/slug baru belum lengkap dan navigasi awal menunggu penerimaan modul.
+- Menghentikan seed data struktur organisasi mockup yang belum diverifikasi.
+- Menghapus tahun statis 2026 dari taxonomy; empat kategori klasifikasi PPID tetap tersedia.
+- CI #414 PASS pada MySQL 5.7 dan MariaDB 10.4; 85 tes / 314 assertions PASS pada masing-masing engine.
+- Tidak menjalankan reset pada database aplikasi dan tidak menghapus data lama.
+
 ## 18 Desember 2026 — Koreksi struktur menu awal
 - Mengganti daftar menu awal sebelumnya dengan tabel lengkap terbaru dari pemilik proyek.
 - Menambahkan lima submenu Program Madrasah: Program Madrasah, Program Kelas Unggulan, Program SRA, Program Adiwiyata, Program Omat.
