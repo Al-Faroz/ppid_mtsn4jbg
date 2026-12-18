@@ -98,3 +98,10 @@ Master Dokumen asli (file 01–10).
 - Membuat `PageBlockService` untuk pembuatan halaman atomik, blok Teks Kaya/Objek, pengurutan, status aktif, soft delete, dan restore.
 - Halaman dinamis baru dibuat dengan satu blok Teks Kaya kosong; metadata Jenis Konten menjadi nullable. Landing Page tidak memperoleh blok otomatis.
 - Database aplikasi tidak diubah. Patch SQL belum dijalankan.
+
+## 18 Desember 2026 — Perbaikan verifikasi Tahap 4A
+- Memperbaiki pemeriksaan CI agar menghitung 30 tabel dan memverifikasi keberadaan tabel blok serta nullable metadata legacy.
+- Mempertahankan nilai `jenis_konten_id = NULL` saat Halaman diperbarui; menambahkan tes regresi dan menyelaraskan tes kontrak.
+- Menyelaraskan Master v3.0 dengan keputusan model data Tahap 3B.
+- CI run #358 lulus pada MySQL 5.7 dan MariaDB 10.4: 74 tes / 249 assertions pada setiap DB.
+- Database aplikasi `ppid` tidak disentuh; patch SQL belum dijalankan.
