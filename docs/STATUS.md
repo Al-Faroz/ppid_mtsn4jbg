@@ -1,29 +1,32 @@
 # STATUS — Progres Pengerjaan CMS PPID MTsN 4 Jombang
 
-> **Diperbarui:** 18 Desember 2026 · **Master normatif:** v3.0 · **Pola Git:** main-only.
+> **Diperbarui:** 18 Desember 2026 · **Master normatif:** v3.0 · **Plan Refactoring:** disetujui · **Pola Git:** main-only.
 
 ## Status aktif
-- **Tahap aktif:** Tahap 3 — Plan Refactoring CMS v3.0.
-- Master CMS v3.0 telah dipublikasikan pada `main` dan menjadi acuan normatif.
-- **Tahap 2 — Audit repository dan dump SQL: selesai.** Audit berbasis repository `main` commit `341c410ed1efc1c4c72c90e3fad678e30ec73fab` dan dump SQL yang diberikan pemilik proyek.
-- **Tahap 3 — Plan Refactoring v3.0: disusun dan dipublikasikan; menunggu persetujuan pemilik proyek.** Lihat [PLAN-REFACTORING-v3.0.md](PLAN-REFACTORING-v3.0.md).
-- Belum ada perubahan kode aplikasi, skema, seeder, atau database untuk Tahap 3.
+- **Tahap aktif:** Tahap 3A — Penutupan audit teknis; audit selesai dan hasil dicatat di [REPORT-AUDIT-TEKNIS-v3.0.md](REPORT-AUDIT-TEKNIS-v3.0.md).
+- **Master CMS v3.0** adalah acuan normatif dan **Plan Refactoring v3.0 telah disetujui pemilik proyek pada 18 Desember 2026**.
+- **Tahap 3A — Penutupan audit teknis: selesai** pada repository `main` commit `bd51d71614a145f16a45c8043d1030ec8023660d`. Tidak ada perubahan kode, skema, seeder, atau database selama audit.
+- **Baseline lokal:** PHP 8.2.12, MariaDB 10.4.32, CodeIgniter 4.7.7, Composer 2.11.1, Node.js 26.14.0, npm 11.21.3, PHPUnit 10.5.67.
+- **Baseline PHPUnit:** 72 tests, 241 assertions, 0 failures, 0 errors. Coverage: classes 24,00%, methods 35,63%, lines 34,18%.
+- Database aplikasi `ppid` dan database tes `ppid_test` telah diverifikasi terpisah. PHPUnit menggunakan `ppid_test`.
+- **Tahap berikutnya:** Tahap 3B — Desain model data dan strategi migrasi. Tahap 4A belum dimulai.
 - Data konten lama belum di-reset. Persetujuan Plan tidak otomatis menjadi izin reset; reset database aplikasi memerlukan backup, verifikasi target, simulasi, dan persetujuan eksplisit tersendiri.
-- Tahap implementasi v2.4/4B tidak diteruskan otomatis. Kode lama menjadi objek refactoring berdasarkan Master v3.0.
-- **Baseline repository saat plan dibuat:** `341c410ed1efc1c4c72c90e3fad678e30ec73fab`; commit dokumen Plan Refactoring: `c7964dc05d6cdd7017036429c6e10d8731c8f24e`.
+- Pola Git: **main-only**. Tidak membuat branch/PR paralel, tidak force push, dan tidak rewrite history.
 
 ## Urutan kerja
-1. Master Dokumen.
-2. Audit `app/`, `public/`, `tests/`, konfigurasi, database, seeder, dan dump SQL dari pemilik proyek.
-3. Plan Refactoring linier, termasuk strategi reset data dan acceptance.
-4. Implementasi CMS satu tahap pada satu waktu melalui main-only.
-5. Pengisian konten website berdasarkan rancangan pemilik proyek.
+1. Master Dokumen v3.0.
+2. Audit repository dan dump SQL.
+3. Plan Refactoring v3.0 — disetujui.
+4. Tahap 3A audit teknis — selesai.
+5. Tahap 3B desain model data dan strategi migrasi.
+6. Implementasi CMS berurutan mulai Tahap 4A; setiap tahap harus memenuhi acceptance sebelum tahap berikutnya.
+7. Pengisian konten website berdasarkan rancangan pemilik proyek.
 
 ## Pembagian konten
 Pemilik proyek menyusun rancangan isi tiap halaman secara mandiri. AI tidak membuat naskah final. Saat implementasi Landing Page dimulai, gunakan dummy untuk pengujian dan minta data nyata dari pemilik proyek ketika diperlukan.
 
 ## Riwayat implementasi sebelum v3.0 (arsip)
-## Posisi saat ini
+## Posisi terakhir sebelum Master v3.0 (arsip)
 
 - **Tahap aktif:** Tahap 4B — Editor Halaman & Pustaka Objek, branch `tahap-4b-modul-objek`, berbasis merge commit PR #4 `2044f19`. Kontrak v2.4 diterapkan: editor kontainer Halaman dan form terstruktur untuk Objek aktif. PHPUnit lokal 72/241 PASS; CI push #312 pada `d740de6` PASS untuk MySQL 5.7 dan MariaDB 10.4. Menunggu PR dan penerimaan browser.
 - **Terakhir selesai:** Tahap 0–3 dan Tahap 4A — Modul Halaman (PR #4 merged ke `main`, merge commit `2044f192ce73eb902ad2e34a119046fca93de434`). Validasi Tahap 4A: PHPUnit lokal 62 tes/185 assertions PASS; CI MySQL 5.7 dan MariaDB 10.4 PASS. Hosting tetap ditunda sampai Tahap 12 — Deploy.

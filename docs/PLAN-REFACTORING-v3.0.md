@@ -1,7 +1,7 @@
 # PLAN REFACTORING CMS PPID MTsN 4 Jombang
 ## Plan Refactoring v3.0 — 18 Desember 2026
 
-> **Status dokumen: DRAF FINAL UNTUK PERSETUJUAN PEMILIK PROYEK.**
+> **Status dokumen: DISETUJUI PEMILIK PROYEK pada 18 Desember 2026.**
 > Acuan normatif: `docs/MASTER-CMS-v3.0.md`. Dokumen ini menerjemahkan Master v3.0 menjadi urutan refactoring yang dapat dilaksanakan dan diuji. Jika ada pertentangan, Master v3.0 tetap berlaku.
 >
 > **Batas penting:** penyusunan plan ini tidak mengubah kode aplikasi, skema, seeder, maupun database. Persetujuan plan bukan izin otomatis untuk menghapus data. Langkah reset/migrasi destruktif tetap memerlukan instruksi pelaksanaan yang eksplisit setelah backup dan verifikasi target.
@@ -523,12 +523,13 @@ Jika informasi tersebut belum dibutuhkan pada unit berjalan, jangan menunda fond
 
 ## 12. Gerbang persetujuan sebelum implementasi
 
-Plan ini dapat disahkan setelah pemilik proyek menyetujui isi dan urutannya. Persetujuan Plan Refactoring hanya membuka pekerjaan implementasi non-destruktif sesuai tahap. Sebelum reset database aplikasi, tetap wajib menyampaikan target database, backup, tabel/record yang akan berubah, simulasi, dan meminta persetujuan eksplisit.
+Plan ini telah disetujui pemilik proyek pada 18 Desember 2026. Persetujuan membuka pekerjaan non-destruktif sesuai urutan dan acceptance tiap tahap. Sebelum reset database aplikasi, tetap wajib menyampaikan target database, backup, tabel/record yang akan berubah, simulasi, dan meminta persetujuan eksplisit.
 
-**Status saat dokumen disusun:** Tahap 2 audit selesai berdasarkan pemeriksaan repository dan dump SQL; Tahap 3 Plan Refactoring v3.0 disusun dan menunggu persetujuan. Belum ada perubahan kode, skema, seeder, atau database.
+**Status persetujuan:** Plan Refactoring v3.0 disetujui pemilik proyek pada 18 Desember 2026. Tahap 3A audit teknis kemudian diselesaikan dan dicatat pada `docs/REPORT-AUDIT-TEKNIS-v3.0.md`. Tahap 3B menjadi gerbang berikutnya. Belum ada perubahan kode, skema, seeder, atau database pada Tahap 3A.
 
 ---
 
 ## Riwayat
 
 - **v3.0 — 18 Desember 2026:** Plan Refactoring disusun berdasarkan Master CMS v3.0, repository `main` commit `341c410ed1efc1c4c72c90e3fad678e30ec73fab`, dan dump SQL yang diperiksa pada Tahap 2.
+- **Persetujuan — 18 Desember 2026:** Pemilik proyek menyetujui Plan Refactoring v3.0; Tahap 3A dilaksanakan pada `main` commit `bd51d71614a145f16a45c8043d1030ec8023660d`.

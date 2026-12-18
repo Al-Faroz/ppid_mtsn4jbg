@@ -1,5 +1,13 @@
 # CHANGELOG — Master Dokumen PPID MTsN 4 Jombang
 
+## Tahap 3A — 18 Desember 2026
+- Plan Refactoring CMS v3.0 disetujui pemilik proyek.
+- Audit teknis repository `main` ditutup dan dicatat di `docs/REPORT-AUDIT-TEKNIS-v3.0.md`.
+- Baseline lokal diverifikasi: PHPUnit 72 tests / 241 assertions PASS; database tes `ppid_test` terpisah.
+- Tidak ada perubahan kode, skema, seeder, atau database pada Tahap 3A.
+- Tahap berikutnya: desain model data dan strategi migrasi (Tahap 3B).
+
+
 ## v3.0 — 18 Desember 2026
 - Master CMS v3.0 menjadi acuan normatif baru; dokumen v2.4 yang belum direkonsiliasi menjadi arsip.
 - Memisahkan spesifikasi sistem dari rancangan isi website yang disusun pemilik proyek.
