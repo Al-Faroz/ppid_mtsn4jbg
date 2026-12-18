@@ -67,11 +67,11 @@ class ObjekController extends BaseController
         try {
             $db->table('objek')->insert($data);
             $id = (int) $db->insertID();
-            if ($id < 1) throw new \\RuntimeException('Objek gagal dibuat.');
+            if ($id < 1) throw new \RuntimeException('Objek gagal dibuat.');
             (new AuditLogger($db))->record('buat', 'objek', $id, 'Membuat Objek');
-            if ($db->transStatus() === false) throw new \\RuntimeException('Transaksi Objek gagal.');
+            if ($db->transStatus() === false) throw new \RuntimeException('Transaksi Objek gagal.');
             $db->transCommit();
-        } catch (\\Throwable $exception) {
+        } catch (\Throwable $exception) {
             $db->transRollback();
             log_message('error', 'Gagal membuat Objek: {message}', ['message' => $exception->getMessage()]);
             return redirect()->back()->withInput()->with('error', 'Objek gagal disimpan. Tidak ada perubahan yang disimpan.');
@@ -118,9 +118,9 @@ class ObjekController extends BaseController
         try {
             $db->table('objek')->where('id', $id)->update($data);
             (new AuditLogger($db))->record('ubah', 'objek', $id, 'Memperbarui Objek');
-            if ($db->transStatus() === false) throw new \\RuntimeException('Transaksi perubahan Objek gagal.');
+            if ($db->transStatus() === false) throw new \RuntimeException('Transaksi perubahan Objek gagal.');
             $db->transCommit();
-        } catch (\\Throwable $exception) {
+        } catch (\Throwable $exception) {
             $db->transRollback();
             log_message('error', 'Gagal memperbarui Objek: {message}', ['message' => $exception->getMessage()]);
             return redirect()->back()->withInput()->with('error', 'Perubahan Objek gagal disimpan.');
@@ -145,9 +145,9 @@ class ObjekController extends BaseController
         try {
             $db->table('objek')->where('id', $id)->update(['aktif' => 0, 'deleted_at' => $now, 'updated_at' => $now]);
             (new AuditLogger($db))->record('hapus', 'objek', $id, 'Menghapus Objek (soft delete)');
-            if ($db->transStatus() === false) throw new \\RuntimeException('Transaksi penghapusan Objek gagal.');
+            if ($db->transStatus() === false) throw new \RuntimeException('Transaksi penghapusan Objek gagal.');
             $db->transCommit();
-        } catch (\\Throwable $exception) {
+        } catch (\Throwable $exception) {
             $db->transRollback();
             log_message('error', 'Gagal menghapus Objek: {message}', ['message' => $exception->getMessage()]);
             return redirect()->to(site_url('manager/objek'))->with('error', 'Objek gagal dihapus.');
@@ -171,9 +171,9 @@ class ObjekController extends BaseController
                 'diubah_oleh' => (int) auth()->user()->id,
             ]);
             (new AuditLogger($db))->record('pulihkan', 'objek', $id, 'Memulihkan Objek');
-            if ($db->transStatus() === false) throw new \\RuntimeException('Transaksi pemulihan Objek gagal.');
+            if ($db->transStatus() === false) throw new \RuntimeException('Transaksi pemulihan Objek gagal.');
             $db->transCommit();
-        } catch (\\Throwable $exception) {
+        } catch (\Throwable $exception) {
             $db->transRollback();
             log_message('error', 'Gagal memulihkan Objek: {message}', ['message' => $exception->getMessage()]);
             return redirect()->to(site_url('manager/objek?terhapus=1'))->with('error', 'Objek gagal dipulihkan.');
