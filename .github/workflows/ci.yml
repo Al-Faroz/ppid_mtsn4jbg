@@ -105,6 +105,22 @@ jobs:
           test "$admin_count" = "1"
           test "$group_count" = "1"
           invalid_json="$(mysql --batch --skip-column-names --host=127.0.0.1 --user=root --password=root ppid_test -e "SELECT (SELECT COUNT(*) FROM jenis_objek WHERE JSON_VALID(skema_field)=0 OR JSON_VALID(konfigurasi_default)=0) + (SELECT COUNT(*) FROM jenis_konten WHERE JSON_VALID(objek_diizinkan)=0) + (SELECT COUNT(*) FROM objek WHERE JSON_VALID(data)=0 OR JSON_VALID(konfigurasi)=0) + (SELECT COUNT(*) FROM halaman_objek WHERE konfigurasi_override IS NOT NULL AND JSON_VALID(konfigurasi_override)=0);")"
+          if [ "$invalid_json" != "0" ]; then
+            echo "Invalid JSON rows (table | id | column | value):"
+            mysql --batch --skip-column-names --host=127.0.0.1 --user=root --password=root ppid_test -e "
+              SELECT 'jenis_objek', id, 'skema_field', LEFT(skema_field, 300) FROM jenis_objek WHERE JSON_VALID(skema_field)=0
+              UNION ALL
+              SELECT 'jenis_objek', id, 'konfigurasi_default', LEFT(konfigurasi_default, 300) FROM jenis_objek WHERE JSON_VALID(konfigurasi_default)=0
+              UNION ALL
+              SELECT 'jenis_konten', id, 'objek_diizinkan', LEFT(objek_diizinkan, 300) FROM jenis_konten WHERE JSON_VALID(objek_diizinkan)=0
+              UNION ALL
+              SELECT 'objek', id, 'data', LEFT(data, 300) FROM objek WHERE JSON_VALID(data)=0
+              UNION ALL
+              SELECT 'objek', id, 'konfigurasi', LEFT(konfigurasi, 300) FROM objek WHERE JSON_VALID(konfigurasi)=0
+              UNION ALL
+              SELECT 'halaman_objek', id, 'konfigurasi_override', LEFT(konfigurasi_override, 300) FROM halaman_objek WHERE konfigurasi_override IS NOT NULL AND JSON_VALID(konfigurasi_override)=0;
+            "
+          fi
           test "$invalid_json" = "0"
 
       - name: PHP syntax check
