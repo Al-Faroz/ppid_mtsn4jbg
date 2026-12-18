@@ -16,7 +16,8 @@ class MasterController extends BaseController
         'wp' => ['wp_base_url','wp_ttl','wp_timeout','wp_jumlah_beranda','wp_atribusi_teks','wp_atribusi_url'],
         'sapa' => ['sapa_url_sumber','sapa_timeout','sapa_jadwal_aktif'],
         'seo' => ['seo_judul_default','seo_deskripsi_default','seo_og_default','seo_robots_default'],
-        'beranda' => ['hero_judul','hero_teks','hero_tombol1_label','hero_tombol1_url','hero_tombol2_label','hero_tombol2_url'],\n        'integrasi' => ['drive_album_sources','embed_internal_sources'],
+        'beranda' => ['hero_judul','hero_teks','hero_tombol1_label','hero_tombol1_url','hero_tombol2_label','hero_tombol2_url'],
+        'integrasi' => ['drive_album_sources','embed_internal_sources'],
     ];
 
     public function index(string $resource = 'kategori')
