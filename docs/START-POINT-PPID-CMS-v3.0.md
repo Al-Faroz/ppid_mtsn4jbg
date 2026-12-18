@@ -81,7 +81,7 @@ Implementasi awal Tahap 4C sudah masuk `main`:
 - `halaman_blok_media` disinkronkan dalam transaksi yang sama dengan penyimpanan HTML.
 - Tes feature/unit untuk sanitasi, pemakaian media berulang, caption/alignment/ukuran, larangan menghapus media terpakai, path traversal, dan akses Media Library telah ditambahkan.
 
-Tahap 4C **belum diterima**. CI terbaru harus lulus dan penerimaan browser tetap perlu dilakukan ketika pemilik proyek kembali dapat mengakses laptop. Editor masih berbasis `contenteditable` native; paste kompleks dan selection lintas paragraf perlu acceptance browser.
+Tahap 4C **belum diterima**. CI run #466 telah lulus pada MySQL 5.7 dan MariaDB 10.4 (93 tests / 350 assertions pada masing-masing DB). Penerimaan browser tetap perlu dilakukan ketika pemilik proyek kembali dapat mengakses laptop. Editor masih berbasis `contenteditable` native; paste kompleks dan selection lintas paragraf perlu acceptance browser.
 3. Renderer publik belum membaca `halaman_blok`; `Home::index()` masih placeholder dan route slug dinamis belum selesai.
 4. Landing Page dan preview publik belum selesai.
 5. Integrasi runtime Google Drive dan Embed Internal belum selesai.
