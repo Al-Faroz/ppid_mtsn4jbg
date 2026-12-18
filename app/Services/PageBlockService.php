@@ -17,6 +17,8 @@ class PageBlockService
         'grafik',
         'statistik',
         'kalender',
+        'album_foto_drive',
+        'embed_internal',
     ];
 
     private BaseConnection $db;
