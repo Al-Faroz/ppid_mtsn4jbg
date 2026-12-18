@@ -21,15 +21,26 @@
 3. Plan Refactoring v3.0 — disetujui.
 4. Tahap 3A audit teknis — selesai.
 5. Tahap 3B desain model data dan strategi migrasi — selesai.
-6. Tahap 4A — Fondasi Halaman dan blok; menunggu penerimaan desain 3B dan tidak melakukan reset konten.
+6. Tahap 4A — Fondasi Halaman dan blok; implementasi awal tersedia, menunggu pengujian lokal dan acceptance.
 7. Implementasi CMS berurutan; setiap tahap harus memenuhi acceptance sebelum tahap berikutnya.
-7. Pengisian konten website berdasarkan rancangan pemilik proyek.
+8. Pengisian konten website berdasarkan rancangan pemilik proyek.
 
 ## Hasil Tahap 3B
 - Sumber kebenaran blok: `halaman_blok`; relasi media inline: `halaman_blok_media`.
 - `halaman.jenis_konten_id` nullable pada desain target; FK legacy dipertahankan sementara.
 - `halaman_objek` dipertahankan sebagai legacy dan tidak menjadi sumber editor/renderer setelah cutover.
-- DDL/patch masih berupa desain; belum dijalankan. Tidak ada perubahan kode, skema, seeder, atau database.
+- Desain DDL menjadi dasar `database/schema.sql` dan patch `database/patches/001_cms_v3_page_blocks.sql` pada Tahap 4A. Patch belum dijalankan pada database mana pun.
+
+## Implementasi Tahap 4A — fondasi awal
+
+- Commit awal: `373acb7`; perapian service dan fixture: `fb2712f`; tes Landing Page dan cleanup: `62ad8df`.
+- `database/schema.sql` kini memuat kolom `halaman.jenis_konten_id` nullable serta tabel `halaman_blok` dan `halaman_blok_media`.
+- Patch untuk database yang sudah ada tersedia di `database/patches/001_cms_v3_page_blocks.sql`.
+- `PageBlockService` menyediakan pembuatan halaman atomik, blok Teks Kaya, blok Objek v3.0, pembacaan, pengubahan Teks Kaya, pengurutan, aktif/nonaktif, soft delete, dan restore.
+- Pembuatan halaman dinamis melalui modul Halaman menghasilkan satu blok Teks Kaya kosong dalam transaksi yang sama dengan metadata dan Activity Log. Metadata Jenis Konten pada halaman baru menjadi NULL. Rezim Landing Page tidak membuat blok.
+- Daftar Halaman memakai LEFT JOIN agar halaman tanpa Jenis Konten tetap tampil. `halaman_objek` tidak dihapus dan belum dimigrasikan.
+- Tes Foundation dan feature diperbarui. **Belum ada hasil PHPUnit untuk commit ini**; CI push #351 masih queued saat status diperbarui.
+- Patch SQL belum dijalankan. Database aplikasi `ppid` tidak disentuh; langkah uji berikutnya hanya menerapkan patch ke `ppid_test`.
 
 ## Pembagian konten
 Pemilik proyek menyusun rancangan isi tiap halaman secara mandiri. AI tidak membuat naskah final. Saat implementasi Landing Page dimulai, gunakan dummy untuk pengujian dan minta data nyata dari pemilik proyek ketika diperlukan.
