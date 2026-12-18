@@ -226,7 +226,9 @@ class ObjekController extends BaseController
             'datatable' => ['data' => [], 'config' => ['profil_dokumen' => 'select:dengan_dokumen,tanpa_dokumen', 'mode_aksi' => 'select:detail,file', 'sumber' => 'select:sendiri,semua', 'kategori_id' => 'category', 'tahun_id' => 'year', 'filter_tahun' => 'check', 'filter_kategori' => 'check', 'search' => 'check', 'jumlah_baris' => 'number']],
             'grafik' => ['data' => ['judul' => 'text', 'jenis' => 'select:bar,line,pie', 'label' => 'lines', 'nilai' => 'numbers'], 'config' => ['warna' => 'palette', 'tinggi' => 'number']],
             'statistik' => ['data' => ['label' => 'text', 'nilai' => 'number', 'satuan' => 'text', 'keterangan' => 'text'], 'config' => ['warna' => 'palette']],
-            'kalender' => ['data' => [], 'config' => ['mode' => 'select:bulan,agenda', 'bulan_awal' => 'text', 'kategori_id' => 'category', 'tahun_id' => 'year']],\n            'album_foto_drive' => ['data' => ['judul' => 'text', 'deskripsi' => 'text', 'sumber_kode' => 'drive_source'], 'config' => ['kolom' => 'number', 'tampilkan_caption' => 'check', 'cache_menit' => 'number']],\n            'embed_internal' => ['data' => ['judul' => 'text', 'sumber_kode' => 'embed_source', 'path' => 'path'], 'config' => ['tinggi' => 'number', 'tampilkan_tautan' => 'check']],
+            'kalender' => ['data' => [], 'config' => ['mode' => 'select:bulan,agenda', 'bulan_awal' => 'text', 'kategori_id' => 'category', 'tahun_id' => 'year']],
+            'album_foto_drive' => ['data' => ['judul' => 'text', 'deskripsi' => 'text', 'sumber_kode' => 'drive_source'], 'config' => ['kolom' => 'number', 'tampilkan_caption' => 'check', 'cache_menit' => 'number']],
+            'embed_internal' => ['data' => ['judul' => 'text', 'sumber_kode' => 'embed_source', 'path' => 'path'], 'config' => ['tinggi' => 'number', 'tampilkan_tautan' => 'check']],
         ];
     }
 
@@ -251,7 +253,9 @@ class ObjekController extends BaseController
             if ($kind === 'select:bar,line,pie' && ! in_array($value, ['bar','line','pie'], true)) return redirect()->back()->withInput()->with('error', 'Jenis grafik harus batang, garis, atau pie.');
             if (in_array($kind, ['text','rich','url','drive_source','embed_source','path'], true) && $value === '' && in_array($key, ['judul','isi','label','url','sumber_kode','path'], true)) return redirect()->back()->withInput()->with('error', 'Field '.$key.' wajib diisi.');
             if ($kind === 'lines' || $kind === 'numbers') {
-                $values = array_map('trim', preg_split('/\r\n|\r|\n/', $value) ?: []);
+                $values = array_map('trim', preg_split('/\r
+|\r|
+/', $value) ?: []);
                 if ($values === [''] || ($kind === 'numbers' && array_filter($values, static fn ($v) => $v === '' || ! is_numeric($v))) || ($kind === 'lines' && array_filter($values, static fn ($v) => $v === ''))) return redirect()->back()->withInput()->with('error', 'Data grafik harus berisi label dan angka yang valid, satu per baris.');
                 $data[$key] = $kind === 'numbers' ? array_map('floatval', $values) : $values;
             } else $data[$key] = in_array($kind, ['number','image_file'], true) ? ($value === '' ? null : ($kind === 'image_file' ? (int)$value : (float)$value)) : $value;
