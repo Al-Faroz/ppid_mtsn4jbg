@@ -67,7 +67,7 @@ if ($LASTEXITCODE -ne 0) { throw "Gagal membaca tabel database ppid_test." }
 foreach ($tableName in $tables) {
     $tableName = "$tableName".Trim()
     if ($tableName -and $tableName -match '^[A-Za-z0-9_]+$') {
-        & $mysql @mysqlArgs ppid_test -e "SET FOREIGN_KEY_CHECKS=0; DROP TABLE IF EXISTS `"$tableName`"; SET FOREIGN_KEY_CHECKS=1;"
+        & $mysql @mysqlArgs ppid_test -e "SET FOREIGN_KEY_CHECKS=0; DROP TABLE IF EXISTS $tableName; SET FOREIGN_KEY_CHECKS=1;"
         if ($LASTEXITCODE -ne 0) { throw "Gagal menghapus tabel $tableName dari ppid_test." }
     }
 }
