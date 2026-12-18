@@ -111,7 +111,8 @@ class HalamanController extends BaseController
         if (! $current) return $this->response->setStatusCode(404)->setBody('404 Not Found');
         if ($current['rezim'] === 'landing') return $this->response->setStatusCode(403)->setBody('Halaman Beranda tidak dapat diubah melalui modul Halaman.');
 
-        $data = $this->validatedPage((int) $current['jenis_konten_id']);
+        $currentTypeId = $current['jenis_konten_id'] === null ? null : (int) $current['jenis_konten_id'];
+        $data = $this->validatedPage($currentTypeId);
         if ($data instanceof \CodeIgniter\HTTP\ResponseInterface) return $data;
         if ($this->slugExists($data['slug'], $id)) {
             return redirect()->back()->withInput()->with('error', 'Slug sudah digunakan, termasuk oleh Halaman yang terhapus.');
