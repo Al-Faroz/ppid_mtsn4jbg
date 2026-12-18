@@ -35,8 +35,17 @@ class MediaController extends BaseController
             return redirect()->back()->with('error', 'Pilih file gambar yang valid untuk diunggah.');
         }
 
-        if ($upload->getSize() > self::MAX_UPLOAD_BYTES) {
-            return redirect()->back()->with('error', 'Ukuran gambar maksimal 5 MB.');
+        if (! $this->validate([
+            'judul' => 'permit_empty|max_length[200]',
+            'teks_alt' => 'permit_empty|max_length[255]',
+        ])) {
+            return redirect()->back()->withInput()->with('error', implode(' ', $this->validator->getErrors()));
+        }
+
+        $sizeBytes = (int) $upload->getSize();
+        $originalTitle = pathinfo($upload->getName(), PATHINFO_FILENAME);
+        if ($sizeBytes < 1 || $sizeBytes > self::MAX_UPLOAD_BYTES) {
+            return redirect()->back()->with('error', 'Ukuran gambar harus lebih dari 0 dan maksimal 5 MB.');
         }
 
         $mime = $upload->getMimeType();
@@ -59,14 +68,15 @@ class MediaController extends BaseController
             $upload->move($directory, $filename);
             $now = date('Y-m-d H:i:s');
             $db = db_connect();
+            $db->transBegin();
             $db->table('file')->insert([
                 'jenis' => 'lokal',
-                'judul' => trim((string) $this->request->getPost('judul')) ?: pathinfo($upload->getName(), PATHINFO_FILENAME),
+                'judul' => trim((string) $this->request->getPost('judul')) ?: $originalTitle,
                 'mime_type' => $mime,
                 'path_lokal' => 'uploads/media/' . $filename,
                 'lebar' => (int) $imageInfo[0],
                 'tinggi' => (int) $imageInfo[1],
-                'ukuran_byte' => (int) $upload->getSize(),
+                'ukuran_byte' => $sizeBytes,
                 'teks_alt' => trim((string) $this->request->getPost('teks_alt')) ?: null,
                 'dibuat_oleh' => (int) auth()->user()->id,
                 'created_at' => $now,
