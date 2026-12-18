@@ -1,0 +1,534 @@
+# PLAN REFACTORING CMS PPID MTsN 4 Jombang
+## Plan Refactoring v3.0 — 18 Desember 2026
+
+> **Status dokumen: DRAF FINAL UNTUK PERSETUJUAN PEMILIK PROYEK.**
+> Acuan normatif: `docs/MASTER-CMS-v3.0.md`. Dokumen ini menerjemahkan Master v3.0 menjadi urutan refactoring yang dapat dilaksanakan dan diuji. Jika ada pertentangan, Master v3.0 tetap berlaku.
+>
+> **Batas penting:** penyusunan plan ini tidak mengubah kode aplikasi, skema, seeder, maupun database. Persetujuan plan bukan izin otomatis untuk menghapus data. Langkah reset/migrasi destruktif tetap memerlukan instruksi pelaksanaan yang eksplisit setelah backup dan verifikasi target.
+
+---
+
+## 1. Tujuan
+
+Mengubah implementasi CMS lama yang berorientasi pada Halaman–Objek v2.4 menjadi CMS v3.0 dengan:
+
+1. Halaman dinamis yang langsung memiliki konten dasar Teks Kaya.
+2. Page Editor berbasis blok dengan urutan yang dapat diubah.
+3. Gambar inline di dalam Teks Kaya melalui Media Library.
+4. Objek khusus yang sesuai Master v3.0 dan dapat digunakan ulang melalui Library.
+5. Renderer publik, preview, navigasi, dan Landing Page yang bekerja dari data CMS.
+6. Album Foto Google Drive dengan folder sumber tepercaya dan sinkronisasi otomatis.
+7. Embed Internal dengan allowlist origin/subdomain dan iframe yang aman.
+8. Penataan ulang data mockup tanpa mengganggu akun, autentikasi, dan konfigurasi sistem.
+9. Pengujian otomatis dan penerimaan browser secara bertahap.
+
+Pengerjaan dilakukan linier. Satu unit harus memenuhi acceptance sebelum unit berikutnya dimulai.
+
+## 2. Dasar audit dan baseline repository
+
+### 2.1 Baseline Git
+
+Audit repository dilakukan pada branch `main`, commit:
+
+`341c410ed1efc1c4c72c90e3fad678e30ec73fab`
+
+Tidak ditemukan commit lebih baru pada pemeriksaan saat penyusunan dokumen. Baseline ini harus diperiksa ulang sebelum implementasi pertama.
+
+### 2.2 Dokumen normatif yang diperiksa
+
+- `docs/MASTER-CMS-v3.0.md`
+- `docs/08-daftar-keputusan-final.md` (terutama K60–K70)
+- `docs/10-panduan-kerja-ai.md`
+- `docs/15-alur-kerja-repo.md`
+- `docs/00-ringkasan-ai.md`
+- `docs/STATUS.md`
+- `docs/CHANGELOG.md`
+- `docs/12-skema-database.md` sebagai arsip teknis v2.4, hanya untuk memeriksa keputusan skema historis yang masih berlaku dan tidak bertentangan dengan Master v3.0.
+- `README.md`, `composer.json`, dan `database/schema.sql`.
+
+### 2.3 Area kode yang diperiksa
+
+- `app/Config/Routes.php`, `app/Config/Filters.php`, `app/Config/Database.php`
+- `app/Controllers/Manager/HalamanController.php`
+- `app/Controllers/Manager/ObjekController.php`
+- `app/Controllers/Manager/DashboardController.php`
+- `app/Controllers/Home.php`
+- `app/Views/manager/halaman/form.php`
+- `app/Views/manager/halaman/editor.php`
+- `app/Views/manager/objek/form.php`
+- `app/Database/Seeds/DatabaseSeeder.php`
+- `app/Database/Seeds/PpidPagesSeeder.php`
+- `app/Database/Seeds/PpidRegistrySeeder.php`
+- `app/Database/Seeds/PpidNavigationSeeder.php`
+- `app/Database/Seeds/PpidOrganizationSeeder.php`
+- `app/Database/Seeds/PpidTaxonomySeeder.php`
+- `database/schema.sql`
+- `database/vendor-shield.sql)
+- `docs/STATUS.md` untuk riwayat implementasi, tes, dan batas penerimaan lama.
+
+Daftar ini adalah bukti file yang telah diperiksa. Sebelum mengubah setiap modul, implementer wajib membaca ulang seluruh file terkait beserta route, view, helper/library, konfigurasi, dan tes yang dipanggilnya. Daftar ini bukan pengganti code review per tahap.
+
+### 2.4 Kondisi implementasi yang ditemukan
+
+| Area | Kondisi pada baseline | Implikasi refactoring |
+|---|---|---|
+| Pembuatan Halaman | `HalamanController::store()` menyimpan metadata halaman; tidak membuat blok Teks Kaya default | Alur create harus menjadi transaksi yang juga membuat konten awal |
+| Editor Halaman | `editor()` dan `saveEditor()` membaca/menyimpan pilihan dan urutan melalui `halaman_objek` | Perlu model blok halaman; relasi lama tidak boleh dianggap otomatis memenuhi kontrak blok |
+| Teks Kaya | Field Objek menggunakan textarea dan HTMLPurifier pada jalur Objek | Perlu editor rich text terstruktur, sanitasi allowlist, serta penyimpanan konten halaman |
+| Gambar | Form Objek hanya memilih file gambar lokal yang sudah tercatat | Perlu Media Library/upload dan integrasi gambar inline |
+| Registry Objek | Controller/form memiliki definisi field dan jenis yang didukung; registry lama memuat jenis historis | Registry dan form harus direkonsiliasi ke tujuh objek khusus Master v3.0 |
+| Renderer publik | `Home::index()` mengembalikan `welcome_message`; route publik yang terlihat pada pemeriksaan awal hanya root | Perlu audit lanjutan seluruh route/view publik lalu membangun CDA dan renderer dinamis |
+| Landing Page | Seeder menandai halaman Beranda sebagai rezim `landing`; controller halaman melarang edit melalui modul Halaman | Landing Page perlu modul/slot pengaturan dan template tersendiri, bukan dipaksa menjadi halaman dinamis |
+| Seeder | DatabaseSeeder memanggil Registry, Taxonomy, Admin, Settings, Organization, Pages, dan Navigation seeder | Seeder lama harus direvisi agar aman, idempoten, dan tidak menanam struktur/konten v2.4 yang tidak lagi menjadi acuan |
+| Navigasi | Menu/sub-menu disimpan dalam tabel tersendiri dan diisi seeder lama | Pertahankan pengelolaan CMS; data navigasi lama dievaluasi terpisah dari rancangan isi baru pemilik proyek |
+| Integrasi | Tabel/log/cache lama tersedia; keberadaan tabel tidak membuktikan konektor aktif | Verifikasi kontrak dan runtime dilakukan pada tahap integrasi masing-masing |
+
+### 2.5 Kondisi skema dan dump SQL
+
+Repository `database/schema.sql` mendefinisikan **19 tabel aplikasi**. `database/vendor-shield.sql` memasok tabel paket autentikasi/Settings. Dump SQL yang diberikan pemilik proyek berisi **28 tabel total**, yaitu 19 tabel aplikasi ditambah tabel Shield, Settings, dan tabel migrasi vendor.
+
+Ringkasan data dump:
+
+| Entitas | Kondisi |
+|---|---:|
+| Halaman | 38 (35 mockup seed lama dan 3 halaman uji/draft tambahan) |
+| Objek | 49 (48 aktif dan 1 soft-deleted) |
+| Relasi halaman–objek | 48 |
+| Registry jenis objek | 24 |
+| Registry jenis konten | 13 |
+| Menu / sub-menu | 8 / 33 |
+| Item konten | 0 |
+| File | 0 |
+| Struktur organisasi | 8 |
+| Kategori data / tahun | 4 / 2 |
+| Indeks pencarian | 33 |
+| Users | 3 |
+| Settings | 49 |
+
+Seluruh 48 Objek aktif pada dump ditandai mockup. Semua 49 record Objek pada dump memiliki penanda mockup; satu record telah soft-delete. Tiga halaman tambahan bukan bagian dari 35 halaman seed lama. Data tersebut tidak boleh diperlakukan sebagai konten resmi siap tayang hanya karena beberapa halaman berstatus `publish`.
+
+### 2.6 Aturan skema yang wajib dipatuhi
+
+- Skema aplikasi tetap bersumber dari `database/schema.sql`.
+- Skema Shield/Settings tetap dikelola melalui artefak vendor `database/vendor-shield.sql`; jangan membuat ulang tabel autentikasi atau Settings.
+- Keputusan K43 pada daftar keputusan final menetapkan **tanpa migrasi CI4 buatan sendiri**. Perubahan skema dilakukan dengan memperbarui `schema.sql`; bila skema sudah dipakai pada hosting, tambahkan patch SQL baru dan jangan mengubah patch lama.
+- Gunakan InnoDB, utf8mb4, collation `utf8mb4_unicode_ci`, dan LONGTEXT untuk payload JSON.
+- Kompatibilitas target tetap MySQL 5.7+ dan MariaDB 10.4+ sampai keputusan hosting diperbarui.
+- PHPUnit wajib menggunakan database terpisah `ppid_test`; jangan menjalankan reset skema pada database aplikasi saat tes.
+
+### 2.7 Batas audit
+
+Audit ini memeriksa dokumen dan file repository yang disebut di atas serta dump SQL. Tidak mengklaim telah menjalankan aplikasi lokal, seluruh suite PHPUnit, seluruh route, atau browser pada sesi penyusunan plan. Pemeriksaan file lanjutan, dependency tracing, dan pengujian aktual tetap wajib sebelum setiap perubahan implementasi. Tidak ada kredensial atau nilai autentikasi dari dump yang dimasukkan ke dokumen ini.
+
+---
+
+## 3. Prinsip keputusan refactoring
+
+1. **Master v3.0 adalah kontrak fitur.** Fitur/struktur v2.4 yang tidak sesuai tidak boleh dipertahankan hanya karena sudah ada di kode.
+2. **Audit sebelum edit.** Baca controller, model/query, route/filter, view, seeder, skema, library, dan tes yang saling terhubung sebelum menyentuh modul.
+3. **Tidak ada dua arsitektur aktif untuk fitur yang sama.** Migrasi dari model lama ke model baru harus memiliki batas dan rencana pemutusan yang jelas.
+4. **Data konten dan data sistem dipisahkan.** Reset konten tidak boleh menghapus akun, grup, autentikasi, Settings, atau konfigurasi sistem.
+5. **Tidak ada data resmi rekaan.** Seed hanya data dummy yang diberi penanda dan tidak dipakai sebagai isi final website.
+6. **Tidak ada reset sebelum backup, verifikasi target, dan instruksi eksplisit.**
+7. **Satu tahap, satu acceptance gate.** Tidak mengerjakan integrasi atau frontend secara paralel dengan fondasi editor.
+8. **Main-only.** Ikuti `docs/15-alur-kerja-repo.md`; jangan membuat branch/PR per tahap kecuali diminta atau risiko khusus mengharuskannya.
+
+## 4. Target arsitektur yang akan diwujudkan
+
+### 4.1 Halaman dan blok
+
+- Halaman dinamis menjadi wadah blok dengan identitas dan urutan yang eksplisit.
+- Saat halaman dinamis dibuat, sistem otomatis membuat satu blok Teks Kaya kosong sebagai konten awal.
+- Blok dapat ditambah, dihapus dari halaman, disusun ulang, diedit, disimpan, dan dipratinjau.
+- Teks Kaya adalah konten milik halaman, bukan kewajiban membuat Objek Teks Kaya dari Library.
+- Gambar inline disimpan sebagai referensi Media Library dalam konten Teks Kaya, disertai alt text dan caption bila digunakan.
+
+**Arah desain data yang direkomendasikan untuk tahap desain skema:** gunakan tabel relasi blok halaman yang menyimpan halaman, jenis blok, urutan, payload/konfigurasi, dan referensi instance reusable bila diperlukan. Tabel `objek` dapat dipertahankan sebagai Library instance reusable selama hasil audit dependensi membuktikan masih layak. Jangan memaksakan `halaman_objek` sebagai satu-satunya penyimpanan semua blok. Nama tabel, kolom, foreign key, strategi versi konten, dan aturan reuse baru ditetapkan setelah desain skema rinci dan uji migrasi disetujui.
+
+### 4.2 Registry dan tujuh objek khusus
+
+Registry aktif v3.0 harus menyediakan tepat kemampuan berikut sesuai Master:
+
+1. Button CTA
+2. Datatable
+3. Grafik
+4. Statistik
+5. Kalender
+6. Album Foto Google Drive
+7. Embed Internal
+
+Teks Kaya dan gambar inline adalah kemampuan dasar editor, bukan objek khusus Library. Jenis historis seperti `gambar_tunggal`, `teks_kaya`, `galeri`, `profil_pejabat`, `tree`, `daftar_pengumuman`, `tabel_statis`, `file_dokumen`, dan `placeholder` harus dipetakan satu per satu: dikonversi jika memiliki padanan, dipertahankan sementara sebagai data arsip bila diperlukan, atau dipensiunkan setelah tidak ada dependensi. Jangan menghapus registry lama sebelum semua referensi dan renderer diperiksa.
+
+### 4.3 Media Library dan gambar inline
+
+- Audit folder publik, aturan akses, upload handler, dan tabel `file` sebelum menentukan perubahan.
+- Media lokal harus divalidasi berdasarkan MIME dan isi file, ukuran, nama aman, serta lokasi penyimpanan.
+- Direktori upload tidak boleh mengeksekusi PHP/script.
+- Gambar inline merujuk ID media, bukan menyimpan path arbitrer.
+- Hapus media ditolak atau diperingatkan bila masih direferensikan.
+- Kontrak dokumen Google Drive lama tidak dianggap cukup untuk album foto Drive.
+
+### 4.4 Album Foto Google Drive
+
+- Super Admin mengelola allowlist folder Drive tepercaya.
+- Operator hanya memilih sumber yang sudah disetujui.
+- Integrasi menyimpan identitas file Drive dan metadata sinkronisasi.
+- Sinkronisasi incremental, cache/proxy, jadwal, kuota, dan fallback ditetapkan setelah pemeriksaan hosting serta pilihan autentikasi.
+- Izin baca oleh akun integrasi tidak otomatis berarti foto boleh dipublikasikan.
+- Kredensial berada di environment/secret store, tidak di Git, database dump, atau log.
+- Jika Drive gagal, tampilkan cache terakhir atau empty/error state yang aman.
+
+### 4.5 Embed Internal
+
+- Super Admin menetapkan allowlist origin/subdomain HTTPS.
+- Operator memilih sumber yang telah disetujui dan mengisi path/parameter terbatas.
+- Renderer memakai iframe responsif, title aksesibilitas, tinggi terkontrol, dan fallback tautan.
+- Uji CSP `frame-ancestors`, X-Frame-Options, cookie lintas origin, login, session, dan otorisasi aplikasi tujuan.
+- Tolak URL arbitrer, mixed content, skema berbahaya, open redirect, dan sumber yang tidak ada di allowlist.
+- Tidak ada HTML/JavaScript bebas dalam fitur ini.
+
+### 4.6 Landing Page dan CDA
+
+- Landing Page adalah rezim khusus dengan template/slot yang dikelola CMS.
+- Fase 1 harus menyelesaikan template dengan data dummy berlabel.
+- Statistik SAPA hanya pada slot Landing Page jika kontrak dan data sumber dikonfirmasi; Grafik/Statistik pada halaman dinamis tetap manual.
+- Renderer halaman dinamis membaca blok yang tersimpan, bukan daftar hardcode pada view.
+- Preview dan halaman publik harus memakai renderer yang konsisten.
+- Isi nyata, angka, foto, pejabat, naskah, dan tautan resmi diminta kepada pemilik proyek ketika dibutuhkan.
+
+---
+
+## 5. Strategi data: dipertahankan, ditata ulang, dan dilindungi
+
+### 5.1 Data sistem yang dilindungi
+
+Secara default tidak masuk reset konten:
+
+- `users`, `auth_identities`, `auth_groups_users`, `auth_permissions_users`, `auth_logins`, `auth_remember_tokens`, `auth_token_logins`, dan tabel Shield lain yang terpasang.
+- Tabel Settings dari paket `codeigniter4/settings`.
+- `log_audit` sebagai catatan sistem, kecuali ada keputusan retensi/pembersihan terpisah.
+- Konfigurasi environment, akun awal, dan rahasia integrasi.
+- Artefak `database/vendor-shield.sql`.
+
+Tidak boleh menampilkan atau menyalin nilai credential/hash dari dump ke dokumen, fixture, atau laporan.
+
+### 5.2 Data konten yang masuk inventaris reset
+
+Record berikut menjadi kandidat penataan ulang, bukan instruksi hapus otomatis:
+
+| Tabel/entitas | Perlakuan yang direncanakan |
+|---|---|
+| `halaman` | Inventaris; halaman seed/mockup dan halaman uji diganti dengan struktur dummy v3.0 setelah backup dan persetujuan reset |
+| `halaman_objek` | Relasi lama dipetakan ke model blok baru bila kontennya dipertahankan; relasi mockup lama dibersihkan pada reset terkontrol |
+| `objek` | Seluruh instance ditinjau berdasarkan jenis, penggunaan, dan penanda mockup; instance lama tidak otomatis menjadi Library v3.0 |
+| `jenis_objek` | Registry diselaraskan ke tujuh objek khusus v3.0; kode lama dipetakan/dipensiunkan setelah dependensi dibuktikan nol |
+| `jenis_konten` | Dipertahankan sementara sebagai metadata legacy sampai tidak ada ketergantungan FK/kode; bukan pengatur editor atau runtime v3.0 |
+| `item_konten` | Saat ini kosong pada dump; struktur tetap perlu diaudit dan disesuaikan dengan Datatable/Kalender v3.0 |
+| `file` | Saat ini kosong pada dump; metadata/media lama jika muncul pada pemeriksaan ulang harus ditelusuri sebelum reset |
+| `menu`, `sub_menu` | Data seed lama tidak dijadikan rancangan isi final; navigasi baru menunggu rancangan pemilik proyek |
+| `struktur_organisasi` | Data mockup tidak dianggap resmi; kosongkan/seed dummy hanya setelah keputusan dan data resmi pemilik proyek |
+| `kategori_data`, `tahun` | Evaluasi dan seed ulang berdasarkan kebutuhan v3.0; pertahankan FK/relasi yang masih digunakan |
+| `redirect` | Inventaris rute lama; bersihkan hanya redirect yang terkait konten yang di-reset dan setelah dampaknya disetujui |
+| `indeks_pencarian` | Dibangun ulang dari halaman/blok/item yang benar-benar aktif setelah reset dan migrasi |
+| `wp_cache_post`, `sapa_metrik`, log sinkron | Bukan konten halaman; pertahankan struktur dan evaluasi cache/snapshot berdasarkan tahap integrasi |
+
+### 5.3 Prosedur reset yang diwajibkan
+
+1. Tampilkan daftar tabel dan jumlah record terbaru dari database target.
+2. Cocokkan dengan dump yang menjadi baseline; jika berbeda, audit ulang dan revisi daftar dampak.
+3. Buat backup SQL baru dan verifikasi file backup dapat dibaca.
+4. Pastikan nama database target secara eksplisit. PHPUnit hanya boleh menyentuh `ppid_test`.
+5. Susun tabel pemetaan record lama → data baru/arsip/hapus permanen.
+6. Jalankan simulasi pada database uji/clone terlebih dahulu.
+7. Periksa foreign key, unique slug, relasi objek, indeks pencarian, role, Settings, dan kemampuan login setelah simulasi.
+8. Minta persetujuan eksplisit pemilik proyek sebelum reset pada database aplikasi `ppid`.
+9. Jalankan reset sesuai instruksi tahap, lalu verifikasi jumlah record dan login.
+10. Jangan menghapus backup sampai penerimaan tahap data selesai.
+
+**Tidak ada perintah `DROP DATABASE`, `TRUNCATE`, reset script, atau seeder destruktif yang dijalankan sebagai bagian dari penyusunan plan ini.**
+
+---
+
+## 6. Urutan implementasi linier dan acceptance gate
+
+### Tahap 3A — Penutupan audit teknis sebelum perubahan
+
+**Pekerjaan**
+- Periksa ulang tree repository aktual dan seluruh file yang terkait modul yang akan disentuh.
+- Inventaris seluruh route, controller, model/query, view, library, helper, filter, seeder, skema, file upload, dan tes.
+- Catat kontrak halaman publik yang saat ini belum terimplementasi.
+- Cocokkan struktur database aktual dengan dump dan `schema.sql`.
+- Buat matriks dependensi jenis objek lama dan titik pemakaiannya.
+
+**Output:** checklist audit teknis lengkap, daftar file terdampak, peta dependensi, dan daftar blocker.
+
+**Acceptance:** tidak ada perubahan kode/database; setiap kesimpulan penting memiliki bukti path/struktur; selisih repository–dump dijelaskan.
+
+### Tahap 3B — Desain model data dan strategi migrasi
+
+**Pekerjaan**
+- Finalisasi model blok halaman, payload Teks Kaya, urutan, referensi media, dan reuse instance.
+- Tentukan lifecycle blok: create, edit, reorder, detach, delete, restore, dan dampak reusable.
+- Tentukan perubahan `database/schema.sql`, index, FK, dan patch bila diperlukan.
+- Tetapkan mapping jenis Objek lama → kemampuan v3.0 atau status arsip.
+- Tetapkan skenario reset, seed dummy, dan pemulihan.
+
+**Output:** desain tabel/relasi final, data mapping, urutan SQL, rencana backup/rollback, dan fixture tes.
+
+**Acceptance:** skema sesuai Master v3.0; tidak membuat migrasi CI4 buatan sendiri; kompatibel MySQL 5.7/MariaDB 10.4; data sistem terlindungi; simulasi import direncanakan.
+
+### Tahap 4A — Fondasi Halaman dan blok
+
+**Pekerjaan**
+- Refactor pembuatan/edit halaman dinamis.
+- Pembuatan halaman dan blok Teks Kaya awal dilakukan dalam satu transaksi.
+- Simpan urutan blok dan status tampil secara konsisten.
+- Pisahkan rezim Landing Page dari halaman dinamis.
+- Pertahankan slug, redirect, status, soft delete, audit log, dan otorisasi yang telah benar.
+
+**Acceptance**
+- Halaman baru selalu memiliki satu blok Teks Kaya kosong.
+- Kegagalan membuat blok membatalkan pembuatan halaman.
+- Halaman lama dapat dibuka melalui jalur migrasi yang disetujui.
+- Draft tidak tampil publik.
+- Uji role Super Admin dan Operator lulus.
+
+### Tahap 4B — Page Editor
+
+**Pekerjaan**
+- Canvas blok, inserter, toolbar, panel pengaturan, susun ulang, hapus/lepas, simpan draft, preview.
+- Form terstruktur; operator tidak perlu mengisi JSON/HTML/JavaScript mentah.
+- Tampilkan status blok dan peringatan dampak instance reusable.
+- Simpan perubahan dengan validasi server-side dan transaksi.
+
+**Acceptance**
+- Tambah, edit, susun ulang, simpan, buka ulang, dan preview menghasilkan urutan serta konten yang sama.
+- Blok yang dilepas dari halaman tidak menghapus instance reusable.
+- Perubahan instance reusable menampilkan daftar halaman terdampak dan meminta konfirmasi.
+- Kegagalan simpan tidak merusak urutan/konten sebelumnya.
+
+### Tahap 4C — Rich Text dan Media Library
+
+**Pekerjaan**
+- Pilih editor rich text yang kompatibel dengan stack dan lisensi proyek setelah evaluasi dependency.
+- Terapkan toolbar minimal sesuai Master v3.0.
+- Implementasikan upload/pilih media, penyisipan pada posisi kursor, alt text, caption, alignment, ukuran, dan preview.
+- Sanitasi HTML dengan allowlist yang eksplisit; jangan menerima script/event handler/URL berbahaya.
+- Terapkan pemeriksaan referensi sebelum media dihapus.
+
+**Acceptance**
+- Format teks tersimpan dan tampil konsisten.
+- Gambar tersisip di posisi kursor, bukan sebagai blok gambar wajib terpisah.
+- Alt text/caption tersimpan.
+- File invalid ditolak; file upload tidak dapat dieksekusi.
+- Konten yang disimpan aman saat dirender.
+
+### Tahap 4D — Registry dan objek khusus
+
+Implementasikan satu jenis per sub-tahap dengan pola yang sama: registry, form, validasi, renderer, tes, dan dokumentasi.
+
+Urutan:
+1. Button CTA.
+2. Datatable.
+3. Grafik.
+4. Statistik.
+5. Kalender.
+
+Album Foto Google Drive dan Embed Internal dikerjakan pada tahap integrasi tersendiri setelah mekanisme registry/renderer stabil.
+
+**Acceptance umum**
+- Field form sesuai spesifikasi Master.
+- Validasi server-side menolak payload tidak valid.
+- Renderer publik dan preview konsisten.
+- Empty/error state tersedia.
+- Reuse instance tidak menyebabkan kehilangan data atau perubahan diam-diam pada halaman lain.
+- Grafik/Statistik manual tidak mengambil angka SAPA.
+
+### Tahap 4E — Renderer CDA dan Landing Page
+
+**Pekerjaan**
+- Audit dan ganti entry point publik placeholder secara terencana.
+- Routing halaman dinamis berdasarkan slug dan status publish.
+- Renderer blok dengan mapping jenis yang eksplisit dan aman.
+- Template Landing Page dengan slot yang dapat dikonfigurasi.
+- Preview menggunakan renderer yang sama dengan halaman publik.
+- Dummy diberi label dan tidak disamarkan sebagai informasi resmi.
+
+**Acceptance**
+- Root menampilkan Landing Page, bukan welcome placeholder.
+- Halaman dinamis publish tampil sesuai blok dan urutan.
+- Draft/soft-deleted tidak dapat diakses publik.
+- Slug tidak ditemukan memberi 404; redirect lama bekerja tanpa loop.
+- Layout responsif dan aksesibilitas dasar diperiksa.
+
+### Tahap 4F — Album Foto Google Drive
+
+**Pekerjaan**
+- Tetapkan mekanisme OAuth/service account berdasarkan akun dan kebijakan folder yang disediakan pemilik proyek.
+- Implementasikan konfigurasi folder tepercaya khusus Super Admin.
+- Implementasikan sinkronisasi incremental, metadata, cache/proxy atau strategi akses foto yang disetujui, logging, timeout, dan fallback.
+- Buat UI pemilihan album bagi Operator.
+
+**Acceptance**
+- Folder di luar allowlist tidak dapat dipakai.
+- Perubahan foto di Drive tercermin setelah sinkronisasi.
+- Sinkronisasi tidak mengunduh ulang seluruh aset tanpa alasan.
+- Foto tanpa izin publik tidak terekspos.
+- Kegagalan API tidak merusak halaman.
+- Tidak ada kredensial di repository/log.
+
+### Tahap 4G — Embed Internal
+
+**Pekerjaan**
+- Konfigurasi allowlist origin/subdomain oleh Super Admin.
+- Form Operator hanya memilih sumber yang disetujui dan mengisi path/parameter yang dibatasi.
+- Renderer iframe responsif dengan title, tinggi, dan fallback.
+- Koordinasikan CSP `frame-ancestors` dan X-Frame-Options pada aplikasi tujuan.
+
+**Acceptance**
+- Origin/path yang tidak diizinkan ditolak di server.
+- HTTPS wajib pada production.
+- Uji login, session, cookie lintas origin, dan otorisasi aplikasi tujuan.
+- Tidak ada akses tidak sah terhadap data aplikasi yang di-embed.
+
+### Tahap 4H — Navigasi, pencarian, SEO, redirect, dan lifecycle
+
+**Pekerjaan**
+- Navigasi dibaca dari CMS dan menautkan halaman yang valid.
+- Indeks pencarian dibangun dari konten v3.0 yang aktif.
+- Metadata SEO, canonical, robots, sitemap, dan redirect direkonsiliasi dengan routing baru.
+- Soft delete/restore/hapus permanen mengikuti role dan referensi.
+- Audit log tidak menyimpan isi sensitif.
+
+**Acceptance**
+- Menu/sub-menu tidak menampilkan halaman draft/terhapus/nonaktif.
+- Pencarian menemukan konten yang diterbitkan dan tidak mengindeks draft.
+- Perubahan slug tidak membentuk rantai/loop.
+- Penghapusan ditolak bila masih ada referensi yang dilindungi.
+
+### Tahap 4I — Integrasi WordPress dan SAPA
+
+**Pekerjaan**
+- Audit kontrak endpoint, autentikasi, respons, cache, timeout, dan error.
+- Integrasikan sesuai Master: WordPress untuk berita/tautan dan SAPA untuk slot statistik Landing Page.
+- Jangan membuat halaman Berita CMS.
+- Grafik/Statistik pada halaman dinamis tetap manual.
+
+**Acceptance**
+- Integrasi gagal tidak membuat website publik error.
+- Cache dan log sinkron sesuai kontrak.
+- Nilai dan sumber statistik dapat ditelusuri.
+- Tidak ada data eksternal yang disajikan sebagai data resmi tanpa validasi sumber.
+
+### Tahap 4J — Hardening dan penerimaan CMS
+
+**Pekerjaan**
+- Uji keamanan, role, CSRF, XSS, upload, URL, iframe, session, dan akses langsung.
+- Jalankan PHPUnit penuh, PHP lint, route check, schema import, seeder idempotency, CI MySQL/MariaDB, dan browser acceptance.
+- Uji desktop admin serta mobile publik.
+- Perbarui STATUS, CHANGELOG, dan panduan kerja.
+
+**Acceptance akhir Fase 1**
+- Seluruh kemampuan CMS Master v3.0 tersedia.
+- Landing Page dummy berjalan.
+- Halaman dinamis dan seluruh blok lolos CRUD/render/preview.
+- Album Drive dan Embed Internal lulus uji keamanan/integrasi.
+- Tidak ada blocker kritis; pemilik proyek menyetujui hasil.
+- Tidak ada pengisian naskah final atau data resmi tanpa rancangan/data pemilik proyek.
+
+### Tahap 5 — Pengisian konten website
+
+Tahap ini baru dimulai setelah CMS diterima. Pemilik proyek menyerahkan rancangan isi, hierarki, naskah, data, dokumen, foto, tautan, dan objek per halaman. AI membantu memasukkan/menata konten sesuai instruksi; AI tidak membuat naskah atau data resmi sendiri.
+
+---
+
+## 7. Pola kerja setiap unit implementasi
+
+Untuk setiap unit, urutan wajib:
+
+1. Fetch dan periksa head `main`; pastikan tidak ada perubahan baru yang belum dievaluasi.
+2. Baca ulang semua file terkait dan tes yang relevan.
+3. Nyatakan lingkup, file yang akan berubah, risiko, dan acceptance sebelum edit.
+4. Implementasikan satu unit kecil yang dapat diuji.
+5. Jalankan pemeriksaan lokal yang tersedia: PHP lint, route check, PHPUnit terpilih, PHPUnit penuh bila relevan, `git diff --check`, dan pemeriksaan secret.
+6. Untuk SQL: import pada MySQL dan MariaDB target; uji foreign key, seeder dua kali, serta database tes.
+7. Commit/push langsung ke `main`; jangan force push atau rewrite history.
+8. Laporkan SHA, daftar file, tes yang benar-benar dijalankan, hasil, dan instruksi PowerShell.
+9. Pemilik proyek pull dengan `git pull --ff-only origin main`, menjalankan tes/browser acceptance, lalu mengirim hasil.
+10. Perbaiki kegagalan sebelum acceptance. Jangan memulai unit berikutnya sebelum tahap saat ini diterima.
+
+Jangan menyatakan CI, browser, atau PHPUnit lulus bila hasilnya belum tersedia.
+
+## 8. Rencana pengujian lintas tahap
+
+| Area | Bukti uji wajib |
+|---|---|
+| Pembuatan Halaman | Transaksi halaman + blok default; rollback bila blok gagal |
+| Editor blok | Create/edit/reorder/detach/save/reopen/preview; urutan stabil |
+| Rich Text | Format, link, list, paste sanitization, inline image, alt/caption |
+| Media | MIME/content validation, batas ukuran, nama aman, blokir eksekusi, referensi |
+| Objek reusable | Pemakai lintas halaman, konfirmasi dampak, detach vs delete |
+| Objek khusus | Validasi setiap jenis dan render preview/publik |
+| Role | Super Admin dan Operator; direct URL dan POST tanpa izin |
+| Publikasi | Draft/publish/soft delete/restore, slug, redirect |
+| Landing Page | Slot, dummy label, empty/error, responsive |
+| Drive | Allowlist, izin, incremental sync, cache, API failure, secret handling |
+| Embed | Allowlist, CSP, HTTPS, session/auth, fallback, blocked origin |
+| Database | Import schema, FK, seeder dua kali, MySQL 5.7/MariaDB 10.4 |
+| Integrasi | Timeout, cache, log, fallback, data source traceability |
+| Security | CSRF, XSS, SQL binding, URL scheme/host, upload, iframe, session |
+| Regression | Seluruh PHPUnit dan CI pada head akhir tahap |
+
+Semua tes memakai database `ppid_test` atau lingkungan uji yang disetujui. Jangan menggunakan database aplikasi untuk fixture atau tes otomatis.
+
+## 9. Risiko utama dan mitigasi
+
+| Risiko | Mitigasi |
+|---|---|
+| Data lama kehilangan konteks saat reset | Backup, inventaris record, mapping, simulasi, persetujuan eksplisit |
+| Seeder lama menanam kembali struktur v2.4 | Refactor seeder sebelum reset; pisahkan seed sistem, registry, dummy, dan konten |
+| Dua model blok berjalan bersamaan | Tentukan satu model target; adapter sementara hanya bila dibutuhkan dan diberi batas waktu |
+| Reusable object mengubah banyak halaman | Tampilkan daftar pemakai, konfirmasi, transaksi, tes regresi |
+| Upload/inline image menjadi XSS atau eksekusi file | Sanitasi allowlist, validasi isi file, non-executable upload directory |
+| Drive foto privat tampil publik | Allowlist folder, pemeriksaan izin publikasi, proxy/cache sesuai keputusan |
+| Embed membuka akses internal | Allowlist origin/path, HTTPS, CSP, autentikasi tujuan, uji direct access |
+| Schema tidak kompatibel dua engine | SQL sederhana, LONGTEXT, uji MySQL 5.7 dan MariaDB 10.4 |
+| Status dokumen lama menyesatkan | Tandai riwayat v2.4 sebagai arsip dan perbarui status aktif ke v3.0 |
+| Implementasi paralel membuat konflik | Main-only, urutan linier, acceptance gate |
+
+## 10. Hal yang harus disediakan pemilik proyek pada saat dibutuhkan
+
+Tidak diperlukan untuk menyelesaikan dokumen plan. Sebelum tahap terkait dimulai, minta secara spesifik:
+
+- Konfirmasi/backup database target sebelum reset.
+- Data akun integrasi Google Drive dan folder sumber tepercaya, dengan kredensial dikirim melalui kanal aman, bukan Git/chat publik.
+- Daftar subdomain/aplikasi yang boleh di-embed, path yang diizinkan, dan penanggung jawab konfigurasi CSP.
+- Contoh respons/akses WordPress dan SAPA bila kontrak belum tersedia di repository.
+- Rancangan isi website dan data resmi saat pengisian Landing Page/halaman dimulai.
+- Versi dan batasan hosting menjelang deploy, bukan sebagai blocker refactoring lokal.
+
+Jika informasi tersebut belum dibutuhkan pada unit berjalan, jangan menunda fondasi yang tidak bergantung padanya dan jangan membuat nilai contoh tampak resmi.
+
+## 11. Keputusan yang dikunci oleh plan ini
+
+1. Master CMS v3.0 adalah kontrak fitur; Tahap 4B lama tidak otomatis diteruskan.
+2. Setiap halaman dinamis baru wajib memiliki blok Teks Kaya awal.
+3. Editor menggunakan model blok; `halaman_objek` lama harus dinilai sebagai struktur transisi/referensi, bukan dianggap sudah memenuhi model blok.
+4. Tujuh objek khusus mengikuti Master v3.0; Teks Kaya dan gambar inline bukan objek Library wajib.
+5. Landing Page dibangun pada Fase 1 menggunakan dummy yang diberi label.
+6. Data konten lama masuk rencana reset terkontrol; akun, autentikasi, Settings, dan konfigurasi sistem dilindungi.
+7. Skema aplikasi menggunakan `database/schema.sql`; tidak membuat migrasi CI4 buatan sendiri.
+8. Pengembangan dilakukan satu tahap pada satu waktu di `main`, dengan tes dan acceptance pemilik proyek.
+9. Tidak ada data/naskah final website yang dibuat AI tanpa sumber dari pemilik proyek.
+
+## 12. Gerbang persetujuan sebelum implementasi
+
+Plan ini dapat disahkan setelah pemilik proyek menyetujui isi dan urutannya. Persetujuan Plan Refactoring hanya membuka pekerjaan implementasi non-destruktif sesuai tahap. Sebelum reset database aplikasi, tetap wajib menyampaikan target database, backup, tabel/record yang akan berubah, simulasi, dan meminta persetujuan eksplisit.
+
+**Status saat dokumen disusun:** Tahap 2 audit selesai berdasarkan pemeriksaan repository dan dump SQL; Tahap 3 Plan Refactoring v3.0 disusun dan menunggu persetujuan. Belum ada perubahan kode, skema, seeder, atau database.
+
+---
+
+## Riwayat
+
+- **v3.0 — 18 Desember 2026:** Plan Refactoring disusun berdasarkan Master CMS v3.0, repository `main` commit `341c410ed1efc1c4c72c90e3fad678e30ec73fab`, dan dump SQL yang diperiksa pada Tahap 2.
