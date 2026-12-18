@@ -41,7 +41,7 @@ class TrustedSourceRegistry
             $validOrigin = is_array($url)
                 && strtolower((string) ($url['scheme'] ?? '')) === 'https'
                 && isset($url['host'])
-                && ! isset($url['user'], $url['pass'], $url['path'], $url['query'], $url['fragment'])
+                && ! array_key_exists('user', $url) && ! array_key_exists('pass', $url) && ! array_key_exists('path', $url) && ! array_key_exists('query', $url) && ! array_key_exists('fragment', $url)
                 && filter_var($origin, FILTER_VALIDATE_URL);
             $validPrefix = $prefix !== ''
                 && str_starts_with($prefix, '/')
@@ -72,7 +72,7 @@ class TrustedSourceRegistry
         $prefix = $sources[$sourceKey]['path_prefix'];
         if ($prefix !== '/' && $path !== $prefix && ! str_starts_with($path, $prefix . '/')) return null;
         $parts = parse_url($path);
-        if (! is_array($parts) || isset($parts['scheme'], $parts['host'], $parts['user'], $parts['pass'], $parts['query'], $parts['fragment'])) return null;
+        if (! is_array($parts) || array_key_exists('scheme', $parts) || array_key_exists('host', $parts) || array_key_exists('user', $parts) || array_key_exists('pass', $parts) || array_key_exists('query', $parts) || array_key_exists('fragment', $parts)) return null;
         return $sources[$sourceKey]['origin'] . $path;
     }
 }
