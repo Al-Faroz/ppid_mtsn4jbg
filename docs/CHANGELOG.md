@@ -1,3 +1,11 @@
+## 18 Desember 2026 — Rekonsiliasi struktur menu dan rencana perbaikan 4B
+- Mencatat nama dan hierarki menu/submenu awal yang final dalam `docs/STRUKTUR-MENU-AWAL-WEBSITE.md`.
+- Memisahkan struktur final dari atribut teknis yang belum diberikan (slug, URL, identitas sebagian halaman CMS, target tautan).
+- Menegaskan navigasi dan Halaman CMS adalah entitas terpisah yang dihubungkan melalui relasi; navigasi tetap dinamis.
+- Memperbarui Plan Refactoring: 4B direkonsiliasi pada `halaman_blok`/Library tanpa dua arsitektur aktif; navigasi dan konfigurasi awal masuk Tahap 4H.
+- Implementasi 4B commit `86ad1d7` belum diterima; hasil PHPUnit lokal terakhir 73/74 tes dengan satu failure.
+- Perubahan dokumentasi saja; tidak ada kode, skema SQL, seeder, atau database yang diubah.
+
 # CHANGELOG — Master Dokumen PPID MTsN 4 Jombang
 
 ## Tahap 3B — 18 Desember 2026

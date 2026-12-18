@@ -3,7 +3,8 @@
 > **Diperbarui:** 18 Desember 2026 · **Master normatif:** v3.0 · **Plan Refactoring:** disetujui · **Pola Git:** main-only.
 
 ## Status aktif
-- **Tahap aktif:** Tahap 4B — Page Editor berbasis blok (implementasi awal).
+- **Struktur menu awal:** nama dan hierarki final menurut pemilik proyek, dicatat di `docs/STRUKTUR-MENU-AWAL-WEBSITE.md`. Slug/URL dan sebagian identitas halaman CMS belum diberikan dan tidak boleh ditebak. Navigasi tetap dinamis.
+- **Tahap aktif:** Rekonsiliasi dokumentasi dan perbaikan ulang Tahap 4B. Implementasi awal commit `86ad1d7` belum diterima; hasil PHPUnit lokal terakhir 73/74 tes dengan 1 failure pada `ObjekManagementTest`.
 - **Master CMS v3.0** adalah acuan normatif dan **Plan Refactoring v3.0 telah disetujui pemilik proyek pada 18 Desember 2026**.
 - **Tahap 3A — Penutupan audit teknis: selesai** pada repository `main` commit `bd51d71614a145f16a45c8043d1030ec8023660d`. Tidak ada perubahan kode, skema, seeder, atau database selama audit.
 - **Baseline lokal:** PHP 8.2.12, MariaDB 10.4.32, CodeIgniter 4.7.7, Composer 2.11.1, Node.js 26.14.0, npm 11.21.3, PHPUnit 10.5.67.
@@ -24,6 +25,18 @@
 6. Tahap 4A — Fondasi Halaman dan blok; implementasi awal tersedia, menunggu pengujian lokal dan acceptance.
 7. Implementasi CMS berurutan; setiap tahap harus memenuhi acceptance sebelum tahap berikutnya.
 8. Pengisian konten website berdasarkan rancangan pemilik proyek.
+
+## Keputusan struktur menu awal — 18 Desember 2026
+- Nama dan hierarki menu/submenu final untuk konfigurasi awal; rincian tercatat di `docs/STRUKTUR-MENU-AWAL-WEBSITE.md`.
+- Slug, URL final, serta sebagian identitas halaman induk/halaman CMS belum diberikan.
+- Menu dan Halaman CMS terpisah serta dihubungkan dengan relasi. Navigasi CMS tetap dinamis.
+- Konfigurasi awal dimasukkan pada Tahap 4H setelah modul navigasi diterima.
+
+## Perbaikan ulang Tahap 4B
+- Implementasi awal commit `86ad1d7` belum diterima. PHPUnit lokal terakhir yang dilaporkan: 73/74 tes, satu failure `ObjekManagementTest::testPageEditorAllowsObjectWithoutLegacyTypeCompatibilityAndSavesOrder`.
+- Akar masalah mengindikasikan ketidaksinkronan kontrak lama `halaman_objek` dan editor baru `halaman_blok`; perbaikan harus menyelaraskan alur Library dan editor, bukan hanya mengubah assertion.
+- Langkah berikutnya: audit PageBlockService, controller, view, route, ObjekController, transaksi, sanitizer, legacy references, dan seluruh tes terkait sebelum perubahan kode.
+- Tidak ada perubahan database aplikasi atau `ppid_test` pada langkah dokumentasi/review.
 
 ## Hasil Tahap 3B
 - Sumber kebenaran blok: `halaman_blok`; relasi media inline: `halaman_blok_media`.

@@ -116,6 +116,18 @@ Seluruh 48 Objek aktif pada dump ditandai mockup. Semua 49 record Objek pada dum
 - Kompatibilitas target tetap MySQL 5.7+ dan MariaDB 10.4+ sampai keputusan hosting diperbarui.
 - PHPUnit wajib menggunakan database terpisah `ppid_test`; jangan menjalankan reset skema pada database aplikasi saat tes.
 
+### 2.8 Struktur menu awal website — keputusan pemilik proyek
+
+Pemilik proyek menetapkan nama dan hierarki menu/submenu awal secara final melalui tabel 18 Desember 2026. Daftar lengkap dicatat dalam `docs/STRUKTUR-MENU-AWAL-WEBSITE.md`.
+
+- Nama dan hierarki item tersebut final untuk konfigurasi awal; implementer tidak boleh mengubah, menambah, menghapus, atau memindahkan item atas asumsi sendiri.
+- Bentuk halaman yang dicantumkan hanya acuan kebutuhan, bukan batas komposisi blok.
+- Slug, URL, dan atribut teknis yang belum diberikan ditandai BELUM DITETAPKAN; jangan mengarang atau menetapkannya diam-diam.
+- Struktur tersebut adalah konfigurasi awal, bukan batas kemampuan CMS. Navigasi setelah website berjalan tetap dinamis dan dapat dikelola melalui CMS.
+- Menu dan Halaman CMS merupakan entitas berbeda yang dihubungkan melalui relasi. Halaman dapat ada tanpa menu; melepas menu tidak menghapus halaman; satu halaman dapat ditautkan oleh beberapa item jika valid.
+- PPID, Layanan, Info Publikasi, dan Program Madrasah memiliki halaman induk sesuai keterangan pemilik proyek. Tentang Kami adalah grup navigasi; halaman induknya tidak ditetapkan.
+- Beranda menunjuk Landing Page khusus. Dokumen ini bukan naskah konten; materi resmi tetap disediakan pemilik proyek.
+
 ### 2.7 Batas audit
 
 Audit ini memeriksa dokumen dan file repository yang disebut di atas serta dump SQL. Tidak mengklaim telah menjalankan aplikasi lokal, seluruh suite PHPUnit, seluruh route, atau browser pada sesi penyusunan plan. Pemeriksaan file lanjutan, dependency tracing, dan pengujian aktual tetap wajib sebelum setiap perubahan implementasi. Tidak ada kredensial atau nilai autentikasi dari dump yang dimasukkan ke dokumen ini.
@@ -292,19 +304,29 @@ Record berikut menjadi kandidat penataan ulang, bukan instruksi hapus otomatis:
 - Draft tidak tampil publik.
 - Uji role Super Admin dan Operator lulus.
 
-### Tahap 4B — Page Editor
+### Tahap 4B — Page Editor (rekonsiliasi implementasi awal)
 
 **Pekerjaan**
-- Canvas blok, inserter, toolbar, panel pengaturan, susun ulang, hapus/lepas, simpan draft, preview.
-- Form terstruktur; operator tidak perlu mengisi JSON/HTML/JavaScript mentah.
-- Tampilkan status blok dan peringatan dampak instance reusable.
-- Simpan perubahan dengan validasi server-side dan transaksi.
+- Audit ulang implementasi awal commit `86ad1d7` terhadap Master v3.0 dan desain data 3B; implementasi tersebut belum dianggap memenuhi acceptance.
+- `halaman_blok` menjadi satu-satunya sumber kebenaran susunan blok editor. `halaman_objek` tidak boleh menjadi arsitektur aktif kedua untuk alur editor v3.0.
+- Library mengelola pembuatan dan perubahan instance reusable; Page Editor memasang instance sebagai blok referensi melalui `halaman_blok`, bukan menulis relasi aktif baru ke `halaman_objek`.
+- Data legacy dipertahankan; jangan migrasikan atau menghapus relasi lama diam-diam. Jika diperlukan, tentukan adapter/jalur transisi secara eksplisit.
+- Canvas, inserter, toolbar, panel pengaturan, reorder, lepas/hapus, status aktif, simpan draft, dan preview menggunakan kontrak yang konsisten.
+- Form terstruktur; operator tidak mengisi JSON/HTML/JavaScript mentah. Rich Text disanitasi server-side.
+- Tampilkan status blok dan dampak pemakaian instance. Melepas blok tidak menghapus instance Library; perubahan instance reusable memberi tahu halaman terdampak dan meminta konfirmasi.
+- Operasi konten, urutan, relasi, dan audit yang harus konsisten dilakukan secara atomik sesuai service.
+- Perbaiki/tambah tes kontrak dan feature berdasarkan perilaku v3.0; jangan sekadar mengubah assertion lama agar suite hijau.
+- Pengelolaan navigasi bukan bagian 4B; dikerjakan pada Tahap 4H.
 
 **Acceptance**
-- Tambah, edit, susun ulang, simpan, buka ulang, dan preview menghasilkan urutan serta konten yang sama.
-- Blok yang dilepas dari halaman tidak menghapus instance reusable.
+- Menambah Teks Kaya dan memasang instance Library menghasilkan record `halaman_blok` yang benar; tidak membuat relasi aktif baru di `halaman_objek`.
+- Edit, simpan, buka ulang, reorder, aktif/nonaktif, lepas, dan preview mempertahankan konten serta urutan.
+- Melepas satu referensi tidak menghapus instance reusable yang mungkin dipakai halaman lain.
 - Perubahan instance reusable menampilkan daftar halaman terdampak dan meminta konfirmasi.
-- Kegagalan simpan tidak merusak urutan/konten sebelumnya.
+- Objek nonaktif/terhapus ditolak untuk referensi baru; referensi lama ditangani eksplisit.
+- Validasi/proses simpan gagal tidak merusak konten/urutan sebelumnya.
+- Tes kontrak/feature, CI MySQL 5.7/MariaDB 10.4, serta uji browser Super Admin dan Operator lulus.
+- Tidak ada perubahan database pada 4B kecuali audit membuktikan skema perlu diubah; jika perlu, revisi desain 3B dan ajukan patch terpisah terlebih dahulu.
 
 ### Tahap 4C — Rich Text dan Media Library
 
@@ -393,17 +415,21 @@ Album Foto Google Drive dan Embed Internal dikerjakan pada tahap integrasi terse
 ### Tahap 4H — Navigasi, pencarian, SEO, redirect, dan lifecycle
 
 **Pekerjaan**
-- Navigasi dibaca dari CMS dan menautkan halaman yang valid.
-- Indeks pencarian dibangun dari konten v3.0 yang aktif.
-- Metadata SEO, canonical, robots, sitemap, dan redirect direkonsiliasi dengan routing baru.
-- Soft delete/restore/hapus permanen mengikuti role dan referensi.
-- Audit log tidak menyimpan isi sensitif.
+- Navigasi dikelola sebagai data CMS dinamis; hierarki dan jumlah item tidak dibatasi hardcode.
+- Pisahkan item navigasi dari Halaman CMS. Item internal memiliki relasi halaman; halaman tidak wajib tampil di navigasi; satu halaman dapat ditautkan beberapa item sesuai validasi.
+- Dukung grup tanpa halaman serta menu induk yang sekaligus menunjuk halaman induk/landing.
+- Kelola label, parent, urutan, status aktif, jenis tujuan (halaman internal/URL eksternal/aksi yang diizinkan), target tautan, dan slug/URL secara tervalidasi.
+- Beranda menunjuk Landing Page khusus. Draft/halaman terhapus/nonaktif tidak boleh menjadi tujuan publik.
+- Setelah modul navigasi diterima, masukkan struktur awal final dari `docs/STRUKTUR-MENU-AWAL-WEBSITE.md`. Slug/URL yang belum diberikan tetap menunggu penetapan pemilik proyek.
+- Indeks pencarian, SEO, canonical, robots, sitemap, redirect, lifecycle, dan audit log direkonsiliasi dengan routing baru.
 
 **Acceptance**
-- Menu/sub-menu tidak menampilkan halaman draft/terhapus/nonaktif.
-- Pencarian menemukan konten yang diterbitkan dan tidak mengindeks draft.
-- Perubahan slug tidak membentuk rantai/loop.
-- Penghapusan ditolak bila masih ada referensi yang dilindungi.
+- Operator/Super Admin dapat menambah, mengubah, mengurutkan, mengaktifkan/menonaktifkan, menghapus/memulihkan navigasi sesuai role tanpa perubahan kode.
+- Menu tidak menampilkan halaman draft/terhapus/nonaktif atau tujuan internal tidak valid.
+- Relasi menu dapat dibuat/diubah/dilepas tanpa menghapus halaman CMS.
+- Grup navigasi tanpa halaman dan menu induk yang menunjuk halaman sama-sama berjalan.
+- Struktur awal pemilik proyek dimasukkan tanpa mengubah nama/hierarki dan tanpa mengarang slug/URL.
+- Pencarian tidak mengindeks draft; perubahan slug tidak membentuk rantai/loop; penghapusan ditolak bila referensi dilindungi.
 
 ### Tahap 4I — Integrasi WordPress dan SAPA
 
@@ -529,6 +555,8 @@ Plan ini telah disetujui pemilik proyek pada 18 Desember 2026. Persetujuan membu
 ---
 
 ## Riwayat
+
+- **Revisi 18 Desember 2026:** menambahkan struktur menu awal final; menegaskan atribut teknis yang belum diberikan tetap belum ditetapkan; memisahkan navigasi dari Halaman CMS; memperbarui acceptance 4B agar tidak mempertahankan dua arsitektur aktif; dan menetapkan konfigurasi awal menu pada Tahap 4H. Dokumentasi saja; tidak mengubah kode, skema, seeder, atau database.
 
 - **v3.0 — 18 Desember 2026:** Plan Refactoring disusun berdasarkan Master CMS v3.0, repository `main` commit `341c410ed1efc1c4c72c90e3fad678e30ec73fab`, dan dump SQL yang diperiksa pada Tahap 2.
 - **Persetujuan — 18 Desember 2026:** Pemilik proyek menyetujui Plan Refactoring v3.0; Tahap 3A dilaksanakan pada `main` commit `bd51d71614a145f16a45c8043d1030ec8023660d`.
