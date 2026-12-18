@@ -46,10 +46,20 @@ Implikasi: **tidak ada konten lama pada dump terakhir yang perlu dihapus ulang**
 - Library memiliki tujuh jenis Objek khusus v3.0.
 - Operasi blok dasar mencakup edit Rich Text, attach reusable object, reorder, aktif/nonaktif, soft-delete, dan restore.
 
+## Status implementasi Tahap 4C — sedang dikerjakan
+
+- Toolbar Rich Text telah dipindahkan dari `document.execCommand` ke operasi DOM Range untuk format inline, heading, daftar, tautan, dan kutipan.
+- Media Library lokal memiliki layar pengelolaan, upload JPG/PNG/GIF/WebP maksimum 5 MB, metadata judul/alt, dan soft delete yang menolak media yang masih direferensikan.
+- File disimpan di `writable/uploads/media` (di luar webroot) dan disajikan melalui endpoint media yang hanya melayani record lokal aktif dengan MIME gambar yang diizinkan.
+- Editor dapat menyisipkan gambar Media Library dengan alt text, caption, perataan, dan lebar. Sanitizer hanya mempertahankan gambar yang menunjuk record Media Library aktif; URL gambar eksternal/data dihapus.
+- Penyimpanan HTML dan sinkronisasi setiap pemakaian pada `halaman_blok_media` dilakukan dalam satu transaksi.
+- Tes feature/unit untuk sanitasi, referensi berulang, caption, alignment, ukuran, dan akses Media Library telah ditambahkan. Hasil CI untuk rangkaian perubahan terbaru masih menunggu.
+
 ## Gap implementasi yang belum ditutup
 
-1. Editor Rich Text masih menggunakan `contenteditable` / `document.execCommand`; perlu diganti/dilengkapi pada Tahap 4C.
-2. Sanitizer belum mengizinkan gambar inline; relasi `halaman_blok_media` belum diimplementasikan sebagai alur media utuh.
+1. Tahap 4C belum diterima: upload nyata, metadata, media tidak terpakai/terpakai, dan perilaku editor perlu diverifikasi melalui CI dan acceptance browser setelah pemilik proyek dapat membuka laptop.
+2. Editor masih menggunakan elemen `contenteditable` native dengan operasi DOM Range buatan sendiri; belum memakai library editor pihak ketiga. Kompleksitas paste lintas aplikasi dan perilaku selection multi-paragraf perlu diuji.
+3. Preview belum tersedia sebagai alur editor; akan diselesaikan pada tahap renderer/preview sesuai Plan.
 3. Renderer publik belum membaca blok `halaman_blok`; `Home::index()` masih placeholder dan routing slug dinamis belum selesai.
 4. Landing Page belum menjadi renderer/slot CMS yang selesai.
 5. Drive dan Embed Internal baru memiliki fondasi sumber tepercaya; integrasi runtime/renderer belum selesai.
@@ -70,7 +80,7 @@ Implikasi: **tidak ada konten lama pada dump terakhir yang perlu dihapus ulang**
 2. Pertahankan hasil penerimaan browser yang sudah dilakukan; jangan meminta pengujian yang sama diulang tanpa alasan spesifik.
 3. Tetapkan gerbang 4B berdasarkan bukti yang sudah ada (87/324 lokal, CI #428 PASS, serta penerimaan browser sebelumnya). Jika ada bukti browser yang belum terdokumentasi, catat sebagai bukti yang dilaporkan pemilik proyek, bukan klaim hasil pengujian baru.
 4. Setelah 4B ditutup, lanjutkan Tahap 4C: editor Rich Text dan Media Library. Audit semua file terkait sebelum perubahan kode.
-5. Berikutnya kerjakan 4D, 4E, 4F, 4G, 4H, 4I, dan 4J berurutan sesuai acceptance pada Plan.
+5. Setelah 4C diterima, lanjutkan 4D, 4E, 4F, 4G, 4H, 4I, dan 4J berurutan sesuai acceptance pada Plan.
 
 ## Aturan yang tidak boleh dilanggar
 
