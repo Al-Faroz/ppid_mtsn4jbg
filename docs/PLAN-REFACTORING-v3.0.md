@@ -30,7 +30,7 @@ Pengerjaan dilakukan linier. Satu unit harus memenuhi acceptance sebelum unit be
 
 Audit repository dilakukan pada branch `main`, commit:
 
-`341c410ed1efc1c4c72c90e3fad678e30ec73fab`
+`4ad8bdb3adf94d536bec51d12366240e1c15ffb3` (baseline audit repository 18 Desember 2026; verifikasi ulang head sebelum implementasi berikutnya)
 
 Tidak ditemukan commit lebih baru pada pemeriksaan saat penyusunan dokumen. Baseline ini harus diperiksa ulang sebelum implementasi pertama.
 
@@ -85,27 +85,9 @@ Daftar ini adalah bukti file yang telah diperiksa. Sebelum mengubah setiap modul
 
 ### 2.5 Kondisi skema dan dump SQL
 
-Repository `database/schema.sql` mendefinisikan **19 tabel aplikasi**. `database/vendor-shield.sql` memasok tabel paket autentikasi/Settings. Dump SQL yang diberikan pemilik proyek berisi **28 tabel total**, yaitu 19 tabel aplikasi ditambah tabel Shield, Settings, dan tabel migrasi vendor.
+Dump terbaru yang diperiksa untuk titik awal adalah `ppid (4).sql`, berisi **30 tabel**. Sembilan tabel berisi record: `users` (3), `auth_groups_users` (3), `auth_identities` (3), `auth_logins` (21), `settings` (51), `jenis_objek` (7), `jenis_konten` (13), `log_audit` (39), dan `migrations` (4). Tabel konten utama pada dump tersebut kosong, termasuk `halaman`, `halaman_blok`, `halaman_blok_media`, `halaman_objek`, `objek`, `item_konten`, `file`, `menu`, `sub_menu`, `kategori_data`, `tahun`, `struktur_organisasi`, `redirect`, dan `indeks_pencarian`.
 
-Ringkasan data dump:
-
-| Entitas | Kondisi |
-|---|---:|
-| Halaman | 38 (35 mockup seed lama dan 3 halaman uji/draft tambahan) |
-| Objek | 49 (48 aktif dan 1 soft-deleted) |
-| Relasi halaman–objek | 48 |
-| Registry jenis objek | 24 |
-| Registry jenis konten | 13 |
-| Menu / sub-menu | 8 / 33 |
-| Item konten | 0 |
-| File | 0 |
-| Struktur organisasi | 8 |
-| Kategori data / tahun | 4 / 2 pada dump historis; angka ini hanya inventaris dump, bukan kategori bawaan yang harus dipertahankan atau di-seed. |
-| Indeks pencarian | 33 |
-| Users | 3 |
-| Settings | 49 |
-
-Seluruh 48 Objek aktif pada dump ditandai mockup. Semua 49 record Objek pada dump memiliki penanda mockup; satu record telah soft-delete. Tiga halaman tambahan bukan bagian dari 35 halaman seed lama. Data tersebut tidak boleh diperlakukan sebagai konten resmi siap tayang hanya karena beberapa halaman berstatus `publish`.
+Data dump lama yang pernah mencatat 38 halaman, 49 objek, 48 relasi, 8/33 menu, 8 struktur organisasi, 4 kategori, 2 tahun, dan 33 indeks pencarian **bukan baseline dump terbaru**. Jangan gunakan angka historis tersebut untuk merencanakan reset saat ini. Berdasarkan dump terbaru, tidak ada konten lama pada tabel-tabel utama tersebut yang perlu dihapus ulang. `jenis_konten` (13 record) merupakan metadata legacy yang dipertahankan sampai dependensi ditinjau. Data autentikasi, Settings, dan audit log dilindungi.
 
 ### 2.6 Aturan skema yang wajib dipatuhi
 
@@ -258,7 +240,7 @@ Record berikut menjadi kandidat penataan ulang, bukan instruksi hapus otomatis:
 9. Jalankan reset sesuai instruksi tahap, lalu verifikasi jumlah record dan login.
 10. Jangan menghapus backup sampai penerimaan tahap data selesai.
 
-**Tidak ada perintah `DROP DATABASE`, `TRUNCATE`, reset script, atau seeder destruktif yang dijalankan sebagai bagian dari penyusunan plan ini.**
+**Tidak ada perintah `DROP DATABASE`, `TRUNCATE`, reset script, atau seeder destruktif yang dijalankan sebagai bagian dari penyusunan plan ini. Dump terbaru yang diperiksa pada 18 Desember 2026 menunjukkan tabel konten utama kosong; tidak ada alasan untuk mengulang reset konten berdasarkan baseline lama.**
 
 ---
 
@@ -565,3 +547,19 @@ Plan ini telah disetujui pemilik proyek pada 18 Desember 2026. Persetujuan membu
 - **v3.0 — 18 Desember 2026:** Plan Refactoring disusun berdasarkan Master CMS v3.0, repository `main` commit `341c410ed1efc1c4c72c90e3fad678e30ec73fab`, dan dump SQL yang diperiksa pada Tahap 2.
 - **Persetujuan — 18 Desember 2026:** Pemilik proyek menyetujui Plan Refactoring v3.0; Tahap 3A dilaksanakan pada `main` commit `bd51d71614a145f16a45c8043d1030ec8023660d`.
 - **Tahap 3B — 18 Desember 2026:** Desain model data dan strategi migrasi ditetapkan dalam `docs/DESAIN-MODEL-DATA-v3.0.md`; SQL belum dieksekusi.
+
+
+## Addendum baseline operasional — 18 Desember 2026
+
+Dokumen ini awalnya memuat baseline dump dan status penerimaan yang kini sudah kedaluwarsa. Untuk mencegah penggunaan angka lama:
+
+- Baseline repository hasil audit terbaru: `main` commit `4ad8bdb3adf94d536bec51d12366240e1c15ffb3`.
+- Dump terbaru yang diaudit: `ppid (4).sql`, 30 tabel; rincian dan implikasi tercantum pada `docs/START-POINT-PPID-CMS-v3.0.md`.
+- Hasil PHPUnit lokal terakhir yang dilaporkan pemilik proyek: 87/324 PASS; CI #428 PASS pada MySQL 5.7 dan MariaDB 10.4.
+- Penerimaan browser telah dilakukan pemilik proyek sebelumnya; jangan meminta pengulangan tanpa alasan spesifik.
+- Tahap 4B tidak boleh dinilai dari catatan historis 73/74 atau 76 tes. Gunakan bukti terbaru di atas dan catat status penerimaan secara jujur.
+- Tahap 4C menjadi tahap implementasi berikutnya setelah gerbang 4B ditutup.
+- Kategori klasifikasi PPID tidak diperlukan dan tidak di-seed. Tabel kategori/FK hanya dipertahankan sementara untuk kompatibilitas.
+- Script `scripts/db-reset.ps1` dibatasi hanya untuk `ppid_test`, memerlukan `-Test`, dan tidak menjalankan seeder aplikasi. Database `ppid` tidak boleh menjadi target script ini.
+
+Jika addendum ini bertentangan dengan paragraf atau tabel historis sebelumnya, addendum ini dan Master CMS v3.0 yang berlaku.
