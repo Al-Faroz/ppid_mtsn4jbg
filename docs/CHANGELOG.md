@@ -143,3 +143,10 @@ Master Dokumen asli (file 01–10).
 - Menampilkan daftar halaman yang terdampak ketika instance reusable diedit, termasuk halaman yang sudah soft-deleted.
 - Menambah tes Page Editor untuk sanitasi Rich Text, audit ID blok, reorder, aktif/nonaktif, detach tanpa menghapus instance, serta aksi tidak valid.
 - Acceptance belum selesai; hasil PHPUnit, CI MySQL/MariaDB, dan browser perlu diverifikasi setelah pull.
+
+## 18 Desember 2026 — Penyelarasan tujuh jenis Objek CMS v3.0
+- Menambahkan definisi form dan validasi sumber tepercaya untuk Album Foto Google Drive dan Embed Internal.
+- Menambahkan pengaturan allowlist sumber pada Area Super Admin serta pemilih sumber pada form Operator.
+- Membatasi Embed Internal pada origin HTTPS dan path prefix yang disetujui; menolak URL arbitrer dan path traversal.
+- Memasukkan kedua jenis ke pemilih Objek Page Editor dan menambahkan tes kontrak.
+- Sinkronisasi Drive API, renderer publik, iframe/CSP, dan konfigurasi kredensial/subdomain tetap pada tahap integrasi berikutnya.
