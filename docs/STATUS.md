@@ -11,7 +11,7 @@
 - Database aplikasi `ppid` dan database tes `ppid_test` telah diverifikasi terpisah. PHPUnit menggunakan `ppid_test`.
 - **Tahap 3B — Desain model data dan strategi migrasi: selesai.** Struktur blok, relasi media, metadata legacy, mapping registry, DDL target, urutan patch, backup/rollback, dan 25 tes telah ditetapkan.
 - **Tahap 3B — desain model data: diterima untuk implementasi melalui instruksi melanjutkan pengerjaan pada 18 Desember 2026.**
-- **Tahap 4A — Fondasi Halaman dan blok: implementasi awal disiapkan; menunggu pengujian lokal pada `ppid_test`.
+- **Tahap 4A — Fondasi Halaman dan blok: implementasi awal sudah di-commit; menunggu penerapan patch hanya pada `ppid_test` dan pengujian lokal.
 - Data konten lama belum di-reset. Persetujuan Plan tidak otomatis menjadi izin reset; reset database aplikasi memerlukan backup, verifikasi target, simulasi, dan persetujuan eksplisit tersendiri.
 - Pola Git: **main-only**. Tidak membuat branch/PR paralel, tidak force push, dan tidak rewrite history.
 

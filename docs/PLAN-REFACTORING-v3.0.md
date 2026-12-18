@@ -276,7 +276,7 @@ Record berikut menjadi kandidat penataan ulang, bukan instruksi hapus otomatis:
 
 ### Tahap 4A — Fondasi Halaman dan blok
 
-**Prasyarat:** Tahap 3B diterima. Kontrak data/DDL ada di `docs/DESAIN-MODEL-DATA-v3.0.md`.
+**Prasyarat:** Tahap 3B diterima untuk dilanjutkan pada 18 Desember 2026. Kontrak data/DDL ada di `docs/DESAIN-MODEL-DATA-v3.0.md`.
 
 **Pekerjaan**
 - Refactor pembuatan/edit halaman dinamis.

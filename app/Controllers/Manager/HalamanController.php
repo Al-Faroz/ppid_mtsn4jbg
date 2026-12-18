@@ -87,7 +87,7 @@ class HalamanController extends BaseController
             'updated_at' => $now,
         ];
         try {
-            $id = (new \App\Services\PageBlockService())->createPage($data, (int) auth()->user()->id);
+            $id = (new \App\Services\PageBlockService())->createPage($data);
         } catch (\Throwable $exception) {
             log_message('error', 'Gagal membuat Halaman: {message}', ['message' => $exception->getMessage()]);
             return redirect()->back()->withInput()->with('error', 'Halaman gagal dibuat. Tidak ada perubahan yang disimpan.');

@@ -75,6 +75,9 @@ final class HalamanManagementTest extends CIUnitTestCase
             if ($this->ownedTypeIds !== []) {
                 $fixturePageIds = array_column($this->fixtureDb->table('halaman')->select('id')->whereIn('jenis_konten_id', $this->ownedTypeIds)->get()->getResultArray(), 'id');
                 if ($fixturePageIds !== []) {
+                    $fixtureBlockIds = array_column($this->fixtureDb->table('halaman_blok')->select('id')->whereIn('halaman_id', $fixturePageIds)->get()->getResultArray(), 'id');
+                    if ($fixtureBlockIds !== []) $this->fixtureDb->table('halaman_blok_media')->whereIn('halaman_blok_id', $fixtureBlockIds)->delete();
+                    $this->fixtureDb->table('halaman_blok')->whereIn('halaman_id', $fixturePageIds)->delete();
                     $this->fixtureDb->table('halaman_objek')->whereIn('halaman_id', $fixturePageIds)->delete();
                     $this->fixtureDb->table('log_audit')->where('entitas', 'halaman')->whereIn('entitas_id', $fixturePageIds)->delete();
                     $this->fixtureDb->table('halaman')->whereIn('id', $fixturePageIds)->delete();

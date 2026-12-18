@@ -32,7 +32,7 @@ class PageBlockService
      * Create page metadata and its initial native Rich Text block atomically.
      * Landing pages deliberately receive no page block.
      */
-    public function createPage(array $pageData, int $userId): int
+    public function createPage(array $pageData): int
     {
         $regime = $pageData['rezim'] ?? 'dinamis';
         if (! in_array($regime, ['dinamis', 'landing'], true)) {
@@ -112,6 +112,23 @@ class PageBlockService
         ]);
 
         return (int) $this->db->insertID();
+    }
+
+    public function updateRichText(int $pageId, int $blockId, string $html): void
+    {
+        $this->assertDynamicPage($pageId);
+        $block = $this->db->table('halaman_blok')
+            ->where(['id' => $blockId, 'halaman_id' => $pageId, 'jenis_blok' => 'teks_kaya'])
+            ->where('deleted_at', null)->get()->getRowArray();
+
+        if (! $block) {
+            throw new RuntimeException('Blok Teks Kaya tidak ditemukan pada halaman ini.');
+        }
+
+        $this->db->table('halaman_blok')->where('id', $blockId)->where('halaman_id', $pageId)->update([
+            'konten' => $this->sanitizeRichText($html),
+            'updated_at' => date('Y-m-d H:i:s'),
+        ]);
     }
 
     public function attachObject(int $pageId, int $objectId, ?string $override = null): int
@@ -255,11 +272,11 @@ class PageBlockService
         if (! $includeDeleted) {
             $builder->where('deleted_at', null);
         }
-        $builder->update($data);
-
-        if ($this->db->affectedRows() < 1) {
+        $exists = (clone $builder)->countAllResults() > 0;
+        if (! $exists) {
             throw new RuntimeException('Blok tidak ditemukan pada halaman ini.');
         }
+        $builder->update($data);
     }
 
     private function sanitizeRichText(string $html): string
