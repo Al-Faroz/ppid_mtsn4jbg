@@ -212,7 +212,7 @@ final class ObjekManagementTest extends CIUnitTestCase
         $pageId = $this->createPage();
         $form = $this->get('/manager/objek/new?halaman_id=' . $pageId);
         $form->assertOK();
-        $form->assertSee('name="halaman_id"', false);
+        $this->assertStringContainsString('name="halaman_id"', (string) $form->response()->getBody());
         $this->postWithCsrf('/manager/objek', $this->input() + ['halaman_id'=>$pageId])->assertRedirectTo('/manager/halaman/' . $pageId . '/editor');
         $object = $this->fixtureDb->table('objek')->where('nama','Objek ' . $this->suffix)->get()->getRowArray();
         $this->assertIsArray($object);
@@ -224,6 +224,11 @@ final class ObjekManagementTest extends CIUnitTestCase
     public function testInvalidReturnPageDoesNotRedirectToArbitraryEditor(): void
     {
         $this->postWithCsrf('/manager/objek', $this->input() + ['halaman_id'=>999999])->assertRedirectTo('/manager/objek');
+
+        // Objek tetap dibuat; halaman hanya menentukan tujuan kembali setelah penyimpanan.
+        $object = $this->fixtureDb->table('objek')->where('nama', 'Objek ' . $this->suffix)->get()->getRowArray();
+        $this->assertIsArray($object);
+        $this->objectIds[] = (int) $object['id'];
     }
 
     public function testPageEditorRejectsInactiveObjectWithoutCreatingBlock(): void
