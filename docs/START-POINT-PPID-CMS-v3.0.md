@@ -71,10 +71,17 @@ Tidak ada reset database aplikasi `ppid` sebagai bagian dari penetapan titik awa
 - Operasi edit Rich Text, attach objek reusable, reorder, aktif/nonaktif, soft-delete, dan restore.
 - Pembuatan instance dari konteks editor tidak otomatis memasang instance ke halaman; pemasangan dilakukan melalui aksi attach terpisah.
 
-## 5. Gap yang masih harus dikerjakan
+## 5. Status Tahap 4C dan gap yang masih harus dikerjakan
 
-1. Rich Text masih memakai `contenteditable` / `document.execCommand`.
-2. Sanitizer belum mendukung gambar inline dan sinkronisasi `halaman_blok_media` belum selesai.
+Implementasi awal Tahap 4C sudah masuk `main`:
+- Toolbar Rich Text menggunakan DOM Range, bukan `document.execCommand`.
+- Media Library mendukung upload gambar JPG/PNG/GIF/WebP maksimal 5 MB, metadata judul/alt, dan soft delete dengan pemeriksaan referensi.
+- File disimpan di luar webroot (`writable/uploads/media`) dan disajikan melalui endpoint gambar terkontrol.
+- Gambar dapat disisipkan dengan alt text, caption, perataan, dan lebar; sanitizer mengizinkan hanya record Media Library aktif.
+- `halaman_blok_media` disinkronkan dalam transaksi yang sama dengan penyimpanan HTML.
+- Tes feature/unit untuk sanitasi, pemakaian media berulang, caption/alignment/ukuran, dan akses Media Library telah ditambahkan.
+
+Tahap 4C **belum diterima**. CI terbaru harus lulus dan penerimaan browser tetap perlu dilakukan ketika pemilik proyek kembali dapat mengakses laptop. Editor masih berbasis `contenteditable` native; paste kompleks dan selection lintas paragraf perlu acceptance browser.
 3. Renderer publik belum membaca `halaman_blok`; `Home::index()` masih placeholder dan route slug dinamis belum selesai.
 4. Landing Page dan preview publik belum selesai.
 5. Integrasi runtime Google Drive dan Embed Internal belum selesai.
@@ -102,7 +109,7 @@ Perintah ini bersifat destruktif hanya terhadap database uji `ppid_test`. Jangan
 
 1. Selesaikan rekonsiliasi dokumen dan pengamanan reset (pekerjaan titik awal ini).
 2. Tutup acceptance 4B berdasarkan bukti yang telah tersedia: PHPUnit 87/324, CI #428, dan browser acceptance yang sudah dilakukan pemilik proyek. Jangan mengarang detail hasil browser yang tidak tercatat.
-3. Lanjutkan Tahap 4C — Rich Text dan Media Library. Sebelum mengedit, audit ulang semua controller, service, view, route, konfigurasi, sanitizer, upload handler, schema, serta tes yang terkait.
+3. Selesaikan dan verifikasi implementasi Tahap 4C yang sedang berjalan. Jangan menandai 4C diterima sebelum CI dan acceptance browser.
 4. Setelah 4C diterima, lanjutkan 4D–4J satu tahap per satu tahap mengikuti acceptance Plan.
 5. Tahap pengisian konten resmi dilakukan setelah CMS diterima dan berdasarkan materi dari pemilik proyek.
 
