@@ -130,7 +130,7 @@ final class HalamanManagementTest extends CIUnitTestCase
     public function testPageEditorCanRestoreADeletedBlockFromItsDeletedBlocksPanel(): void
     {
         $pageId = $this->createPage('editor-restore');
-        $service = new \\App\\Services\\PageBlockService($this->fixtureDb);
+        $service = new \App\Services\PageBlockService($this->fixtureDb);
         $blockId = $service->createRichText($pageId);
         $service->softDelete($pageId, $blockId);
 
