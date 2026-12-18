@@ -20,6 +20,7 @@ final class HalamanModuleContractTest extends CIUnitTestCase
         $routes = file_get_contents(APPPATH . 'Config/Routes.php');
         $this->assertStringContainsString("'media/(:num)'", $routes);
         $this->assertStringContainsString("'manager/media'", $routes);
+        $this->assertStringContainsString("'(:num)/restore'", $routes);
         $this->assertStringContainsString("group:superadmin,operator", $routes);
 
         $controller = file_get_contents(APPPATH . 'Controllers/Manager/MediaController.php');
