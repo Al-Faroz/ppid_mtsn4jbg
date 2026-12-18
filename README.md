@@ -7,7 +7,7 @@ Aplikasi CMS PPID dengan CMA (admin) dan CDA (website publik), dibangun mengguna
 ## Urutan kerja
 1. Penyusunan ulang Master Dokumen.
 2. Audit repository aktual dan dump SQL.
-3. Plan Refactoring.
+3. [Plan Refactoring v3.0](docs/PLAN-REFACTORING-v3.0.md).
 4. Implementasi CMS bertahap melalui pola main-only.
 5. Pengisian konten berdasarkan rancangan pemilik proyek.
 
