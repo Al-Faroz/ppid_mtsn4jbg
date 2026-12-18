@@ -19,13 +19,13 @@ class MediaController extends BaseController
 
     public function index()
     {
-        $rows = db_connect()->table('file')
-            ->where('jenis', 'lokal')
-            ->where('deleted_at', null)
-            ->orderBy('created_at', 'DESC')
-            ->get()->getResultArray();
+        $db = db_connect();
+        $rows = $db->table('file')->where('jenis', 'lokal')->where('deleted_at', null)
+            ->orderBy('created_at', 'DESC')->get()->getResultArray();
+        $deletedRows = $db->table('file')->where('jenis', 'lokal')->where('deleted_at IS NOT NULL', null, false)
+            ->orderBy('deleted_at', 'DESC')->get()->getResultArray();
 
-        return view('manager/media/index', ['rows' => $rows]);
+        return view('manager/media/index', ['rows' => $rows, 'deletedRows' => $deletedRows]);
     }
 
     public function upload()
@@ -178,7 +178,36 @@ class MediaController extends BaseController
             return redirect()->to(site_url('manager/media'))->with('error', 'Gambar gagal dihapus.');
         }
 
-        return redirect()->to(site_url('manager/media'))->with('message', 'Gambar dipindahkan ke daftar terhapus.');
+        return redirect()->to(site_url('manager/media'))->with('message', 'Gambar dihapus dari Media Library (soft delete).');
+    }
+
+    public function restore(int $id)
+    {
+        $db = db_connect();
+        $row = $db->table('file')->where('id', $id)->where('jenis', 'lokal')
+            ->where('deleted_at IS NOT NULL', null, false)->get()->getRowArray();
+        if (! $row) {
+            return $this->response->setStatusCode(404)->setBody('404 Not Found');
+        }
+
+        $db->transBegin();
+        try {
+            $db->table('file')->where('id', $id)->update([
+                'deleted_at' => null,
+                'updated_at' => date('Y-m-d H:i:s'),
+            ]);
+            (new AuditLogger($db))->record('pulihkan', 'file', $id, 'Memulihkan gambar ke Media Library');
+            if ($db->transStatus() === false) {
+                throw new \\RuntimeException('Transaksi pemulihan media gagal.');
+            }
+            $db->transCommit();
+        } catch (\\Throwable $exception) {
+            $db->transRollback();
+            log_message('error', 'Pemulihan Media Library gagal: {message}', ['message' => $exception->getMessage()]);
+            return redirect()->to(site_url('manager/media'))->with('error', 'Gambar gagal dipulihkan.');
+        }
+
+        return redirect()->to(site_url('manager/media'))->with('message', 'Gambar berhasil dipulihkan ke Media Library.');
     }
 
     /**
