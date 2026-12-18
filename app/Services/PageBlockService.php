@@ -315,12 +315,12 @@ class PageBlockService
         $config->set('HTML.Allowed', 'p,br,strong,b,em,i,u,h2,h3,h4,ul,ol,li,blockquote,a[href|title],hr,figure[class],figcaption,img[src|alt|title|width|height]');
         $config->set('HTML.DefinitionID', 'ppid-rich-text-html5');
         $config->set('HTML.DefinitionRev', 1);
+        $config->set('URI.AllowedSchemes', ['http' => true, 'https' => true, 'mailto' => true]);
         $definition = $config->maybeGetRawHTMLDefinition();
         if ($definition) {
             $definition->addElement('figure', 'Block', 'Flow', 'Common');
             $definition->addElement('figcaption', 'Block', 'Flow', 'Common');
         }
-        $config->set('URI.AllowedSchemes', ['http' => true, 'https' => true, 'mailto' => true]);
 
         return (new HTMLPurifier($config))->purify($html);
     }
