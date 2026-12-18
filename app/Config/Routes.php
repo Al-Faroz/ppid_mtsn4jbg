@@ -5,6 +5,10 @@ use CodeIgniter\Router\RouteCollection;
 /** @var RouteCollection $routes */
 $routes->get('/', 'Home::index');
 
+// Inline images are public assets; management endpoints remain authenticated.
+$routes->get('media/(:num)', 'Manager\\MediaController::show/$1');
+
+
 // Shield handles password verification and login persistence. Public registration,
 // magic-link login and GET logout are deliberately not exposed.
 service('auth')->routes($routes, ['except' => ['register', 'magic-link', 'login', 'logout']]);
@@ -30,6 +34,13 @@ $routes->get('manager/system', 'Manager\\DashboardController::system', [
     'as' => 'manager-system',
     'filter' => ['session', 'ppidSession', 'superadminOnly'],
 ]);
+
+$routes->group('manager/media', ['filter' => ['session', 'ppidSession', 'group:superadmin,operator']], static function ($routes) {
+    $routes->get('/', 'Manager\\MediaController::index');
+    $routes->post('upload', 'Manager\\MediaController::upload');
+    $routes->post('(:num)', 'Manager\\MediaController::update/$1');
+    $routes->post('(:num)/delete', 'Manager\\MediaController::delete/$1');
+});
 
 $routes->group('manager/halaman', ['filter' => ['session', 'ppidSession', 'group:superadmin,operator']], static function ($routes) {
     $routes->get('/', 'Manager\\HalamanController::index');
