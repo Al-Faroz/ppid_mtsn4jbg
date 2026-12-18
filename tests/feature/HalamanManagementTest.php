@@ -120,7 +120,7 @@ final class HalamanManagementTest extends CIUnitTestCase
     public function testRichTextInlineImagesAreRestrictedToMediaLibraryAndRelationsStayInSync(): void
     {
         $pageId = $this->createPage('inline-media');
-        $blockId = (new \\App\\Services\\PageBlockService($this->fixtureDb))->createRichText($pageId);
+        $blockId = (new \App\Services\PageBlockService($this->fixtureDb))->createRichText($pageId);
         $this->fixtureDb->table('file')->insert([
             'jenis' => 'lokal',
             'judul' => 'Gambar uji ' . $this->suffix,
@@ -139,7 +139,7 @@ final class HalamanManagementTest extends CIUnitTestCase
             . '<figure class="align-right"><img data-media-id="' . $fileId . '" width="320" alt="Foto kegiatan"><figcaption>Caption uji</figcaption></figure>'
             . '<img data-media-id="' . $fileId . '" alt="Foto kegiatan kedua">'
             . '<img src="https://outside.example/unsafe.jpg" alt="Remote">';
-        (new \\App\\Services\\PageBlockService($this->fixtureDb))->updateRichText($pageId, $blockId, $html);
+        (new \App\Services\PageBlockService($this->fixtureDb))->updateRichText($pageId, $blockId, $html);
 
         $saved = (string) $this->fixtureDb->table('halaman_blok')->where('id', $blockId)->get()->getRow('konten');
         $this->assertStringContainsString('Dokumentasi', $saved);
@@ -150,14 +150,14 @@ final class HalamanManagementTest extends CIUnitTestCase
         $this->assertStringNotContainsString('outside.example', $saved);
         $this->assertSame(2, $this->fixtureDb->table('halaman_blok_media')->where('halaman_blok_id', $blockId)->where('file_id', $fileId)->countAllResults());
 
-        (new \\App\\Services\\PageBlockService($this->fixtureDb))->updateRichText($pageId, $blockId, '<p>Tanpa gambar</p>');
+        (new \App\Services\PageBlockService($this->fixtureDb))->updateRichText($pageId, $blockId, '<p>Tanpa gambar</p>');
         $this->assertSame(0, $this->fixtureDb->table('halaman_blok_media')->where('halaman_blok_id', $blockId)->countAllResults());
     }
 
     public function testMediaCannotBeDeletedWhileAnInlineBlockReferencesIt(): void
     {
         $pageId = $this->createPage('media-in-use');
-        $blockId = (new \\App\\Services\\PageBlockService($this->fixtureDb))->createRichText($pageId);
+        $blockId = (new \App\Services\PageBlockService($this->fixtureDb))->createRichText($pageId);
         $this->fixtureDb->table('file')->insert([
             'jenis' => 'lokal',
             'judul' => 'Media terpakai ' . $this->suffix,
@@ -169,7 +169,7 @@ final class HalamanManagementTest extends CIUnitTestCase
         ]);
         $fileId = (int) $this->fixtureDb->insertID();
         $this->ownedFileIds[] = $fileId;
-        (new \\App\\Services\\PageBlockService($this->fixtureDb))->updateRichText(
+        (new \App\Services\PageBlockService($this->fixtureDb))->updateRichText(
             $pageId,
             $blockId,
             '<figure><img data-media-id="' . $fileId . '" alt="Masih dipakai"></figure>'
