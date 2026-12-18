@@ -2,7 +2,7 @@
 <?= $this->section('title') ?>Page Editor<?= $this->endSection() ?>
 <?= $this->section('content') ?>
 <style>
-.ppid-editor{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:1rem;align-items:start}.ppid-canvas{min-height:520px;background:#f8f9fc;border:1px solid #e5e7eb;border-radius:.65rem;padding:1rem}.ppid-block{background:#fff;border:1px solid #dfe3eb;border-radius:.55rem;margin-bottom:1rem;overflow:hidden}.ppid-block-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.65rem .85rem;background:#f8f9fc;border-bottom:1px solid #e5e7eb}.ppid-block-body{padding:1rem}.ppid-rich{min-height:150px;border:1px solid #d0d5dd;border-radius:.4rem;padding:.85rem;background:#fff;outline:none}.ppid-rich:focus{border-color:#696cff;box-shadow:0 0 0 .15rem rgba(105,108,255,.15)}.ppid-rich img{max-width:100%;height:auto}.ppid-toolbar{display:flex;gap:.35rem;flex-wrap:wrap;margin-bottom:.5rem}.ppid-side{position:sticky;top:1rem}@media(max-width:991px){.ppid-editor{grid-template-columns:1fr}.ppid-side{position:static}}
+.ppid-editor{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:1rem;align-items:start}.ppid-canvas{min-height:520px;background:#f8f9fc;border:1px solid #e5e7eb;border-radius:.65rem;padding:1rem}.ppid-block{background:#fff;border:1px solid #dfe3eb;border-radius:.55rem;margin-bottom:1rem;overflow:hidden}.ppid-block-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.65rem .85rem;background:#f8f9fc;border-bottom:1px solid #e5e7eb}.ppid-block-body{padding:1rem}.ppid-rich{min-height:150px;border:1px solid #d0d5dd;border-radius:.4rem;padding:.85rem;background:#fff;outline:none}.ppid-rich:focus{border-color:#696cff;box-shadow:0 0 0 .15rem rgba(105,108,255,.15)}.ppid-rich img{max-width:100%;height:auto}.ppid-rich figure{margin:1rem 0}.ppid-rich figure.align-left{text-align:left}.ppid-rich figure.align-center{text-align:center}.ppid-rich figure.align-right{text-align:right}.ppid-rich figcaption{color:#697a8d;font-size:.875rem;margin-top:.35rem}.ppid-toolbar{display:flex;gap:.35rem;flex-wrap:wrap;margin-bottom:.5rem}.ppid-side{position:sticky;top:1rem}@media(max-width:991px){.ppid-editor{grid-template-columns:1fr}.ppid-side{position:static}}
 </style>
 <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4"><div><div class="text-muted small mb-1"><a href="<?= site_url('manager/halaman') ?>">Halaman</a> / Editor</div><h4 class="fw-bold mb-1"><?= esc($page['judul']) ?></h4><p class="text-muted mb-0">Susun konten halaman dengan blok. Perubahan disimpan per blok.</p></div><div class="d-flex gap-2"><a class="btn btn-outline-secondary" href="<?= site_url($page['slug']) ?>" target="_blank" rel="noopener">Lihat halaman</a><a class="btn btn-outline-secondary" href="<?= site_url('manager/halaman') ?>">Kembali</a></div></div>
 <?php if(session('message')): ?><div class="alert alert-success"><?= esc(session('message')) ?></div><?php endif ?><?php if(session('error')): ?><div class="alert alert-danger"><?= esc(session('error')) ?></div><?php endif ?>
@@ -142,21 +142,38 @@ document.querySelectorAll('.insert-media').forEach(function(button){
         const editor=document.querySelector('.rich-form:focus-within [contenteditable=true]')||document.querySelector('.rich-form [contenteditable=true]');
         if(!editor){window.alert('Buka blok Teks Kaya terlebih dahulu.');return;}
         editor.focus();
+        const caption=window.prompt('Caption gambar (opsional):','');
+        if(caption===null)return;
+        const alignmentInput=window.prompt('Perataan gambar: left, center, atau right','center');
+        if(alignmentInput===null)return;
+        const alignment=['left','center','right'].includes(alignmentInput.trim().toLowerCase())?alignmentInput.trim().toLowerCase():'center';
+        const widthInput=window.prompt('Lebar gambar dalam piksel (kosong untuk ukuran otomatis):','');
+        if(widthInput===null)return;
+        const figure=document.createElement('figure');
+        figure.className='align-'+alignment;
         const image=document.createElement('img');
         image.src=button.dataset.mediaSrc;
         image.alt=button.dataset.mediaAlt||'';
         image.dataset.mediaId=button.dataset.mediaId;
+        const width=parseInt(widthInput,10);
+        if(Number.isInteger(width)&&width>0&&width<=2400)image.width=width;
+        figure.appendChild(image);
+        if(caption.trim()){
+            const figcaption=document.createElement('figcaption');
+            figcaption.textContent=caption.trim();
+            figure.appendChild(figcaption);
+        }
         const selection=window.getSelection();
         const range=selection&&selection.rangeCount?selection.getRangeAt(0):null;
         if(range&&editor.contains(range.commonAncestorContainer)){
             range.deleteContents();
-            range.insertNode(image);
-            range.setStartAfter(image);
+            range.insertNode(figure);
+            range.setStartAfter(figure);
             range.collapse(true);
             selection.removeAllRanges();
             selection.addRange(range);
         }else{
-            editor.appendChild(image);
+            editor.appendChild(figure);
         }
         editor.dispatchEvent(new Event('input',{bubbles:true}));
     });
