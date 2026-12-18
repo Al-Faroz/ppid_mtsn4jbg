@@ -312,14 +312,18 @@ class PageBlockService
     {
         $html = $this->normalizeInlineImages($html);
         $config = HTMLPurifier_Config::createDefault();
-        $config->set('HTML.Allowed', 'p,br,strong,b,em,i,u,h2,h3,h4,ul,ol,li,blockquote,a[href|title],hr,figure[class],figcaption,img[src|alt|title|width|height]');
+        $config->set('HTML.Allowed', 'p[align],br,strong,b,em,i,u,h2[align],h3[align],h4[align],ul,ol,li,blockquote[align],a[href|title],hr,figure[class],figcaption,img[src|alt|title|width|height]');
         $config->set('HTML.DefinitionID', 'ppid-rich-text-html5');
         $config->set('HTML.DefinitionRev', 1);
         $config->set('URI.AllowedSchemes', ['http' => true, 'https' => true, 'mailto' => true]);
         $definition = $config->maybeGetRawHTMLDefinition();
         if ($definition) {
-            $definition->addElement('figure', 'Block', 'Flow', 'Common');
-            $definition->addElement('figcaption', 'Block', 'Flow', 'Common');
+            if (! isset($definition->info['figure'])) {
+                $definition->addElement('figure', 'Block', 'Flow', 'Common');
+            }
+            if (! isset($definition->info['figcaption'])) {
+                $definition->addElement('figcaption', 'Block', 'Flow', 'Common');
+            }
         }
 
         return (new HTMLPurifier($config))->purify($html);
@@ -350,6 +354,17 @@ class PageBlockService
             $root = $containers->item(0);
             if (! $root) {
                 return '';
+            }
+
+            foreach (['p', 'h2', 'h3', 'h4', 'blockquote'] as $tag) {
+                foreach ($root->getElementsByTagName($tag) as $block) {
+                    $alignment = strtolower($block->getAttribute('align'));
+                    if (! in_array($alignment, ['left', 'center', 'right', 'justify'], true)) {
+                        $block->removeAttribute('align');
+                    } else {
+                        $block->setAttribute('align', $alignment);
+                    }
+                }
             }
 
             $images = [];
