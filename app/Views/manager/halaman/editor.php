@@ -116,7 +116,7 @@ document.querySelectorAll('.rich-form').forEach(function(form){
         const url=window.prompt('URL tautan (http/https/mailto atau tautan internal):');
         if(!url)return;
         const trimmed=url.trim();
-        if(!/^(https?:\/\/|mailto:|\/|#)/i.test(trimmed)){
+        if(!/^(https?:\/\/|mailto:|\/(?!\/)|#)/i.test(trimmed)){
             window.alert('Skema tautan tidak diizinkan.');
             return;
         }

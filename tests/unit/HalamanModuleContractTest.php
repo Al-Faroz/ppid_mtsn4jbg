@@ -12,6 +12,7 @@ final class HalamanModuleContractTest extends CIUnitTestCase
         $this->assertStringContainsString('range.extractContents()', $view);
         $this->assertStringContainsString('data-command="align"', $view);
         $this->assertStringContainsString('data-command="separator"', $view);
+        $this->assertStringContainsString('mailto:|\\/(?!\\/)|#', $view);
         $this->assertStringNotContainsString('document.execCommand', $view);
     }
 
