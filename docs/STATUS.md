@@ -14,7 +14,7 @@ Dokumen `docs/START-POINT-PPID-CMS-v3.0.md` adalah catatan operasional titik awa
 - Branch: `main`.
 - HEAD saat audit: `4ad8bdb3adf94d536bec51d12366240e1c15ffb3`.
 - Tree repository berisi 272 file terlacak pada saat audit.
-- CI terbaru setelah implementasi Media Library: run #481, MySQL 5.7 dan MariaDB 10.4 **PASS** (95 tests / 366 assertions pada masing-masing DB). Baseline audit awal run #428 juga PASS.
+- CI terbaru setelah Media Library archive/restore: run #491, MySQL 5.7 dan MariaDB 10.4 **PASS** (95 tests / 371 assertions pada masing-masing DB). Baseline audit awal run #428 juga PASS.
 - Hasil PHPUnit lokal terakhir yang dilaporkan pemilik proyek: **87 tests / 324 assertions PASS**.
 - Penerimaan browser Super Admin/Operator telah dilakukan pemilik proyek sebelumnya. Tidak diminta mengulang pengujian browser; hasil detail yang tidak tercatat di repository tidak boleh diasumsikan atau direkayasa.
 
@@ -49,11 +49,11 @@ Implikasi: **tidak ada konten lama pada dump terakhir yang perlu dihapus ulang**
 ## Status implementasi Tahap 4C — sedang dikerjakan
 
 - Toolbar Rich Text telah dipindahkan dari `document.execCommand` ke operasi DOM Range untuk format inline, heading, daftar, tautan, kutipan, perataan paragraf, dan garis pemisah.
-- Media Library lokal memiliki layar pengelolaan, upload JPG/PNG/GIF/WebP maksimum 5 MB dan pembatasan dimensi 6000 × 6000 / 20 megapiksel, metadata judul/alt, dan soft delete yang menolak media yang masih direferensikan.
+- Media Library lokal memiliki layar pengelolaan, upload JPG/PNG/GIF/WebP maksimum 5 MB dan pembatasan dimensi 6000 × 6000 / 20 megapiksel, metadata judul/alt, soft delete yang menolak media yang masih direferensikan, serta arsip/pemulihan media terhapus.
 - File disimpan di `writable/uploads/media` (di luar webroot) dan disajikan melalui endpoint media yang hanya melayani record lokal aktif dengan MIME gambar yang diizinkan.
 - Editor dapat menyisipkan gambar Media Library dengan alt text, caption, perataan, dan lebar. Sanitizer hanya mempertahankan gambar yang menunjuk record Media Library aktif; URL gambar eksternal/data dihapus.
 - Penyimpanan HTML dan sinkronisasi setiap pemakaian pada `halaman_blok_media` dilakukan dalam satu transaksi.
-- Tes feature/unit untuk sanitasi, referensi berulang, caption, alignment, ukuran, dan akses Media Library telah ditambahkan. CI run #481 sudah **PASS** pada MySQL 5.7 dan MariaDB 10.4; masing-masing menjalankan 95 tests / 366 assertions.
+- Tes feature/unit untuk sanitasi, referensi berulang, caption, alignment, ukuran, dan akses Media Library telah ditambahkan. CI run #491 sudah **PASS** pada MySQL 5.7 dan MariaDB 10.4; masing-masing menjalankan 95 tests / 371 assertions.
 
 ## Gap implementasi yang belum ditutup
 
