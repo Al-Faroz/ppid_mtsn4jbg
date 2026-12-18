@@ -231,9 +231,14 @@ class PageBlockService
         }
 
         if ($block['jenis_blok'] === 'objek') {
-            $object = $this->db->table('objek')->where('id', $block['objek_id'])
-                ->where('deleted_at', null)->where('aktif', 1)->get()->getRowArray();
-            if (! $object) {
+            $object = $this->db->table('objek o')
+                ->select('o.id, o.aktif, jo.kode')
+                ->join('jenis_objek jo', 'jo.id = o.jenis_objek_id')
+                ->where('o.id', $block['objek_id'])
+                ->where('o.deleted_at', null)
+                ->get()->getRowArray();
+
+            if (! $object || (int) $object['aktif'] !== 1 || ! in_array($object['kode'], self::OBJECT_TYPES, true)) {
                 throw new RuntimeException('Objek tidak lagi tersedia untuk dipulihkan.');
             }
         }
