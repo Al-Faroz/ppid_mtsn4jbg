@@ -100,7 +100,7 @@ Ringkasan data dump:
 | Item konten | 0 |
 | File | 0 |
 | Struktur organisasi | 8 |
-| Kategori data / tahun | 4 / 2 |
+| Kategori data / tahun | 4 / 2 pada dump historis; angka ini hanya inventaris dump, bukan kategori bawaan yang harus dipertahankan atau di-seed. |
 | Indeks pencarian | 33 |
 | Users | 3 |
 | Settings | 49 |
@@ -239,7 +239,8 @@ Record berikut menjadi kandidat penataan ulang, bukan instruksi hapus otomatis:
 | `file` | Saat ini kosong pada dump; metadata/media lama jika muncul pada pemeriksaan ulang harus ditelusuri sebelum reset |
 | `menu`, `sub_menu` | Data seed lama tidak dijadikan rancangan isi final; navigasi baru menunggu rancangan pemilik proyek |
 | `struktur_organisasi` | Data mockup tidak dianggap resmi; kosongkan/seed dummy hanya setelah keputusan dan data resmi pemilik proyek |
-| `kategori_data`, `tahun` | Evaluasi dan seed ulang berdasarkan kebutuhan v3.0; pertahankan FK/relasi yang masih digunakan |
+| `kategori_data` | Empat kategori klasifikasi PPID tidak diperlukan dan tidak boleh di-seed. Tabel/FK dipertahankan sementara untuk kompatibilitas; kebutuhan kategori generik ditinjau pada Tahap 4C. |
+| `tahun` | Jangan seed tahun statis; pertahankan tabel/FK dan isi hanya bila kebutuhan nyata disetujui. |
 | `redirect` | Inventaris rute lama; bersihkan hanya redirect yang terkait konten yang di-reset dan setelah dampaknya disetujui |
 | `indeks_pencarian` | Dibangun ulang dari halaman/blok/item yang benar-benar aktif setelah reset dan migrasi |
 | `wp_cache_post`, `sapa_metrik`, log sinkron | Bukan konten halaman; pertahankan struktur dan evaluasi cache/snapshot berdasarkan tahap integrasi |
