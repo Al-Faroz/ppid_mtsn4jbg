@@ -312,7 +312,14 @@ class PageBlockService
     {
         $html = $this->normalizeInlineImages($html);
         $config = HTMLPurifier_Config::createDefault();
-        $config->set('HTML.Allowed', 'p,br,strong,b,em,i,u,h2,h3,h4,ul,ol,li,blockquote,a[href|title],hr,img[src|alt|title|width|height]');
+        $config->set('HTML.Allowed', 'p,br,strong,b,em,i,u,h2,h3,h4,ul,ol,li,blockquote,a[href|title],hr,figure[class],figcaption,img[src|alt|title|width|height]');
+        $config->set('HTML.DefinitionID', 'ppid-rich-text-html5');
+        $config->set('HTML.DefinitionRev', 1);
+        $definition = $config->maybeGetRawHTMLDefinition();
+        if ($definition) {
+            $definition->addElement('figure', 'Block', 'Flow', 'Common');
+            $definition->addElement('figcaption', 'Block', 'Flow', 'Common');
+        }
         $config->set('URI.AllowedSchemes', ['http' => true, 'https' => true, 'mailto' => true]);
 
         return (new HTMLPurifier($config))->purify($html);
@@ -360,7 +367,7 @@ class PageBlockService
                 }
 
                 $media = $mediaId !== false && $mediaId > 0
-                    ? $this->db->table('file')->select('id,mime_type')
+                    ? $this->db->table('file')->select('id,mime_type,lebar,tinggi')
                         ->where('id', (int) $mediaId)->where('jenis', 'lokal')
                         ->where('deleted_at', null)->get()->getRowArray()
                     : null;
@@ -371,13 +378,19 @@ class PageBlockService
                 }
 
                 $image->setAttribute('src', site_url('media/' . (int) $media['id']));
-                foreach (['width', 'height'] as $dimension) {
-                    $value = filter_var($image->getAttribute($dimension), FILTER_VALIDATE_INT);
-                    if ($value === false || $value < 1 || $value > 2400) {
-                        $image->removeAttribute($dimension);
-                    } else {
-                        $image->setAttribute($dimension, (string) $value);
+                $width = filter_var($image->getAttribute('width'), FILTER_VALIDATE_INT);
+                if ($width === false || $width < 1 || $width > 2400) {
+                    $width = min(1200, max(1, (int) ($media['lebar'] ?? 1200)));
+                }
+                $image->setAttribute('width', (string) $width);
+                $image->removeAttribute('height');
+                $figure = $image->parentNode;
+                if ($figure instanceof \\DOMElement && strtolower($figure->tagName) === 'figure') {
+                    $alignment = str_replace('align-', '', (string) $figure->getAttribute('class'));
+                    if (! in_array($alignment, ['left', 'center', 'right'], true)) {
+                        $alignment = 'center';
                     }
+                    $figure->setAttribute('class', 'align-' . $alignment);
                 }
                 $image->removeAttribute('style');
                 $image->removeAttribute('onerror');
