@@ -49,7 +49,7 @@ Implikasi: **tidak ada konten lama pada dump terakhir yang perlu dihapus ulang**
 ## Status implementasi Tahap 4C — sedang dikerjakan
 
 - Toolbar Rich Text telah dipindahkan dari `document.execCommand` ke operasi DOM Range untuk format inline, heading, daftar, tautan, dan kutipan.
-- Media Library lokal memiliki layar pengelolaan, upload JPG/PNG/GIF/WebP maksimum 5 MB, metadata judul/alt, dan soft delete yang menolak media yang masih direferensikan.
+- Media Library lokal memiliki layar pengelolaan, upload JPG/PNG/GIF/WebP maksimum 5 MB dan pembatasan dimensi 6000 × 6000 / 20 megapiksel, metadata judul/alt, dan soft delete yang menolak media yang masih direferensikan.
 - File disimpan di `writable/uploads/media` (di luar webroot) dan disajikan melalui endpoint media yang hanya melayani record lokal aktif dengan MIME gambar yang diizinkan.
 - Editor dapat menyisipkan gambar Media Library dengan alt text, caption, perataan, dan lebar. Sanitizer hanya mempertahankan gambar yang menunjuk record Media Library aktif; URL gambar eksternal/data dihapus.
 - Penyimpanan HTML dan sinkronisasi setiap pemakaian pada `halaman_blok_media` dilakukan dalam satu transaksi.
