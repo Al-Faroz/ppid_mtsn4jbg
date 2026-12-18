@@ -129,3 +129,10 @@ Master Dokumen asli (file 01–10).
 - Memperbaiki pemulihan blok agar status aktif kembali.
 - AuditLogger dapat menggunakan koneksi DB yang diinjeksikan.
 - Belum acceptance; tes lokal dan CI harus dijalankan sebelum digunakan.
+
+
+## Tahap 4B — Perbaikan awal Page Editor dan Library
+- Memutus penulisan relasi legacy `halaman_objek` dari alur Library baru; penempatan instance menggunakan `halaman_blok`.
+- Melindungi objek dari penghapusan bila masih digunakan oleh blok, relasi legacy, atau item konten.
+- Menampilkan dampak penggunaan ulang instance dan membatasi jenis Library pada form yang tersedia.
+- Menyatukan audit dengan transaksi perubahan Objek dan operasi Page Editor.

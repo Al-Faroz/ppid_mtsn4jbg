@@ -28,7 +28,11 @@ class ObjekController extends BaseController
         if (in_array($type, self::ACTIVE_TYPES, true)) $builder->where('jo.kode', $type);
         if ($search !== '') $builder->groupStart()->like('o.nama', $search)->orLike('jo.nama', $search)->groupEnd();
         $rows = $builder->get()->getResultArray();
-        foreach ($rows as &$row) $row['jumlah_halaman'] = $this->pageUsageCount((int) $row['id']);
+        foreach ($rows as &$row) {
+            $row['jumlah_halaman'] = $this->pageUsageCount((int) $row['id']);
+            $row['jumlah_item'] = $this->itemUsageCount((int) $row['id']);
+        }
+        unset($row);
 
         return view('manager/objek/index', ['rows' => $rows, 'showDeleted' => $showDeleted, 'types' => $this->objectTypes(), 'selectedType' => $type, 'search' => $search]);
     }

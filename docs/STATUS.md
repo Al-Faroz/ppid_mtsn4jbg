@@ -374,3 +374,12 @@ Acuan: Master Dokumen v2.3 (docs/00, 05, 09, 10 §10.3–10.7, 11, 12, 15) dan i
 - Pemulihan blok mengaktifkan kembali blok yang dipulihkan.
 - AuditLogger dapat menggunakan koneksi DB yang diinjeksikan.
 - Belum acceptance; PHPUnit, CI, role, dan browser acceptance masih wajib.
+
+
+## Tahap 4B — Perbaikan awal Page Editor dan Library (belum acceptance)
+- Library Objek tidak lagi mengelola penempatan halaman melalui `halaman_objek`; penempatan baru memakai `halaman_blok` dari Page Editor.
+- Data relasi legacy tetap dipertahankan dan dihitung sebagai pemakaian untuk mencegah penghapusan objek.
+- Penggunaan `item_konten.objek_id` ikut melindungi instance Library dari penghapusan.
+- Form Library dibatasi pada lima jenis objek yang telah memiliki form; Album Foto Drive dan Embed Internal menunggu tahap 4F/4G.
+- Audit create/update/delete/restore Objek dan operasi Page Editor menggunakan koneksi database yang sama.
+- PHPUnit dan acceptance browser menunggu verifikasi lokal; Tahap 4B belum diterima.

@@ -27,6 +27,7 @@ class HalamanController extends BaseController
         if (! $page) return $this->response->setStatusCode(404)->setBody('404 Not Found');
         $service = new \App\Services\PageBlockService($db);
         $action = (string) $this->request->getPost('action');
+        $db->transBegin();
         try {
             switch ($action) {
                 case 'add_text':
@@ -74,7 +75,10 @@ class HalamanController extends BaseController
                 default:
                     throw new \RuntimeException('Aksi editor tidak dikenal.');
             }
+            if ($db->transStatus() === false) throw new \RuntimeException('Transaksi Page Editor gagal.');
+            $db->transCommit();
         } catch (\Throwable $exception) {
+            $db->transRollback();
             log_message('error','Editor Halaman gagal: {message}',['message'=>$exception->getMessage()]);
             return redirect()->to(site_url('manager/halaman/'.$id.'/editor'))->withInput()->with('error',$exception->getMessage());
         }

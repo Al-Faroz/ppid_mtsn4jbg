@@ -17,7 +17,7 @@ $typeLabels = ['tombol_cta'=>'Button CTA','datatable'=>'Datatable','grafik'=>'Gr
 </div>
 <?php if (session('error')): ?><div class="alert alert-danger"><?= esc(session('error')) ?></div><?php endif ?>
 <?php if ($usageCount > 0 || $itemUsageCount > 0): ?><div class="alert alert-warning">Objek ini dipakai di <?= $usageCount ?> Halaman dan <?= $itemUsageCount ?> item konten. Perubahan isi dan konfigurasi akan berdampak pada seluruh pemakaian.</div><?php endif ?>
-<form method="post" action="<?= site_url(!$editing ? 'manager/objek' : 'manager/objek/' . $row['id']) ?>" <?= $usageCount > 1 ? 'onsubmit="return confirm(\'Objek ini dipakai di beberapa Halaman. Simpan perubahan untuk semua Halaman?\')"' : '' ?>>
+<form method="post" action="<?= site_url(!$editing ? 'manager/objek' : 'manager/objek/' . $row['id']) ?>" <?= ($usageCount > 0 || $itemUsageCount > 0) ? 'onsubmit="return confirm(\'Perubahan akan berdampak pada seluruh pemakaian Objek. Lanjutkan?\')"' : '' ?>>
     <?= csrf_field() ?>
     <div class="card mb-4"><div class="card-body">
         <div class="mb-3"><label for="nama" class="form-label">Nama internal</label><input id="nama" name="nama" class="form-control" maxlength="150" required value="<?= esc(old('nama', $row['nama'] ?? '')) ?>"></div>
