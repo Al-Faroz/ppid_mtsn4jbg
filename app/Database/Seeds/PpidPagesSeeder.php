@@ -55,7 +55,7 @@ class PpidPagesSeeder extends Seeder
 
         foreach ($definitions as [$code, $title, $slug, $type, $summary]) {
             if (! isset($contentTypes[$type])) {
-                throw new \\RuntimeException("Registry jenis konten '{$type}' belum tersedia.");
+                throw new \RuntimeException("Registry jenis konten '{$type}' belum tersedia.");
             }
 
             $status = in_array($code, ['4.H', '7.F'], true) ? 'draft' : 'publish';
@@ -127,10 +127,10 @@ class PpidPagesSeeder extends Seeder
                 }
 
                 if ($db->transStatus() === false) {
-                    throw new \\RuntimeException("Gagal menyiapkan halaman '{$code}'.");
+                    throw new \RuntimeException("Gagal menyiapkan halaman '{$code}'.");
                 }
                 $db->transCommit();
-            } catch (\\Throwable $e) {
+            } catch (\Throwable $e) {
                 $db->transRollback();
                 throw $e;
             }
