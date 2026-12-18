@@ -75,13 +75,13 @@ Tidak ada reset database aplikasi `ppid` sebagai bagian dari penetapan titik awa
 
 Implementasi awal Tahap 4C sudah masuk `main`:
 - Toolbar Rich Text menggunakan DOM Range, bukan `document.execCommand`, termasuk perataan paragraf dan garis pemisah.
-- Media Library mendukung upload gambar JPG/PNG/GIF/WebP maksimal 5 MB dan dimensi dibatasi 6000 × 6000 / 20 megapiksel, metadata judul/alt, dan soft delete dengan pemeriksaan referensi.
+- Media Library mendukung upload gambar JPG/PNG/GIF/WebP maksimal 5 MB dan dimensi dibatasi 6000 × 6000 / 20 megapiksel, metadata judul/alt, soft delete dengan pemeriksaan referensi, serta arsip dan pemulihan.
 - File disimpan di luar webroot (`writable/uploads/media`) dan disajikan melalui endpoint gambar terkontrol.
 - Gambar dapat disisipkan dengan alt text, caption, perataan, dan lebar; sanitizer mengizinkan hanya record Media Library aktif.
 - `halaman_blok_media` disinkronkan dalam transaksi yang sama dengan penyimpanan HTML.
 - Tes feature/unit untuk sanitasi, pemakaian media berulang, caption/alignment/ukuran, larangan menghapus media terpakai, path traversal, penyajian byte gambar, edit metadata, soft delete, dan akses Media Library telah ditambahkan.
 
-Tahap 4C **belum diterima**. CI run #481 telah lulus pada MySQL 5.7 dan MariaDB 10.4 (95 tests / 366 assertions pada masing-masing DB). Penerimaan browser tetap perlu dilakukan ketika pemilik proyek kembali dapat mengakses laptop. Editor masih berbasis `contenteditable` native; paste kompleks dan selection lintas paragraf perlu acceptance browser.
+Tahap 4C **belum diterima**. CI run #491 telah lulus pada MySQL 5.7 dan MariaDB 10.4 (95 tests / 371 assertions pada masing-masing DB). Penerimaan browser tetap perlu dilakukan ketika pemilik proyek kembali dapat mengakses laptop. Editor masih berbasis `contenteditable` native; paste kompleks dan selection lintas paragraf perlu acceptance browser.
 3. Renderer publik belum membaca `halaman_blok`; `Home::index()` masih placeholder dan route slug dinamis belum selesai.
 4. Landing Page dan preview publik belum selesai.
 5. Integrasi runtime Google Drive dan Embed Internal belum selesai.
