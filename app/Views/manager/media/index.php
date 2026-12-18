@@ -47,4 +47,22 @@
         </table>
     </div>
 </div>
+
+<div class="card mt-4">
+    <div class="card-header d-flex justify-content-between align-items-center"><strong>Arsip terhapus</strong><span class="badge bg-label-secondary"><?= count($deletedRows) ?> file</span></div>
+    <div class="table-responsive"><table class="table align-middle mb-0">
+        <thead><tr><th>Nama media</th><th>Teks alternatif</th><th>Dihapus pada</th><th>Aksi</th></tr></thead>
+        <tbody>
+        <?php if (!$deletedRows): ?><tr><td colspan="4" class="text-center text-muted py-4">Belum ada media terhapus.</td></tr><?php endif ?>
+        <?php foreach ($deletedRows as $deleted): ?>
+            <tr>
+                <td><?= esc($deleted['judul']) ?></td>
+                <td><?= esc($deleted['teks_alt'] ?? '') ?></td>
+                <td class="small text-muted"><?= esc($deleted['deleted_at']) ?></td>
+                <td><form method="post" action="<?= site_url('manager/media/' . (int) $deleted['id'] . '/restore') ?>"><?= csrf_field() ?><button class="btn btn-sm btn-outline-primary">Pulihkan</button></form></td>
+            </tr>
+        <?php endforeach ?>
+        </tbody>
+    </table></div>
+</div>
 <?= $this->endSection() ?>
