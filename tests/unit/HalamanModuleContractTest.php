@@ -5,6 +5,28 @@ use CodeIgniter\Test\CIUnitTestCase;
 /** @internal */
 final class HalamanModuleContractTest extends CIUnitTestCase
 {
+    public function testRichTextEditorUsesRangeBasedFormattingWithoutDeprecatedExecCommand(): void
+    {
+        $view = file_get_contents(APPPATH . 'Views/manager/halaman/editor.php');
+        $this->assertStringContainsString('document.createRange()', $view);
+        $this->assertStringContainsString('range.extractContents()', $view);
+        $this->assertStringNotContainsString('document.execCommand', $view);
+    }
+
+    public function testMediaLibraryManagementIsRoleProtectedAndImageDeliveryIsPublic(): void
+    {
+        $routes = file_get_contents(APPPATH . 'Config/Routes.php');
+        $this->assertStringContainsString("$routes->get('media/(:num)'", $routes);
+        $this->assertStringContainsString("$routes->group('manager/media'", $routes);
+        $this->assertStringContainsString("group:superadmin,operator", $routes);
+
+        $controller = file_get_contents(APPPATH . 'Controllers/Manager/MediaController.php');
+        $this->assertStringContainsString('MAX_UPLOAD_BYTES = 5242880', $controller);
+        $this->assertStringContainsString('getimagesize(', $controller);
+        $this->assertStringContainsString('X-Content-Type-Options', $controller);
+        $this->assertStringContainsString('halaman_blok_media', $controller);
+    }
+
     public function testPageRoutesAreRestrictedToAuthenticatedAdminRoles(): void
     {
         $routes = file_get_contents(APPPATH . 'Config/Routes.php');
