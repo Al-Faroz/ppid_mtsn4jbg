@@ -35,6 +35,7 @@
         'wp' => ['WordPress', 'Konfigurasi integrasi portal berita.'],
         'sapa' => ['SAPA', 'Konfigurasi integrasi data SAPA.'],
         'seo' => ['SEO', 'Pengaturan metadata dan optimasi mesin pencari.'],
+        'integrasi' => ['Sumber Tepercaya', 'Kelola folder Google Drive dan origin Embed Internal yang diizinkan.'],
     ] as $key => [$label, $description]) : ?>
     <div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">
         <span class="badge bg-label-secondary mb-3">Pengaturan</span>
