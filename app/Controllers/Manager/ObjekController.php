@@ -100,6 +100,8 @@ class ObjekController extends BaseController
             'categories' => $this->activeCategories(),
             'years' => $this->activeYears(),
             'images' => $this->availableImages(),
+            'driveSources' => TrustedSourceRegistry::driveSources(),
+            'embedSources' => TrustedSourceRegistry::embedSources(),
             'typeDefinitions' => $this->typeDefinitions(),
         ]);
     }
@@ -276,6 +278,11 @@ class ObjekController extends BaseController
             if ($kind === 'palette' && $value !== '' && ! in_array($value, self::PALETTES, true)) return redirect()->back()->withInput()->with('error', 'Warna harus dipilih dari palet yang tersedia.');
             if (str_starts_with($kind, 'select:') && $value !== '' && ! in_array($value, explode(',', substr($kind, 7)), true)) return redirect()->back()->withInput()->with('error', 'Pilihan konfigurasi tidak valid.');
             if ($kind === 'number' && $value !== '' && (! ctype_digit($value) || (int)$value < 1)) return redirect()->back()->withInput()->with('error', 'Nilai konfigurasi harus berupa bilangan bulat positif.');
+            $bounds = ['kolom' => [2, 6], 'cache_menit' => [1, 1440], 'tinggi' => [200, 2000]];
+            if (isset($bounds[$key]) && $value !== '') {
+                [$min, $max] = $bounds[$key];
+                if ((int) $value < $min || (int) $value > $max) return redirect()->back()->withInput()->with('error', 'Nilai '.$key.' harus antara '.$min.' dan '.$max.'.');
+            }
             if (in_array($kind, ['category','year'], true) && $value !== '') {
                 if (! ctype_digit($value) || ! $this->taxonomyValueExists($kind, (int) $value)) return redirect()->back()->withInput()->with('error', 'Kategori Data atau Tahun yang dipilih tidak aktif.');
                 $config[$key] = (int) $value;
