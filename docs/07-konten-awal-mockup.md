@@ -1,3 +1,5 @@
+> **ARSIP SPESIFIKASI v2.4:** Dokumen ini dipertahankan untuk riwayat dan bahan audit. Jika berbeda dengan [MASTER-CMS-v3.0.md](MASTER-CMS-v3.0.md), Master v3.0 yang berlaku. Jangan implementasikan ketentuan di sini tanpa rekonsiliasi terhadap v3.0.
+
 # 07 — Konten Awal (Mockup)
 
 > Versi 2.0 · Daftar halaman, slug, jenis, dan arahan isi: **file 11**. File ini hanya mengatur prinsip dan verifikasi.
