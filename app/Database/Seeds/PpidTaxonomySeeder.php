@@ -11,6 +11,8 @@ class PpidTaxonomySeeder extends Seeder
         $db = db_connect();
         $now = date('Y-m-d H:i:s');
 
+        // Klasifikasi informasi publik yang menjadi taxonomy PPID.
+        // Tahun tidak di-seed statis; pengelola menambahkannya saat diperlukan.
         $categories = [
             ['Berkala', 'berkala', 1],
             ['Serta Merta', 'serta-merta', 2],
@@ -25,16 +27,6 @@ class PpidTaxonomySeeder extends Seeder
                 $data['created_at'] = $now;
                 $db->table('kategori_data')->insert($data);
             }
-        }
-
-        $existingYear = $db->table('tahun')->where('tahun', 2026)->get()->getRowArray();
-        if (! $existingYear) {
-            $db->table('tahun')->insert([
-                'tahun' => 2026,
-                'aktif' => 1,
-                'created_at' => $now,
-                'updated_at' => $now,
-            ]);
         }
     }
 }
