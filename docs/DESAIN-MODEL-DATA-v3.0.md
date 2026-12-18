@@ -33,7 +33,7 @@ erDiagram
     FILE ||--o{ HALAMAN_BLOK_MEDIA : dilindungi
     JENIS_OBJEK ||--o{ OBJEK : mendefinisikan
     OBJEK ||--o{ ITEM_KONTEN : menampung
-    KATEGORI_DATA o|--o{ ITEM_KONTEN : mengelompokkan
+    KATEGORI_DATA o|--o{ ITEM_KONTEN : opsional_legacy
     TAHUN o|--o{ ITEM_KONTEN : menandai
     FILE o|--o{ ITEM_KONTEN : melampirkan
 ```
@@ -174,7 +174,8 @@ Catatan:
 | `item_konten` | Pertahankan untuk baris Datatable/Kalender dan lampiran. |
 | `file` | Pertahankan untuk Media Library/metadata Drive; hapus hanya setelah cek referensi. |
 | `menu`, `sub_menu` | Struktur dipertahankan; record lama kandidat reset dan bukan sumber navigasi final. |
-| `kategori_data`, `tahun` | Tabel/FK dipertahankan; record ditata ulang sesuai kebutuhan yang disetujui. |
+| `kategori_data` | Tabel/FK dipertahankan sementara untuk kompatibilitas `item_konten`; tidak ada kategori bawaan/seed. Kebutuhan pengelompokan generik diputuskan pada desain Tahap 4C. |
+| `tahun` | Tabel/FK dipertahankan; record ditata ulang hanya jika kebutuhan nyata disetujui. |
 | `struktur_organisasi` | Tabel dipertahankan; record mockup bukan data resmi. |
 | `redirect` | Pertahankan; bersihkan hanya redirect terkait konten reset setelah audit. |
 | `indeks_pencarian` | Bangun ulang dari halaman/blok/item aktif setelah cutover. |
