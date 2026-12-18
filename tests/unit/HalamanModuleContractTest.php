@@ -47,14 +47,15 @@ final class HalamanModuleContractTest extends CIUnitTestCase
     {
         $controller = file_get_contents(APPPATH . 'Controllers/Manager/HalamanController.php');
         $this->assertStringContainsString('validatedPage((int) $current[\'jenis_konten_id\'])', $controller);
-        $this->assertStringContainsString('orWhere(\'id\', $currentTypeId)', $controller);
+        $this->assertStringContainsString('\'jenis_konten_id\' => $typeId', $controller);
     }
 
-    public function testChangingContentTypeChecksExistingObjectReferences(): void
+    public function testPageEditorAllowsObjectsWithoutContentTypeRestrictions(): void
     {
         $controller = file_get_contents(APPPATH . 'Controllers/Manager/HalamanController.php');
-        $this->assertStringContainsString('referencesFitContentType', $controller);
-        $this->assertStringContainsString("table('halaman_objek ho')", $controller);
-        $this->assertStringContainsString('PageContentTypePolicy::allows', $controller);
+        $this->assertStringNotContainsString('referencesFitContentType', $controller);
+        $this->assertStringContainsString('public function editor(int $id)', $controller);
+        $this->assertStringContainsString('public function saveEditor(int $id)', $controller);
+        $this->assertStringContainsString("whereIn('jo.kode'", $controller);
     }
 }

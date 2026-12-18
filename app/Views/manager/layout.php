@@ -39,7 +39,8 @@ $currentPath = trim(service('uri')->getPath(), '/');
                 </li>
                 <li class="menu-header small text-uppercase"><span class="menu-header-text">Pengelolaan</span></li>
                 <li class="menu-item <?= str_starts_with($currentPath, 'manager/halaman') ? 'active' : '' ?>"><a href="<?= site_url('manager/halaman') ?>" class="menu-link"><i class="menu-icon tf-icons">▤</i><div>Halaman</div></a></li>
-                <li class="menu-item disabled"><a href="#" class="menu-link" aria-disabled="true"><i class="menu-icon tf-icons">▣</i><div>Objek &amp; Item Konten</div><span class="badge bg-label-secondary">Tahap berikutnya</span></a></li>
+                <li class="menu-item <?= str_starts_with($currentPath, 'manager/objek') ? 'active' : '' ?>"><a href="<?= site_url('manager/objek') ?>" class="menu-link"><i class="menu-icon tf-icons">▣</i><div>Objek</div></a></li>
+                <li class="menu-item disabled"><a href="#" class="menu-link" aria-disabled="true"><i class="menu-icon tf-icons">▧</i><div>Item Konten</div><span class="badge bg-label-secondary">Tahap berikutnya</span></a></li>
                 <li class="menu-item"><a href="<?= site_url('manager/master/kategori') ?>" class="menu-link"><i class="menu-icon tf-icons">▧</i><div>Kategori Data</div></a></li>
                 <li class="menu-item"><a href="<?= site_url('manager/master/tahun') ?>" class="menu-link"><i class="menu-icon tf-icons">▦</i><div>Tahun</div></a></li>
                 <li class="menu-item"><a href="<?= site_url('manager/master/setting/beranda') ?>" class="menu-link"><i class="menu-icon tf-icons">⌂</i><div>Pengaturan Beranda</div></a></li>

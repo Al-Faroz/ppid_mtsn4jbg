@@ -70,6 +70,14 @@ final class HalamanManagementTest extends CIUnitTestCase
                 $this->fixtureDb->table('log_audit')->where('entitas', 'halaman')->whereIn('entitas_id', $this->pageIds)->delete();
                 $this->fixtureDb->table('halaman')->whereIn('id', $this->pageIds)->delete();
             }
+            if ($this->ownedTypeIds !== []) {
+                $fixturePageIds = array_column($this->fixtureDb->table('halaman')->select('id')->whereIn('jenis_konten_id', $this->ownedTypeIds)->get()->getResultArray(), 'id');
+                if ($fixturePageIds !== []) {
+                    $this->fixtureDb->table('halaman_objek')->whereIn('halaman_id', $fixturePageIds)->delete();
+                    $this->fixtureDb->table('log_audit')->where('entitas', 'halaman')->whereIn('entitas_id', $fixturePageIds)->delete();
+                    $this->fixtureDb->table('halaman')->whereIn('id', $fixturePageIds)->delete();
+                }
+            }
             if ($this->objectIds !== []) $this->fixtureDb->table('objek')->whereIn('id', $this->objectIds)->delete();
             if ($this->ownedObjectTypeIds !== []) $this->fixtureDb->table('jenis_objek')->whereIn('id', $this->ownedObjectTypeIds)->delete();
             if ($this->ownedTypeIds !== []) $this->fixtureDb->table('jenis_konten')->whereIn('id', $this->ownedTypeIds)->delete();
@@ -93,13 +101,12 @@ final class HalamanManagementTest extends CIUnitTestCase
         $response->assertSee('Halaman Uji ' . $this->suffix);
     }
 
-    public function testCreateFormListsActiveRegistryTypesAndExcludesLanding(): void
+    public function testCreateFormDoesNotExposePlanningContentType(): void
     {
         $response = $this->get('/manager/halaman/new');
 
         $response->assertOK();
-        $response->assertSee('Jenis Uji allowed_' . $this->suffix);
-        $response->assertDontSee('Jenis Uji landing (landing)');
+        $response->assertDontSee('Jenis Konten');
     }
 
     public function testStoreCreatesPageUsingActiveRegistryType(): void
@@ -116,13 +123,13 @@ final class HalamanManagementTest extends CIUnitTestCase
         $this->assertSame(1, $this->fixtureDb->table('log_audit')->where('entitas_id', $row['id'])->where('aksi', 'buat')->countAllResults());
     }
 
-    public function testStoreRejectsInactiveRegistryType(): void
+    public function testStoreIgnoresLegacyContentTypeAsAConstraint(): void
     {
         $input = $this->pageInput('inactive');
         $input['jenis_konten_id'] = $this->typeIds['inactive'];
 
-        $this->postWithCsrf('/manager/halaman', $input)->assertRedirect();
-        $this->assertSame(0, $this->fixtureDb->table('halaman')->where('slug', $input['slug'])->countAllResults());
+        $this->postWithCsrf('/manager/halaman', $input)->assertRedirectTo('/manager/halaman');
+        $this->assertSame(1, $this->fixtureDb->table('halaman')->where('slug', $input['slug'])->countAllResults());
     }
 
     public function testStoreRejectsAReservedSlugFromASoftDeletedPage(): void
@@ -163,7 +170,7 @@ final class HalamanManagementTest extends CIUnitTestCase
         $response = $this->get('/manager/halaman/' . $pageId . '/edit');
 
         $response->assertOK();
-        $response->assertSee('Jenis Uji inactive_' . $this->suffix . ' (inactive_' . $this->suffix . ')');
+        $response->assertDontSee('Jenis Konten');
     }
 
     public function testUpdateRejectsSlugUsedByAnotherPage(): void
@@ -180,7 +187,7 @@ final class HalamanManagementTest extends CIUnitTestCase
         $this->assertSame($otherSlug, $this->fixtureDb->table('halaman')->where('id', $otherPageId)->get()->getRow('slug'));
     }
 
-    public function testChangingTypeIsRejectedWhenItWouldInvalidateAnObjectReference(): void
+    public function testLegacyTypeChangeDoesNotRestrictPageObjectReferences(): void
     {
         $pageId = $this->createPage('type-guard');
         $objectId = $this->createObject('teks_kaya');
@@ -190,7 +197,7 @@ final class HalamanManagementTest extends CIUnitTestCase
         $input['jenis_konten_id'] = $this->typeIds['other'];
         $this->withHeaders(['Referer' => site_url('manager/halaman/' . $pageId . '/edit')])
             ->postWithCsrf('/manager/halaman/' . $pageId, $input)
-            ->assertRedirect();
+            ->assertRedirectTo('/manager/halaman');
 
         $this->assertSame((string) $this->typeIds['allowed'], (string) $this->fixtureDb->table('halaman')->where('id', $pageId)->get()->getRow('jenis_konten_id'));
     }

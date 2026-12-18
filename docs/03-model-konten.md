@@ -1,12 +1,12 @@
 # 03 — Model Konten & Struktur Data
 
-> Versi 2.0 · Skema kolom lengkap: file 12. Daftar menu/halaman: file 11.
+> Versi 2.4 · Skema kolom lengkap: file 12. Daftar menu/halaman: file 11.
 
 ## 3.1 Entitas Inti
 
 | Entitas | Tabel (file 12) | Fungsi |
 |---|---|---|
-| Halaman | `halaman` | Wadah: judul, slug, jenis konten, status, SEO, pengantar (`ringkasan`) |
+| Halaman | `halaman` | Wadah: judul, slug, metadata lama Jenis Konten, status, SEO, pengantar (`ringkasan`) |
 | Objek | `objek` | Content part: jenis objek, data, konfigurasi, aktif |
 | Referensi Halaman–Objek | `halaman_objek` | Halaman X memakai objek Y: urutan, aktif, override konfigurasi |
 | Item Konten | `item_konten` | Baris dokumen/pengumuman/agenda milik objek **kontainer** |
@@ -33,20 +33,23 @@ Objek ──> File (Drive/lokal)
 User ──< Log
 ```
 
-## 3.3 Objek Kontainer
+## 3.3 Jenis Objek dan Kontainer
 
-Objek kontainer **tidak** menyimpan barisnya di JSON; barisnya adalah `item_konten`. Ada empat: **Datatable**, **Daftar Pengumuman**, **Kalender**, **File Dokumen**.
+Registry `jenis_objek` adalah kemampuan/jenis komponen yang disediakan developer; admin/operator membuat instance Objek dari jenis tersebut. Daftar halaman dan isi awal di file 11 adalah contoh seed yang dapat diubah, bukan template yang membatasi editor. Jenis Konten di file 11 hanya label pemetaan awal; tidak menentukan jenis Objek yang boleh dipasang.
+
+Hanya ada dua jenis kontainer yang memiliki baris `item_konten`: **Datatable** dan **Kalender**. “Daftar Pengumuman” adalah nama/konteks sebuah kumpulan Datatable, bukan jenis kontainer. Dokumen adalah lampiran opsional atau wajib sesuai profil Datatable, bukan kontainer File Dokumen tersendiri.
 
 | Konfigurasi kontainer | Arti |
 |---|---|
 | `kategori_id` | Kunci kategori (null = semua kategori) |
 | `sumber` | `sendiri` (item milik objek ini) atau `semua` (agregasi seluruh item publish, dipakai DIP 3.A) |
-| `mode_aksi` (Datatable) | `file` (klik baris → buka/unduh Drive) atau `detail` (klik baris → `/informasi/{slug}`) |
+| `mode_aksi` (Datatable) | `file` (klik item → buka/unduh Drive) atau `detail` (klik item → `/informasi/{slug}`) |
+| `profil_dokumen` (Datatable) | `dengan_dokumen` (setiap item publish wajib memiliki file) atau `tanpa_dokumen` (form item tidak meminta file) |
 | `filter_tahun`, `filter_kategori`, `search`, `jumlah_baris` | Kontrol di frontend |
 
-## 3.4 Registry Jenis Konten
+## 3.4 Metadata Jenis Konten (legacy)
 
-Kolom registry (`jenis_konten`): `kode`, `nama`, `template_render`, `objek_diizinkan`, `butuh_file`, `butuh_kategori`, `butuh_tahun`, `sumber_data`, `aktif`.
+Tabel `jenis_konten` dan pemetaan Excel historis dipertahankan sementara untuk kompatibilitas/migrasi data. Metadata ini **bukan** syarat membuat Halaman, tidak membatasi Objek, dan tidak menentukan render. Jangan membangun validasi/runtime editor berdasarkan `objek_diizinkan`, `butuh_file`, atau kolom sejenis. Penghapusan kolom/tabel ditunda sampai rencana perubahan skema dan data terpisah disetujui.
 
 | Kode | Nama | Objek diizinkan | File | Kat. | Thn. | Sumber |
 |---|---|---|---|---|---|---|
@@ -56,11 +59,11 @@ Kolom registry (`jenis_konten`): `kode`, `nama`, `template_render`, `objek_diizi
 | `fulltext_link` | Full Text + Link | `teks_kaya`, `tombol_cta` | Tidak | Tidak | Tidak | internal |
 | `fulltext_foto_link` | Full Text + Foto + Link | `teks_kaya`, `galeri`, `tombol_cta` | Ya | Tidak | Tidak | internal |
 | `fulltext_tabel` | Full Text + Tabel | `teks_kaya`, `tabel_statis` | Tidak | Tidak | Tidak | internal |
-| `tree` | Tree Diagram | `tree` | Tidak | Tidak | Tidak | internal |
-| `datatable` | Datatable | `datatable` (boleh lebih dari satu) | Ya | Ya | Ya | drive/internal |
-| `post` | Post / Pengumuman | `daftar_pengumuman` | Tidak | Ya | Ya | internal |
+| `tree` | Tree Diagram | `tree` | Tidak | Tidak | Tidak | internal (legacy; jangan gunakan di runtime) |
+| `datatable` | Datatable | `datatable` (boleh lebih dari satu) | profil per instance | Ya | Ya | drive/internal |
+| `post` | Post / Pengumuman | `daftar_pengumuman` | Tidak | Ya | Ya | internal (legacy; pakai Datatable) |
 | `kalender` | Kalender | `kalender` | Tidak | Ya | Ya | internal |
-| `file_pdf` | File PDF/Gambar | `file_dokumen` | Ya | Tidak | Tidak | drive |
+| `file_pdf` | File PDF/Gambar | `file_dokumen` | Ya | Tidak | Tidak | drive (legacy; seed dialihkan ke Datatable dengan dokumen) |
 | `placeholder` | Placeholder | `placeholder` | Tidak | Tidak | Tidak | internal |
 | `landing` | Landing Page | (slot tetap, tanpa objek) | Tidak | Tidak | Tidak | campuran |
 
@@ -68,23 +71,25 @@ Catatan: `profil_pejabat` di `fulltext` adalah perubahan data registry (OQ-04), 
 
 ## 3.5 Pustaka Objek (`jenis_objek`)
 
+Registry di bawah memuat kode yang sudah ada/legacy agar data dan skema lama dapat ditelusuri. Keberadaan baris registry tidak otomatis berarti jenis itu tersedia di editor. Hanya jenis yang disebut pada paragraf “Jenis Objek aktif” setelah tabel yang ditawarkan. Objek lama seperti Galeri, Tabel Statis, Tree, Feed WP, dan Profil Pejabat tidak boleh ditawarkan sebagai jenis terpisah pada editor baru; fungsinya dipenuhi oleh Gambar, Teks Kaya, atau integrasi/slot yang telah ditetapkan.
+
 | Kode | Objek | Field kunci | Konfigurasi | Kontainer |
 |---|---|---|---|---|
 | `teks_kaya` | Teks Kaya | judul, isi | lebar, perataan | – |
 | `gambar_tunggal` | Gambar Tunggal | file, caption, alt | ukuran, posisi | – |
 | `galeri` | Galeri Gambar | daftar gambar | kolom, mode | – |
-| `file_dokumen` | File Dokumen | judul, drive_url, mime_type | mode tampil (pratinjau/unduh), label tombol | **Ya** |
+| `file_dokumen` | File Dokumen | metadata berkas pada `file`; terhubung ke item | pratinjau/unduh, label tombol | Tidak |
 | `tabel_statis` | Tabel Statis | header, baris, caption | striped, bordered, responsif | – |
 | `callout` | Kutipan/Callout | teks, tipe, sumber | ikon | – |
-| `datatable` | Datatable | (item_konten) | kolom, filter_tahun, filter_kategori, search, jumlah_baris, mode_aksi, kategori_id, sumber | **Ya** |
-| `daftar_pengumuman` | Daftar Pengumuman | (item_konten) | jumlah_item, tampilkan_tanggal, urut, kategori_id | **Ya** |
+| `datatable` | Datatable | (item_konten) | profil dokumen, kolom, filter tahun/kategori, pencarian, paginasi, mode aksi, kategori, sumber | **Ya** |
+| `daftar_pengumuman` | Daftar Pengumuman | — | Istilah/nama kumpulan Datatable, bukan jenis Objek aktif | Tidak |
 | `kalender` | Kalender | (item_konten) | mode, bulan_awal, kategori_id | **Ya** |
-| `statistik` | Statistik/Angka | label, nilai, satuan | ukuran, warna, ikon | – |
-| `grafik` | Grafik | sumber: metrik SAPA | jenis, metrik, judul, tinggi | – |
+| `statistik` | Number Card Content | label, nilai, satuan, keterangan | ukuran dan palet warna | – |
+| `grafik` | Grafik | judul, label kategori, nilai yang diinput manual | batang/garis/pie, palet warna, tinggi | – |
 | `tombol_cta` | Tombol CTA | label, url (atau kunci Setting) | gaya, buka_tab_baru, disclaimer_keluar | – |
 | `kartu_tautan` | Kartu Tautan | judul, deskripsi, ikon, url | warna, buka_tab_baru | – |
 | `daftar_tautan` | Daftar Tautan | label, url | tampilan, ikon | – |
-| `tree` | Tree/Bagan | sumber: `struktur_organisasi` | mode, tampilkan_foto | – |
+| `tree` | Tree/Bagan | — | Tidak didukung sebagai Objek; Struktur Organisasi ditampilkan sebagai gambar | – |
 | `accordion` | Accordion/Tab | judul, isi | mode, default_buka | – |
 | `langkah` | Langkah-langkah | daftar langkah | mode, bernomor | – |
 | `feed_wp` | Feed WordPress | sumber: WP API | jumlah_item, tampilkan_gambar, mode | – |
@@ -95,11 +100,11 @@ Catatan: `profil_pejabat` di `fulltext` adalah perubahan data registry (OQ-04), 
 | `breadcrumb` | Breadcrumb | (otomatis, sistem) | – | – |
 | `hasil_pencarian` | Halaman Hasil Pencarian | (sistem) | – | – |
 
-Objek yang belum dipakai jenis konten mana pun saat seed (`gambar_tunggal`, `callout`, `statistik`, `grafik`, `kartu_tautan`, `daftar_tautan`, `accordion`, `langkah`, `embed_drive`, `maklumat`) tetap tersedia di pustaka; `statistik`/`grafik` dipakai slot Beranda.
+Jenis Objek aktif untuk editor Halaman yang disepakati: Teks Kaya, Gambar, Tombol, Datatable, Grafik, Number Card Content, dan Kalender. Slot Beranda tetap khusus: statistik SAPA, grid WordPress, hero, CTA. Berkas resmi Struktur Organisasi adalah gambar; sistem tidak membuat bagan dari `struktur_organisasi`. Registry lama yang tidak masuk daftar kemampuan aktif tidak ditawarkan di editor sampai ada keputusan dan implementasi terpisah.
 
 ## 3.6 Aturan Umum Pustaka Objek
 
-1. Setiap objek punya field, konfigurasi, dan template render.
+1. Setiap jenis Objek aktif punya form dengan field, validasi, konfigurasi, dan template render khusus; form bukan input JSON mentah.
 2. Objek reusable: direferensikan halaman, tidak disalin.
 3. Objek punya atribut `aktif`: bisa dinonaktifkan tanpa dihapus.
 4. Urutan diatur per halaman (di referensi).
