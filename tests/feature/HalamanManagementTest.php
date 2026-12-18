@@ -192,6 +192,19 @@ final class HalamanManagementTest extends CIUnitTestCase
         $this->assertSame((string) $this->typeIds['inactive'], (string) $this->fixtureDb->table('halaman')->where('id', $pageId)->get()->getRow('jenis_konten_id'));
     }
 
+    public function testUpdatingPagePreservesNullLegacyContentType(): void
+    {
+        $pageId = $this->createPage('nullable-type');
+        $this->fixtureDb->table('halaman')->where('id', $pageId)->update(['jenis_konten_id' => null]);
+
+        $this->postWithCsrf('/manager/halaman/' . $pageId, $this->pageInput('nullable-type-updated'))
+            ->assertRedirectTo('/manager/halaman');
+
+        $this->assertNull(
+            $this->fixtureDb->table('halaman')->where('id', $pageId)->get()->getRow('jenis_konten_id')
+        );
+    }
+
     public function testEditFormIncludesTheCurrentInactiveRegistryType(): void
     {
         $pageId = $this->createPage('edit-inactive', $this->typeIds['inactive']);
