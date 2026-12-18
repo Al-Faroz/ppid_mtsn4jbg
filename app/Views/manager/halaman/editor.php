@@ -65,9 +65,18 @@ document.querySelectorAll('.rich-form').forEach(function(form){
         selection.removeAllRanges();
         selection.addRange(range);
     }
+    function closestBlock(node){
+        node=node&&node.nodeType===Node.ELEMENT_NODE?node:node&&node.parentElement;
+        while(node&&node!==editor&&!/^(P|H2|H3|H4|LI|BLOCKQUOTE)$/.test(node.tagName))node=node.parentElement;
+        return node===editor?null:node;
+    }
     function wrapInline(tag,attributes){
         const range=currentRange();
         if(!range)return;
+        if(closestBlock(range.startContainer)!==closestBlock(range.endContainer)){
+            window.alert('Format teks hanya dapat diterapkan dalam satu paragraf atau blok.');
+            return;
+        }
         const wrapper=document.createElement(tag);
         Object.keys(attributes||{}).forEach(function(key){wrapper.setAttribute(key,attributes[key]);});
         if(range.collapsed){
@@ -86,6 +95,14 @@ document.querySelectorAll('.rich-form').forEach(function(form){
         let node=range.startContainer.nodeType===Node.ELEMENT_NODE?range.startContainer:range.startContainer.parentElement;
         while(node&&node!==editor&&!/^(P|H2|H3|H4|BLOCKQUOTE|LI)$/.test(node.tagName))node=node.parentElement;
         if(node&&node!==editor){
+            if(node.tagName==='LI'){
+                window.alert('Ubah format judul di luar daftar terlebih dahulu.');
+                return;
+            }
+            if(closestBlock(range.startContainer)!==closestBlock(range.endContainer)){
+                window.alert('Format blok hanya dapat diterapkan pada satu blok.');
+                return;
+            }
             const replacement=document.createElement(tag);
             while(node.firstChild)replacement.appendChild(node.firstChild);
             node.replaceWith(replacement);
@@ -101,12 +118,27 @@ document.querySelectorAll('.rich-form').forEach(function(form){
     function makeList(tag){
         const range=currentRange();
         if(!range||range.collapsed)return;
-        const selected=range.toString();
-        const lines=selected.split(/\r?\n/).map(function(line){return line.trim();}).filter(Boolean);
-        if(!lines.length)return;
+        if(closestBlock(range.startContainer)!==closestBlock(range.endContainer)){
+            window.alert('Daftar hanya dapat dibuat dari satu blok teks.');
+            return;
+        }
+        const fragment=range.extractContents();
         const list=document.createElement(tag);
-        lines.forEach(function(line){const item=document.createElement('li');item.textContent=line;list.appendChild(item);});
-        range.deleteContents();
+        const blockTags=['P','H2','H3','H4','BLOCKQUOTE','LI'];
+        Array.from(fragment.childNodes).forEach(function(node){
+            if(node.nodeType===Node.ELEMENT_NODE&&blockTags.includes(node.tagName)){
+                const item=document.createElement('li');
+                while(node.firstChild)item.appendChild(node.firstChild);
+                if(item.textContent.trim()||item.querySelector('img'))list.appendChild(item);
+            }else if(node.nodeType===Node.TEXT_NODE){
+                node.textContent.split(/\r?\n/).map(function(line){return line.trim();}).filter(Boolean).forEach(function(line){
+                    const item=document.createElement('li');item.textContent=line;list.appendChild(item);
+                });
+            }else if(node.nodeType===Node.ELEMENT_NODE){
+                const item=document.createElement('li');item.appendChild(node);list.appendChild(item);
+            }
+        });
+        if(!list.childNodes.length)return;
         range.insertNode(list);
         selectNodeContents(list);
     }

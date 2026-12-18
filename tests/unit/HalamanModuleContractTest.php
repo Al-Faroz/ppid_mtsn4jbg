@@ -14,6 +14,9 @@ final class HalamanModuleContractTest extends CIUnitTestCase
         $this->assertStringContainsString('data-command="separator"', $view);
         $this->assertStringContainsString('mailto:|\\/(?!\\/)|#', $view);
         $this->assertStringNotContainsString('document.execCommand', $view);
+        $this->assertStringContainsString('function closestBlock(node)', $view);
+        $this->assertStringContainsString('blockTags=[\'P\',\'H2\',\'H3\',\'H4\',\'BLOCKQUOTE\',\'LI\']', $view);
+        $this->assertStringContainsString("if(node.tagName==='LI')", $view);
     }
 
     public function testMediaLibraryManagementIsRoleProtectedAndImageDeliveryIsPublic(): void
