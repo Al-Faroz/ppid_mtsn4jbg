@@ -1,0 +1,180 @@
+<?php
+
+namespace App\Controllers\Manager;
+
+use App\Controllers\BaseController;
+use App\Libraries\AuditLogger;
+use CodeIgniter\HTTP\ResponseInterface;
+
+class MediaController extends BaseController
+{
+    private const MAX_UPLOAD_BYTES = 5242880;
+
+    private const IMAGE_TYPES = [
+        'image/jpeg' => 'jpg',
+        'image/png' => 'png',
+        'image/gif' => 'gif',
+        'image/webp' => 'webp',
+    ];
+
+    public function index()
+    {
+        $rows = db_connect()->table('file')
+            ->where('jenis', 'lokal')
+            ->where('deleted_at', null)
+            ->orderBy('created_at', 'DESC')
+            ->get()->getResultArray();
+
+        return view('manager/media/index', ['rows' => $rows]);
+    }
+
+    public function upload()
+    {
+        $upload = $this->request->getFile('media');
+        if (! $upload || ! $upload->isValid() || $upload->hasMoved()) {
+            return redirect()->back()->with('error', 'Pilih file gambar yang valid untuk diunggah.');
+        }
+
+        if ($upload->getSize() > self::MAX_UPLOAD_BYTES) {
+            return redirect()->back()->with('error', 'Ukuran gambar maksimal 5 MB.');
+        }
+
+        $mime = $upload->getMimeType();
+        if (! isset(self::IMAGE_TYPES[$mime])) {
+            return redirect()->back()->with('error', 'Format yang didukung: JPG, PNG, GIF, dan WebP.');
+        }
+
+        $imageInfo = @getimagesize($upload->getTempName());
+        if (! is_array($imageInfo) || ($imageInfo['mime'] ?? null) !== $mime) {
+            return redirect()->back()->with('error', 'Isi file tidak dikenali sebagai gambar yang valid.');
+        }
+
+        $directory = WRITEPATH . 'uploads/media';
+        if (! is_dir($directory) && ! mkdir($directory, 0750, true) && ! is_dir($directory)) {
+            return redirect()->back()->with('error', 'Direktori Media Library tidak dapat disiapkan.');
+        }
+
+        $filename = bin2hex(random_bytes(16)) . '.' . self::IMAGE_TYPES[$mime];
+        try {
+            $upload->move($directory, $filename);
+            $now = date('Y-m-d H:i:s');
+            $db = db_connect();
+            $db->table('file')->insert([
+                'jenis' => 'lokal',
+                'judul' => trim((string) $this->request->getPost('judul')) ?: pathinfo($upload->getName(), PATHINFO_FILENAME),
+                'mime_type' => $mime,
+                'path_lokal' => 'uploads/media/' . $filename,
+                'lebar' => (int) $imageInfo[0],
+                'tinggi' => (int) $imageInfo[1],
+                'ukuran_byte' => (int) $upload->getSize(),
+                'teks_alt' => trim((string) $this->request->getPost('teks_alt')) ?: null,
+                'dibuat_oleh' => (int) auth()->user()->id,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]);
+            $id = (int) $db->insertID();
+            if ($id < 1) {
+                throw new \RuntimeException('Record media tidak berhasil dibuat.');
+            }
+            (new AuditLogger($db))->record('buat', 'file', $id, 'Mengunggah gambar ke Media Library');
+        } catch (\Throwable $exception) {
+            $storedPath = $directory . DIRECTORY_SEPARATOR . $filename;
+            if (is_file($storedPath)) {
+                @unlink($storedPath);
+            }
+            log_message('error', 'Upload Media Library gagal: {message}', ['message' => $exception->getMessage()]);
+            return redirect()->back()->withInput()->with('error', 'Gambar gagal disimpan ke Media Library.');
+        }
+
+        return redirect()->to(site_url('manager/media'))->with('message', 'Gambar berhasil ditambahkan ke Media Library.');
+    }
+
+    public function update(int $id)
+    {
+        $db = db_connect();
+        $row = $db->table('file')->where('id', $id)->where('jenis', 'lokal')
+            ->where('deleted_at', null)->get()->getRowArray();
+        if (! $row) {
+            return $this->response->setStatusCode(404)->setBody('404 Not Found');
+        }
+
+        $rules = [
+            'judul' => 'required|max_length[200]',
+            'teks_alt' => 'permit_empty|max_length[255]',
+        ];
+        if (! $this->validate($rules)) {
+            return redirect()->back()->withInput()->with('error', implode(' ', $this->validator->getErrors()));
+        }
+
+        $db->table('file')->where('id', $id)->update([
+            'judul' => trim((string) $this->request->getPost('judul')),
+            'teks_alt' => trim((string) $this->request->getPost('teks_alt')) ?: null,
+            'updated_at' => date('Y-m-d H:i:s'),
+        ]);
+        (new AuditLogger($db))->record('ubah', 'file', $id, 'Memperbarui metadata Media Library');
+
+        return redirect()->to(site_url('manager/media'))->with('message', 'Metadata gambar berhasil diperbarui.');
+    }
+
+    public function delete(int $id)
+    {
+        $db = db_connect();
+        $row = $db->table('file')->where('id', $id)->where('jenis', 'lokal')
+            ->where('deleted_at', null)->get()->getRowArray();
+        if (! $row) {
+            return $this->response->setStatusCode(404)->setBody('404 Not Found');
+        }
+
+        $usedByBlocks = $db->table('halaman_blok_media')->where('file_id', $id)->countAllResults();
+        $usedAsOg = $db->table('halaman')->where('og_file_id', $id)->countAllResults();
+        $usedByItems = $db->table('item_konten')->where('file_id', $id)->countAllResults();
+        if ($usedByBlocks + $usedAsOg + $usedByItems > 0) {
+            return redirect()->to(site_url('manager/media'))
+                ->with('error', 'Gambar masih digunakan oleh konten. Lepaskan seluruh referensi sebelum menghapusnya.');
+        }
+
+        $now = date('Y-m-d H:i:s');
+        $db->table('file')->where('id', $id)->update(['deleted_at' => $now, 'updated_at' => $now]);
+        (new AuditLogger($db))->record('hapus', 'file', $id, 'Menghapus gambar dari Media Library (soft delete)');
+
+        return redirect()->to(site_url('manager/media'))->with('message', 'Gambar dipindahkan ke daftar terhapus.');
+    }
+
+    /**
+     * Public image delivery. Only active local image records can be served.
+     */
+    public function show(int $id): ResponseInterface
+    {
+        $row = db_connect()->table('file')->where('id', $id)->where('jenis', 'lokal')
+            ->where('deleted_at', null)->get()->getRowArray();
+        if (! $row || ! isset(self::IMAGE_TYPES[$row['mime_type'] ?? ''])) {
+            return $this->response->setStatusCode(404);
+        }
+
+        $relative = (string) ($row['path_lokal'] ?? '');
+        if (! str_starts_with($relative, 'uploads/media/') || str_contains($relative, '..')) {
+            return $this->response->setStatusCode(404);
+        }
+
+        $root = realpath(WRITEPATH . 'uploads/media');
+        $path = realpath(WRITEPATH . $relative);
+        if ($root === false || $path === false || ! str_starts_with($path, $root . DIRECTORY_SEPARATOR) || ! is_file($path)) {
+            return $this->response->setStatusCode(404);
+        }
+
+        $body = file_get_contents($path);
+        if ($body === false) {
+            return $this->response->setStatusCode(404);
+        }
+
+        return $this->response
+            ->setStatusCode(200)
+            ->setHeader('Content-Type', $row['mime_type'])
+            ->setHeader('Content-Length', (string) strlen($body))
+            ->setHeader('Content-Disposition', 'inline; filename="media-' . $id . '.' . self::IMAGE_TYPES[$row['mime_type']] . '"')
+            ->setHeader('X-Content-Type-Options', 'nosniff')
+            ->setHeader('Cache-Control', 'public, max-age=3600')
+            ->setHeader('Content-Security-Policy', "default-src 'none'; sandbox")
+            ->setBody($body);
+    }
+}
