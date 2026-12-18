@@ -367,6 +367,17 @@ class PageBlockService
                 }
             }
 
+            // Enforce the editor's link policy on the server as well; client-side
+            // validation alone can be bypassed with a crafted POST request.
+            foreach ($root->getElementsByTagName('a') as $anchor) {
+                $href = trim($anchor->getAttribute('href'));
+                if ($href !== '' && ! preg_match('~^(?:https?://|mailto:|/(?![/\\\\])|#)~i', $href)) {
+                    $anchor->removeAttribute('href');
+                } elseif ($href !== '') {
+                    $anchor->setAttribute('href', $href);
+                }
+            }
+
             $images = [];
             foreach ($root->getElementsByTagName('img') as $image) {
                 $images[] = $image;

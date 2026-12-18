@@ -142,7 +142,8 @@ final class HalamanManagementTest extends CIUnitTestCase
         $html = '<p align="center">Dokumentasi</p><hr>'
             . '<figure class="align-right"><img data-media-id="' . $fileId . '" width="320" alt="Foto kegiatan"><figcaption>Caption uji</figcaption></figure>'
             . '<img data-media-id="' . $fileId . '" alt="Foto kegiatan kedua">'
-            . '<img src="https://outside.example/unsafe.jpg" alt="Remote">';
+            . '<img src="https://outside.example/unsafe.jpg" alt="Remote">'
+            . '<a href="//outside.example/path">Protocol-relative</a><a href="/safe/path">Internal</a>';
         (new \App\Services\PageBlockService($this->fixtureDb))->updateRichText($pageId, $blockId, $html);
 
         $saved = (string) $this->fixtureDb->table('halaman_blok')->where('id', $blockId)->get()->getRow('konten');
@@ -154,6 +155,8 @@ final class HalamanManagementTest extends CIUnitTestCase
         $this->assertStringContainsString('align-right', $saved);
         $this->assertStringContainsString('width="320"', $saved);
         $this->assertStringNotContainsString('outside.example', $saved);
+        $this->assertStringNotContainsString('href="//outside.example/path"', $saved);
+        $this->assertStringContainsString('href="/safe/path"', $saved);
         $this->assertSame(2, $this->fixtureDb->table('halaman_blok_media')->where('halaman_blok_id', $blockId)->where('file_id', $fileId)->countAllResults());
 
         (new \App\Services\PageBlockService($this->fixtureDb))->updateRichText($pageId, $blockId, '<p>Tanpa gambar</p>');
