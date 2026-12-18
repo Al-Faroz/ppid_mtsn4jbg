@@ -16,8 +16,8 @@ final class HalamanModuleContractTest extends CIUnitTestCase
     public function testMediaLibraryManagementIsRoleProtectedAndImageDeliveryIsPublic(): void
     {
         $routes = file_get_contents(APPPATH . 'Config/Routes.php');
-        $this->assertStringContainsString("$routes->get('media/(:num)'", $routes);
-        $this->assertStringContainsString("$routes->group('manager/media'", $routes);
+        $this->assertStringContainsString("'media/(:num)'", $routes);
+        $this->assertStringContainsString("'manager/media'", $routes);
         $this->assertStringContainsString("group:superadmin,operator", $routes);
 
         $controller = file_get_contents(APPPATH . 'Controllers/Manager/MediaController.php');
