@@ -6,10 +6,17 @@ use RuntimeException;
 
 class AuditLogger
 {
+    private \\CodeIgniter\\Database\\BaseConnection $db;
+
+    public function __construct(?\\CodeIgniter\\Database\\BaseConnection $db = null)
+    {
+        $this->db = $db ?? db_connect();
+    }
+
     public function record(string $action, string $entity, ?int $entityId, string $summary): void
     {
         $user = auth()->user();
-        $db = db_connect();
+        $db = $this->db;
 
         $inserted = $db->table('log_audit')->insert([
             'user_id' => $user ? (int) $user->id : null,

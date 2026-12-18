@@ -12,10 +12,12 @@ class HalamanController extends BaseController
         $db = db_connect();
         $page = $db->table('halaman')->where('id', $id)->where('rezim', 'dinamis')->where('deleted_at', null)->get()->getRowArray();
         if (! $page) return $this->response->setStatusCode(404)->setBody('404 Not Found');
-        $objects = $db->table('objek o')->select('o.id,o.nama,o.aktif,o.data,o.konfigurasi,jo.kode,jo.nama AS jenis_nama')
-            ->join('jenis_objek jo','jo.id=o.jenis_objek_id')->where('o.deleted_at',null)->whereIn('jo.kode',['teks_kaya','gambar_tunggal','tombol_cta','datatable','grafik','statistik','kalender'])->orderBy('jo.nama')->orderBy('o.nama')->get()->getResultArray();
-        $references = $db->table('halaman_objek')->where('halaman_id',$id)->orderBy('urutan')->get()->getResultArray();
-        return view('manager/halaman/editor',['page'=>$page,'objects'=>$objects,'references'=>$references]);
+        $blocks = (new \\App\\Services\\PageBlockService($db))->listForPage($id);
+        $objects = $db->table('objek o')->select('o.id,o.nama,o.aktif,o.data,jo.kode,jo.nama AS jenis_nama')
+            ->join('jenis_objek jo','jo.id=o.jenis_objek_id')->where('o.deleted_at',null)->where('o.aktif',1)
+            ->whereIn('jo.kode',['tombol_cta','datatable','grafik','statistik','kalender','album_foto_drive','embed_internal'])
+            ->orderBy('jo.nama')->orderBy('o.nama')->get()->getResultArray();
+        return view('manager/halaman/editor',['page'=>$page,'blocks'=>$blocks,'objects'=>$objects]);
     }
 
     public function saveEditor(int $id)
@@ -23,28 +25,62 @@ class HalamanController extends BaseController
         $db = db_connect();
         $page = $db->table('halaman')->where('id',$id)->where('rezim','dinamis')->where('deleted_at',null)->get()->getRowArray();
         if (! $page) return $this->response->setStatusCode(404)->setBody('404 Not Found');
-        $submitted = $this->request->getPost('objek');
-        if (! is_array($submitted)) return redirect()->back()->withInput()->with('error','Susunan Objek tidak valid.');
-        $current = $db->table('halaman_objek')->select('objek_id')->where('halaman_id',$id)->get()->getResultArray();
-        $currentObjectIds = array_map('intval', array_column($current, 'objek_id'));
-        $objectQuery = $db->table('objek o')->select('o.id')->join('jenis_objek jo','jo.id=o.jenis_objek_id')->where('o.deleted_at',null)->whereIn('jo.kode',['teks_kaya','gambar_tunggal','tombol_cta','datatable','grafik','statistik','kalender']);
-        $objectQuery->groupStart()->where('o.aktif',1);
-        if ($currentObjectIds !== []) $objectQuery->orWhereIn('o.id',$currentObjectIds);
-        $validIds = array_map('intval',array_column($objectQuery->groupEnd()->get()->getResultArray(),'id'));
-        $now=date('Y-m-d H:i:s'); $selected=[]; $db->transStart();
-        foreach ($submitted as $objectId=>$entry) {
-            if (! is_array($entry) || ($entry['pilih']??'')!=='1') continue;
-            $objectId=filter_var($objectId,FILTER_VALIDATE_INT); $order=filter_var($entry['urutan']??'0',FILTER_VALIDATE_INT);
-            if ($objectId===false || !in_array((int)$objectId,$validIds,true) || $order===false || $order<0 || $order>65535) { $db->transRollback(); return redirect()->back()->withInput()->with('error','Pilih Objek aktif dan urutan yang valid.'); }
-            $selected[(int)$objectId]=['aktif'=>($entry['aktif']??'')==='1'?1:0,'urutan'=>$order,'updated_at'=>$now];
+        $service = new \\App\\Services\\PageBlockService($db);
+        $action = (string) $this->request->getPost('action');
+        try {
+            switch ($action) {
+                case 'add_text':
+                    $service->createRichText($id);
+                    (new AuditLogger($db))->record('buat','halaman_blok',$id,'Menambahkan blok Teks Kaya');
+                    break;
+                case 'attach_object':
+                    $objectId = filter_var($this->request->getPost('objek_id'), FILTER_VALIDATE_INT);
+                    if ($objectId === false || $objectId < 1) throw new \\RuntimeException('Pilih Objek yang valid.');
+                    $service->attachObject($id,(int)$objectId);
+                    (new AuditLogger($db))->record('buat','halaman_blok',$id,'Menambahkan blok Objek');
+                    break;
+                case 'save_text':
+                    $blockId = filter_var($this->request->getPost('block_id'),FILTER_VALIDATE_INT);
+                    if ($blockId === false || $blockId < 1) throw new \\RuntimeException('Identitas blok tidak valid.');
+                    $service->updateRichText($id,(int)$blockId,(string)$this->request->getPost('konten'));
+                    (new AuditLogger($db))->record('ubah','halaman_blok',(int)$blockId,'Memperbarui blok Teks Kaya');
+                    break;
+                case 'toggle':
+                    $blockId = filter_var($this->request->getPost('block_id'),FILTER_VALIDATE_INT);
+                    if ($blockId === false || $blockId < 1) throw new \\RuntimeException('Identitas blok tidak valid.');
+                    $service->setActive($id,(int)$blockId,$this->request->getPost('aktif')==='1');
+                    (new AuditLogger($db))->record('ubah','halaman_blok',(int)$blockId,'Mengubah status blok');
+                    break;
+                case 'delete':
+                    $blockId = filter_var($this->request->getPost('block_id'),FILTER_VALIDATE_INT);
+                    if ($blockId === false || $blockId < 1) throw new \\RuntimeException('Identitas blok tidak valid.');
+                    $service->softDelete($id,(int)$blockId);
+                    (new AuditLogger($db))->record('hapus','halaman_blok',(int)$blockId,'Menghapus blok dari halaman');
+                    break;
+                case 'move':
+                    $blockId = filter_var($this->request->getPost('block_id'),FILTER_VALIDATE_INT);
+                    $direction = (string)$this->request->getPost('direction');
+                    $blocks = $service->listForPage($id);
+                    $ids = array_map(static fn($block)=>(int)$block['id'],$blocks);
+                    $position = $blockId === false ? false : array_search((int)$blockId,$ids,true);
+                    if ($position === false || !in_array($direction,['up','down'],true)) throw new \\RuntimeException('Perintah pengurutan blok tidak valid.');
+                    $target = $direction==='up' ? $position-1 : $position+1;
+                    if (isset($ids[$target])) {
+                        [$ids[$position],$ids[$target]]=[$ids[$target],$ids[$position]];
+                        $service->reorder($id,$ids);
+                    }
+                    (new AuditLogger($db))->record('ubah','halaman_blok',(int)$blockId,'Mengubah urutan blok');
+                    break;
+                default:
+                    throw new \\RuntimeException('Aksi editor tidak dikenal.');
+            }
+        } catch (\\Throwable $exception) {
+            log_message('error','Editor Halaman gagal: {message}',['message'=>$exception->getMessage()]);
+            return redirect()->to(site_url('manager/halaman/'.$id.'/editor'))->withInput()->with('error',$exception->getMessage());
         }
-        $current=$db->table('halaman_objek')->where('halaman_id',$id)->get()->getResultArray(); $existing=[];
-        foreach($current as $ref){$oid=(int)$ref['objek_id'];$existing[]=$oid;if(!isset($selected[$oid]))$db->table('halaman_objek')->where('id',$ref['id'])->delete();else$db->table('halaman_objek')->where('id',$ref['id'])->update($selected[$oid]);}
-        foreach($selected as $oid=>$ref)if(!in_array($oid,$existing,true))$db->table('halaman_objek')->insert($ref+['halaman_id'=>$id,'objek_id'=>$oid,'created_at'=>$now]);
-        $db->transComplete(); if(!$db->transStatus())return redirect()->back()->withInput()->with('error','Susunan Objek gagal disimpan.');
-        (new AuditLogger())->record('ubah','halaman',$id,'Memperbarui susunan Objek Halaman');
-        return redirect()->to(site_url('manager/halaman/'.$id.'/editor'))->with('message','Susunan Objek berhasil disimpan.');
+        return redirect()->to(site_url('manager/halaman/'.$id.'/editor'))->with('message','Perubahan blok berhasil disimpan.');
     }
+
     public function index()
     {
         $builder = db_connect()->table('halaman h')

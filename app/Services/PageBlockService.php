@@ -245,6 +245,7 @@ class PageBlockService
 
         $this->updateOwnedBlock($pageId, $blockId, [
             'deleted_at' => null,
+            'aktif' => 1,
             'updated_at' => date('Y-m-d H:i:s'),
         ], true);
     }

@@ -3,7 +3,7 @@
 > **Diperbarui:** 18 Desember 2026 · **Master normatif:** v3.0 · **Plan Refactoring:** disetujui · **Pola Git:** main-only.
 
 ## Status aktif
-- **Tahap aktif:** Tahap 4A — Fondasi Halaman dan blok.
+- **Tahap aktif:** Tahap 4B — Page Editor berbasis blok (implementasi awal).
 - **Master CMS v3.0** adalah acuan normatif dan **Plan Refactoring v3.0 telah disetujui pemilik proyek pada 18 Desember 2026**.
 - **Tahap 3A — Penutupan audit teknis: selesai** pada repository `main` commit `bd51d71614a145f16a45c8043d1030ec8023660d`. Tidak ada perubahan kode, skema, seeder, atau database selama audit.
 - **Baseline lokal:** PHP 8.2.12, MariaDB 10.4.32, CodeIgniter 4.7.7, Composer 2.11.1, Node.js 26.14.0, npm 11.21.3, PHPUnit 10.5.67.
@@ -350,3 +350,13 @@ Acuan: Master Dokumen v2.3 (docs/00, 05, 09, 10 §10.3–10.7, 11, 12, 15) dan i
 - GitHub Actions run #358 pada commit `73308a95` **PASS**: MySQL 5.7 dan MariaDB 10.4. Kedua job lulus reset skema terisolasi, seeder idempoten, PHP syntax check, dan PHPUnit: **74 tes / 249 assertions** pada masing-masing DB.
 - Status acceptance lokal masih menunggu pemilik proyek membangun ulang database `ppid_test` dari SQL repository terbaru dan menjalankan ulang PHPUnit. Gunakan hanya `scripts/db-reset.ps1 -Test`; script tersebut menghapus dan membangun ulang database `ppid_test`, bukan database aplikasi `ppid`. Jangan menjalankan tanpa memastikan target.
 - Belum ada persetujuan uji browser Tahap 4A. Tahap 4A tetap ◐ sampai hasil PHPUnit lokal dan pemeriksaan browser disampaikan serta diterima.
+
+
+## Tahap 4B — implementasi awal editor blok
+
+- Editor halaman dinamis dialihkan ke `halaman_blok`; editor tidak lagi membaca/menulis `halaman_objek`.
+- Canvas menyediakan blok Teks Kaya, referensi Objek Library v3.0, simpan konten tersanitasi, urut naik/turun, aktif/nonaktif, dan soft delete.
+- Rich Text awal menyediakan bold, italic, underline, heading, daftar, kutipan, dan tautan. Gambar inline/Media Library belum termasuk unit ini.
+- Pemulihan blok mengaktifkan kembali blok yang dipulihkan.
+- AuditLogger dapat menggunakan koneksi DB yang diinjeksikan.
+- Belum acceptance; PHPUnit, CI, role, dan browser acceptance masih wajib.

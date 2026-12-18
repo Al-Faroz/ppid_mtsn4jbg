@@ -105,3 +105,11 @@ Master Dokumen asli (file 01–10).
 - Menyelaraskan Master v3.0 dengan keputusan model data Tahap 3B.
 - CI run #358 lulus pada MySQL 5.7 dan MariaDB 10.4: 74 tes / 249 assertions pada setiap DB.
 - Database aplikasi `ppid` tidak disentuh; patch SQL belum dijalankan.
+
+
+## 18 Desember 2026 — Tahap 4B (implementasi awal)
+- Mengalihkan Page Editor ke `halaman_blok` sebagai sumber kebenaran; editor tidak lagi membaca/menulis `halaman_objek`.
+- Menambahkan canvas blok, inserter Teks Kaya/Objek Library, pengeditan Rich Text tersanitasi, reorder, aktif/nonaktif, dan soft delete.
+- Memperbaiki pemulihan blok agar status aktif kembali.
+- AuditLogger dapat menggunakan koneksi DB yang diinjeksikan.
+- Belum acceptance; tes lokal dan CI harus dijalankan sebelum digunakan.
