@@ -1,3 +1,5 @@
+> **ARSIP SPESIFIKASI v2.4:** Dokumen ini dipertahankan untuk riwayat dan bahan audit. Jika berbeda dengan [MASTER-CMS-v3.0.md](MASTER-CMS-v3.0.md), Master v3.0 yang berlaku. Jangan implementasikan ketentuan di sini tanpa rekonsiliasi terhadap v3.0.
+
 # 13 — Kontrak Integrasi (Drive, WordPress, SAPA)
 
 > Versi 2.4 · **Drive = final.** **WP dan SAPA = ASUMSI** (bertanda ⚠) sampai pemilik proyek memberi contoh respons asli (OQ-22). Selama itu, bangun adapter sesuai antarmuka di bawah dan uji dengan data dummy; mengganti asumsi tidak boleh mengubah antarmuka.
