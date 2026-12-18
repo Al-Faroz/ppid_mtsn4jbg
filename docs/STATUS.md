@@ -1,8 +1,27 @@
 # STATUS — Progres Pengerjaan CMS PPID MTsN 4 Jombang
 
-> Tempel file ini di awal setiap sesi AI. Akhiri sesi dengan meminta AI menulis ulang file ini versi terbaru.
-> Terakhir diperbarui: 18 Des 2026 · Versi Master Dokumen: **v2.4** (PHP lokal 8.2.12, MariaDB 10.4.32, Opsi B Beranda)
+> **Diperbarui:** 18 Desember 2026 · **Master normatif:** v3.0 · **Pola Git:** main-only.
 
+## Status aktif
+- **Tahap aktif:** Tahap 1 — Penyusunan Ulang Master Dokumen CMS v3.0.
+- Master v3.0 telah ditulis dan dipublikasikan ke main; menunggu peninjauan/persetujuan pemilik proyek.
+- Tahap 2 (audit repository dan dump SQL) belum dimulai.
+- Tahap 3 (Plan Refactoring) belum dimulai.
+- Tidak ada perubahan kode, schema, atau database pada revisi dokumentasi ini.
+- Data konten belum di-reset; reset hanya direncanakan setelah audit dan Plan Refactoring disetujui.
+- Main sebelum revisi dokumentasi: `3e08bdfd1c916dbe47747cfd8d8317ccdcd70cca`.
+
+## Urutan kerja
+1. Master Dokumen.
+2. Audit `app/`, `public/`, `tests/`, konfigurasi, database, seeder, dan dump SQL dari pemilik proyek.
+3. Plan Refactoring linier, termasuk strategi reset data dan acceptance.
+4. Implementasi CMS satu tahap pada satu waktu melalui main-only.
+5. Pengisian konten website berdasarkan rancangan pemilik proyek.
+
+## Pembagian konten
+Pemilik proyek menyusun rancangan isi tiap halaman secara mandiri. AI tidak membuat naskah final. Saat implementasi Landing Page dimulai, gunakan dummy untuk pengujian dan minta data nyata dari pemilik proyek ketika diperlukan.
+
+## Riwayat implementasi sebelum v3.0 (arsip)
 ## Posisi saat ini
 
 - **Tahap aktif:** Tahap 4B — Editor Halaman & Pustaka Objek, branch `tahap-4b-modul-objek`, berbasis merge commit PR #4 `2044f19`. Kontrak v2.4 diterapkan: editor kontainer Halaman dan form terstruktur untuk Objek aktif. PHPUnit lokal 72/241 PASS; CI push #312 pada `d740de6` PASS untuk MySQL 5.7 dan MariaDB 10.4. Menunggu PR dan penerimaan browser.
@@ -296,3 +315,4 @@ Acuan: Master Dokumen v2.3 (docs/00, 05, 09, 10 §10.3–10.7, 11, 12, 15) dan i
 - Urutan pengerjaan ditata menjadi 4A metadata halaman (selesai), 4B editor + pustaka Objek (aktif, perlu penyesuaian implementasi), 4C Item Konten, 4D gambar + Drive, lalu Frontend dan tahap integrasi berikutnya.
 - Revisi ini hanya mengubah dokumentasi. Tidak ada perubahan kode, skema SQL, atau database. Tidak menjalankan PHPUnit karena tidak ada perubahan implementasi; pemeriksaan dokumentasi dilakukan dengan `git diff --check` dan pencarian kontradiksi.
 - Catatan konsistensi: `docs/STATUS.md` mencatat tes lama 4B sebagai hasil implementasi sebelumnya; hasil itu bukan bukti lulus untuk kebutuhan baru v2.4. Perubahan kode belum dilakukan dan tidak ada commit/push.
+
