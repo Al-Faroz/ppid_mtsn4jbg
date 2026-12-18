@@ -12,12 +12,17 @@ class HalamanController extends BaseController
         $db = db_connect();
         $page = $db->table('halaman')->where('id', $id)->where('rezim', 'dinamis')->where('deleted_at', null)->get()->getRowArray();
         if (! $page) return $this->response->setStatusCode(404)->setBody('404 Not Found');
-        $blocks = (new \App\Services\PageBlockService($db))->listForPage($id);
+        $service = new \App\Services\PageBlockService($db);
+        $blocks = $service->listForPage($id);
+        $deletedBlocks = array_values(array_filter(
+            $service->listForPage($id, true),
+            static fn (array $block): bool => $block['deleted_at'] !== null
+        ));
         $objects = $db->table('objek o')->select('o.id,o.nama,o.aktif,o.data,jo.kode,jo.nama AS jenis_nama')
             ->join('jenis_objek jo','jo.id=o.jenis_objek_id')->where('o.deleted_at',null)->where('o.aktif',1)
             ->whereIn('jo.kode',['tombol_cta','datatable','grafik','statistik','kalender','album_foto_drive','embed_internal'])
             ->orderBy('jo.nama')->orderBy('o.nama')->get()->getResultArray();
-        return view('manager/halaman/editor',['page'=>$page,'blocks'=>$blocks,'objects'=>$objects]);
+        return view('manager/halaman/editor',['page'=>$page,'blocks'=>$blocks,'deletedBlocks'=>$deletedBlocks,'objects'=>$objects]);
     }
 
     public function saveEditor(int $id)
@@ -57,6 +62,12 @@ class HalamanController extends BaseController
                     if ($blockId === false || $blockId < 1) throw new \RuntimeException('Identitas blok tidak valid.');
                     $service->softDelete($id,(int)$blockId);
                     (new AuditLogger($db))->record('hapus','halaman_blok',(int)$blockId,'Menghapus blok dari halaman');
+                    break;
+                case 'restore':
+                    $blockId = filter_var($this->request->getPost('block_id'), FILTER_VALIDATE_INT);
+                    if ($blockId === false || $blockId < 1) throw new \RuntimeException('Identitas blok tidak valid.');
+                    $service->restore($id, (int) $blockId);
+                    (new AuditLogger($db))->record('pulihkan', 'halaman_blok', (int) $blockId, 'Memulihkan blok pada halaman');
                     break;
                 case 'move':
                     $blockId = filter_var($this->request->getPost('block_id'),FILTER_VALIDATE_INT);
