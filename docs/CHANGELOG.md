@@ -1,3 +1,9 @@
+## 18 Desember 2026 — Verifikasi CI Rich Text/Media Library dan kontrol alignment
+- Menambahkan kontrol perataan paragraf dan garis pemisah pada toolbar Rich Text; sanitizer membatasi atribut perataan pada elemen blok yang didukung.
+- CI run #476 pada commit `095c4bc1d8771af0c7ac444ea88b86b6beeb63bc` **PASS** untuk MySQL 5.7 dan MariaDB 10.4.
+- Masing-masing engine menyelesaikan PHP syntax check dan PHPUnit: **93 tests / 354 assertions PASS**.
+- Acceptance browser tetap menunggu pemilik proyek dapat kembali mengakses laptop.
+
 ## 18 Desember 2026 — Verifikasi CI Tahap 4C awal
 - CI run #466 pada commit `6f02bafc27dd29999c2d422c44da9ce69b425cf7` **PASS** untuk MySQL 5.7 dan MariaDB 10.4.
 - Masing-masing engine menyelesaikan PHP syntax check dan PHPUnit: **93 tests / 350 assertions PASS**.
