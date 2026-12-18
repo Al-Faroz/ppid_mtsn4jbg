@@ -190,6 +190,23 @@ class MediaController extends BaseController
             return $this->response->setStatusCode(404)->setBody('404 Not Found');
         }
 
+        // Do not reactivate an archive record whose physical image is missing,
+        // outside the media directory, or no longer matches its stored MIME type.
+        $relativePath = str_replace('\\\\', '/', trim((string) ($row['path_lokal'] ?? '')));
+        $mediaRoot = realpath(WRITEPATH . 'uploads/media');
+        $imagePath = realpath(WRITEPATH . $relativePath);
+        $imageInfo = $imagePath !== false && is_file($imagePath) ? @getimagesize($imagePath) : false;
+        if (
+            $mediaRoot === false
+            || $imagePath === false
+            || ! str_starts_with($imagePath, $mediaRoot . DIRECTORY_SEPARATOR)
+            || ! is_file($imagePath)
+            || $imageInfo === false
+            || ($imageInfo['mime'] ?? null) !== ($row['mime_type'] ?? null)
+        ) {
+            return redirect()->to(site_url('manager/media'))->with('error', 'Berkas gambar arsip tidak ditemukan atau tidak valid; gambar tidak dipulihkan.');
+        }
+
         $db->transBegin();
         try {
             $db->table('file')->where('id', $id)->update([

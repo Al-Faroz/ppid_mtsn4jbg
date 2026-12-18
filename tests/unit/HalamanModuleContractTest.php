@@ -17,6 +17,8 @@ final class HalamanModuleContractTest extends CIUnitTestCase
         $this->assertStringContainsString('function closestBlock(node)', $view);
         $this->assertStringContainsString('blockTags=[\'P\',\'H2\',\'H3\',\'H4\',\'BLOCKQUOTE\',\'LI\']', $view);
         $this->assertStringContainsString("if(node.tagName==='LI')", $view);
+        $this->assertStringNotContainsString('Daftar hanya dapat dibuat dari satu blok teks.', $view);
+        $this->assertStringContainsString('range.insertNode(fragment)', $view);
     }
 
     public function testMediaLibraryManagementIsRoleProtectedAndImageDeliveryIsPublic(): void

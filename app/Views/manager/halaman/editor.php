@@ -118,10 +118,8 @@ document.querySelectorAll('.rich-form').forEach(function(form){
     function makeList(tag){
         const range=currentRange();
         if(!range||range.collapsed)return;
-        if(closestBlock(range.startContainer)!==closestBlock(range.endContainer)){
-            window.alert('Daftar hanya dapat dibuat dari satu blok teks.');
-            return;
-        }
+        // A selection may span several paragraphs; extractContents() preserves
+        // each selected block as a child so it can become its own list item.
         const fragment=range.extractContents();
         const list=document.createElement(tag);
         const blockTags=['P','H2','H3','H4','BLOCKQUOTE','LI'];
@@ -138,7 +136,11 @@ document.querySelectorAll('.rich-form').forEach(function(form){
                 const item=document.createElement('li');item.appendChild(node);list.appendChild(item);
             }
         });
-        if(!list.childNodes.length)return;
+        if(!list.childNodes.length){
+            // Never discard selected content if it cannot be converted to list items.
+            range.insertNode(fragment);
+            return;
+        }
         range.insertNode(list);
         selectNodeContents(list);
     }
