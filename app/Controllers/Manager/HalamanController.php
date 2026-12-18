@@ -12,7 +12,7 @@ class HalamanController extends BaseController
         $db = db_connect();
         $page = $db->table('halaman')->where('id', $id)->where('rezim', 'dinamis')->where('deleted_at', null)->get()->getRowArray();
         if (! $page) return $this->response->setStatusCode(404)->setBody('404 Not Found');
-        $blocks = (new \\App\\Services\\PageBlockService($db))->listForPage($id);
+        $blocks = (new \App\Services\PageBlockService($db))->listForPage($id);
         $objects = $db->table('objek o')->select('o.id,o.nama,o.aktif,o.data,jo.kode,jo.nama AS jenis_nama')
             ->join('jenis_objek jo','jo.id=o.jenis_objek_id')->where('o.deleted_at',null)->where('o.aktif',1)
             ->whereIn('jo.kode',['tombol_cta','datatable','grafik','statistik','kalender','album_foto_drive','embed_internal'])
@@ -25,7 +25,7 @@ class HalamanController extends BaseController
         $db = db_connect();
         $page = $db->table('halaman')->where('id',$id)->where('rezim','dinamis')->where('deleted_at',null)->get()->getRowArray();
         if (! $page) return $this->response->setStatusCode(404)->setBody('404 Not Found');
-        $service = new \\App\\Services\\PageBlockService($db);
+        $service = new \App\Services\PageBlockService($db);
         $action = (string) $this->request->getPost('action');
         try {
             switch ($action) {
@@ -35,25 +35,25 @@ class HalamanController extends BaseController
                     break;
                 case 'attach_object':
                     $objectId = filter_var($this->request->getPost('objek_id'), FILTER_VALIDATE_INT);
-                    if ($objectId === false || $objectId < 1) throw new \\RuntimeException('Pilih Objek yang valid.');
+                    if ($objectId === false || $objectId < 1) throw new \RuntimeException('Pilih Objek yang valid.');
                     $service->attachObject($id,(int)$objectId);
                     (new AuditLogger($db))->record('buat','halaman_blok',$id,'Menambahkan blok Objek');
                     break;
                 case 'save_text':
                     $blockId = filter_var($this->request->getPost('block_id'),FILTER_VALIDATE_INT);
-                    if ($blockId === false || $blockId < 1) throw new \\RuntimeException('Identitas blok tidak valid.');
+                    if ($blockId === false || $blockId < 1) throw new \RuntimeException('Identitas blok tidak valid.');
                     $service->updateRichText($id,(int)$blockId,(string)$this->request->getPost('konten'));
                     (new AuditLogger($db))->record('ubah','halaman_blok',(int)$blockId,'Memperbarui blok Teks Kaya');
                     break;
                 case 'toggle':
                     $blockId = filter_var($this->request->getPost('block_id'),FILTER_VALIDATE_INT);
-                    if ($blockId === false || $blockId < 1) throw new \\RuntimeException('Identitas blok tidak valid.');
+                    if ($blockId === false || $blockId < 1) throw new \RuntimeException('Identitas blok tidak valid.');
                     $service->setActive($id,(int)$blockId,$this->request->getPost('aktif')==='1');
                     (new AuditLogger($db))->record('ubah','halaman_blok',(int)$blockId,'Mengubah status blok');
                     break;
                 case 'delete':
                     $blockId = filter_var($this->request->getPost('block_id'),FILTER_VALIDATE_INT);
-                    if ($blockId === false || $blockId < 1) throw new \\RuntimeException('Identitas blok tidak valid.');
+                    if ($blockId === false || $blockId < 1) throw new \RuntimeException('Identitas blok tidak valid.');
                     $service->softDelete($id,(int)$blockId);
                     (new AuditLogger($db))->record('hapus','halaman_blok',(int)$blockId,'Menghapus blok dari halaman');
                     break;
@@ -63,7 +63,7 @@ class HalamanController extends BaseController
                     $blocks = $service->listForPage($id);
                     $ids = array_map(static fn($block)=>(int)$block['id'],$blocks);
                     $position = $blockId === false ? false : array_search((int)$blockId,$ids,true);
-                    if ($position === false || !in_array($direction,['up','down'],true)) throw new \\RuntimeException('Perintah pengurutan blok tidak valid.');
+                    if ($position === false || !in_array($direction,['up','down'],true)) throw new \RuntimeException('Perintah pengurutan blok tidak valid.');
                     $target = $direction==='up' ? $position-1 : $position+1;
                     if (isset($ids[$target])) {
                         [$ids[$position],$ids[$target]]=[$ids[$target],$ids[$position]];
@@ -72,9 +72,9 @@ class HalamanController extends BaseController
                     (new AuditLogger($db))->record('ubah','halaman_blok',(int)$blockId,'Mengubah urutan blok');
                     break;
                 default:
-                    throw new \\RuntimeException('Aksi editor tidak dikenal.');
+                    throw new \RuntimeException('Aksi editor tidak dikenal.');
             }
-        } catch (\\Throwable $exception) {
+        } catch (\Throwable $exception) {
             log_message('error','Editor Halaman gagal: {message}',['message'=>$exception->getMessage()]);
             return redirect()->to(site_url('manager/halaman/'.$id.'/editor'))->withInput()->with('error',$exception->getMessage());
         }

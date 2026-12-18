@@ -6,9 +6,9 @@ use RuntimeException;
 
 class AuditLogger
 {
-    private \\CodeIgniter\\Database\\BaseConnection $db;
+    private \CodeIgniter\Database\BaseConnection $db;
 
-    public function __construct(?\\CodeIgniter\\Database\\BaseConnection $db = null)
+    public function __construct(?\CodeIgniter\Database\BaseConnection $db = null)
     {
         $this->db = $db ?? db_connect();
     }
