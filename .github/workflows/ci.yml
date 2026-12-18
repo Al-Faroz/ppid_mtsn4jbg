@@ -105,19 +105,22 @@ jobs:
           test "$admin_count" = "1"
           test "$group_count" = "1"
           echo "Diagnosing JSON payload columns independently:"
-          mysql --batch --raw --skip-column-names --host=127.0.0.1 --user=root --password=root ppid_test -e "
-            SELECT 'jenis_objek' AS table_name, id, 'skema_field' AS column_name, IFNULL(JSON_VALID(skema_field), 'NULL') AS valid, LEFT(COALESCE(skema_field, '<NULL>'), 300) AS sample FROM jenis_objek
-            UNION ALL
-            SELECT 'jenis_objek', id, 'konfigurasi_default', IFNULL(JSON_VALID(konfigurasi_default), 'NULL'), LEFT(COALESCE(konfigurasi_default, '<NULL>'), 300) FROM jenis_objek
-            UNION ALL
-            SELECT 'jenis_konten', id, 'objek_diizinkan', IFNULL(JSON_VALID(objek_diizinkan), 'NULL'), LEFT(COALESCE(objek_diizinkan, '<NULL>'), 300) FROM jenis_konten
-            UNION ALL
-            SELECT 'objek', id, 'data', IFNULL(JSON_VALID(data), 'NULL'), LEFT(COALESCE(data, '<NULL>'), 300) FROM objek
-            UNION ALL
-            SELECT 'objek', id, 'konfigurasi', IFNULL(JSON_VALID(konfigurasi), 'NULL'), LEFT(COALESCE(konfigurasi, '<NULL>'), 300) FROM objek
-            UNION ALL
-            SELECT 'halaman_objek', id, 'konfigurasi_override', IFNULL(JSON_VALID(konfigurasi_override), 'NULL'), LEFT(COALESCE(konfigurasi_override, '<NULL>'), 300) FROM halaman_objek;
-          "
+          for diagnostic in \
+            "SELECT 'jenis_objek.skema_field' AS source, id, JSON_VALID(skema_field) AS valid, LEFT(COALESCE(skema_field, '<NULL>'), 300) AS sample FROM jenis_objek;" \
+            "SELECT 'jenis_objek.konfigurasi_default' AS source, id, JSON_VALID(konfigurasi_default) AS valid, LEFT(COALESCE(konfigurasi_default, '<NULL>'), 300) AS sample FROM jenis_objek;" \
+            "SELECT 'jenis_konten.objek_diizinkan' AS source, id, JSON_VALID(objek_diizinkan) AS valid, LEFT(COALESCE(objek_diizinkan, '<NULL>'), 300) AS sample FROM jenis_konten;" \
+            "SELECT 'objek.data' AS source, id, JSON_VALID(data) AS valid, LEFT(COALESCE(data, '<NULL>'), 300) AS sample FROM objek;" \
+            "SELECT 'objek.konfigurasi' AS source, id, JSON_VALID(konfigurasi) AS valid, LEFT(COALESCE(konfigurasi, '<NULL>'), 300) AS sample FROM objek;" \
+            "SELECT 'halaman_objek.konfigurasi_override' AS source, id, JSON_VALID(konfigurasi_override) AS valid, LEFT(COALESCE(konfigurasi_override, '<NULL>'), 300) AS sample FROM halaman_objek;"
+          do
+            if ! diagnostic_output="$(mysql --batch --raw --skip-column-names --host=127.0.0.1 --user=root --password=root ppid_test -e "$diagnostic" 2>&1)"; then
+              echo "JSON diagnostic query failed:"
+              printf '%s\\n' "$diagnostic"
+              printf '%s\\n' "$diagnostic_output"
+              exit 1
+            fi
+            printf '%s\\n' "$diagnostic_output"
+          done
           invalid_json="$(mysql --batch --skip-column-names --host=127.0.0.1 --user=root --password=root ppid_test -e "SELECT (SELECT COUNT(*) FROM jenis_objek WHERE JSON_VALID(skema_field)=0 OR JSON_VALID(konfigurasi_default)=0) + (SELECT COUNT(*) FROM jenis_konten WHERE JSON_VALID(objek_diizinkan)=0) + (SELECT COUNT(*) FROM objek WHERE JSON_VALID(data)=0 OR JSON_VALID(konfigurasi)=0) + (SELECT COUNT(*) FROM halaman_objek WHERE konfigurasi_override IS NOT NULL AND JSON_VALID(konfigurasi_override)=0);")"
           echo "Invalid JSON row count: [$invalid_json]"
           test "$invalid_json" = "0"
