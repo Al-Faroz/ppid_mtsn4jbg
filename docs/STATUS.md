@@ -340,3 +340,13 @@ Acuan: Master Dokumen v2.3 (docs/00, 05, 09, 10 §10.3–10.7, 11, 12, 15) dan i
 - Revisi ini hanya mengubah dokumentasi. Tidak ada perubahan kode, skema SQL, atau database. Tidak menjalankan PHPUnit karena tidak ada perubahan implementasi; pemeriksaan dokumentasi dilakukan dengan `git diff --check` dan pencarian kontradiksi.
 - Catatan konsistensi: `docs/STATUS.md` mencatat tes lama 4B sebagai hasil implementasi sebelumnya; hasil itu bukan bukti lulus untuk kebutuhan baru v2.4. Perubahan kode belum dilakukan dan tidak ada commit/push.
 
+
+### Perbaikan acceptance awal Tahap 4A — 18 Desember 2026
+
+- Investigasi log PHPUnit lokal menemukan database `ppid_test` belum dibangun ulang dari `database/schema.sql` terbaru: dua tabel blok belum ada dan kolom `halaman.jenis_konten_id` belum nullable. Error teardown dan kegagalan create halaman berasal dari ketidaksesuaian skema test tersebut. Database aplikasi `ppid` tidak disentuh.
+- CI run #353 pada commit `763e9fe` berhasil menjalankan kedua seeder dua kali, tetapi berhenti sebelum syntax check/PHPUnit karena guard jumlah tabel masih mengharapkan 28. Schema baru memiliki 30 tabel (dua tabel blok tambahan). Guard diperbaiki dan ditambah pemeriksaan eksplisit dua tabel blok serta nullable metadata.
+- Perbaikan kode tambahan: update Halaman kini mempertahankan `jenis_konten_id = NULL` alih-alih mengubahnya menjadi `0`. Tes regresi feature ditambahkan; tes kontrak diselaraskan dengan penggunaan Jenis Konten sebagai metadata legacy.
+- Master v3.0 direkonsiliasi dengan keputusan model data Tahap 3B pada `DESAIN-MODEL-DATA-v3.0.md` agar tidak ada lagi pernyataan bahwa model blok belum diputuskan.
+- GitHub Actions run #358 pada commit `73308a95` **PASS**: MySQL 5.7 dan MariaDB 10.4. Kedua job lulus reset skema terisolasi, seeder idempoten, PHP syntax check, dan PHPUnit: **74 tes / 249 assertions** pada masing-masing DB.
+- Status acceptance lokal masih menunggu pemilik proyek membangun ulang database `ppid_test` dari SQL repository terbaru dan menjalankan ulang PHPUnit. Gunakan hanya `scripts/db-reset.ps1 -Test`; script tersebut menghapus dan membangun ulang database `ppid_test`, bukan database aplikasi `ppid`. Jangan menjalankan tanpa memastikan target.
+- Belum ada persetujuan uji browser Tahap 4A. Tahap 4A tetap ◐ sampai hasil PHPUnit lokal dan pemeriksaan browser disampaikan serta diterima.
