@@ -75,11 +75,11 @@ Tidak ada reset database aplikasi `ppid` sebagai bagian dari penetapan titik awa
 
 Implementasi awal Tahap 4C sudah masuk `main`:
 - Toolbar Rich Text menggunakan DOM Range, bukan `document.execCommand`.
-- Media Library mendukung upload gambar JPG/PNG/GIF/WebP maksimal 5 MB, metadata judul/alt, dan soft delete dengan pemeriksaan referensi.
+- Media Library mendukung upload gambar JPG/PNG/GIF/WebP maksimal 5 MB dan dimensi dibatasi 6000 × 6000 / 20 megapiksel, metadata judul/alt, dan soft delete dengan pemeriksaan referensi.
 - File disimpan di luar webroot (`writable/uploads/media`) dan disajikan melalui endpoint gambar terkontrol.
 - Gambar dapat disisipkan dengan alt text, caption, perataan, dan lebar; sanitizer mengizinkan hanya record Media Library aktif.
 - `halaman_blok_media` disinkronkan dalam transaksi yang sama dengan penyimpanan HTML.
-- Tes feature/unit untuk sanitasi, pemakaian media berulang, caption/alignment/ukuran, dan akses Media Library telah ditambahkan.
+- Tes feature/unit untuk sanitasi, pemakaian media berulang, caption/alignment/ukuran, larangan menghapus media terpakai, path traversal, dan akses Media Library telah ditambahkan.
 
 Tahap 4C **belum diterima**. CI terbaru harus lulus dan penerimaan browser tetap perlu dilakukan ketika pemilik proyek kembali dapat mengakses laptop. Editor masih berbasis `contenteditable` native; paste kompleks dan selection lintas paragraf perlu acceptance browser.
 3. Renderer publik belum membaca `halaman_blok`; `Home::index()` masih placeholder dan route slug dinamis belum selesai.
