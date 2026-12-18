@@ -8,7 +8,7 @@ use CodeIgniter\HTTP\ResponseInterface;
 
 class ObjekController extends BaseController
 {
-    private const ACTIVE_TYPES = ['tombol_cta', 'datatable', 'grafik', 'statistik', 'kalender'];
+    private const ACTIVE_TYPES = ['tombol_cta', 'datatable', 'grafik', 'statistik', 'kalender', 'album_foto_drive', 'embed_internal'];
     private const PALETTES = ['forest', 'emerald', 'teal', 'mint', 'gold', 'white'];
 
     public function index()
