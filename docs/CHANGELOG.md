@@ -1,9 +1,21 @@
+## 18 Desember 2026 — Penetapan titik awal pengerjaan ulang
+- Audit baseline repository `main` pada `4ad8bdb3adf94d536bec51d12366240e1c15ffb3`; tree berisi 272 file terlacak.
+- Baseline validasi terbaru: PHPUnit lokal 87 tests / 324 assertions PASS (dilaporkan pemilik proyek); CI run #428 PASS pada MySQL 5.7 dan MariaDB 10.4.
+- Dump `ppid (4).sql`: 30 tabel; tabel konten utama kosong. Tidak ada reset konten ulang yang diperlukan berdasarkan dump tersebut.
+- Menetapkan `docs/START-POINT-PPID-CMS-v3.0.md` sebagai catatan operasional baseline dan merekonsiliasi `docs/STATUS.md`.
+- Mengamankan `scripts/db-reset.ps1`: hanya dapat mereset `ppid_test` dengan sakelar `-Test`; tidak menjalankan seeder aplikasi dan tidak dapat menargetkan database aplikasi.
+- Database aplikasi `ppid` tidak diubah.
+
+## 18 Desember 2026 — Koreksi kategori (arsip, digantikan)
+- Catatan ini sebelumnya menyebut empat kategori klasifikasi tetap tersedia. Keputusan pemilik proyek yang berlaku: kategori Berkala, Serta Merta, Setiap Saat, dan Dikecualikan tidak diperlukan; tidak boleh di-seed.
+- Tabel kategori/FK dipertahankan sementara untuk kompatibilitas sampai desain generic taxonomy diputuskan.
+
 ## 18 Desember 2026 — Rekonstruksi baseline seeder CMS v3.0
 - Mengoreksi assertion CI dari 24 menjadi tujuh jenis Objek aktif sesuai kontrak Master v3.0.
 - Menghentikan penanaman 13 Jenis Konten legacy pada instalasi baru; tabel dan FK tetap tersedia untuk kompatibilitas historis.
 - Menghentikan seed 35 halaman dan navigasi mockup v2.4; identitas halaman/slug baru belum lengkap dan navigasi awal menunggu penerimaan modul.
 - Menghentikan seed data struktur organisasi mockup yang belum diverifikasi.
-- Menghapus tahun statis 2026 dari taxonomy; empat kategori klasifikasi PPID tetap tersedia.
+- Menghapus tahun statis 2026 dari taxonomy; kategori klasifikasi PPID tidak diperlukan dan tidak di-seed.
 - CI #414 PASS pada MySQL 5.7 dan MariaDB 10.4; 85 tes / 314 assertions PASS pada masing-masing engine.
 - Tidak menjalankan reset pada database aplikasi dan tidak menghapus data lama.
 
