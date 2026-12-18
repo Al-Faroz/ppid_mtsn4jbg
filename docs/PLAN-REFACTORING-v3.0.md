@@ -575,4 +575,4 @@ Implementasi awal telah dimulai langsung pada `main`:
 - Sanitizer menormalisasi gambar yang sah dan menghapus sumber eksternal/data; relasi `halaman_blok_media` disinkronkan dalam transaksi bersama konten.
 - Tes feature/unit telah ditambahkan untuk sanitasi, pemakaian berulang, caption, alignment, ukuran, larangan menghapus media terpakai, path traversal, dan akses media.
 
-**Status:** implementasi awal, belum acceptance. CI terbaru harus lulus. Browser acceptance (upload, insert, save/reopen, edit metadata, delete saat dipakai/tidak dipakai, dan role Operator/Super Admin) menunggu pemilik proyek dapat kembali mengakses laptop. Paste dari aplikasi lain dan selection lintas paragraf perlu diuji. Jangan mulai 4D sebelum 4C diterima.
+**Status:** implementasi awal, belum acceptance. CI run #466 PASS pada MySQL 5.7 dan MariaDB 10.4 (93 tests / 350 assertions per engine). Browser acceptance (upload, insert, save/reopen, edit metadata, delete saat dipakai/tidak dipakai, dan role Operator/Super Admin) menunggu pemilik proyek dapat kembali mengakses laptop. Paste dari aplikasi lain dan selection lintas paragraf perlu diuji. Jangan mulai 4D sebelum 4C diterima.
