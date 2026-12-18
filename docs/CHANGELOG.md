@@ -1,5 +1,17 @@
 # CHANGELOG — Master Dokumen PPID MTsN 4 Jombang
 
+## v3.0 — 18 Desember 2026
+- Master CMS v3.0 menjadi acuan normatif baru; dokumen v2.4 yang belum direkonsiliasi menjadi arsip.
+- Memisahkan spesifikasi sistem dari rancangan isi website yang disusun pemilik proyek.
+- Page Editor berbasis blok: Teks Kaya otomatis pada halaman baru dan gambar inline.
+- Objek khusus: CTA, Datatable, Grafik, Statistik, Kalender, Album Foto Google Drive, dan Embed Internal.
+- Album Foto memerlukan folder Drive tepercaya dan sinkronisasi otomatis; kontrak link publik lama tidak cukup.
+- Embed Internal memakai allowlist origin/subdomain, iframe, CSP, dan pengujian autentikasi.
+- Fase 1 mencakup template Landing Page dengan data dummy; data nyata diminta dari pemilik proyek saat Landing Page mulai dikerjakan.
+- Reset konten dilakukan setelah audit repository/dump SQL dan Plan Refactoring disetujui.
+- Urutan: Master Dokumen → Audit → Plan Refactoring → Implementasi CMS → Pengisian konten website.
+- Pola Git standar berubah menjadi main-only.
+
 ## v2.4 — 17 Des 2026 (pola CMS, objek khusus, dan urutan Tahap 4)
 
 - Halaman dinamis ditetapkan sebagai kontainer fleksibel ala Page/Post WordPress; isi seed Master Dokumen adalah titik awal yang dapat diedit. Beranda tetap memiliki komposisi slot khusus.
