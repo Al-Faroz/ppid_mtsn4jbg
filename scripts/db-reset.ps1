@@ -1,12 +1,18 @@
 [CmdletBinding()]
 param(
-    [string]$DatabaseName = "ppid",
-    [switch]$Test,
-    [switch]$SkipSeeder
+    [switch]$Test
 )
 
 $ErrorActionPreference = "Stop"
 Set-StrictMode -Version Latest
+
+# This script is deliberately restricted to the disposable PHPUnit database.
+# It must never reset the application database or run application seeders.
+if (-not $Test) {
+    throw "Operasi dibatalkan. Script ini khusus database uji. Jalankan dengan -Test untuk menargetkan ppid_test."
+}
+
+$DatabaseName = "ppid_test"
 
 function Get-LocalEnvValue {
     param([string]$Name, [string]$Default = "")
@@ -29,21 +35,6 @@ function Get-LocalEnvValue {
     return $Default
 }
 
-if ($Test) {
-    $DatabaseName = "ppid_test"
-}
-
-if ($DatabaseName -notmatch '^[A-Za-z0-9_]+$') {
-    throw "Nama database tidak valid: $DatabaseName"
-}
-
-if (-not $Test -and -not $SkipSeeder) {
-    $configuredDatabase = Get-LocalEnvValue "database.default.database" "ppid"
-    if ($configuredDatabase -ne $DatabaseName) {
-        throw "DatabaseName harus sama dengan database.default.database pada .env sebelum menjalankan seeder. .env=$configuredDatabase, parameter=$DatabaseName."
-    }
-}
-
 $mysql = if ($env:MYSQL_BIN) { $env:MYSQL_BIN } else { "E:\xampp\mysql\bin\mysql.exe" }
 if (-not (Test-Path -LiteralPath $mysql -PathType Leaf)) {
     $resolved = Get-Command mysql.exe -ErrorAction SilentlyContinue
@@ -51,13 +42,10 @@ if (-not (Test-Path -LiteralPath $mysql -PathType Leaf)) {
     if ($resolved) { $mysql = $resolved.Source } else { throw "mysql executable tidak ditemukan. Set MYSQL_BIN atau periksa instalasi XAMPP." }
 }
 
-if (-not (Test-Path -LiteralPath "database/schema.sql" -PathType Leaf)) {
-    throw "database/schema.sql tidak ditemukan. Jalankan dari root repository."
-}
-
-$vendorSchema = "database/vendor-shield.sql"
-if (-not (Test-Path -LiteralPath $vendorSchema -PathType Leaf)) {
-    throw "$vendorSchema belum tersedia. Jalankan scripts/export-vendor-schema.ps1 terlebih dahulu."
+foreach ($requiredFile in @("database/schema.sql", "database/vendor-shield.sql")) {
+    if (-not (Test-Path -LiteralPath $requiredFile -PathType Leaf)) {
+        throw "$requiredFile tidak ditemukan. Jalankan dari root repository."
+    }
 }
 
 $mysqlUser = if ($env:MYSQL_USER) { $env:MYSQL_USER } else { Get-LocalEnvValue "database.default.username" "root" }
@@ -67,35 +55,30 @@ $mysqlPort = if ($env:MYSQL_PORT) { $env:MYSQL_PORT } else { Get-LocalEnvValue "
 $env:MYSQL_PWD = $mysqlPassword
 $mysqlArgs = @("-u", $mysqlUser, "-h", $mysqlHost, "-P", $mysqlPort)
 
-Write-Host "Target database: $DatabaseName" -ForegroundColor Cyan
+Write-Host "TARGET TERKUNCI: $DatabaseName (database uji)" -ForegroundColor Yellow
+Write-Host "Database aplikasi 'ppid' tidak akan disentuh. Seeder aplikasi tidak dijalankan oleh script ini." -ForegroundColor Yellow
 
-& $mysql @mysqlArgs -e "CREATE DATABASE IF NOT EXISTS $DatabaseName CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
-if ($LASTEXITCODE -ne 0) { throw "Gagal membuat/mengakses database $DatabaseName." }
+& $mysql @mysqlArgs -e "CREATE DATABASE IF NOT EXISTS ppid_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+if ($LASTEXITCODE -ne 0) { throw "Gagal membuat/mengakses database ppid_test." }
 
-# Hapus tabel hanya dari database target yang dipilih.
-$tables = & $mysql @mysqlArgs --batch --skip-column-names $DatabaseName -e "SHOW TABLES;"
-if ($LASTEXITCODE -ne 0) { throw "Gagal membaca tabel database $DatabaseName." }
+$tables = & $mysql @mysqlArgs --batch --skip-column-names ppid_test -e "SHOW TABLES;"
+if ($LASTEXITCODE -ne 0) { throw "Gagal membaca tabel database ppid_test." }
 
 foreach ($tableName in $tables) {
     $tableName = "$tableName".Trim()
-    if ($tableName) {
-        & $mysql @mysqlArgs $DatabaseName -e "SET FOREIGN_KEY_CHECKS=0; DROP TABLE IF EXISTS $tableName; SET FOREIGN_KEY_CHECKS=1;"
-        if ($LASTEXITCODE -ne 0) { throw "Gagal menghapus tabel $tableName dari $DatabaseName." }
+    if ($tableName -and $tableName -match '^[A-Za-z0-9_]+$') {
+        & $mysql @mysqlArgs ppid_test -e "SET FOREIGN_KEY_CHECKS=0; DROP TABLE IF EXISTS `"$tableName`"; SET FOREIGN_KEY_CHECKS=1;"
+        if ($LASTEXITCODE -ne 0) { throw "Gagal menghapus tabel $tableName dari ppid_test." }
     }
 }
 
-& $mysql @mysqlArgs --default-character-set=utf8mb4 $DatabaseName -e "source $vendorSchema"
-if ($LASTEXITCODE -ne 0) { throw "Gagal mengimpor vendor-shield.sql." }
+& $mysql @mysqlArgs --default-character-set=utf8mb4 ppid_test -e "source database/vendor-shield.sql"
+if ($LASTEXITCODE -ne 0) { throw "Gagal mengimpor vendor-shield.sql ke ppid_test." }
 
-& $mysql @mysqlArgs --default-character-set=utf8mb4 $DatabaseName -e "source database/schema.sql"
-if ($LASTEXITCODE -ne 0) { throw "Gagal mengimpor database/schema.sql." }
+& $mysql @mysqlArgs --default-character-set=utf8mb4 ppid_test -e "source database/schema.sql"
+if ($LASTEXITCODE -ne 0) { throw "Gagal mengimpor database/schema.sql ke ppid_test." }
 
-if (-not $Test -and -not $SkipSeeder) {
-    php spark db:seed DatabaseSeeder
-    if ($LASTEXITCODE -ne 0) { throw "Seeder gagal dijalankan." }
-}
+& $mysql @mysqlArgs ppid_test -e "SELECT DATABASE() AS target_database, COUNT(*) AS jumlah_tabel FROM information_schema.tables WHERE table_schema=DATABASE(); SHOW TABLES;"
+if ($LASTEXITCODE -ne 0) { throw "Verifikasi database uji gagal." }
 
-& $mysql @mysqlArgs $DatabaseName -e "SELECT COUNT(*) AS jumlah_tabel FROM information_schema.tables WHERE table_schema=DATABASE(); SHOW TABLES;"
-if ($LASTEXITCODE -ne 0) { throw "Verifikasi database gagal." }
-
-Write-Host "Reset database $DatabaseName selesai." -ForegroundColor Green
+Write-Host "Reset skema database uji ppid_test selesai. Tidak ada seeder yang dijalankan." -ForegroundColor Green
