@@ -1,8 +1,8 @@
 <?php
 
-namespace App\\Database\\Seeds;
+namespace App\Database\Seeds;
 
-use CodeIgniter\\Database\\Seeder;
+use CodeIgniter\Database\Seeder;
 
 class PpidRegistrySeeder extends Seeder
 {
@@ -136,7 +136,7 @@ class PpidRegistrySeeder extends Seeder
         $db->transComplete();
 
         if ($db->transStatus() === false) {
-            throw new \\RuntimeException('Gagal memperbarui registry objek CMS v3.0.');
+            throw new \RuntimeException('Gagal memperbarui registry objek CMS v3.0.');
         }
     }
 
