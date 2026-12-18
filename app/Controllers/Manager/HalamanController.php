@@ -31,14 +31,14 @@ class HalamanController extends BaseController
         try {
             switch ($action) {
                 case 'add_text':
-                    $service->createRichText($id);
-                    (new AuditLogger($db))->record('buat','halaman_blok',$id,'Menambahkan blok Teks Kaya');
+                    $blockId = $service->createRichText($id);
+                    (new AuditLogger($db))->record('buat','halaman_blok',$blockId,'Menambahkan blok Teks Kaya');
                     break;
                 case 'attach_object':
                     $objectId = filter_var($this->request->getPost('objek_id'), FILTER_VALIDATE_INT);
                     if ($objectId === false || $objectId < 1) throw new \RuntimeException('Pilih Objek yang valid.');
-                    $service->attachObject($id,(int)$objectId);
-                    (new AuditLogger($db))->record('buat','halaman_blok',$id,'Menambahkan blok Objek');
+                    $blockId = $service->attachObject($id,(int)$objectId);
+                    (new AuditLogger($db))->record('buat','halaman_blok',$blockId,'Menambahkan blok Objek');
                     break;
                 case 'save_text':
                     $blockId = filter_var($this->request->getPost('block_id'),FILTER_VALIDATE_INT);
