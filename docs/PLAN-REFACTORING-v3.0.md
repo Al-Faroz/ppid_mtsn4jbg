@@ -569,10 +569,10 @@ Jika addendum ini bertentangan dengan paragraf atau tabel historis sebelumnya, a
 
 Implementasi awal telah dimulai langsung pada `main`:
 - Rich Text toolbar memakai DOM Range, bukan `document.execCommand`, dengan kontrol format inline, heading, daftar, tautan, kutipan, perataan paragraf, dan garis pemisah.
-- Media Library lokal mendukung upload JPG/PNG/GIF/WebP maksimal 5 MB dan 20 megapiksel, metadata judul/alt, soft delete, dan proteksi jika file masih direferensikan.
+- Media Library lokal mendukung upload JPG/PNG/GIF/WebP maksimal 5 MB dan 20 megapiksel, metadata judul/alt, soft delete dengan arsip/pemulihan, dan proteksi jika file masih direferensikan.
 - File disimpan di `writable/uploads/media`, di luar webroot; endpoint publik mengirim hanya record lokal aktif dengan MIME yang diizinkan dan path terverifikasi.
 - Inline image memakai ID Media Library, dengan caption, alignment, width, dan alt text.
 - Sanitizer menormalisasi gambar yang sah dan menghapus sumber eksternal/data; relasi `halaman_blok_media` disinkronkan dalam transaksi bersama konten.
 - Tes feature/unit telah ditambahkan untuk sanitasi, pemakaian berulang, caption, alignment, ukuran, larangan menghapus media terpakai, path traversal, penyajian byte gambar, edit metadata, soft delete, dan akses media.
 
-**Status:** implementasi awal, belum acceptance. CI run #481 PASS pada MySQL 5.7 dan MariaDB 10.4 (95 tests / 366 assertions per engine). Browser acceptance (upload, insert, save/reopen, edit metadata, delete saat dipakai/tidak dipakai, dan role Operator/Super Admin) menunggu pemilik proyek dapat kembali mengakses laptop. Paste dari aplikasi lain dan selection lintas paragraf perlu diuji. Jangan mulai 4D sebelum 4C diterima.
+**Status:** implementasi awal, belum acceptance. CI run #491 PASS pada MySQL 5.7 dan MariaDB 10.4 (95 tests / 371 assertions per engine). Browser acceptance (upload, insert, save/reopen, edit metadata, delete saat dipakai/tidak dipakai, dan role Operator/Super Admin) menunggu pemilik proyek dapat kembali mengakses laptop. Paste dari aplikasi lain dan selection lintas paragraf perlu diuji. Jangan mulai 4D sebelum 4C diterima.
