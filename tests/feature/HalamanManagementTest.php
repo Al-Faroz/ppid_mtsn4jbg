@@ -127,6 +127,29 @@ final class HalamanManagementTest extends CIUnitTestCase
         $this->assertSame(1,$this->fixtureDb->table('log_audit')->where('entitas','halaman_blok')->where('entitas_id',$blockId)->where('aksi','ubah')->countAllResults());
     }
 
+    public function testPageEditorCanRestoreADeletedBlockFromItsDeletedBlocksPanel(): void
+    {
+        $pageId = $this->createPage('editor-restore');
+        $service = new \\App\\Services\\PageBlockService($this->fixtureDb);
+        $blockId = $service->createRichText($pageId);
+        $service->softDelete($pageId, $blockId);
+
+        $editor = $this->get('/manager/halaman/' . $pageId . '/editor');
+        $editor->assertOK();
+        $editor->assertSee('Blok terhapus');
+
+        $this->postWithCsrf('/manager/halaman/' . $pageId . '/editor', [
+            'action' => 'restore',
+            'block_id' => (string) $blockId,
+        ])->assertRedirectTo('/manager/halaman/' . $pageId . '/editor');
+
+        $restored = $this->fixtureDb->table('halaman_blok')->where('id', $blockId)->get()->getRowArray();
+        $this->assertNull($restored['deleted_at']);
+        $this->assertSame(1, (int) $restored['aktif']);
+        $this->assertSame(1, $this->fixtureDb->table('log_audit')
+            ->where('entitas', 'halaman_blok')->where('entitas_id', $blockId)->where('aksi', 'pulihkan')->countAllResults());
+    }
+
     public function testPageEditorCanReorderToggleAndDetachWithoutDeletingReusableObject(): void
     {
         $pageId = $this->createPage('editor-actions');
