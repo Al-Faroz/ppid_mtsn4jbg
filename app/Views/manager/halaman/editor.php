@@ -126,7 +126,7 @@ document.querySelectorAll('.rich-form').forEach(function(form){
         const range=currentRange();
         if(!range)return;
         let node=range.startContainer.nodeType===Node.ELEMENT_NODE?range.startContainer:range.startContainer.parentElement;
-        while(node&&node!==editor&&!/^(P|H2|H3|H4|BLOCKQUOTE)$/.test(node.tagName))node=node.parentElement;
+        while(node&&node!==editor&&!/^(P|H2|H3|H4)$/.test(node.tagName))node=node.parentElement;
         if(node&&node!==editor)node.setAttribute('align',alignment);
         else{
             formatBlock('p');
