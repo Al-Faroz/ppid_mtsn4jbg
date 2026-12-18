@@ -16,7 +16,7 @@ final class HalamanModuleContractTest extends CIUnitTestCase
     public function testPageModuleUsesRegistryAndAuditLogger(): void
     {
         $controller = file_get_contents(APPPATH . 'Controllers/Manager/HalamanController.php');
-        $this->assertStringContainsString("table('jenis_konten')", $controller);
+        $this->assertStringContainsString("join('jenis_konten jk'", $controller);
         $this->assertStringContainsString("new AuditLogger()", $controller);
         $this->assertStringContainsString("'halaman'", $controller);
     }
@@ -46,7 +46,7 @@ final class HalamanModuleContractTest extends CIUnitTestCase
     public function testEditingPageKeepsItsExistingInactiveContentTypeSelectable(): void
     {
         $controller = file_get_contents(APPPATH . 'Controllers/Manager/HalamanController.php');
-        $this->assertStringContainsString('validatedPage((int) $current[\'jenis_konten_id\'])', $controller);
+        $this->assertStringContainsString("\$currentTypeId = \$current['jenis_konten_id'] === null ? null : (int) \$current['jenis_konten_id'];", $controller);
         $this->assertStringContainsString('\'jenis_konten_id\' => $typeId', $controller);
     }
 
