@@ -1,3 +1,5 @@
+> **ARSIP SPESIFIKASI v2.4:** Dokumen ini dipertahankan untuk riwayat dan bahan audit. Jika berbeda dengan [MASTER-CMS-v3.0.md](MASTER-CMS-v3.0.md), Master v3.0 yang berlaku. Jangan implementasikan ketentuan di sini tanpa rekonsiliasi terhadap v3.0.
+
 # 14 — Desain & UI
 
 > Versi 2.4 · Palet mengikuti referensi screenshot portal yang diberikan pemilik. Logo/favikon mandiri masih menunggu (OQ-23); warna dikelola melalui token/swatches agar mudah disesuaikan.
