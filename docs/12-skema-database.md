@@ -1,3 +1,5 @@
+> **ARSIP SPESIFIKASI v2.4:** Dokumen ini dipertahankan untuk riwayat dan bahan audit. Jika berbeda dengan [MASTER-CMS-v3.0.md](MASTER-CMS-v3.0.md), Master v3.0 yang berlaku. Jangan implementasikan ketentuan di sini tanpa rekonsiliasi terhadap v3.0.
+
 # 12 — Skema Database
 
 > **Status:** v2.4 — skema konseptual diselaraskan dengan editor CMS. Perubahan aktual tetap memerlukan revisi `database/schema.sql`/patch sesuai §12.7; dokumen ini sendiri tidak mengubah database.
