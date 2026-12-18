@@ -5,7 +5,7 @@
 - Menambahkan penyisipan gambar pada Page Editor dengan alt text, caption, perataan, dan lebar.
 - Memperluas sanitizer secara fail-closed: gambar eksternal/data ditolak; hanya ID Media Library lokal aktif yang dinormalisasi ke URL media aplikasi.
 - Menyinkronkan setiap pemakaian media pada `halaman_blok_media` dalam transaksi yang sama dengan penyimpanan Teks Kaya.
-- Menambahkan tes feature/unit untuk sanitasi, penggunaan berulang, caption/alignment/ukuran, dan akses Media Library. CI terbaru masih menunggu; acceptance 4C belum dinyatakan selesai.
+- Menambahkan tes feature/unit untuk sanitasi, penggunaan berulang, caption/alignment/ukuran, larangan menghapus media terpakai, path traversal, dan akses Media Library. CI terbaru masih menunggu; acceptance 4C belum dinyatakan selesai.
 
 ## 18 Desember 2026 — Penetapan titik awal pengerjaan ulang
 - Audit baseline repository `main` pada `4ad8bdb3adf94d536bec51d12366240e1c15ffb3`; tree berisi 272 file terlacak.
