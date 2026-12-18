@@ -1,3 +1,5 @@
+> **ARSIP SPESIFIKASI v2.4:** Dokumen ini dipertahankan untuk riwayat dan bahan audit. Jika berbeda dengan [MASTER-CMS-v3.0.md](MASTER-CMS-v3.0.md), Master v3.0 yang berlaku. Jangan implementasikan ketentuan di sini tanpa rekonsiliasi terhadap v3.0.
+
 # 06 — Aturan Teknis
 
 > Versi 2.1 · Daftar larangan: file 09 (tidak diulang).
