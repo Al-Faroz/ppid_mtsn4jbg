@@ -15,7 +15,7 @@ class MasterController extends BaseController
         'wp' => ['wp_base_url','wp_ttl','wp_timeout','wp_jumlah_beranda','wp_atribusi_teks','wp_atribusi_url'],
         'sapa' => ['sapa_url_sumber','sapa_timeout','sapa_jadwal_aktif'],
         'seo' => ['seo_judul_default','seo_deskripsi_default','seo_og_default','seo_robots_default'],
-        'beranda' => ['hero_judul','hero_teks','hero_tombol1_label','hero_tombol1_url','hero_tombol2_label','hero_tombol2_url'],
+        'beranda' => ['hero_judul','hero_teks','hero_tombol1_label','hero_tombol1_url','hero_tombol2_label','hero_tombol2_url'],\n        'integrasi' => ['drive_album_sources','embed_internal_sources'],
     ];
 
     public function index(string $resource = 'kategori')
@@ -180,6 +180,18 @@ class MasterController extends BaseController
             if (str_starts_with($key,'link_') || str_ends_with($key,'_url') || in_array($key,['wp_base_url','sapa_url_sumber','seo_og_default'],true)) {
                 if ($value !== '' && ! $this->isAllowedSettingUrl((string) $value)) {
                     return redirect()->back()->withInput()->with('error','URL harus menggunakan HTTP/HTTPS atau path lokal yang valid.');
+                }
+            }
+            if ($key === 'drive_album_sources') {
+                $lines = array_values(array_filter(array_map('trim', preg_split('/\\r\\n|\\r|\\n/', (string) $value) ?: []), static fn ($line) => $line !== '' && ! str_starts_with($line, '#')));
+                if (count(TrustedSourceRegistry::driveSources((string) $value)) !== count($lines)) {
+                    return redirect()->back()->withInput()->with('error', 'Daftar folder Drive tidak valid. Gunakan format kode|nama|folder_id, satu sumber per baris.');
+                }
+            }
+            if ($key === 'embed_internal_sources') {
+                $lines = array_values(array_filter(array_map('trim', preg_split('/\\r\\n|\\r|\\n/', (string) $value) ?: []), static fn ($line) => $line !== '' && ! str_starts_with($line, '#')));
+                if (count(TrustedSourceRegistry::embedSources((string) $value)) !== count($lines)) {
+                    return redirect()->back()->withInput()->with('error', 'Daftar Embed Internal tidak valid. Gunakan format kode|nama|https://origin|/path-prefix, satu sumber per baris.');
                 }
             }
             $limits = [
