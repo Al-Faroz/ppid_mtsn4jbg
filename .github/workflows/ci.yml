@@ -95,11 +95,16 @@ jobs:
           test "$nullable_type" = "YES"
           counts="$(mysql --batch --skip-column-names --host=127.0.0.1 --user=root --password=root ppid_test -e "SELECT (SELECT COUNT(*) FROM menu), (SELECT COUNT(*) FROM sub_menu), (SELECT COUNT(*) FROM kategori_data), (SELECT COUNT(*) FROM tahun), (SELECT COUNT(*) FROM jenis_konten), (SELECT COUNT(*) FROM jenis_objek), (SELECT COUNT(*) FROM halaman), (SELECT COUNT(*) FROM objek), (SELECT COUNT(*) FROM halaman_objek), (SELECT COUNT(*) FROM halaman_blok), (SELECT COUNT(*) FROM struktur_organisasi), (SELECT COUNT(*) FROM indeks_pencarian);")"
           actual="$(printf '%s' "$counts" | tr '\t' ' ')"
-          test "$actual" = "8 33 4 1 13 24 35 0 0 34 8 33"
-          native_block_count="$(mysql --batch --skip-column-names --host=127.0.0.1 --user=root --password=root ppid_test -e "SELECT COUNT(*) FROM halaman_blok b INNER JOIN halaman h ON h.id=b.halaman_id WHERE h.rezim='dinamis' AND b.jenis_blok='teks_kaya' AND b.objek_id IS NULL AND b.konten='';")"
-          test "$native_block_count" = "34"
-          landing_block_count="$(mysql --batch --skip-column-names --host=127.0.0.1 --user=root --password=root ppid_test -e "SELECT COUNT(*) FROM halaman_blok b INNER JOIN halaman h ON h.id=b.halaman_id WHERE h.rezim='landing';")"
+          test "$actual" = "0 0 4 0 0 7 0 0 0 0 0 0"
+          # Clean CMS baseline contains system taxonomy and the seven v3.0
+          # object types only. Website pages/navigation/organization content
+          # are deliberately not seeded from obsolete or unapproved mockups.
+          native_block_count="$(mysql --batch --skip-column-names --host=127.0.0.1 --user=root --password=root ppid_test -e "SELECT COUNT(*) FROM halaman_blok;")"
+          test "$native_block_count" = "0"
+          landing_block_count="$(mysql --batch --skip-column-names --host=127.0.0.1 --user=root --password=root ppid_test -e "SELECT COUNT(*) FROM halaman WHERE rezim='landing';")"
           test "$landing_block_count" = "0"
+          legacy_object_type_count="$(mysql --batch --skip-column-names --host=127.0.0.1 --user=root --password=root ppid_test -e "SELECT COUNT(*) FROM jenis_objek WHERE kode NOT IN ('tombol_cta','datatable','grafik','statistik','kalender','album_foto_drive','embed_internal') AND aktif=1;")"
+          test "$legacy_object_type_count" = "0"
           admin_count="$(mysql --batch --skip-column-names --host=127.0.0.1 --user=root --password=root ppid_test -e "SELECT COUNT(*) FROM users WHERE username='ci-superadmin';")"
           group_count="$(mysql --batch --skip-column-names --host=127.0.0.1 --user=root --password=root ppid_test -e "SELECT COUNT(*) FROM auth_groups_users WHERE \`group\`='superadmin';")"
           test "$admin_count" = "1"
