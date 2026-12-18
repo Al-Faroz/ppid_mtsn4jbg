@@ -1,4 +1,6 @@
-# 11 — Struktur Menu & Halaman (Seed dari Excel)
+> **ARSIP / BUKAN SEED KONTEN BARU:** Dokumen ini adalah rancangan lama v2.4. Pemilik proyek menyusun rancangan isi website baru secara terpisah. Jangan gunakan daftar/isi seed di bawah sebagai konten final atau seed baru. Acuan sistem: [MASTER-CMS-v3.0.md](MASTER-CMS-v3.0.md).
+
+# 11 — Struktur Menu & Halaman (ARSIP v2.4) (Seed dari Excel)
 
 > **Status:** v2.4 — daftar awal/seed dari `Draft_Final_PPID.xlsx` (Sheet1, 35 baris), diselaraskan dengan keputusan CMS terbaru.
 > File ini menjadi **acuan seed** menggantikan Excel. Jika berbeda dengan Excel, **file ini yang berlaku**.
