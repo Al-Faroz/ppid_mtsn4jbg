@@ -55,7 +55,7 @@ Reset tidak dilakukan pada tahap dokumentasi. Setelah audit dump SQL, Plan Refac
 - **Media Library:** aset lokal yang dapat dipilih dan disisipkan.
 - **Renderer:** komponen frontend yang menampilkan blok/objek.
 
-Model tabel, struktur penyimpanan blok, urutan, referensi, dan strategi migrasi **belum diputuskan**. Semua ditetapkan setelah audit kode dan dump SQL. Jangan menganggap `halaman_objek` atau `objek.data` saat ini sudah memadai.
+Pada saat Master disusun, model tabel dan relasi blok belum diputuskan. Keputusan teknis hasil Tahap 3B kini ditetapkan dalam [DESAIN-MODEL-DATA-v3.0.md](DESAIN-MODEL-DATA-v3.0.md): `halaman_blok` menjadi sumber kebenaran blok halaman, `halaman_blok_media` mencatat referensi media inline, Teks Kaya menjadi blok native, dan `halaman_objek` dipertahankan hanya selama transisi. Detail implementasi wajib tetap mengikuti desain tersebut selama tidak bertentangan dengan Master.
 
 ## 5. Page Editor
 
@@ -167,7 +167,7 @@ Validasi server-side; output di-escape; Rich Text disanitasi dengan allowlist; C
 ## 11. Teknologi dan keputusan yang ditangguhkan
 Kondisi awal yang pernah dilaporkan: CodeIgniter 4, PHP 8.2 lokal, MariaDB/MySQL, Shield, Settings, Bootstrap/Sneat, PHPUnit. Semuanya harus diverifikasi pada audit; spesifikasi teknis v2.4 tidak otomatis final.
 
-Setelah audit, tetapkan library, model blok, schema, media, integrasi Drive, sinkronisasi album, Embed Internal, strategi reset, dan migrasi. Setiap keputusan teknis harus mencantumkan alasan, dampak, alternatif bila relevan, dan rencana uji. Tidak ada perubahan kode/database pada tahap dokumentasi.
+Model blok, schema, relasi media inline, dan strategi patch telah ditetapkan melalui Tahap 3B setelah audit dan dicatat dalam `docs/DESAIN-MODEL-DATA-v3.0.md`. Library Rich Text, batas upload, autentikasi/sinkronisasi Drive, Embed Internal, serta detail hosting tetap ditetapkan pada tahap masing-masing. Setiap keputusan teknis harus mencantumkan alasan, dampak, alternatif bila relevan, dan rencana uji. Tidak ada perubahan kode/database pada tahap dokumentasi.
 
 ## 12. Urutan kerja wajib
 1. **Tahap 1 — Master Dokumen:** finalisasi spesifikasi sistem, pemisahan dokumen isi website, editor/media/integrasi, tahapan, dan acceptance. Tidak ada perubahan kode/database.
@@ -192,7 +192,7 @@ Dilarang force push, rewrite history, menghapus commit untuk menyembunyikan kega
 Tahap implementasi diterima bila spesifikasi terpenuhi; PHPUnit terkait lulus; lint/route/config check relevan lulus; CI dan kompatibilitas DB lulus bila menyentuh SQL; uji browser alur admin/frontend terdampak; role Super Admin dan Operator diuji; responsif, empty state, dan error state diperiksa; tidak ada perubahan data tak diminta; STATUS/CHANGELOG diperbarui; pemilik proyek menyetujui hasil.
 
 ## 15. Hal yang menunggu audit/data
-Model penyimpanan blok/gambar inline/urutan/reuse; tabel/record yang direset atau dipertahankan berdasarkan dump SQL; metode autentikasi/izin/folder Drive tepercaya/foto publik; daftar origin/subdomain/path Embed dan autentikasi; kontrak WordPress/SAPA; data nyata Landing Page (diminta saat pengerjaan); versi dan batasan hosting aktual.
+Detail implementasi dan uji model blok sesuai `docs/DESAIN-MODEL-DATA-v3.0.md`; tabel/record yang direset atau dipertahankan berdasarkan verifikasi dump terbaru; metode autentikasi/izin/folder Drive tepercaya/foto publik; daftar origin/subdomain/path Embed dan autentikasi; kontrak WordPress/SAPA; data nyata Landing Page (diminta saat pengerjaan); versi dan batasan hosting aktual.
 
 ## Riwayat versi
 ### v3.0 — 18 Desember 2026
