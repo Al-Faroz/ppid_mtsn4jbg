@@ -1,3 +1,11 @@
+## 18 Desember 2026 — Koreksi kebutuhan kategori
+
+- Pemilik proyek menetapkan bahwa kategori `Berkala`, `Serta Merta`, `Setiap Saat`, dan `Dikecualikan` tidak diperlukan dalam CMS PPID.
+- Tidak ada empat kategori bawaan dan tidak ada seed kategori otomatis. Record kategori yang ditemukan pada dump lama hanya data historis, bukan requirement.
+- `kategori_data` dan FK `item_konten.kategori_id` dipertahankan sementara untuk kompatibilitas skema; penggunaannya sebagai pengelompokan generik belum disetujui dan ditinjau pada desain Tahap 4C.
+- `PpidTaxonomySeeder` dijadikan no-op agar instalasi baru maupun pengulangan seeder tidak membuat kategori tersebut. Tidak ada penghapusan record dari database `ppid` melalui perubahan ini.
+- Perubahan ini mengoreksi Master CMS v3.0, Desain Model Data, Plan Refactoring, dan status implementasi. Master v3.0 tetap acuan normatif setelah koreksi ini.
+
 ## 18 Desember 2026 — Rekonstruksi baseline seeder CMS v3.0
 
 - Audit CI #407 menemukan akar kegagalan: assertion CI masih mengharapkan 24 jenis Objek, padahal registry aktif v3.0 tepat tujuh. Query JSON belum pernah dijalankan karena pemeriksaan jumlah record berhenti lebih dahulu.
@@ -5,7 +13,7 @@
 - `PpidPagesSeeder` tidak lagi menanam 35 halaman mockup v2.4. Halaman tidak dibuat otomatis karena spesifikasi baru belum menetapkan identitas dan slug final. Halaman dinamis dibuat melalui modul Halaman agar blok Rich Text awal dibuat atomik; Landing Page dikelola modul khusus.
 - `PpidNavigationSeeder` menunda konfigurasi menu sampai modul navigasi diterima dan relasi halaman/tujuannya tersedia. Acuan hierarki yang disetujui tetap `docs/STRUKTUR-MENU-AWAL-WEBSITE.md`.
 - `PpidOrganizationSeeder` tidak lagi memasukkan nama/jabatan mockup yang belum diverifikasi sebagai data resmi.
-- `PpidTaxonomySeeder` mempertahankan empat kategori klasifikasi PPID dan tidak lagi menanam tahun statis 2026.
+- Koreksi pemilik proyek 18 Desember 2026: empat kategori klasifikasi `Berkala`, `Serta Merta`, `Setiap Saat`, dan `Dikecualikan` tidak diperlukan. `PpidTaxonomySeeder` tidak boleh membuat kategori bawaan; tahun juga tidak di-seed statis.
 - CI #414 pada commit `2cbbb15802b0225a13486a2064c184a533f281ed` **PASS** pada MySQL 5.7 dan MariaDB 10.4. Seeder dijalankan dua kali, pemeriksaan schema/registry/JSON lulus, PHP syntax lulus, PHPUnit **85 tes / 314 assertions PASS** pada kedua engine.
 - Ini adalah rekonstruksi baseline seeder untuk database baru/tes, bukan reset database aplikasi. Database `ppid` tidak disentuh. Data lama pada database yang sudah ada tetap menunggu inventaris, backup, simulasi reset konten, dan persetujuan pelaksanaan.
 - Tahap 4B masih **belum diterima** sampai penerimaan browser Super Admin dan Operator selesai. Jangan mulai Tahap 4C sebelum gerbang 4B ditutup.
