@@ -44,6 +44,12 @@ Data konten yang ada akan disusun ulang dari awal. Cakupan audit: halaman, blok/
 
 Reset tidak dilakukan pada tahap dokumentasi. Setelah audit dump SQL, Plan Refactoring harus menyebutkan tabel/record yang dihapus, dipertahankan, atau dibuat ulang. Akun administrator, autentikasi, kredensial, dan konfigurasi sistem diperlakukan terpisah dari reset konten; jangan menghapusnya tanpa keputusan eksplisit dan rencana pemulihan.
 
+## Keputusan pemilik proyek — klasifikasi kategori data
+
+Kategori informasi **Berkala, Serta Merta, Setiap Saat, dan Dikecualikan tidak diperlukan** dalam CMS PPID ini. Keempatnya bukan kategori bawaan, bukan data seed, dan tidak boleh dibuat otomatis pada instalasi/reset database.
+
+Tabel `kategori_data` yang masih ada pada skema dipertahankan sementara untuk kompatibilitas relasi `item_konten` dan kemungkinan pengelompokan data generik yang kelak benar-benar dibutuhkan. Keberadaan tabel tersebut tidak mewajibkan kategori bawaan atau modul klasifikasi empat kategori. Kebutuhan kategori generik harus diputuskan pada desain Tahap 4C; sampai ada keputusan, jangan mengisi record kategori dan jangan mengarang klasifikasi.
+
 ## 4. Konsep CMS
 
 - **Halaman:** wadah konten yang diterbitkan pada URL publik.
