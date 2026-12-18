@@ -63,26 +63,27 @@ final class HalamanManagementTest extends CIUnitTestCase
         $this->withSession([]);
 
         if ($this->fixtureDb !== null) {
-            if ($this->pageIds !== []) {
-                $this->fixtureDb->table('halaman_blok_media')->whereIn('halaman_blok_id', array_column($this->fixtureDb->table('halaman_blok')->select('id')->whereIn('halaman_id', $this->pageIds)->get()->getResultArray(), 'id'))->delete();
-                $this->fixtureDb->table('halaman_blok')->whereIn('halaman_id', $this->pageIds)->delete();
-                $this->fixtureDb->table('halaman_objek')->whereIn('halaman_id', $this->pageIds)->delete();
+            $matchedRows = $this->fixtureDb->table('halaman')->select('id')
+                ->like('slug', '-' . $this->suffix, 'before')->get()->getResultArray();
+            $allPageIds = array_values(array_unique(array_merge(
+                $this->pageIds,
+                array_map('intval', array_column($matchedRows, 'id'))
+            )));
+
+            if ($allPageIds !== []) {
+                $blockIds = array_column($this->fixtureDb->table('halaman_blok')->select('id')
+                    ->whereIn('halaman_id', $allPageIds)->get()->getResultArray(), 'id');
+                if ($blockIds !== []) {
+                    $this->fixtureDb->table('halaman_blok_media')->whereIn('halaman_blok_id', $blockIds)->delete();
+                }
+                $this->fixtureDb->table('halaman_blok')->whereIn('halaman_id', $allPageIds)->delete();
+                $this->fixtureDb->table('halaman_objek')->whereIn('halaman_id', $allPageIds)->delete();
                 $this->fixtureDb->table('redirect')->like('dari_path', $this->suffix, 'before')->delete();
                 $this->fixtureDb->table('redirect')->like('ke_path', $this->suffix, 'before')->delete();
-                $this->fixtureDb->table('log_audit')->where('entitas', 'halaman')->whereIn('entitas_id', $this->pageIds)->delete();
-                $this->fixtureDb->table('halaman')->whereIn('id', $this->pageIds)->delete();
+                $this->fixtureDb->table('log_audit')->where('entitas', 'halaman')->whereIn('entitas_id', $allPageIds)->delete();
+                $this->fixtureDb->table('halaman')->whereIn('id', $allPageIds)->delete();
             }
-            if ($this->ownedTypeIds !== []) {
-                $fixturePageIds = array_column($this->fixtureDb->table('halaman')->select('id')->whereIn('jenis_konten_id', $this->ownedTypeIds)->get()->getResultArray(), 'id');
-                if ($fixturePageIds !== []) {
-                    $fixtureBlockIds = array_column($this->fixtureDb->table('halaman_blok')->select('id')->whereIn('halaman_id', $fixturePageIds)->get()->getResultArray(), 'id');
-                    if ($fixtureBlockIds !== []) $this->fixtureDb->table('halaman_blok_media')->whereIn('halaman_blok_id', $fixtureBlockIds)->delete();
-                    $this->fixtureDb->table('halaman_blok')->whereIn('halaman_id', $fixturePageIds)->delete();
-                    $this->fixtureDb->table('halaman_objek')->whereIn('halaman_id', $fixturePageIds)->delete();
-                    $this->fixtureDb->table('log_audit')->where('entitas', 'halaman')->whereIn('entitas_id', $fixturePageIds)->delete();
-                    $this->fixtureDb->table('halaman')->whereIn('id', $fixturePageIds)->delete();
-                }
-            }
+
             if ($this->objectIds !== []) $this->fixtureDb->table('objek')->whereIn('id', $this->objectIds)->delete();
             if ($this->ownedObjectTypeIds !== []) $this->fixtureDb->table('jenis_objek')->whereIn('id', $this->ownedObjectTypeIds)->delete();
             if ($this->ownedTypeIds !== []) $this->fixtureDb->table('jenis_konten')->whereIn('id', $this->ownedTypeIds)->delete();
@@ -93,7 +94,6 @@ final class HalamanManagementTest extends CIUnitTestCase
                 $this->fixtureDb->table('users')->where('id', $this->operatorId)->delete();
             }
         }
-
         parent::tearDown();
     }
 
@@ -128,6 +128,28 @@ final class HalamanManagementTest extends CIUnitTestCase
         $this->assertSame((string) $this->operatorId, (string) $row['dibuat_oleh']);
         $this->assertSame(1, $this->fixtureDb->table('halaman_blok')->where('halaman_id', $row['id'])->where('jenis_blok', 'teks_kaya')->where('objek_id', null)->where('konten', '')->countAllResults());
         $this->assertSame(1, $this->fixtureDb->table('log_audit')->where('entitas_id', $row['id'])->where('aksi', 'buat')->countAllResults());
+    }
+
+    public function testPageBlockServiceDoesNotCreateBlockForLandingPage(): void
+    {
+        $now = date('Y-m-d H:i:s');
+        $pageId = (new \\App\\Services\\PageBlockService())->createPage([
+            'judul' => 'Landing Uji ' . $this->suffix,
+            'slug' => 'landing-service-' . $this->suffix,
+            'jenis_konten_id' => null,
+            'rezim' => 'landing',
+            'template' => 'default',
+            'status' => 'draft',
+            'is_mockup' => 0,
+            'dibuat_oleh' => $this->operatorId,
+            'diubah_oleh' => $this->operatorId,
+            'created_at' => $now,
+            'updated_at' => $now,
+        ]);
+        $this->pageIds[] = $pageId;
+
+        $this->assertSame(0, $this->fixtureDb->table('halaman_blok')
+            ->where('halaman_id', $pageId)->countAllResults());
     }
 
     public function testStoreIgnoresLegacyContentTypeAsAConstraint(): void
