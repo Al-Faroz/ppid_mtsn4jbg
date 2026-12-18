@@ -324,8 +324,11 @@ class PageBlockService
      */
     private function normalizeInlineImages(string $html): string
     {
-        if (trim($html) === '' || ! class_exists(\\DOMDocument::class)) {
-            return $html;
+        if (trim($html) === '') {
+            return '';
+        }
+        if (! class_exists(\\DOMDocument::class)) {
+            return preg_replace('~<img\\b[^>]*>~i', '', $html) ?? '';
         }
 
         $previous = libxml_use_internal_errors(true);
