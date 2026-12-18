@@ -17,8 +17,6 @@ class PageBlockService
         'grafik',
         'statistik',
         'kalender',
-        'album_foto_drive',
-        'embed_internal',
     ];
 
     private BaseConnection $db;
@@ -64,7 +62,7 @@ class PageBlockService
                 ]);
             }
 
-            (new AuditLogger())->record('buat', 'halaman', $pageId, 'Membuat Halaman');
+            (new AuditLogger($this->db))->record('buat', 'halaman', $pageId, 'Membuat Halaman');
             if ($this->db->transStatus() === false) {
                 throw new RuntimeException('Transaksi pembuatan Halaman gagal.');
             }

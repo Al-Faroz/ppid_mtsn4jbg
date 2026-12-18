@@ -8,7 +8,7 @@ use CodeIgniter\HTTP\ResponseInterface;
 
 class ObjekController extends BaseController
 {
-    private const ACTIVE_TYPES = ['teks_kaya', 'gambar_tunggal', 'tombol_cta', 'datatable', 'grafik', 'statistik', 'kalender'];
+    private const ACTIVE_TYPES = ['tombol_cta', 'datatable', 'grafik', 'statistik', 'kalender'];
     private const PALETTES = ['forest', 'emerald', 'teal', 'mint', 'gold', 'white'];
 
     public function index()
@@ -39,21 +39,13 @@ class ObjekController extends BaseController
         $selected = trim((string) $this->request->getGet('jenis'));
         $initial = null;
         foreach ($types as $type) if ($type['kode'] === $selected) $initial = $type;
-        $pages = $this->referencePages();
-        $references = [];
-        $returnPageId = filter_var($this->request->getGet('halaman_id'), FILTER_VALIDATE_INT);
-        if ($returnPageId !== false) {
-            foreach ($pages as $page) if ((int) $page['id'] === (int) $returnPageId) $references[] = ['id' => 1, 'halaman_id' => (int) $returnPageId, 'urutan' => $this->pageReferenceCount((int) $returnPageId) + 1, 'aktif' => 1];
-        }
-        return view('manager/objek/form', ['row' => $initial ? ['jenis_objek_id' => $initial['id']] : [], 'types' => $types, 'usageCount' => 0, 'pages' => $pages, 'references' => $references, 'returnPageId' => $returnPageId ?: null, 'categories' => $this->activeCategories(), 'years' => $this->activeYears(), 'images' => $this->availableImages(), 'typeDefinitions' => $this->typeDefinitions()]);
+        return view('manager/objek/form', ['row' => $initial ? ['jenis_objek_id' => $initial['id']] : [], 'types' => $types, 'usageCount' => 0, 'itemUsageCount' => 0, 'categories' => $this->activeCategories(), 'years' => $this->activeYears(), 'images' => $this->availableImages(), 'typeDefinitions' => $this->typeDefinitions()]);
     }
 
     public function store()
     {
         $data = $this->validatedObject();
         if ($data instanceof ResponseInterface) return $data;
-        $references = $this->validatedReferences();
-        if ($references instanceof ResponseInterface) return $references;
 
         $now = date('Y-m-d H:i:s');
         $userId = (int) auth()->user()->id;
@@ -67,13 +59,19 @@ class ObjekController extends BaseController
         ];
 
         $db = db_connect();
-        $db->transStart();
-        $db->table('objek')->insert($data);
-        $id = (int) $db->insertID();
-        $this->syncReferences($id, $references);
-        $db->transComplete();
-        if ($db->transStatus() === false) return redirect()->back()->withInput()->with('error', 'Objek dan referensinya gagal disimpan.');
-        (new AuditLogger())->record('buat', 'objek', $id, 'Membuat Objek');
+        $db->transBegin();
+        try {
+            $db->table('objek')->insert($data);
+            $id = (int) $db->insertID();
+            if ($id < 1) throw new \\RuntimeException('Objek gagal dibuat.');
+            (new AuditLogger($db))->record('buat', 'objek', $id, 'Membuat Objek');
+            if ($db->transStatus() === false) throw new \\RuntimeException('Transaksi Objek gagal.');
+            $db->transCommit();
+        } catch (\\Throwable $exception) {
+            $db->transRollback();
+            log_message('error', 'Gagal membuat Objek: {message}', ['message' => $exception->getMessage()]);
+            return redirect()->back()->withInput()->with('error', 'Objek gagal disimpan. Tidak ada perubahan yang disimpan.');
+        }
 
         $returnPageId = filter_var($this->request->getPost('halaman_id'), FILTER_VALIDATE_INT);
         $target = $returnPageId !== false && $returnPageId > 0 ? site_url('manager/halaman/' . $returnPageId . '/editor') : site_url('manager/objek');
@@ -89,8 +87,7 @@ class ObjekController extends BaseController
             'row' => $row,
             'types' => $this->objectTypes((int) $row['jenis_objek_id']),
             'usageCount' => $this->pageUsageCount($id),
-            'pages' => $this->referencePages($id),
-            'references' => $this->existingReferences($id),
+            'itemUsageCount' => $this->itemUsageCount($id),
             'categories' => $this->activeCategories(),
             'years' => $this->activeYears(),
             'images' => $this->availableImages(),
@@ -106,8 +103,6 @@ class ObjekController extends BaseController
 
         $data = $this->validatedObject((int) $current['jenis_objek_id']);
         if ($data instanceof ResponseInterface) return $data;
-        $references = $this->validatedReferences($id);
-        if ($references instanceof ResponseInterface) return $references;
 
         $userId = (int) auth()->user()->id;
         $data['aktif'] = $this->request->getPost('aktif') === '1' ? 1 : 0;
@@ -115,12 +110,17 @@ class ObjekController extends BaseController
         $data['diubah_oleh'] = $userId;
         $data['updated_at'] = date('Y-m-d H:i:s');
 
-        $db->transStart();
-        $db->table('objek')->where('id', $id)->update($data);
-        $this->syncReferences($id, $references);
-        $db->transComplete();
-        if ($db->transStatus() === false) return redirect()->back()->withInput()->with('error', 'Perubahan Objek dan referensinya gagal disimpan.');
-        (new AuditLogger())->record('ubah', 'objek', $id, 'Memperbarui Objek');
+        $db->transBegin();
+        try {
+            $db->table('objek')->where('id', $id)->update($data);
+            (new AuditLogger($db))->record('ubah', 'objek', $id, 'Memperbarui Objek');
+            if ($db->transStatus() === false) throw new \\RuntimeException('Transaksi perubahan Objek gagal.');
+            $db->transCommit();
+        } catch (\\Throwable $exception) {
+            $db->transRollback();
+            log_message('error', 'Gagal memperbarui Objek: {message}', ['message' => $exception->getMessage()]);
+            return redirect()->back()->withInput()->with('error', 'Perubahan Objek gagal disimpan.');
+        }
 
         return redirect()->to(site_url('manager/objek'))->with('message', 'Objek berhasil diperbarui.');
     }
@@ -131,13 +131,23 @@ class ObjekController extends BaseController
         $row = $db->table('objek')->where('id', $id)->where('deleted_at', null)->get()->getRowArray();
         if (! $row) return $this->response->setStatusCode(404)->setBody('404 Not Found');
         $usageCount = $this->pageUsageCount($id);
-        if ($usageCount > 0) {
-            return redirect()->to(site_url('manager/objek'))->with('error', 'Objek masih direferensikan oleh '.$usageCount.' Halaman. Lepaskan referensinya sebelum menghapus Objek.');
+        $itemUsageCount = $this->itemUsageCount($id);
+        if ($usageCount > 0 || $itemUsageCount > 0) {
+            return redirect()->to(site_url('manager/objek'))->with('error', 'Objek masih digunakan oleh '.$usageCount.' Halaman dan '.$itemUsageCount.' item konten. Lepaskan seluruh pemakaian melalui modul terkait sebelum menghapus Objek.');
         }
 
         $now = date('Y-m-d H:i:s');
-        $db->table('objek')->where('id', $id)->update(['aktif' => 0, 'deleted_at' => $now, 'updated_at' => $now]);
-        (new AuditLogger())->record('hapus', 'objek', $id, 'Menghapus Objek (soft delete)');
+        $db->transBegin();
+        try {
+            $db->table('objek')->where('id', $id)->update(['aktif' => 0, 'deleted_at' => $now, 'updated_at' => $now]);
+            (new AuditLogger($db))->record('hapus', 'objek', $id, 'Menghapus Objek (soft delete)');
+            if ($db->transStatus() === false) throw new \\RuntimeException('Transaksi penghapusan Objek gagal.');
+            $db->transCommit();
+        } catch (\\Throwable $exception) {
+            $db->transRollback();
+            log_message('error', 'Gagal menghapus Objek: {message}', ['message' => $exception->getMessage()]);
+            return redirect()->to(site_url('manager/objek'))->with('error', 'Objek gagal dihapus.');
+        }
 
         return redirect()->to(site_url('manager/objek'))->with('message', 'Objek dipindahkan ke daftar terhapus.');
     }
@@ -148,13 +158,22 @@ class ObjekController extends BaseController
         $row = $db->table('objek')->where('id', $id)->where('deleted_at IS NOT NULL', null, false)->get()->getRowArray();
         if (! $row) return $this->response->setStatusCode(404)->setBody('404 Not Found');
 
-        $db->table('objek')->where('id', $id)->update([
-            'deleted_at' => null,
-            'aktif' => $this->request->getPost('aktif') === '1' ? 1 : 0,
-            'updated_at' => date('Y-m-d H:i:s'),
-            'diubah_oleh' => (int) auth()->user()->id,
-        ]);
-        (new AuditLogger())->record('pulihkan', 'objek', $id, 'Memulihkan Objek');
+        $db->transBegin();
+        try {
+            $db->table('objek')->where('id', $id)->update([
+                'deleted_at' => null,
+                'aktif' => $this->request->getPost('aktif') === '1' ? 1 : 0,
+                'updated_at' => date('Y-m-d H:i:s'),
+                'diubah_oleh' => (int) auth()->user()->id,
+            ]);
+            (new AuditLogger($db))->record('pulihkan', 'objek', $id, 'Memulihkan Objek');
+            if ($db->transStatus() === false) throw new \\RuntimeException('Transaksi pemulihan Objek gagal.');
+            $db->transCommit();
+        } catch (\\Throwable $exception) {
+            $db->transRollback();
+            log_message('error', 'Gagal memulihkan Objek: {message}', ['message' => $exception->getMessage()]);
+            return redirect()->to(site_url('manager/objek?terhapus=1'))->with('error', 'Objek gagal dipulihkan.');
+        }
 
         return redirect()->to(site_url('manager/objek?terhapus=1'))->with('message', 'Objek berhasil dipulihkan.');
     }
@@ -194,8 +213,6 @@ class ObjekController extends BaseController
     private function typeDefinitions(): array
     {
         return [
-            'teks_kaya' => ['data' => ['judul' => 'text', 'isi' => 'rich'], 'config' => []],
-            'gambar_tunggal' => ['data' => ['file_id' => 'image_file', 'caption' => 'text', 'alt' => 'text'], 'config' => ['ukuran' => 'select:fit,medium,large']],
             'tombol_cta' => ['data' => ['label' => 'text', 'url' => 'url'], 'config' => ['gaya' => 'select:primary,outline', 'buka_tab_baru' => 'check']],
             'datatable' => ['data' => [], 'config' => ['profil_dokumen' => 'select:dengan_dokumen,tanpa_dokumen', 'mode_aksi' => 'select:detail,file', 'sumber' => 'select:sendiri,semua', 'kategori_id' => 'category', 'tahun_id' => 'year', 'filter_tahun' => 'check', 'filter_kategori' => 'check', 'search' => 'check', 'jumlah_baris' => 'number']],
             'grafik' => ['data' => ['judul' => 'text', 'jenis' => 'select:bar,line,pie', 'label' => 'lines', 'nilai' => 'numbers'], 'config' => ['warna' => 'palette', 'tinggi' => 'number']],
@@ -295,90 +312,18 @@ class ObjekController extends BaseController
 
     private function pageUsageCount(int $id): int
     {
-        return (int) db_connect()->table('halaman_objek')->where('objek_id', $id)->countAllResults();
-    }
-
-    private function pageReferenceCount(int $pageId): int
-    {
-        return (int) db_connect()->table('halaman_objek')->where('halaman_id', $pageId)->countAllResults();
-    }
-
-    private function referencePages(?int $objectId = null): array
-    {
-        $builder = db_connect()->table('halaman h')
-            ->select('h.id, h.judul, h.slug, h.deleted_at')
-            ->where('h.rezim', 'dinamis')
-            ->groupStart()->where('h.deleted_at', null);
-        if ($objectId !== null) {
-            $referencedPageIds = array_map('intval', array_column($this->existingReferences($objectId), 'halaman_id'));
-            if ($referencedPageIds !== []) $builder->orWhereIn('h.id', $referencedPageIds);
-        }
-        return $builder->groupEnd()->orderBy('h.judul')->get()->getResultArray();
-    }
-
-    private function existingReferences(int $objectId): array
-    {
-        return db_connect()->table('halaman_objek')->where('objek_id', $objectId)->get()->getResultArray();
-    }
-
-    private function validatedReferences(?int $objectId = null)
-    {
-        $submitted = $this->request->getPost('referencias') ?? [];
-        if (! is_array($submitted)) return redirect()->back()->withInput()->with('error', 'Daftar referensi Halaman tidak valid.');
-
-        $eligible = array_column($this->referencePages($objectId), 'id');
-        $allowedIds = array_map('intval', $eligible);
-        $existingOverrides = [];
-        if ($objectId !== null) {
-            foreach ($this->existingReferences($objectId) as $existingReference) {
-                $decoded = json_decode((string) ($existingReference['konfigurasi_override'] ?? ''), true);
-                $existingOverrides[(int) $existingReference['halaman_id']] = is_array($decoded) ? $decoded : [];
-            }
-        }
-        $references = [];
-        foreach ($submitted as $pageId => $reference) {
-            if (! is_array($reference) || ($reference['pilih'] ?? '') !== '1') continue;
-            $pageId = filter_var($pageId, FILTER_VALIDATE_INT);
-            if ($pageId === false || ! in_array((int) $pageId, $allowedIds, true)) {
-                return redirect()->back()->withInput()->with('error', 'Halaman tidak ditemukan atau tidak dapat diedit.');
-            }
-            $order = filter_var($reference['urutan'] ?? '0', FILTER_VALIDATE_INT);
-            if ($order === false || $order < 0 || $order > 65535) return redirect()->back()->withInput()->with('error', 'Urutan referensi harus berupa angka 0 sampai 65535.');
-            $override = $existingOverrides[(int) $pageId] ?? [];
-            $label = trim((string) ($reference['label'] ?? ''));
-            if ($label !== '') $override['label'] = mb_substr($label, 0, 100);
-            else unset($override['label']);
-            $references[(int) $pageId] = [
-                'aktif' => ($reference['aktif'] ?? '') === '1' ? 1 : 0,
-                'urutan' => $order,
-                'konfigurasi_override' => $override === [] ? null : json_encode($override, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR),
-            ];
-        }
-        return $references;
-    }
-
-    private function syncReferences(int $objectId, array $references): void
-    {
         $db = db_connect();
-        $current = $db->table('halaman_objek')->where('objek_id', $objectId)->get()->getResultArray();
-        $existingIds = [];
-        foreach ($current as $row) {
-            $pageId = (int) $row['halaman_id'];
-            $existingIds[] = $pageId;
-            if (! array_key_exists($pageId, $references)) {
-                $db->table('halaman_objek')->where('id', $row['id'])->delete();
-                continue;
-            }
-            $db->table('halaman_objek')->where('id', $row['id'])->update($references[$pageId] + ['updated_at' => date('Y-m-d H:i:s')]);
+        $pageIds = [];
+        foreach (['halaman_blok', 'halaman_objek'] as $table) {
+            $rows = $db->table($table)->select('halaman_id')->where('objek_id', $id)->get()->getResultArray();
+            foreach ($rows as $row) $pageIds[(int) $row['halaman_id']] = true;
         }
-        foreach ($references as $pageId => $reference) {
-            if (in_array($pageId, $existingIds, true)) continue;
-            $db->table('halaman_objek')->insert($reference + [
-                'halaman_id' => $pageId,
-                'objek_id' => $objectId,
-                'created_at' => date('Y-m-d H:i:s'),
-                'updated_at' => date('Y-m-d H:i:s'),
-            ]);
-        }
+        return count($pageIds);
     }
+
+    private function itemUsageCount(int $id): int
+    {
+        return (int) db_connect()->table('item_konten')->where('objek_id', $id)->countAllResults();
+    }
+
 }
