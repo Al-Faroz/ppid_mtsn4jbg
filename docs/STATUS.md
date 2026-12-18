@@ -391,3 +391,14 @@ Acuan: Master Dokumen v2.3 (docs/00, 05, 09, 10 §10.3–10.7, 11, 12, 15) dan i
 - PHPUnit penuh: 76 tes/254 assertions PASS.
 - Perbaikan lanjutan sedang menambahkan daftar halaman terdampak saat mengubah instance, alur membuat instance dari Page Editor, serta tes kontrak Rich Text/reorder/status/detach. Hasil pengujian untuk commit lanjutan belum tersedia.
 - Tahap 4B tetap belum diterima sampai tes ulang, CI dua engine DB, dan browser acceptance Super Admin serta Operator selesai.
+
+### Penyelarasan registry tujuh objek CMS v3.0 — 18 Desember 2026
+
+- Registry, allowlist ObjekController, dan PageBlockService diselaraskan dengan tujuh objek khusus Master v3.0.
+- Form Library kini menyediakan field terstruktur untuk Album Foto Google Drive (judul, deskripsi, sumber tepercaya) dan Embed Internal (judul, sumber tepercaya, path terbatas).
+- Pengaturan Super Admin integrasi menyediakan daftar folder Drive tepercaya (kode|nama|folder_id) dan origin Embed HTTPS (kode|nama|https://origin|/path-prefix). Validasi dilakukan sebelum seluruh nilai pengaturan disimpan; Operator hanya memilih kode sumber yang telah disetujui.
+- Path Embed dibatasi pada karakter path aman dan awalan yang ditetapkan; URL arbitrer, origin non-HTTPS, query, fragment, encoded path, dan traversal ditolak.
+- Page Editor kini menampilkan ketujuh jenis objek pada pemilih Library.
+- Ditambahkan tes unit registry sumber tepercaya dan tes kontrak tujuh jenis objek.
+- **Batas implementasi:** sinkronisasi Google Drive API/cache dan renderer publik album, serta renderer iframe/CSP dan pengujian autentikasi Embed, belum dikerjakan pada unit ini. Integrasi Drive tetap memerlukan kredensial rahasia dan folder yang disetujui; Embed memerlukan daftar origin/path serta kebijakan framing aplikasi tujuan.
+- Belum ada perubahan skema atau database aplikasi. PHPUnit/CI untuk commit terbaru menunggu hasil; acceptance Tahap 4B belum diberikan.
