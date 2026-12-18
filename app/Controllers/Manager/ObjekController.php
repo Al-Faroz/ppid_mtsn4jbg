@@ -4,6 +4,7 @@ namespace App\Controllers\Manager;
 
 use App\Controllers\BaseController;
 use App\Libraries\AuditLogger;
+use App\Libraries\TrustedSourceRegistry;
 use CodeIgniter\HTTP\ResponseInterface;
 
 class ObjekController extends BaseController
