@@ -135,7 +135,7 @@ final class HalamanManagementTest extends CIUnitTestCase
         $fileId = (int) $this->fixtureDb->insertID();
         $this->ownedFileIds[] = $fileId;
 
-        $html = '<p>Dokumentasi</p>'
+        $html = '<p align="center">Dokumentasi</p><hr>'
             . '<figure class="align-right"><img data-media-id="' . $fileId . '" width="320" alt="Foto kegiatan"><figcaption>Caption uji</figcaption></figure>'
             . '<img data-media-id="' . $fileId . '" alt="Foto kegiatan kedua">'
             . '<img src="https://outside.example/unsafe.jpg" alt="Remote">';
@@ -143,6 +143,8 @@ final class HalamanManagementTest extends CIUnitTestCase
 
         $saved = (string) $this->fixtureDb->table('halaman_blok')->where('id', $blockId)->get()->getRow('konten');
         $this->assertStringContainsString('Dokumentasi', $saved);
+        $this->assertStringContainsString('align="center"', $saved);
+        $this->assertStringContainsString('<hr', $saved);
         $this->assertStringContainsString(site_url('media/' . $fileId), $saved);
         $this->assertStringContainsString('Caption uji', $saved);
         $this->assertStringContainsString('align-right', $saved);
