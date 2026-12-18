@@ -245,6 +245,11 @@ final class HalamanManagementTest extends CIUnitTestCase
         $deleted = $this->fixtureDb->table('file')->where('id', $fileId)->get()->getRowArray();
         $this->assertNotNull($deleted['deleted_at']);
         $this->get('/media/' . $fileId)->assertStatus(404);
+
+        $this->postWithCsrf('/manager/media/' . $fileId . '/restore')->assertRedirectTo('/manager/media');
+        $restored = $this->fixtureDb->table('file')->where('id', $fileId)->get()->getRowArray();
+        $this->assertNull($restored['deleted_at']);
+        $this->get('/manager/media')->assertSee('Metadata diperbarui');
     }
 
     public function testPublicMediaEndpointRejectsPathTraversalMetadata(): void
