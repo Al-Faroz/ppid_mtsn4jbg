@@ -154,6 +154,50 @@ final class HalamanManagementTest extends CIUnitTestCase
         $this->assertSame(0, $this->fixtureDb->table('halaman_blok_media')->where('halaman_blok_id', $blockId)->countAllResults());
     }
 
+    public function testMediaCannotBeDeletedWhileAnInlineBlockReferencesIt(): void
+    {
+        $pageId = $this->createPage('media-in-use');
+        $blockId = (new \\App\\Services\\PageBlockService($this->fixtureDb))->createRichText($pageId);
+        $this->fixtureDb->table('file')->insert([
+            'jenis' => 'lokal',
+            'judul' => 'Media terpakai ' . $this->suffix,
+            'mime_type' => 'image/png',
+            'path_lokal' => 'uploads/media/used-' . $this->suffix . '.png',
+            'lebar' => 1,
+            'tinggi' => 1,
+            'ukuran_byte' => 68,
+        ]);
+        $fileId = (int) $this->fixtureDb->insertID();
+        $this->ownedFileIds[] = $fileId;
+        (new \\App\\Services\\PageBlockService($this->fixtureDb))->updateRichText(
+            $pageId,
+            $blockId,
+            '<figure><img data-media-id="' . $fileId . '" alt="Masih dipakai"></figure>'
+        );
+
+        $this->postWithCsrf('/manager/media/' . $fileId . '/delete')->assertRedirectTo('/manager/media');
+
+        $this->assertNull($this->fixtureDb->table('file')->where('id', $fileId)->get()->getRow('deleted_at'));
+        $this->assertSame(1, $this->fixtureDb->table('halaman_blok_media')->where('file_id', $fileId)->countAllResults());
+    }
+
+    public function testPublicMediaEndpointRejectsPathTraversalMetadata(): void
+    {
+        $this->fixtureDb->table('file')->insert([
+            'jenis' => 'lokal',
+            'judul' => 'Path traversal uji ' . $this->suffix,
+            'mime_type' => 'image/png',
+            'path_lokal' => 'uploads/media/../../.env',
+            'lebar' => 1,
+            'tinggi' => 1,
+            'ukuran_byte' => 1,
+        ]);
+        $fileId = (int) $this->fixtureDb->insertID();
+        $this->ownedFileIds[] = $fileId;
+
+        $this->get('/media/' . $fileId)->assertStatus(404);
+    }
+
     public function testOperatorCanOpenTheMediaLibrary(): void
     {
         $response = $this->get('/manager/media');
