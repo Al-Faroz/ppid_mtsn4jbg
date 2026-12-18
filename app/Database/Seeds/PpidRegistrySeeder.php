@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Database\Seeds;
+namespace App\\Database\\Seeds;
 
-use CodeIgniter\Database\Seeder;
+use CodeIgniter\\Database\\Seeder;
 
 class PpidRegistrySeeder extends Seeder
 {
@@ -11,9 +11,8 @@ class PpidRegistrySeeder extends Seeder
         $db = db_connect();
         $now = date('Y-m-d H:i:s');
 
-        // Registry aktif CMS v3.0. Semua instance tetap disimpan di tabel
-        // "objek"; jenis_objek hanya mendefinisikan tipe dan kontrak payload.
-        // Jenis lama dipertahankan untuk kompatibilitas data, tetapi dinonaktifkan.
+        // Registry aktif CMS v3.0. Teks Kaya dan gambar inline adalah
+        // kemampuan native Page Editor, bukan jenis Objek Library.
         $objects = [
             'tombol_cta' => [
                 'Tombol CTA',
@@ -44,7 +43,7 @@ class PpidRegistrySeeder extends Seeder
                 ['jenis' => 'bar', 'warna' => 'emerald', 'tinggi' => 300],
             ],
             'statistik' => [
-                'Number Card Content',
+                'Statistik',
                 false,
                 ['label', 'nilai', 'satuan', 'keterangan'],
                 ['warna' => 'forest'],
@@ -70,16 +69,13 @@ class PpidRegistrySeeder extends Seeder
         ];
 
         $activeCodes = array_keys($objects);
-
         $db->transStart();
 
-        // Jangan menghapus registry lama atau instance objek yang mungkin
-        // masih mereferensikannya. Nonaktifkan tipe di luar kontrak v3.0.
-        if ($activeCodes !== []) {
-            $db->table('jenis_objek')
-                ->whereNotIn('kode', $activeCodes)
-                ->update(['aktif' => 0, 'updated_at' => $now]);
-        }
+        // Registry historis tidak dihapus atau ditulis ulang. Tipe di luar
+        // kontrak v3.0 dinonaktifkan; instance dan FK historis tetap aman.
+        $db->table('jenis_objek')
+            ->whereNotIn('kode', $activeCodes)
+            ->update(['aktif' => 0, 'updated_at' => $now]);
 
         foreach ($objects as $code => [$name, $container, $fields, $config]) {
             $this->upsert($db, 'jenis_objek', 'kode', $code, [
@@ -100,43 +96,13 @@ class PpidRegistrySeeder extends Seeder
             ]);
         }
 
-        // Jenis Konten adalah metadata legacy, bukan syarat runtime halaman.
-        // Definisi lama dipertahankan agar FK/data historis tetap utuh.
-        $contentTypes = [
-            'fulltext' => ['Full Text', ['teks_kaya', 'profil_pejabat'], 0, 0, 0, 'internal'],
-            'fulltext_file' => ['Full Text + File', ['teks_kaya', 'file_dokumen'], 1, 0, 1, 'internal'],
-            'fulltext_foto' => ['Full Text + Foto', ['teks_kaya', 'galeri'], 1, 0, 0, 'internal'],
-            'fulltext_link' => ['Full Text + Link', ['teks_kaya', 'tombol_cta'], 0, 0, 0, 'internal'],
-            'fulltext_foto_link' => ['Full Text + Foto + Link', ['teks_kaya', 'galeri', 'tombol_cta'], 1, 0, 0, 'internal'],
-            'fulltext_tabel' => ['Full Text + Tabel', ['teks_kaya', 'tabel_statis'], 0, 0, 0, 'internal'],
-            'tree' => ['Tree Diagram', ['tree'], 0, 0, 0, 'internal'],
-            'datatable' => ['Datatable', ['datatable'], 1, 1, 1, 'internal'],
-            'post' => ['Post / Pengumuman', ['daftar_pengumuman'], 0, 1, 1, 'internal'],
-            'kalender' => ['Kalender', ['kalender'], 0, 1, 1, 'internal'],
-            'file_pdf' => ['File PDF/Gambar', ['file_dokumen'], 1, 0, 0, 'drive'],
-            'placeholder' => ['Placeholder', ['placeholder'], 0, 0, 0, 'internal'],
-            'landing' => ['Landing Page', [], 0, 0, 0, 'internal'],
-        ];
-
-        foreach ($contentTypes as $code => [$name, $allowed, $file, $category, $year, $source]) {
-            $this->upsert($db, 'jenis_konten', 'kode', $code, [
-                'kode' => $code,
-                'nama' => $name,
-                'template_render' => $code,
-                'objek_diizinkan' => json_encode($allowed, JSON_UNESCAPED_UNICODE),
-                'butuh_file' => $file,
-                'butuh_kategori' => $category,
-                'butuh_tahun' => $year,
-                'sumber_data' => $source,
-                'aktif' => 1,
-                'updated_at' => $now,
-            ]);
-        }
+        // jenis_konten sengaja tidak di-seed. Tabel/FK tetap dipertahankan
+        // sebagai metadata legacy; halaman baru menggunakan NULL.
 
         $db->transComplete();
 
         if ($db->transStatus() === false) {
-            throw new \RuntimeException('Gagal memperbarui registry objek CMS v3.0.');
+            throw new RuntimeException('Gagal memperbarui registry objek CMS v3.0.');
         }
     }
 
