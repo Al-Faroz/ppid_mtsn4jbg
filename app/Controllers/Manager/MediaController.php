@@ -192,7 +192,7 @@ class MediaController extends BaseController
 
         // Do not reactivate an archive record whose physical image is missing,
         // outside the media directory, or no longer matches its stored MIME type.
-        $relativePath = str_replace('\\\\', '/', trim((string) ($row['path_lokal'] ?? '')));
+        $relativePath = str_replace('\\', '/', trim((string) ($row['path_lokal'] ?? '')));
         $mediaRoot = realpath(WRITEPATH . 'uploads/media');
         $imagePath = realpath(WRITEPATH . $relativePath);
         $imageInfo = $imagePath !== false && is_file($imagePath) ? @getimagesize($imagePath) : false;
