@@ -1,3 +1,5 @@
+> **ARSIP SPESIFIKASI v2.4:** Dokumen ini dipertahankan untuk riwayat dan bahan audit. Jika berbeda dengan [MASTER-CMS-v3.0.md](MASTER-CMS-v3.0.md), Master v3.0 yang berlaku. Jangan implementasikan ketentuan di sini tanpa rekonsiliasi terhadap v3.0.
+
 # 05 — Hak Akses & Role
 
 > Versi 2.0 · Baris bertanda † adalah penambahan v2 (default, menunggu konfirmasi di OQ-24).
