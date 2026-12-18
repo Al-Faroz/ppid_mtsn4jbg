@@ -1,6 +1,6 @@
 # 08 — Daftar Keputusan Final
 
-> Versi 2.4 · K1–K49 adalah riwayat keputusan; bila ada konflik, K50–K59 menjadi keputusan terbaru yang berlaku.
+> Versi 3.0. K1–K59 adalah riwayat v2.4 dan berlaku hanya jika tidak bertentangan dengan Master CMS v3.0. K60–K70 adalah keputusan terbaru.
 
 ## 8.1 Keputusan
 
