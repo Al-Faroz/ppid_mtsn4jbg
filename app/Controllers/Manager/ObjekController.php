@@ -45,7 +45,7 @@ class ObjekController extends BaseController
         foreach ($types as $type) if ($type['kode'] === $selected) $initial = $type;
         $returnPageId = filter_var($this->request->getGet('halaman_id'), FILTER_VALIDATE_INT);
         $returnPage = $returnPageId !== false && $returnPageId > 0 ? db_connect()->table('halaman')->where('id', (int) $returnPageId)->where('rezim', 'dinamis')->where('deleted_at', null)->get()->getRowArray() : null;
-        return view('manager/objek/form', ['row' => $initial ? ['jenis_objek_id' => $initial['id']] : [], 'types' => $types, 'usageCount' => 0, 'itemUsageCount' => 0, 'returnPageId' => $returnPage ? (int) $returnPage['id'] : null, 'categories' => $this->activeCategories(), 'years' => $this->activeYears(), 'images' => $this->availableImages(), 'typeDefinitions' => $this->typeDefinitions()]);
+        return view('manager/objek/form', ['row' => $initial ? ['jenis_objek_id' => $initial['id']] : [], 'types' => $types, 'usageCount' => 0, 'itemUsageCount' => 0, 'returnPageId' => $returnPage ? (int) $returnPage['id'] : null, 'categories' => $this->activeCategories(), 'years' => $this->activeYears(), 'images' => $this->availableImages(), 'driveSources' => TrustedSourceRegistry::driveSources(), 'embedSources' => TrustedSourceRegistry::embedSources(), 'typeDefinitions' => $this->typeDefinitions()]);
     }
 
     public function store()
@@ -225,7 +225,7 @@ class ObjekController extends BaseController
             'datatable' => ['data' => [], 'config' => ['profil_dokumen' => 'select:dengan_dokumen,tanpa_dokumen', 'mode_aksi' => 'select:detail,file', 'sumber' => 'select:sendiri,semua', 'kategori_id' => 'category', 'tahun_id' => 'year', 'filter_tahun' => 'check', 'filter_kategori' => 'check', 'search' => 'check', 'jumlah_baris' => 'number']],
             'grafik' => ['data' => ['judul' => 'text', 'jenis' => 'select:bar,line,pie', 'label' => 'lines', 'nilai' => 'numbers'], 'config' => ['warna' => 'palette', 'tinggi' => 'number']],
             'statistik' => ['data' => ['label' => 'text', 'nilai' => 'number', 'satuan' => 'text', 'keterangan' => 'text'], 'config' => ['warna' => 'palette']],
-            'kalender' => ['data' => [], 'config' => ['mode' => 'select:bulan,agenda', 'bulan_awal' => 'text', 'kategori_id' => 'category', 'tahun_id' => 'year']],
+            'kalender' => ['data' => [], 'config' => ['mode' => 'select:bulan,agenda', 'bulan_awal' => 'text', 'kategori_id' => 'category', 'tahun_id' => 'year']],\n            'album_foto_drive' => ['data' => ['judul' => 'text', 'deskripsi' => 'text', 'sumber_kode' => 'drive_source'], 'config' => ['kolom' => 'number', 'tampilkan_caption' => 'check', 'cache_menit' => 'number']],\n            'embed_internal' => ['data' => ['judul' => 'text', 'sumber_kode' => 'embed_source', 'path' => 'path'], 'config' => ['tinggi' => 'number', 'tampilkan_tautan' => 'check']],
         ];
     }
 
@@ -248,7 +248,7 @@ class ObjekController extends BaseController
                 if (! filter_var($value, FILTER_VALIDATE_URL) || ! is_array($parts) || ! isset($parts['scheme']) || ! in_array(strtolower($parts['scheme']), ['http','https'], true)) return redirect()->back()->withInput()->with('error', 'URL tombol hanya boleh menggunakan HTTP atau HTTPS.');
             }
             if ($kind === 'select:bar,line,pie' && ! in_array($value, ['bar','line','pie'], true)) return redirect()->back()->withInput()->with('error', 'Jenis grafik harus batang, garis, atau pie.');
-            if (in_array($kind, ['text','rich','url'], true) && $value === '' && in_array($key, ['judul','isi','label','url'], true)) return redirect()->back()->withInput()->with('error', 'Field '.$key.' wajib diisi.');
+            if (in_array($kind, ['text','rich','url','drive_source','embed_source','path'], true) && $value === '' && in_array($key, ['judul','isi','label','url','sumber_kode','path'], true)) return redirect()->back()->withInput()->with('error', 'Field '.$key.' wajib diisi.');
             if ($kind === 'lines' || $kind === 'numbers') {
                 $values = array_map('trim', preg_split('/\r\n|\r|\n/', $value) ?: []);
                 if ($values === [''] || ($kind === 'numbers' && array_filter($values, static fn ($v) => $v === '' || ! is_numeric($v))) || ($kind === 'lines' && array_filter($values, static fn ($v) => $v === ''))) return redirect()->back()->withInput()->with('error', 'Data grafik harus berisi label dan angka yang valid, satu per baris.');
