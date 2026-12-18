@@ -3,13 +3,14 @@
 > **Diperbarui:** 18 Desember 2026 · **Master normatif:** v3.0 · **Pola Git:** main-only.
 
 ## Status aktif
-- **Tahap aktif:** Tahap 1 — Penyusunan Ulang Master Dokumen CMS v3.0.
-- Master v3.0 telah ditulis dan dipublikasikan ke main; menunggu peninjauan/persetujuan pemilik proyek.
-- Tahap 2 (audit repository dan dump SQL) belum dimulai.
-- Tahap 3 (Plan Refactoring) belum dimulai.
-- Tidak ada perubahan kode, schema, atau database pada revisi dokumentasi ini.
-- Data konten belum di-reset; reset hanya direncanakan setelah audit dan Plan Refactoring disetujui.
-- Main sebelum revisi dokumentasi: `3e08bdfd1c916dbe47747cfd8d8317ccdcd70cca`.
+- **Tahap aktif:** Tahap 3 — Plan Refactoring CMS v3.0.
+- Master CMS v3.0 telah dipublikasikan pada `main` dan menjadi acuan normatif.
+- **Tahap 2 — Audit repository dan dump SQL: selesai.** Audit berbasis repository `main` commit `341c410ed1efc1c4c72c90e3fad678e30ec73fab` dan dump SQL yang diberikan pemilik proyek.
+- **Tahap 3 — Plan Refactoring v3.0: disusun dan dipublikasikan; menunggu persetujuan pemilik proyek.** Lihat [PLAN-REFACTORING-v3.0.md](PLAN-REFACTORING-v3.0.md).
+- Belum ada perubahan kode aplikasi, skema, seeder, atau database untuk Tahap 3.
+- Data konten lama belum di-reset. Persetujuan Plan tidak otomatis menjadi izin reset; reset database aplikasi memerlukan backup, verifikasi target, simulasi, dan persetujuan eksplisit tersendiri.
+- Tahap implementasi v2.4/4B tidak diteruskan otomatis. Kode lama menjadi objek refactoring berdasarkan Master v3.0.
+- **Baseline repository saat plan dibuat:** `341c410ed1efc1c4c72c90e3fad678e30ec73fab`; commit dokumen Plan Refactoring: `c7964dc05d6cdd7017036429c6e10d8731c8f24e`.
 
 ## Urutan kerja
 1. Master Dokumen.
