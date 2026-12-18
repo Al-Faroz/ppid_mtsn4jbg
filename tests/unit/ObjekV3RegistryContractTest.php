@@ -30,7 +30,7 @@ final class ObjekV3RegistryContractTest extends CIUnitTestCase
 
         $this->assertStringContainsString("'integrasi' => ['drive_album_sources','embed_internal_sources']", $controller);
         $this->assertStringContainsString("if (\$group !== 'beranda' && ! \$this->isSuperAdmin())", $controller);
-        $this->assertStringContainsString("setting/\'.$key", $system);
+        $this->assertStringContainsString("setting/\$key", $system);
         $this->assertStringContainsString("'integrasi' => ['Sumber Tepercaya'", $system);
     }
 }
