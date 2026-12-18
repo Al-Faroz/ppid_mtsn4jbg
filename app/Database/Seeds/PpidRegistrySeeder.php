@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Database\Seeds;
+namespace App\\Database\\Seeds;
 
-use CodeIgniter\Database\Seeder;
+use CodeIgniter\\Database\\Seeder;
 
 class PpidRegistrySeeder extends Seeder
 {
@@ -11,48 +11,97 @@ class PpidRegistrySeeder extends Seeder
         $db = db_connect();
         $now = date('Y-m-d H:i:s');
 
-        // Registry definitions follow docs/03 §3.5. These definitions are
-        // developer-owned; updating this seeder updates the registry itself.
+        // Registry aktif CMS v3.0. Semua instance tetap disimpan di tabel
+        // "objek"; jenis_objek hanya mendefinisikan tipe dan kontrak payload.
+        // Jenis lama dipertahankan untuk kompatibilitas data, tetapi dinonaktifkan.
         $objects = [
-            'teks_kaya' => ['Teks Kaya', false, ['judul', 'isi'], ['lebar' => 'full', 'perataan' => 'left']],
-            'gambar_tunggal' => ['Gambar', false, ['file_id', 'caption', 'alt'], ['ukuran' => 'medium', 'warna' => 'forest']],
-            'galeri' => ['Galeri Gambar', false, ['daftar_gambar'], ['kolom' => 3, 'mode' => 'grid']],
-            'file_dokumen' => ['File Dokumen (lampiran item)', false, [], ['mode_tampil' => 'unduh', 'label_tombol' => 'Lihat dokumen']],
-            'tabel_statis' => ['Tabel Statis', false, ['header', 'baris', 'caption'], ['striped' => true, 'bordered' => true, 'responsif' => true]],
-            'callout' => ['Kutipan/Callout', false, ['teks', 'tipe', 'sumber'], ['ikon' => 'info']],
-            'datatable' => ['Datatable', true, [], ['profil_dokumen' => 'tanpa_dokumen', 'kolom' => [], 'filter_tahun' => true, 'filter_kategori' => true, 'search' => true, 'jumlah_baris' => 10, 'mode_aksi' => 'detail', 'kategori_id' => null, 'sumber' => 'sendiri']],
-            'daftar_pengumuman' => ['Daftar Pengumuman (legacy)', false, [], []],
-            'kalender' => ['Kalender', true, [], ['mode' => 'kalender', 'bulan_awal' => 'current', 'kategori_id' => null]],
-            'statistik' => ['Number Card Content', false, ['label', 'nilai', 'satuan', 'keterangan'], ['warna' => 'forest']],
-            'grafik' => ['Grafik', false, ['judul', 'jenis', 'label', 'nilai'], ['jenis' => 'bar', 'warna' => 'emerald', 'tinggi' => 300]],
-            'tombol_cta' => ['Tombol CTA', false, ['label', 'url'], ['gaya' => 'primary', 'buka_tab_baru' => false, 'disclaimer_keluar' => true]],
-            'kartu_tautan' => ['Kartu Tautan', false, ['judul', 'deskripsi', 'ikon', 'url'], ['warna' => 'default', 'buka_tab_baru' => false]],
-            'daftar_tautan' => ['Daftar Tautan', false, ['label', 'url'], ['tampilan' => 'list', 'ikon' => true]],
-            'tree' => ['Tree/Bagan', false, ['sumber'], ['mode' => 'hierarki', 'tampilkan_foto' => true]],
-            'accordion' => ['Accordion/Tab', false, ['judul', 'isi'], ['mode' => 'accordion', 'default_buka' => false]],
-            'langkah' => ['Langkah-langkah', false, ['daftar_langkah'], ['mode' => 'list', 'bernomor' => true]],
-            'feed_wp' => ['Feed WordPress', false, ['sumber'], ['jumlah_item' => 3, 'tampilkan_gambar' => true, 'mode' => 'grid']],
-            'embed_drive' => ['Embed Drive', false, ['drive_url'], ['mode' => 'pratinjau']],
-            'profil_pejabat' => ['Profil Pejabat', false, ['sumber'], ['tampilan' => 'kartu', 'ukuran_foto' => 'medium']],
-            'maklumat' => ['Maklumat Pelayanan', false, ['file', 'judul'], ['mode' => 'pratinjau']],
-            'placeholder' => ['Placeholder', false, ['judul', 'pesan'], ['tampilkan_tombol_kembali' => true]],
-            'breadcrumb' => ['Breadcrumb', false, [], []],
-            'hasil_pencarian' => ['Halaman Hasil Pencarian', false, [], []],
+            'tombol_cta' => [
+                'Tombol CTA',
+                false,
+                ['label', 'url'],
+                ['gaya' => 'primary', 'buka_tab_baru' => false, 'disclaimer_keluar' => true],
+            ],
+            'datatable' => [
+                'Datatable',
+                true,
+                [],
+                [
+                    'profil_dokumen' => 'tanpa_dokumen',
+                    'kolom' => [],
+                    'filter_tahun' => true,
+                    'filter_kategori' => true,
+                    'search' => true,
+                    'jumlah_baris' => 10,
+                    'mode_aksi' => 'detail',
+                    'kategori_id' => null,
+                    'sumber' => 'sendiri',
+                ],
+            ],
+            'grafik' => [
+                'Grafik',
+                false,
+                ['judul', 'jenis', 'label', 'nilai'],
+                ['jenis' => 'bar', 'warna' => 'emerald', 'tinggi' => 300],
+            ],
+            'statistik' => [
+                'Number Card Content',
+                false,
+                ['label', 'nilai', 'satuan', 'keterangan'],
+                ['warna' => 'forest'],
+            ],
+            'kalender' => [
+                'Kalender',
+                true,
+                [],
+                ['mode' => 'kalender', 'bulan_awal' => 'current', 'kategori_id' => null],
+            ],
+            'album_foto_drive' => [
+                'Album Foto Google Drive',
+                false,
+                [],
+                [],
+            ],
+            'embed_internal' => [
+                'Embed Internal',
+                false,
+                [],
+                [],
+            ],
         ];
+
+        $activeCodes = array_keys($objects);
+
+        $db->transStart();
+
+        // Jangan menghapus registry lama atau instance objek yang mungkin
+        // masih mereferensikannya. Nonaktifkan tipe di luar kontrak v3.0.
+        if ($activeCodes !== []) {
+            $db->table('jenis_objek')
+                ->whereNotIn('kode', $activeCodes)
+                ->update(['aktif' => 0, 'updated_at' => $now]);
+        }
 
         foreach ($objects as $code => [$name, $container, $fields, $config]) {
             $this->upsert($db, 'jenis_objek', 'kode', $code, [
                 'kode' => $code,
                 'nama' => $name,
                 'template_render' => $code,
-                'skema_field' => json_encode(['fields' => $fields], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
-                'konfigurasi_default' => json_encode($config, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                'skema_field' => json_encode(
+                    ['fields' => $fields],
+                    JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+                ),
+                'konfigurasi_default' => json_encode(
+                    $config,
+                    JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+                ),
                 'kontainer' => $container ? 1 : 0,
                 'aktif' => 1,
                 'updated_at' => $now,
             ]);
         }
 
+        // Jenis Konten adalah metadata legacy, bukan syarat runtime halaman.
+        // Definisi lama dipertahankan agar FK/data historis tetap utuh.
         $contentTypes = [
             'fulltext' => ['Full Text', ['teks_kaya', 'profil_pejabat'], 0, 0, 0, 'internal'],
             'fulltext_file' => ['Full Text + File', ['teks_kaya', 'file_dokumen'], 1, 0, 1, 'internal'],
@@ -82,6 +131,12 @@ class PpidRegistrySeeder extends Seeder
                 'aktif' => 1,
                 'updated_at' => $now,
             ]);
+        }
+
+        $db->transComplete();
+
+        if ($db->transStatus() === false) {
+            throw new \\RuntimeException('Gagal memperbarui registry objek CMS v3.0.');
         }
     }
 
