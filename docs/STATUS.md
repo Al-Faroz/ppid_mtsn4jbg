@@ -3,14 +3,15 @@
 > **Diperbarui:** 18 Desember 2026 · **Master normatif:** v3.0 · **Plan Refactoring:** disetujui · **Pola Git:** main-only.
 
 ## Status aktif
-- **Tahap aktif:** Tahap 3B — Desain model data selesai; dokumen [DESAIN-MODEL-DATA-v3.0.md](DESAIN-MODEL-DATA-v3.0.md).
+- **Tahap aktif:** Tahap 4A — Fondasi Halaman dan blok.
 - **Master CMS v3.0** adalah acuan normatif dan **Plan Refactoring v3.0 telah disetujui pemilik proyek pada 18 Desember 2026**.
 - **Tahap 3A — Penutupan audit teknis: selesai** pada repository `main` commit `bd51d71614a145f16a45c8043d1030ec8023660d`. Tidak ada perubahan kode, skema, seeder, atau database selama audit.
 - **Baseline lokal:** PHP 8.2.12, MariaDB 10.4.32, CodeIgniter 4.7.7, Composer 2.11.1, Node.js 26.14.0, npm 11.21.3, PHPUnit 10.5.67.
 - **Baseline PHPUnit:** 72 tests, 241 assertions, 0 failures, 0 errors. Coverage: classes 24,00%, methods 35,63%, lines 34,18%.
 - Database aplikasi `ppid` dan database tes `ppid_test` telah diverifikasi terpisah. PHPUnit menggunakan `ppid_test`.
 - **Tahap 3B — Desain model data dan strategi migrasi: selesai.** Struktur blok, relasi media, metadata legacy, mapping registry, DDL target, urutan patch, backup/rollback, dan 25 tes telah ditetapkan.
-- **Tahap berikutnya:** Tahap 4A — Fondasi Halaman dan blok; belum dimulai dan menunggu penerimaan desain.
+- **Tahap 3B — desain model data: diterima untuk implementasi melalui instruksi melanjutkan pengerjaan pada 18 Desember 2026.**
+- **Tahap 4A — Fondasi Halaman dan blok: implementasi awal disiapkan; menunggu pengujian lokal pada `ppid_test`.
 - Data konten lama belum di-reset. Persetujuan Plan tidak otomatis menjadi izin reset; reset database aplikasi memerlukan backup, verifikasi target, simulasi, dan persetujuan eksplisit tersendiri.
 - Pola Git: **main-only**. Tidak membuat branch/PR paralel, tidak force push, dan tidak rewrite history.
 

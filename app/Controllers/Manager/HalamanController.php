@@ -49,7 +49,7 @@ class HalamanController extends BaseController
     {
         $builder = db_connect()->table('halaman h')
             ->select('h.*, jk.nama AS jenis_konten_nama, jk.kode AS jenis_konten_kode')
-            ->join('jenis_konten jk', 'jk.id = h.jenis_konten_id')
+            ->join('jenis_konten jk', 'jk.id = h.jenis_konten_id', 'left')
             ->orderBy('h.updated_at', 'DESC');
 
         if ($this->request->getGet('terhapus') === '1') {
@@ -86,10 +86,12 @@ class HalamanController extends BaseController
             'created_at' => $now,
             'updated_at' => $now,
         ];
-        $db = db_connect();
-        $db->table('halaman')->insert($data);
-        $id = (int) $db->insertID();
-        (new AuditLogger())->record('buat', 'halaman', $id, 'Membuat Halaman');
+        try {
+            $id = (new \App\Services\PageBlockService())->createPage($data, (int) auth()->user()->id);
+        } catch (\Throwable $exception) {
+            log_message('error', 'Gagal membuat Halaman: {message}', ['message' => $exception->getMessage()]);
+            return redirect()->back()->withInput()->with('error', 'Halaman gagal dibuat. Tidak ada perubahan yang disimpan.');
+        }
         return redirect()->to(site_url('manager/halaman'))->with('message', 'Halaman berhasil ditambahkan.');
     }
 
@@ -191,12 +193,8 @@ class HalamanController extends BaseController
         }
 
         $post = $this->request->getPost();
+        // Jenis Konten is legacy metadata, not a requirement for CMS v3.0 pages.
         $typeId = $currentTypeId;
-        if ($typeId === null) {
-            $legacyType = db_connect()->table('jenis_konten')->where('kode','fulltext')->get()->getRowArray();
-            if (! $legacyType) $legacyType = db_connect()->table('jenis_konten')->where('kode !=','landing')->orderBy('id')->get()->getRowArray();
-            $typeId = (int) ($legacyType['id'] ?? 0);
-        }
         $canonical = trim((string) ($post['canonical_url'] ?? ''));
         if ($canonical !== '') {
             $parts = parse_url($canonical);

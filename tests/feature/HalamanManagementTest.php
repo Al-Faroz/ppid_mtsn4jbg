@@ -64,6 +64,8 @@ final class HalamanManagementTest extends CIUnitTestCase
 
         if ($this->fixtureDb !== null) {
             if ($this->pageIds !== []) {
+                $this->fixtureDb->table('halaman_blok_media')->whereIn('halaman_blok_id', array_column($this->fixtureDb->table('halaman_blok')->select('id')->whereIn('halaman_id', $this->pageIds)->get()->getResultArray(), 'id'))->delete();
+                $this->fixtureDb->table('halaman_blok')->whereIn('halaman_id', $this->pageIds)->delete();
                 $this->fixtureDb->table('halaman_objek')->whereIn('halaman_id', $this->pageIds)->delete();
                 $this->fixtureDb->table('redirect')->like('dari_path', $this->suffix, 'before')->delete();
                 $this->fixtureDb->table('redirect')->like('ke_path', $this->suffix, 'before')->delete();
@@ -119,7 +121,9 @@ final class HalamanManagementTest extends CIUnitTestCase
         $this->pageIds[] = (int) $row['id'];
         $this->assertSame('dinamis', $row['rezim']);
         $this->assertSame('draft', $row['status']);
+        $this->assertNull($row['jenis_konten_id']);
         $this->assertSame((string) $this->operatorId, (string) $row['dibuat_oleh']);
+        $this->assertSame(1, $this->fixtureDb->table('halaman_blok')->where('halaman_id', $row['id'])->where('jenis_blok', 'teks_kaya')->where('objek_id', null)->where('konten', '')->countAllResults());
         $this->assertSame(1, $this->fixtureDb->table('log_audit')->where('entitas_id', $row['id'])->where('aksi', 'buat')->countAllResults());
     }
 

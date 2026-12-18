@@ -91,3 +91,10 @@ Lihat `OPEN-QUESTIONS.md`: terutama OQ-03 (Berita), OQ-16 (folder hosting), OQ-2
 
 ## v1.0
 Master Dokumen asli (file 01–10).
+
+
+## 18 Desember 2026 — CMS v3.0 Tahap 4A (fondasi awal)
+- Menambahkan kontrak tabel `halaman_blok` dan `halaman_blok_media` pada schema serta patch SQL 001.
+- Membuat `PageBlockService` untuk pembuatan halaman atomik, blok Teks Kaya/Objek, pengurutan, status aktif, soft delete, dan restore.
+- Halaman dinamis baru dibuat dengan satu blok Teks Kaya kosong; metadata Jenis Konten menjadi nullable. Landing Page tidak memperoleh blok otomatis.
+- Database aplikasi tidak diubah. Patch SQL belum dijalankan.

@@ -24,6 +24,8 @@ final class FoundationSchemaTest extends CIUnitTestCase
             'halaman',
             'objek',
             'halaman_objek',
+            'halaman_blok',
+            'halaman_blok_media',
             'item_konten',
             'menu',
             'sub_menu',
