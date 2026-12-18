@@ -242,6 +242,9 @@ class ObjekController extends BaseController
         foreach ($fields as $key => $kind) {
             $value = trim((string) ($input[$key] ?? ''));
             if ($kind === 'rich') $value = (new \HTMLPurifier())->purify($value);
+            if ($kind === 'drive_source' && ! isset(TrustedSourceRegistry::driveSources()[$value])) return redirect()->back()->withInput()->with('error', 'Pilih folder Google Drive yang telah disetujui Super Admin.');
+            if ($kind === 'embed_source' && ! isset(TrustedSourceRegistry::embedSources()[$value])) return redirect()->back()->withInput()->with('error', 'Pilih subdomain Embed Internal yang telah disetujui Super Admin.');
+            if ($kind === 'path' && ! TrustedSourceRegistry::resolveEmbedUrl((string) ($data['sumber_kode'] ?? ''), $value)) return redirect()->back()->withInput()->with('error', 'Path tidak diizinkan untuk sumber Embed Internal yang dipilih.');
             if ($kind === 'image_file' && $value === '') return redirect()->back()->withInput()->with('error', 'Pilih gambar untuk Objek Gambar.');
             if ($kind === 'image_file' && $value !== '' && (! ctype_digit($value) || ! $this->imageFileExists((int) $value))) return redirect()->back()->withInput()->with('error', 'Pilih gambar lokal yang tersedia.');
             if ($kind === 'number' && $value !== '' && ! is_numeric($value)) return redirect()->back()->withInput()->with('error', 'Nilai angka tidak valid.');
@@ -253,9 +256,7 @@ class ObjekController extends BaseController
             if ($kind === 'select:bar,line,pie' && ! in_array($value, ['bar','line','pie'], true)) return redirect()->back()->withInput()->with('error', 'Jenis grafik harus batang, garis, atau pie.');
             if (in_array($kind, ['text','rich','url','drive_source','embed_source','path'], true) && $value === '' && in_array($key, ['judul','isi','label','url','sumber_kode','path'], true)) return redirect()->back()->withInput()->with('error', 'Field '.$key.' wajib diisi.');
             if ($kind === 'lines' || $kind === 'numbers') {
-                $values = array_map('trim', preg_split('/\r
-|\r|
-/', $value) ?: []);
+                $values = array_map('trim', preg_split('/\\R/u', $value) ?: []);
                 if ($values === [''] || ($kind === 'numbers' && array_filter($values, static fn ($v) => $v === '' || ! is_numeric($v))) || ($kind === 'lines' && array_filter($values, static fn ($v) => $v === ''))) return redirect()->back()->withInput()->with('error', 'Data grafik harus berisi label dan angka yang valid, satu per baris.');
                 $data[$key] = $kind === 'numbers' ? array_map('floatval', $values) : $values;
             } else $data[$key] = in_array($kind, ['number','image_file'], true) ? ($value === '' ? null : ($kind === 'image_file' ? (int)$value : (float)$value)) : $value;
