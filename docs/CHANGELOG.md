@@ -1,3 +1,10 @@
+## 18 Desember 2026 — Arsip/pemulihan Media Library dan CI
+- Menambahkan arsip media terhapus dan aksi pemulihan dengan audit log.
+- Memastikan file yang masih dipakai blok tidak dapat dihapus; file yang sudah soft-delete tidak disajikan ke publik sampai dipulihkan.
+- CI run #491 pada commit `e709c7cc6c7da3514e0381361dd4d9443bdc4fc6` **PASS** untuk MySQL 5.7 dan MariaDB 10.4.
+- Masing-masing engine menyelesaikan PHP syntax check dan PHPUnit: **95 tests / 371 assertions PASS**.
+- Penerimaan browser upload dan pemakaian editor tetap menunggu pemilik proyek dapat kembali mengakses laptop.
+
 ## 18 Desember 2026 — Verifikasi Media Library CI dan pengujian delivery
 - Menambahkan tes feature untuk menyajikan byte gambar lokal yang valid, memperbarui metadata media, dan soft delete media yang tidak digunakan.
 - CI run #481 pada commit `1027938da2979a40954dd07ad5b3088f7b86b087` **PASS** untuk MySQL 5.7 dan MariaDB 10.4.
