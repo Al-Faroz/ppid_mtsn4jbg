@@ -67,7 +67,7 @@ class TrustedSourceRegistry
     {
         $sources ??= self::embedSources();
         if (! isset($sources[$sourceKey])) return null;
-        if (preg_match('#^/[A-Za-z0-9/_~.-]+$#D', $path) !== 1
+        if (preg_match('#^/[A-Za-z0-9/_~.-]*$#D', $path) !== 1
             || str_starts_with($path, '//')
             || in_array('..', explode('/', $path), true)) return null;
         $prefix = $sources[$sourceKey]['path_prefix'];
