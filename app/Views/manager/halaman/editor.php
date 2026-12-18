@@ -49,31 +49,92 @@
 document.querySelectorAll('.rich-form').forEach(function(form){
     const editor=form.querySelector('[contenteditable=true]');
     const output=form.querySelector('textarea[name=konten]');
-    let savedRange=null;
-    function rememberSelection(){
+    function currentRange(){
         const selection=window.getSelection();
-        if(!selection||selection.rangeCount===0)return;
+        if(!selection||selection.rangeCount===0)return null;
         const range=selection.getRangeAt(0);
-        if(editor.contains(range.commonAncestorContainer))savedRange=range.cloneRange();
+        return editor.contains(range.commonAncestorContainer)?range:null;
     }
-    editor.addEventListener('keyup',rememberSelection);
-    editor.addEventListener('mouseup',rememberSelection);
-    editor.addEventListener('focus',rememberSelection);
+    function selectNodeContents(node){
+        const range=document.createRange();
+        range.selectNodeContents(node);
+        const selection=window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+    }
+    function wrapInline(tag,attributes){
+        const range=currentRange();
+        if(!range)return;
+        const wrapper=document.createElement(tag);
+        Object.keys(attributes||{}).forEach(function(key){wrapper.setAttribute(key,attributes[key]);});
+        if(range.collapsed){
+            wrapper.appendChild(document.createElement('br'));
+            range.insertNode(wrapper);
+            selectNodeContents(wrapper);
+            return;
+        }
+        wrapper.appendChild(range.extractContents());
+        range.insertNode(wrapper);
+        selectNodeContents(wrapper);
+    }
+    function formatBlock(tag){
+        const range=currentRange();
+        if(!range)return;
+        let node=range.startContainer.nodeType===Node.ELEMENT_NODE?range.startContainer:range.startContainer.parentElement;
+        while(node&&node!==editor&&!/^(P|H2|H3|H4|BLOCKQUOTE|LI)$/.test(node.tagName))node=node.parentElement;
+        if(node&&node!==editor){
+            const replacement=document.createElement(tag);
+            while(node.firstChild)replacement.appendChild(node.firstChild);
+            node.replaceWith(replacement);
+            selectNodeContents(replacement);
+        }else{
+            const replacement=document.createElement(tag);
+            if(!range.collapsed)replacement.appendChild(range.extractContents());
+            else replacement.appendChild(document.createElement('br'));
+            range.insertNode(replacement);
+            selectNodeContents(replacement);
+        }
+    }
+    function makeList(tag){
+        const range=currentRange();
+        if(!range||range.collapsed)return;
+        const selected=range.toString();
+        const lines=selected.split(/\r?\n/).map(function(line){return line.trim();}).filter(Boolean);
+        if(!lines.length)return;
+        const list=document.createElement(tag);
+        lines.forEach(function(line){const item=document.createElement('li');item.textContent=line;list.appendChild(item);});
+        range.deleteContents();
+        range.insertNode(list);
+        selectNodeContents(list);
+    }
+    function makeLink(){
+        const range=currentRange();
+        if(!range||range.collapsed)return;
+        const url=window.prompt('URL tautan (http/https/mailto atau tautan internal):');
+        if(!url)return;
+        const trimmed=url.trim();
+        if(!/^(https?:\/\/|mailto:|\/|#)/i.test(trimmed)){
+            window.alert('Skema tautan tidak diizinkan.');
+            return;
+        }
+        wrapInline('a',{href:trimmed});
+    }
     form.querySelectorAll('[data-command]').forEach(function(button){
+        button.addEventListener('mousedown',function(event){event.preventDefault();});
         button.addEventListener('click',function(){
             editor.focus();
             const command=button.dataset.command;
-            if(command==='createLink'){
-                const url=window.prompt('URL tautan (http/https/mailto):');
-                if(url)document.execCommand(command,false,url);
-            }else{
-                document.execCommand(command,false,button.dataset.value||null);
-            }
-            rememberSelection();
+            if(command==='bold')wrapInline('strong');
+            else if(command==='italic')wrapInline('em');
+            else if(command==='underline')wrapInline('u');
+            else if(command==='insertUnorderedList')makeList('ul');
+            else if(command==='insertOrderedList')makeList('ol');
+            else if(command==='formatBlock')formatBlock(button.dataset.value||'p');
+            else if(command==='createLink')makeLink();
+            editor.dispatchEvent(new Event('input',{bubbles:true}));
         });
     });
     form.addEventListener('submit',function(){output.value=editor.innerHTML;});
-    editor.addEventListener('input',rememberSelection);
 });
 document.querySelectorAll('.insert-media').forEach(function(button){
     button.addEventListener('mousedown',function(event){event.preventDefault();});
@@ -85,19 +146,18 @@ document.querySelectorAll('.insert-media').forEach(function(button){
         image.src=button.dataset.mediaSrc;
         image.alt=button.dataset.mediaAlt||'';
         image.dataset.mediaId=button.dataset.mediaId;
-        image.style.maxWidth='100%';
         const selection=window.getSelection();
-        if(selection&&selection.rangeCount){
-            const range=selection.getRangeAt(0);
-            if(editor.contains(range.commonAncestorContainer)){
-                range.deleteContents();
-                range.insertNode(image);
-                range.setStartAfter(image);
-                range.collapse(true);
-                selection.removeAllRanges();
-                selection.addRange(range);
-            }else{editor.appendChild(image);}
-        }else{editor.appendChild(image);}
+        const range=selection&&selection.rangeCount?selection.getRangeAt(0):null;
+        if(range&&editor.contains(range.commonAncestorContainer)){
+            range.deleteContents();
+            range.insertNode(image);
+            range.setStartAfter(image);
+            range.collapse(true);
+            selection.removeAllRanges();
+            selection.addRange(range);
+        }else{
+            editor.appendChild(image);
+        }
         editor.dispatchEvent(new Event('input',{bubbles:true}));
     });
 });
