@@ -1,5 +1,11 @@
 # CHANGELOG — Master Dokumen PPID MTsN 4 Jombang
 
+## Tahap 3B — 18 Desember 2026
+- Desain model data CMS v3.0 selesai di `docs/DESAIN-MODEL-DATA-v3.0.md`.
+- Menetapkan `halaman_blok` dan `halaman_blok_media`, metadata legacy nullable, mapping registry lama, DDL target, urutan patch, backup/rollback, dan 25 skenario tes.
+- Tidak ada kode, schema SQL, seeder, atau database yang diubah pada Tahap 3B.
+
+
 ## Tahap 3A — 18 Desember 2026
 - Plan Refactoring CMS v3.0 disetujui pemilik proyek.
 - Audit teknis repository `main` ditutup dan dicatat di `docs/REPORT-AUDIT-TEKNIS-v3.0.md`.

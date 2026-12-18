@@ -266,18 +266,17 @@ Record berikut menjadi kandidat penataan ulang, bukan instruksi hapus otomatis:
 
 ### Tahap 3B — Desain model data dan strategi migrasi
 
-**Pekerjaan**
-- Finalisasi model blok halaman, payload Teks Kaya, urutan, referensi media, dan reuse instance.
-- Tentukan lifecycle blok: create, edit, reorder, detach, delete, restore, dan dampak reusable.
-- Tentukan perubahan `database/schema.sql`, index, FK, dan patch bila diperlukan.
-- Tetapkan mapping jenis Objek lama → kemampuan v3.0 atau status arsip.
-- Tetapkan skenario reset, seed dummy, dan pemulihan.
+**Status: SELESAI pada 18 Desember 2026.** Detail desain: [DESAIN-MODEL-DATA-v3.0.md](DESAIN-MODEL-DATA-v3.0.md).
 
-**Output:** desain tabel/relasi final, data mapping, urutan SQL, rencana backup/rollback, dan fixture tes.
+**Keputusan utama:** tabel `halaman_blok` menjadi sumber kebenaran blok; `halaman_blok_media` melindungi referensi media inline; Teks Kaya menjadi konten native; blok Objek mereferensikan Library; `jenis_konten_id` nullable tetapi FK/tabel legacy dipertahankan; `halaman_objek` hanya transisi; Landing Page terpisah; `item_konten` tetap untuk Datatable/Kalender.
 
-**Acceptance:** skema sesuai Master v3.0; tidak membuat migrasi CI4 buatan sendiri; kompatibel MySQL 5.7/MariaDB 10.4; data sistem terlindungi; simulasi import direncanakan.
+**Output:** desain tabel/relasi final, DDL target, mapping registry, urutan patch, rencana backup/rollback, dan 25 skenario tes.
+
+**Acceptance:** sesuai Master v3.0, tanpa migrasi CI4 aplikasi, kompatibel MySQL 5.7/MariaDB 10.4, data sistem dilindungi. SQL belum dieksekusi dan database belum diubah.
 
 ### Tahap 4A — Fondasi Halaman dan blok
+
+**Prasyarat:** Tahap 3B diterima. Kontrak data/DDL ada di `docs/DESAIN-MODEL-DATA-v3.0.md`.
 
 **Pekerjaan**
 - Refactor pembuatan/edit halaman dinamis.
@@ -525,7 +524,7 @@ Jika informasi tersebut belum dibutuhkan pada unit berjalan, jangan menunda fond
 
 Plan ini telah disetujui pemilik proyek pada 18 Desember 2026. Persetujuan membuka pekerjaan non-destruktif sesuai urutan dan acceptance tiap tahap. Sebelum reset database aplikasi, tetap wajib menyampaikan target database, backup, tabel/record yang akan berubah, simulasi, dan meminta persetujuan eksplisit.
 
-**Status persetujuan:** Plan Refactoring v3.0 disetujui pemilik proyek pada 18 Desember 2026. Tahap 3A audit teknis kemudian diselesaikan dan dicatat pada `docs/REPORT-AUDIT-TEKNIS-v3.0.md`. Tahap 3B menjadi gerbang berikutnya. Belum ada perubahan kode, skema, seeder, atau database pada Tahap 3A.
+**Status persetujuan:** Plan Refactoring v3.0 disetujui pemilik proyek pada 18 Desember 2026. Tahap 3A audit teknis kemudian diselesaikan dan dicatat pada `docs/REPORT-AUDIT-TEKNIS-v3.0.md`. Tahap 3B desain model data selesai dan dicatat di `docs/DESAIN-MODEL-DATA-v3.0.md`. Tahap 4A menjadi gerbang berikutnya. Belum ada perubahan kode, skema, seeder, atau database pada Tahap 3A/3B.
 
 ---
 
@@ -533,3 +532,4 @@ Plan ini telah disetujui pemilik proyek pada 18 Desember 2026. Persetujuan membu
 
 - **v3.0 — 18 Desember 2026:** Plan Refactoring disusun berdasarkan Master CMS v3.0, repository `main` commit `341c410ed1efc1c4c72c90e3fad678e30ec73fab`, dan dump SQL yang diperiksa pada Tahap 2.
 - **Persetujuan — 18 Desember 2026:** Pemilik proyek menyetujui Plan Refactoring v3.0; Tahap 3A dilaksanakan pada `main` commit `bd51d71614a145f16a45c8043d1030ec8023660d`.
+- **Tahap 3B — 18 Desember 2026:** Desain model data dan strategi migrasi ditetapkan dalam `docs/DESAIN-MODEL-DATA-v3.0.md`; SQL belum dieksekusi.
