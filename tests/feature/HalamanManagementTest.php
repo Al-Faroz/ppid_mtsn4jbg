@@ -23,6 +23,7 @@ final class HalamanManagementTest extends CIUnitTestCase
     private array $ownedObjectTypeIds = [];
     private array $objectIds = [];
     private array $pageIds = [];
+    private array $ownedFileIds = [];
 
     protected function setUp(): void
     {
@@ -85,6 +86,7 @@ final class HalamanManagementTest extends CIUnitTestCase
                 $this->fixtureDb->table('halaman')->whereIn('id', $allPageIds)->delete();
             }
 
+            if ($this->ownedFileIds !== []) $this->fixtureDb->table('file')->whereIn('id', $this->ownedFileIds)->delete();
             if ($this->objectIds !== []) $this->fixtureDb->table('objek')->whereIn('id', $this->objectIds)->delete();
             if ($this->ownedObjectTypeIds !== []) $this->fixtureDb->table('jenis_objek')->whereIn('id', $this->ownedObjectTypeIds)->delete();
             if ($this->ownedTypeIds !== []) $this->fixtureDb->table('jenis_konten')->whereIn('id', $this->ownedTypeIds)->delete();
@@ -113,6 +115,49 @@ final class HalamanManagementTest extends CIUnitTestCase
 
         $response->assertOK();
         $response->assertDontSee('Jenis Konten');
+    }
+
+    public function testRichTextInlineImagesAreRestrictedToMediaLibraryAndRelationsStayInSync(): void
+    {
+        $pageId = $this->createPage('inline-media');
+        $blockId = (new \\App\\Services\\PageBlockService($this->fixtureDb))->createRichText($pageId);
+        $this->fixtureDb->table('file')->insert([
+            'jenis' => 'lokal',
+            'judul' => 'Gambar uji ' . $this->suffix,
+            'mime_type' => 'image/png',
+            'path_lokal' => 'uploads/media/test-' . $this->suffix . '.png',
+            'lebar' => 1,
+            'tinggi' => 1,
+            'ukuran_byte' => 68,
+            'teks_alt' => 'Gambar uji',
+            'created_at' => date('Y-m-d H:i:s'),
+        ]);
+        $fileId = (int) $this->fixtureDb->insertID();
+        $this->ownedFileIds[] = $fileId;
+
+        $html = '<p>Dokumentasi</p>'
+            . '<img data-media-id="' . $fileId . '" alt="Foto kegiatan">'
+            . '<img data-media-id="' . $fileId . '" alt="Foto kegiatan kedua">'
+            . '<img src="https://outside.example/unsafe.jpg" alt="Remote">';
+        (new \\App\\Services\\PageBlockService($this->fixtureDb))->updateRichText($pageId, $blockId, $html);
+
+        $saved = (string) $this->fixtureDb->table('halaman_blok')->where('id', $blockId)->get()->getRow('konten');
+        $this->assertStringContainsString('Dokumentasi', $saved);
+        $this->assertStringContainsString(site_url('media/' . $fileId), $saved);
+        $this->assertStringNotContainsString('outside.example', $saved);
+        $this->assertSame(2, $this->fixtureDb->table('halaman_blok_media')->where('halaman_blok_id', $blockId)->where('file_id', $fileId)->countAllResults());
+
+        (new \\App\\Services\\PageBlockService($this->fixtureDb))->updateRichText($pageId, $blockId, '<p>Tanpa gambar</p>');
+        $this->assertSame(0, $this->fixtureDb->table('halaman_blok_media')->where('halaman_blok_id', $blockId)->countAllResults());
+    }
+
+    public function testOperatorCanOpenTheMediaLibrary(): void
+    {
+        $response = $this->get('/manager/media');
+
+        $response->assertOK();
+        $response->assertSee('Media Library');
+        $response->assertSee('Unggah gambar');
     }
 
     public function testPageEditorCanSaveSanitizedRichTextAndWriteBlockAudit(): void
