@@ -334,13 +334,13 @@ class PageBlockService
         if (trim($html) === '') {
             return '';
         }
-        if (! class_exists(\\DOMDocument::class)) {
+        if (! class_exists(\DOMDocument::class)) {
             return preg_replace('~<img\\b[^>]*>~i', '', $html) ?? '';
         }
 
         $previous = libxml_use_internal_errors(true);
         try {
-            $document = new \\DOMDocument('1.0', 'UTF-8');
+            $document = new \DOMDocument('1.0', 'UTF-8');
             $loaded = $document->loadHTML('<?xml encoding="UTF-8"><div id="ppid-rich-root">' . $html . '</div>', LIBXML_HTML_NODEFDTD);
             if (! $loaded) {
                 return '';
@@ -385,7 +385,7 @@ class PageBlockService
                 $image->setAttribute('width', (string) $width);
                 $image->removeAttribute('height');
                 $figure = $image->parentNode;
-                if ($figure instanceof \\DOMElement && strtolower($figure->tagName) === 'figure') {
+                if ($figure instanceof \DOMElement && strtolower($figure->tagName) === 'figure') {
                     $alignment = str_replace('align-', '', (string) $figure->getAttribute('class'));
                     if (! in_array($alignment, ['left', 'center', 'right'], true)) {
                         $alignment = 'center';
