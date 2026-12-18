@@ -54,8 +54,10 @@ class MediaController extends BaseController
         }
 
         $imageInfo = @getimagesize($upload->getTempName());
-        if (! is_array($imageInfo) || ($imageInfo['mime'] ?? null) !== $mime) {
-            return redirect()->back()->with('error', 'Isi file tidak dikenali sebagai gambar yang valid.');
+        if (! is_array($imageInfo) || ($imageInfo['mime'] ?? null) !== $mime
+            || (int) $imageInfo[0] > 6000 || (int) $imageInfo[1] > 6000
+            || ((int) $imageInfo[0] * (int) $imageInfo[1]) > 20000000) {
+            return redirect()->back()->with('error', 'Gambar tidak valid atau dimensinya melebihi batas 6000 × 6000 piksel / 20 megapiksel.');
         }
 
         $directory = WRITEPATH . 'uploads/media';
@@ -71,7 +73,7 @@ class MediaController extends BaseController
             $db->transBegin();
             $db->table('file')->insert([
                 'jenis' => 'lokal',
-                'judul' => trim((string) $this->request->getPost('judul')) ?: $originalTitle,
+                'judul' => substr(trim((string) $this->request->getPost('judul')) ?: $originalTitle, 0, 200),
                 'mime_type' => $mime,
                 'path_lokal' => 'uploads/media/' . $filename,
                 'lebar' => (int) $imageInfo[0],
@@ -123,12 +125,23 @@ class MediaController extends BaseController
             return redirect()->back()->withInput()->with('error', implode(' ', $this->validator->getErrors()));
         }
 
-        $db->table('file')->where('id', $id)->update([
-            'judul' => trim((string) $this->request->getPost('judul')),
-            'teks_alt' => trim((string) $this->request->getPost('teks_alt')) ?: null,
-            'updated_at' => date('Y-m-d H:i:s'),
-        ]);
-        (new AuditLogger($db))->record('ubah', 'file', $id, 'Memperbarui metadata Media Library');
+        $db->transBegin();
+        try {
+            $db->table('file')->where('id', $id)->update([
+                'judul' => trim((string) $this->request->getPost('judul')),
+                'teks_alt' => trim((string) $this->request->getPost('teks_alt')) ?: null,
+                'updated_at' => date('Y-m-d H:i:s'),
+            ]);
+            (new AuditLogger($db))->record('ubah', 'file', $id, 'Memperbarui metadata Media Library');
+            if ($db->transStatus() === false) {
+                throw new \\RuntimeException('Transaksi metadata media gagal.');
+            }
+            $db->transCommit();
+        } catch (\\Throwable $exception) {
+            $db->transRollback();
+            log_message('error', 'Metadata Media Library gagal: {message}', ['message' => $exception->getMessage()]);
+            return redirect()->back()->withInput()->with('error', 'Metadata gambar gagal diperbarui.');
+        }
 
         return redirect()->to(site_url('manager/media'))->with('message', 'Metadata gambar berhasil diperbarui.');
     }
@@ -151,8 +164,19 @@ class MediaController extends BaseController
         }
 
         $now = date('Y-m-d H:i:s');
-        $db->table('file')->where('id', $id)->update(['deleted_at' => $now, 'updated_at' => $now]);
-        (new AuditLogger($db))->record('hapus', 'file', $id, 'Menghapus gambar dari Media Library (soft delete)');
+        $db->transBegin();
+        try {
+            $db->table('file')->where('id', $id)->update(['deleted_at' => $now, 'updated_at' => $now]);
+            (new AuditLogger($db))->record('hapus', 'file', $id, 'Menghapus gambar dari Media Library (soft delete)');
+            if ($db->transStatus() === false) {
+                throw new \\RuntimeException('Transaksi penghapusan media gagal.');
+            }
+            $db->transCommit();
+        } catch (\\Throwable $exception) {
+            $db->transRollback();
+            log_message('error', 'Penghapusan Media Library gagal: {message}', ['message' => $exception->getMessage()]);
+            return redirect()->to(site_url('manager/media'))->with('error', 'Gambar gagal dihapus.');
+        }
 
         return redirect()->to(site_url('manager/media'))->with('message', 'Gambar dipindahkan ke daftar terhapus.');
     }
