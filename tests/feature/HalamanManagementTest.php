@@ -133,7 +133,7 @@ final class HalamanManagementTest extends CIUnitTestCase
     public function testPageBlockServiceDoesNotCreateBlockForLandingPage(): void
     {
         $now = date('Y-m-d H:i:s');
-        $pageId = (new \\App\\Services\\PageBlockService())->createPage([
+        $pageId = (new \App\Services\PageBlockService())->createPage([
             'judul' => 'Landing Uji ' . $this->suffix,
             'slug' => 'landing-service-' . $this->suffix,
             'jenis_konten_id' => null,
