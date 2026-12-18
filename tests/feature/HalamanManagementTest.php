@@ -136,7 +136,7 @@ final class HalamanManagementTest extends CIUnitTestCase
         $this->ownedFileIds[] = $fileId;
 
         $html = '<p>Dokumentasi</p>'
-            . '<img data-media-id="' . $fileId . '" alt="Foto kegiatan">'
+            . '<figure class="align-right"><img data-media-id="' . $fileId . '" width="320" alt="Foto kegiatan"><figcaption>Caption uji</figcaption></figure>'
             . '<img data-media-id="' . $fileId . '" alt="Foto kegiatan kedua">'
             . '<img src="https://outside.example/unsafe.jpg" alt="Remote">';
         (new \\App\\Services\\PageBlockService($this->fixtureDb))->updateRichText($pageId, $blockId, $html);
@@ -144,6 +144,9 @@ final class HalamanManagementTest extends CIUnitTestCase
         $saved = (string) $this->fixtureDb->table('halaman_blok')->where('id', $blockId)->get()->getRow('konten');
         $this->assertStringContainsString('Dokumentasi', $saved);
         $this->assertStringContainsString(site_url('media/' . $fileId), $saved);
+        $this->assertStringContainsString('Caption uji', $saved);
+        $this->assertStringContainsString('align-right', $saved);
+        $this->assertStringContainsString('width="320"', $saved);
         $this->assertStringNotContainsString('outside.example', $saved);
         $this->assertSame(2, $this->fixtureDb->table('halaman_blok_media')->where('halaman_blok_id', $blockId)->where('file_id', $fileId)->countAllResults());
 
