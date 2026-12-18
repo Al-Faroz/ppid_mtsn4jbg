@@ -573,6 +573,6 @@ Implementasi awal telah dimulai langsung pada `main`:
 - File disimpan di `writable/uploads/media`, di luar webroot; endpoint publik mengirim hanya record lokal aktif dengan MIME yang diizinkan dan path terverifikasi.
 - Inline image memakai ID Media Library, dengan caption, alignment, width, dan alt text.
 - Sanitizer menormalisasi gambar yang sah dan menghapus sumber eksternal/data; relasi `halaman_blok_media` disinkronkan dalam transaksi bersama konten.
-- Tes feature/unit telah ditambahkan untuk sanitasi, pemakaian berulang, caption, alignment, ukuran, larangan menghapus media terpakai, path traversal, dan akses media.
+- Tes feature/unit telah ditambahkan untuk sanitasi, pemakaian berulang, caption, alignment, ukuran, larangan menghapus media terpakai, path traversal, penyajian byte gambar, edit metadata, soft delete, dan akses media.
 
-**Status:** implementasi awal, belum acceptance. CI run #476 PASS pada MySQL 5.7 dan MariaDB 10.4 (93 tests / 354 assertions per engine). Browser acceptance (upload, insert, save/reopen, edit metadata, delete saat dipakai/tidak dipakai, dan role Operator/Super Admin) menunggu pemilik proyek dapat kembali mengakses laptop. Paste dari aplikasi lain dan selection lintas paragraf perlu diuji. Jangan mulai 4D sebelum 4C diterima.
+**Status:** implementasi awal, belum acceptance. CI run #481 PASS pada MySQL 5.7 dan MariaDB 10.4 (95 tests / 366 assertions per engine). Browser acceptance (upload, insert, save/reopen, edit metadata, delete saat dipakai/tidak dipakai, dan role Operator/Super Admin) menunggu pemilik proyek dapat kembali mengakses laptop. Paste dari aplikasi lain dan selection lintas paragraf perlu diuji. Jangan mulai 4D sebelum 4C diterima.
