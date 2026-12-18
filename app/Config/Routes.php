@@ -36,9 +36,21 @@ $routes->group('manager/halaman', ['filter' => ['session', 'ppidSession', 'group
     $routes->get('new', 'Manager\\HalamanController::create');
     $routes->post('/', 'Manager\\HalamanController::store');
     $routes->get('(:num)/edit', 'Manager\\HalamanController::edit/$1');
+    $routes->get('(:num)/editor', 'Manager\\HalamanController::editor/$1');
+    $routes->post('(:num)/editor', 'Manager\\HalamanController::saveEditor/$1');
     $routes->post('(:num)', 'Manager\\HalamanController::update/$1');
     $routes->post('(:num)/delete', 'Manager\\HalamanController::delete/$1');
     $routes->post('(:num)/restore', 'Manager\\HalamanController::restore/$1');
+});
+
+$routes->group('manager/objek', ['filter' => ['session', 'ppidSession', 'group:superadmin,operator']], static function ($routes) {
+    $routes->get('/', 'Manager\\ObjekController::index');
+    $routes->get('new', 'Manager\\ObjekController::create');
+    $routes->post('/', 'Manager\\ObjekController::store');
+    $routes->get('(:num)/edit', 'Manager\\ObjekController::edit/$1');
+    $routes->post('(:num)', 'Manager\\ObjekController::update/$1');
+    $routes->post('(:num)/delete', 'Manager\\ObjekController::delete/$1');
+    $routes->post('(:num)/restore', 'Manager\\ObjekController::restore/$1');
 });
 
 $routes->group('manager/master', ['filter' => ['session', 'ppidSession', 'group:superadmin,operator']], static function ($routes) {

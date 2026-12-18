@@ -1,6 +1,6 @@
 # 14 — Desain & UI
 
-> Versi 2.0 · **Draf default** (OQ-23). Warna, font, dan logo dapat diganti tanpa mengubah struktur: semuanya lewat variabel CSS.
+> Versi 2.4 · Palet mengikuti referensi screenshot portal yang diberikan pemilik. Logo/favikon mandiri masih menunggu (OQ-23); warna dikelola melalui token/swatches agar mudah disesuaikan.
 
 ## 14.1 Prinsip
 
@@ -82,7 +82,9 @@ Catatan implementasi:
 | Tombol CTA | Primary solid; ikon "keluar" bila link eksternal |
 | Tab/Accordion | Tab di desktop, accordion di mobile |
 | Kalender | FullCalendar di desktop; daftar kronologis di mobile |
-| Tree | Bagan di desktop; daftar bersarang yang dapat dilipat di mobile |
+| Struktur Organisasi | Gambar resmi dengan alt text; bila belum tersedia, empty state. Tidak ada bagan otomatis/tree |
+| Grafik | Pilihan batang/garis/pie, label dan nilai dimasukkan manual; pilihan warna dari palet desain; legenda dan label tetap terbaca |
+| Number Card Content | Label, nilai, satuan/keterangan, ikon opsional dan warna kartu dari palet desain |
 | Footer | Latar hijau tua; baris bawah terpusat berisi kredit persis: **By : LemahTeles @2026** (dari Setting `footer_kredit`, tampil di semua halaman) |
 | Empty state | Ikon + kalimat informatif ("Belum ada dokumen untuk tahun ini") |
 | Error link Drive | Kartu ramah: "Dokumen sementara tidak dapat dibuka" + hubungi admin |
@@ -103,6 +105,16 @@ Catatan implementasi:
 
 Pola halaman admin: judul + tombol aksi di kanan atas; tabel server-side dengan filter "Tampilkan yang terhapus"; form dua kolom di desktop, satu kolom di mobile; konfirmasi untuk hapus; toast untuk hasil aksi.
 
+### Editor Halaman dan Pustaka Objek
+
+- Halaman adalah kontainer seperti Page/Post WordPress. Editor menyajikan judul/pengantar dan susunan blok; Jenis Konten lama tidak diminta dan tidak membatasi pilihan.
+- Konten Teks Kaya menjadi cara dasar mengisi halaman. Tombol **Tambah Objek** memberi dua tindakan: buat instance baru atau pilih instance reusable yang sudah ada. Objek dapat diurutkan, diedit, dilepas dari Halaman, diaktifkan/nonaktifkan, dan dikonfigurasi lewat field khusus.
+- Pustaka `/manager/objek` memiliki tab per jenis: Datatable, Grafik, Number Card Content, Kalender, Teks/Gambar/Tombol. Tiap tab menyediakan cari, tambah, edit dan indikator jumlah Halaman pemakai. Tampilkan peringatan sebelum menyimpan edit yang mengubah instance reusable.
+- Datatable memakai form koleksi: nama (mis. “Daftar Pengumuman”), profil **dengan dokumen**/**tanpa dokumen**, kategori/tahun, aksi baris, pencarian dan kolom. Profil dengan dokumen mewajibkan satu file pada setiap item publish; profil tanpa dokumen menyembunyikan isian file. Tampilan tetap tabel, tanpa pilihan tabel/daftar.
+- Grafik mempunyai field manual sesuai jenis grafik (batang/garis/pie), label kategori, nilai, judul, dan palet warna. Number Card Content mempunyai label, nilai, satuan/keterangan dan pilihan palet warna. SAPA tidak menjadi sumber data untuk blok halaman.
+- Warna dipilih dari swatch bernama, selaras dengan referensi visual portal madrasah: forest/emerald green, teal, mint, gold, dan putih. Gold hanya aksen; antarmuka tidak meminta kode HEX bebas. Grafik boleh memakai palet multiwarna, sementara Number Card memilih warna latar/kartu. Kontras teks dijaga. Nilai awal palet: forest `#064F43`, emerald `#0B815C`, teal `#1D8678`, mint `#B7E6CF`, gold `#F3C431`, putih `#F8FCFA`; sesuaikan saat implementasi visual.
+- Gambar Struktur Organisasi adalah aset resmi yang diunggah; bila belum ada, tampilkan empty state dan jangan mengarang isi.
+
 ## 14.6 Aksesibilitas Minimal
 
 - `alt` pada semua gambar bermakna; `aria-label` pada tombol ikon.
@@ -110,11 +122,12 @@ Pola halaman admin: judul + tombol aksi di kanan atas; tabel server-side dengan 
 - Tabel memakai `<th scope>`; iframe Drive diberi `title`.
 - Tidak mengandalkan warna saja untuk status.
 
-## 14.7 Yang Saya Butuhkan (OQ-23)
+## 14.7 Aset yang Masih Dibutuhkan (OQ-23)
 
 - [ ] Logo (PNG/SVG) dan favicon.
-- [ ] Warna identitas madrasah (jika ada) atau persetujuan palet hijau di atas.
-- [ ] 2–3 contoh situs yang disukai tampilannya.
+- [x] Referensi warna dan arah visual: screenshot portal madrasah yang diberikan pemilik.
+- [ ] Logo/favikon mandiri berkualitas tinggi untuk header dan metadata browser.
+- [x] Font sistem; font kustom tidak diperlukan.
 - [ ] Apakah ingin font kustom (dihosting lokal)?
 
 ## 14.8 Kedalaman Visual (agar tidak tampak flat)

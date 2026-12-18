@@ -1,6 +1,6 @@
 # 00 — Ringkasan untuk AI (BACA INI PERTAMA)
 
-> Master Dokumen **v2.3** (16 Des 2026) — keputusan desain sudah final; sisa data yang dinanti: OQ-21, 22, 23
+> Master Dokumen **v2.4** (17 Des 2026) — editor Halaman berbasis Objek; isi seed fleksibel; Beranda tetap landing page
 
 Proyek: **Website PPID MTsN 4 Jombang** — CMS (CMA admin + CDA frontend).
 Stack: **CodeIgniter 4 · PHP 8.2 (lokal; CLI 8.2.12) · Bootstrap 5 (frontend) · Sneat Free (admin) · MariaDB 10.4.32 (lokal) / MariaDB (hosting) · shared hosting (Apache + .htaccess)**. Versi PHP hosting diverifikasi terpisah sebelum deploy.
@@ -11,28 +11,28 @@ Dokumen ini ringkasan 1–2 halaman. Untuk detail, buka file yang relevan (peta 
 ## Inti proyek dalam 6 kalimat
 
 1. Semua konten dan struktur ada di **database**; tidak ada konten, menu, kategori, tahun, atau metrik yang di-hardcode.
-2. **Beranda** = landing page dengan slot tetap (admin hanya mengisi konfigurasi). **Halaman lain** = susunan **objek** yang **direferensikan** (bukan disalin).
-3. Setiap halaman punya **jenis konten** (registry) yang menentukan objek apa yang boleh dipakai.
-4. Baris dokumen/pengumuman/agenda disimpan di `item_konten`, dimiliki oleh objek kontainer (Datatable, Daftar Pengumuman, Kalender, File Dokumen).
-5. Integrasi: **WordPress** (live + cache), **SAPA** (mirror snapshot), **Google Drive** (link publik untuk dokumen), gambar di hosting `uploads/`.
+2. **Beranda** = landing page dengan slot tetap (admin hanya mengisi konfigurasi). **Halaman lain** = kontainer isi yang fleksibel, berupa susunan **Objek** yang **direferensikan** (bukan disalin).
+3. Isi yang di-seed dari Master Dokumen adalah titik awal yang bisa diubah, ditambah, dihapus, dan diurutkan. **Jenis Konten** hanya metadata pemetaan awal, bukan aturan aplikasi atau pembatas editor.
+4. Baris dokumen, pengumuman, dan agenda disimpan di `item_konten`: Datatable dan Kalender adalah kontainer; “Daftar Pengumuman” adalah nama kumpulan Datatable; file dokumen adalah lampiran pada Item Konten.
+5. Integrasi: **WordPress** (live + cache), **SAPA** (mirror snapshot hanya untuk slot Beranda), **Google Drive** (link publik untuk dokumen), gambar di hosting `uploads/`. Grafik dan Number Card Content pada Halaman diisi manual melalui admin.
 6. Dua peran: **Super Admin** dan **Operator**. Operator langsung publish (tanpa approval).
 
 ## Aturan inti (kutip ID ini di prompt dan commit)
 
 | ID | Aturan |
 |---|---|
-| R-01 | Konten, menu, kategori, tahun, metrik SAPA, jenis konten = dari database. Tidak ada hardcode. |
+| R-01 | Konten, menu, kategori, tahun, metrik SAPA = dari database. Metrik SAPA hanya mengisi slot Beranda; Grafik/Number Card Content di Halaman adalah konten database yang diisi manual. Tidak ada hardcode. |
 | R-02 | Halaman mereferensikan objek; objek tidak pernah disalin ke halaman. |
 | R-03 | Tidak ada form internal (permohonan, keberatan, pengaduan, kotak lapor, buku tamu). Hanya tombol/link eksternal dari Setting. |
 | R-04 | Dokumen (PDF/docx/xlsx) di Google Drive via link publik, tanpa OAuth dan tanpa API Drive. Tidak ada upload dokumen ke server. Gambar di `uploads/` (jpg/png/webp, maks 2 MB, re-encode, nama acak). |
-| R-05 | Komposisi Beranda, jenis konten baru, dan objek baru **hanya** atas instruksi eksplisit pemilik proyek. |
+| R-05 | Komposisi Beranda dan jenis/kemampuan Objek baru **hanya** atas instruksi eksplisit pemilik proyek. Admin/operator boleh membuat instance Objek dari jenis yang sudah tersedia. |
 | R-06 | Soft delete (`deleted_at`) untuk entitas utama; hapus permanen hanya Super Admin. Audit log hanya mencatat kejadian (siapa, kapan, aksi), **tanpa isi lama**. |
 | R-07 | Production: error tidak tampil ke publik, dicatat di log. |
 | R-08 | Shared hosting: tanpa Redis/Memcached, tanpa cron shell (pakai web-cron + token), cache berbasis file. |
 | R-09 | Berita WP: hanya grid di Beranda; klik kartu langsung ke WordPress; tidak ada halaman Berita/detail berita di CMS. Search memakai LIKE (tanpa regex/fuzzy/stemming). |
 | R-10 | Keamanan wajib: Shield, CSRF, `esc()`, Query Builder + binding, sanitasi rich text, `rel="noopener noreferrer"`, validasi URL (hanya http/https). |
 | R-11 | Tidak boleh ada klaim fakta/angka/dasar hukum yang belum terverifikasi. Konten contoh bertanda `is_mockup = 1`. |
-| R-12 | Auth = Shield, Setting = library Settings; URL publik = `/{slug halaman}`; baris dokumen/pengumuman/agenda = `item_konten` milik objek kontainer. |
+| R-12 | Auth = Shield, Setting = library Settings; URL publik = `/{slug halaman}`; baris dokumen/pengumuman/agenda = `item_konten` milik Datatable atau Kalender. |
 | R-13 | Skema = `database/schema.sql` + patch SQL (tanpa migrasi CI4), harus jalan di MySQL **dan** MariaDB (file 12 §12.9). Seeder CI4 idempoten. |
 | R-14 | Setiap tahap disertai tes PHPUnit (file 10 §10.7). Perintah lokal = PowerShell; hosting = bash. |
 
@@ -44,7 +44,7 @@ Daftar larangan lengkap (40 butir): file 09. Urutan tahap, kriteria selesai, dan
 |---|---|
 | Identitas madrasah, ruang lingkup, role | 01 |
 | Aturan dasar CMS dan rezim halaman | 02 |
-| Entitas, registry jenis konten, pustaka objek | 03 |
+| Entitas, pustaka jenis Objek, metadata pemetaan konten | 03 |
 | Aturan per area (menu, Drive, WP, SAPA, search, SEO, responsif, keamanan) | 04 |
 | Hak akses | 05 |
 | Environment, struktur folder, cache, backup | 06 |
@@ -89,5 +89,5 @@ Keluaran: kode lengkap per file (dengan path), cara uji, dan teks pembaruan STAT
 | Objek (content part) | Unit konten reusable (Teks Kaya, Datatable, Galeri, …) |
 | Kontainer | Objek yang memiliki baris `item_konten` |
 | Referensi | Relasi `halaman_objek` (urutan, aktif, override konfigurasi) |
-| Landing / Dinamis | Beranda (slot tetap) / halaman lain (susunan objek) |
+| Landing / Dinamis | Beranda (slot tetap) / halaman lain (kontainer dengan susunan Objek) |
 | Mockup | Konten contoh dari seeder, ditandai `is_mockup` |

@@ -1,5 +1,16 @@
 # CHANGELOG — Master Dokumen PPID MTsN 4 Jombang
 
+## v2.4 — 17 Des 2026 (pola CMS, objek khusus, dan urutan Tahap 4)
+
+- Halaman dinamis ditetapkan sebagai kontainer fleksibel ala Page/Post WordPress; isi seed Master Dokumen adalah titik awal yang dapat diedit. Beranda tetap memiliki komposisi slot khusus.
+- Jenis Konten menjadi metadata pemetaan lama saja, bukan field wajib, batasan objek, atau penentu render. Skema lama dipertahankan untuk kompatibilitas sampai ada perubahan skema terencana.
+- Pustaka Objek membedakan jenis/kemampuan komponen dari instance reusable; editor halaman memakai form terstruktur dan bisa membuat instance atau memilih instance yang ada.
+- Jenis objek halaman: Datatable, Grafik, Number Card Content, Kalender; blok dasar: Teks Kaya, Gambar, Tombol. Tree/Bagan tidak didukung; Struktur Organisasi menggunakan gambar resmi.
+- Datatable menjadi satu kontainer tabel; “Daftar Pengumuman” adalah nama kumpulan. Dokumen merupakan lampiran item. Profil “dengan dokumen” mewajibkan file tiap item publish; profil “tanpa dokumen” tidak menampilkan field file; tidak ada pilihan mode tabel/daftar.
+- SAPA hanya dipakai pada slot Beranda. Grafik manual (batang/garis/pie) dan Number Card Content pada halaman memiliki pilihan warna palet yang mengikuti referensi portal madrasah.
+- Tahap 4 dipecah menjadi 4A Metadata Halaman, 4B Editor Halaman & Pustaka Objek, 4C Item Konten, 4D Gambar & Google Drive. Implementasi 4B yang sudah berjalan perlu dinilai ulang terhadap kontrak baru.
+- Tidak ada perubahan kode aplikasi, skema, atau data database pada revisi dokumen ini.
+
 ## v2.3 — 16 Des 2026 (tampilan Beranda dan lingkungan lokal)
 
 - **Opsi B dipilih** untuk Beranda; file 14 §14.3 diperbarui + §14.8 (kedalaman visual); K49.

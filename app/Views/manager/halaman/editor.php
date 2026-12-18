@@ -1,0 +1,15 @@
+<?= $this->extend('manager/layout') ?>
+<?= $this->section('title') ?>Editor Halaman<?= $this->endSection() ?>
+<?= $this->section('content') ?>
+<?php $map=[]; foreach($references as $ref)$map[(int)$ref['objek_id']]=$ref; ?>
+<div class="d-flex justify-content-between align-items-start gap-3 mb-4"><div><h4 class="fw-bold mb-1">Editor: <?= esc($page['judul']) ?></h4><p class="text-muted mb-0">Tambahkan Objek reusable, atur urutan, lalu simpan. Jenis Konten tidak membatasi susunan.</p></div><a class="btn btn-outline-primary" href="<?= site_url('manager/objek/new?halaman_id=' . (int) $page['id']) ?>">Tambah Objek Baru</a></div>
+<?php if(session('message')): ?><div class="alert alert-success"><?= esc(session('message')) ?></div><?php endif ?>
+<?php if(session('error')): ?><div class="alert alert-danger"><?= esc(session('error')) ?></div><?php endif ?>
+<form method="post" action="<?= site_url('manager/halaman/'.$page['id'].'/editor') ?>"><?= csrf_field() ?>
+<div class="card"><div class="card-body"><h5 class="mb-3">Tambah Objek dari pustaka</h5><div class="row g-3">
+<?php $nextOrder = max(array_map(static fn ($ref) => (int) $ref['urutan'], $references) ?: [0]) + 1; foreach($objects as $object): $id=(int)$object['id']; $ref=$map[$id]??[]; $defaultOrder = isset($ref['urutan']) ? (int)$ref['urutan'] : $nextOrder++; $content=json_decode((string)$object['data'],true)?:[]; $inactiveUnused=empty($object['aktif'])&&!isset($ref['id']); ?>
+<div class="col-12"><div class="border rounded p-3"><div class="row align-items-center g-3"><div class="col-md-6"><div class="form-check"><input class="form-check-input" type="checkbox" value="1" name="objek[<?= $id ?>][pilih]" id="obj-<?= $id ?>" <?= isset($ref['id'])?'checked':'' ?> <?= $inactiveUnused?'disabled':'' ?>><label class="form-check-label fw-semibold" for="obj-<?= $id ?>"><?= esc($object['nama']) ?></label></div><small class="text-muted"><?= esc($object['jenis_nama']) ?> · <?= esc($content['judul']??$content['label']??$content['caption']??'Konten objek') ?><?= !$object['aktif']?' · Nonaktif':'' ?></small></div><div class="col-md-3"><label class="form-label" for="order-<?= $id ?>">Urutan</label><input class="form-control" id="order-<?= $id ?>" type="number" min="0" max="65535" name="objek[<?= $id ?>][urutan]" value="<?= $defaultOrder ?>" <?= $inactiveUnused?'disabled':'' ?>></div><div class="col-md-3"><div class="form-check mt-4"><input class="form-check-input" type="checkbox" value="1" id="active-<?= $id ?>" name="objek[<?= $id ?>][aktif]" <?= !isset($ref['id'])||$ref['aktif']?'checked':'' ?> <?= $inactiveUnused?'disabled':'' ?>><label class="form-check-label" for="active-<?= $id ?>">Tampilkan</label></div></div></div></div></div>
+<?php endforeach ?>
+<?php if(!$objects): ?><div class="col-12 text-center text-muted py-4">Belum ada Objek. Buat dari tombol di atas.</div><?php endif ?>
+</div></div><div class="card-footer d-flex gap-2"><button class="btn btn-primary">Simpan Susunan</button><a class="btn btn-outline-secondary" href="<?= site_url('manager/halaman') ?>">Kembali</a></div></div></form>
+<?= $this->endSection() ?>

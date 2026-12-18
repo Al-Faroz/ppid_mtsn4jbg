@@ -1,6 +1,6 @@
 # 04 — Aturan Per Area
 
-> Versi 2.0 · Hal yang masih menunggu keputusan ditandai (OQ-xx).
+> Versi 2.4 · Hal yang masih menunggu keputusan ditandai (OQ-xx).
 
 ## 4.1 Beranda (Landing Page)
 
@@ -14,10 +14,13 @@
 ## 4.2 Halaman Dinamis
 
 - Halaman = susunan objek via referensi; template `default`: judul, breadcrumb, pengantar (`halaman.ringkasan`), objek berurutan.
-- Jenis konten menentukan objek yang diizinkan (file 03).
-- Alur: buat halaman → pilih jenis konten → tambah objek → atur urutan → atur konfigurasi → aktifkan → publish.
+- Editor Halaman mengikuti pola editor blok WordPress: konten Teks Kaya sebagai dasar, lalu admin/operator menambah, memilih, mengurutkan, mengedit, atau melepas Objek sesuai kebutuhan.
+- Jenis Konten hanya metadata pemetaan awal dan tidak tampil sebagai pilihan wajib atau batasan Objek di editor.
+- Tombol tambah memberi pilihan membuat instance Objek baru atau memasang instance reusable dari pustaka. Form mengikuti jenis Objek; operator tidak mengisi JSON mentah.
+- Objek reusable yang diedit berdampak ke semua halaman pemakainya; perlihatkan jumlah halaman dan minta konfirmasi yang jelas sebelum menyimpan perubahan bersama.
+- Jenis Objek untuk editor halaman: Teks Kaya, Gambar, Tombol, Datatable, Grafik, Number Card Content, Kalender. Bagan Struktur Organisasi tidak didukung sebagai Objek; halaman itu memakai gambar resmi.
 - Perubahan objek reusable berdampak ke semua halaman pemakainya (ada peringatan, file 03 §3.6).
-- Objek berurutan dengan `tab_label` override yang sama dirender sebagai tab (dipakai 6.D, OQ-13).
+- Objek berurutan dirender sebagai blok terpisah; label bagian memakai judul/pengantar Teks Kaya. Tab khusus tidak menjadi kebutuhan editor awal.
 
 ## 4.3 Menu & Navigasi
 
@@ -66,7 +69,8 @@
 - SAPA = mirror snapshot (tanpa riwayat) + sinkron terjadwal (harian, web-cron) + manual.
 - Metrik dinamis: admin menambah/mengubah/menghapus `sapa_metrik`.
 - Adapter dengan antarmuka tetap; implementasi API atau scraping menunggu OQ-22 (file 13).
-- Beranda: grafik bar + angka besar untuk metrik terpilih; tampil tanggal sinkron terakhir.
+- SAPA hanya mengisi slot statistik tetap di Beranda, termasuk nilai dan grafik yang disediakan integrasi.
+- Grafik dan Number Card Content pada Halaman dibuat dan diedit manual. Grafik mendukung batang, garis, dan pie; tiap grafik dan kartu memiliki pilihan palet warna yang selaras dengan identitas portal (file 14). Nilai tidak boleh dikarang; contoh seed ditandai mockup sampai diverifikasi.
 - Fallback: data lama tetap tampil; empty state jika belum pernah sinkron.
 - Tombol akses SAPA = link eksternal dari Setting.
 
@@ -114,8 +118,8 @@
 
 - Bootstrap 5, mobile-first. Breakpoint: xs <576, sm ≥576, md ≥768, lg ≥992, xl ≥1200, xxl ≥1400.
 - Navigasi: hamburger di mobile, horizontal di desktop.
-- Grid post: 1 kolom mobile, 2 tablet, 3 desktop. Galeri: 1–2 mobile, 3–4 desktop.
-- Datatable dan tabel statis: scroll horizontal di mobile. Kalender: list di mobile. Tree: scroll/collapse di mobile.
+- Grid post: 1 kolom mobile, 2 tablet, 3 desktop. Gambar konten responsif dan dapat disusun sebagai beberapa blok gambar.
+- Datatable: tampilan tabel dengan scroll horizontal di mobile; Kalender: tampilan daftar di mobile.
 - Accordion/tab: accordion di mobile. Langkah-langkah: vertikal di mobile.
 - Form (admin): lebar penuh, label di atas.
 - Gambar: `max-width: 100%`, tinggi auto, lazy load. Video: 16:9 responsif.
@@ -135,7 +139,7 @@
 
 ## 4.15 Halaman Detail Item
 
-- Rute publik `/informasi/{item.slug}` untuk item pada Datatable `mode_aksi = detail` dan pada Post (OQ-07).
+- Rute publik `/informasi/{item.slug}` untuk item pada Datatable `mode_aksi = detail`.
 - Tampil: judul, kategori, tahun, tanggal, ringkasan, isi, tombol file (jika ada). Item draft/terhapus → 404.
 - Bukan halaman detail Berita (itu tetap di WP).
 

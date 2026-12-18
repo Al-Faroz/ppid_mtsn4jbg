@@ -1,12 +1,12 @@
 # STATUS — Progres Pengerjaan CMS PPID MTsN 4 Jombang
 
 > Tempel file ini di awal setiap sesi AI. Akhiri sesi dengan meminta AI menulis ulang file ini versi terbaru.
-> Terakhir diperbarui: 17 Des 2026 · Versi Master Dokumen: **v2.3** (PHP lokal 8.2.12, MariaDB 10.4.32, Opsi B Beranda)
+> Terakhir diperbarui: 18 Des 2026 · Versi Master Dokumen: **v2.4** (PHP lokal 8.2.12, MariaDB 10.4.32, Opsi B Beranda)
 
 ## Posisi saat ini
 
-- **Tahap aktif:** Tahap 4A — Modul Halaman, branch `tahap-4a-modul-halaman` (berbasis merge commit PR #3 `80d97f7`). Cakupan dibatasi pada CRUD metadata Halaman, registry Jenis Konten, soft delete/pulihkan, dan redirect 301 saat slug berubah. Objek, Referensi, Item Konten, Upload, dan Drive belum dikerjakan.
-- **Terakhir selesai:** Tahap 0, Tahap 1 — Fondasi (PR #1 squash merge `1b45956`), Tahap 2 — Admin: Auth & layout (PR #2 squash merge `8f51274`), dan Tahap 3 — Modul Master (PR #3 squash merge `80d97f7`, 17 Des 2026). Validasi lokal Tahap 3: PHPUnit 35 tes/102 assertions PASS dan penerimaan browser pemilik proyek dilaporkan OK setelah perbaikan Activity Log. Hosting tetap ditunda sampai Tahap 12 — Deploy.
+- **Tahap aktif:** Tahap 4B — Editor Halaman & Pustaka Objek, branch `tahap-4b-modul-objek`, berbasis merge commit PR #4 `2044f19`. Kontrak v2.4 diterapkan: editor kontainer Halaman dan form terstruktur untuk Objek aktif. PHPUnit lokal 72/241 PASS; CI push #312 pada `d740de6` PASS untuk MySQL 5.7 dan MariaDB 10.4. Menunggu PR dan penerimaan browser.
+- **Terakhir selesai:** Tahap 0–3 dan Tahap 4A — Modul Halaman (PR #4 merged ke `main`, merge commit `2044f192ce73eb902ad2e34a119046fca93de434`). Validasi Tahap 4A: PHPUnit lokal 62 tes/185 assertions PASS; CI MySQL 5.7 dan MariaDB 10.4 PASS. Hosting tetap ditunda sampai Tahap 12 — Deploy.
 - **Validasi lokal:** PASS dilaporkan pemilik proyek pada 16 Des 2026: Composer, ekspor skema resmi Shield/Settings, reset DB utama dan DB tes, seeder dua kali, PHPUnit, serta uji Apache lengkap setelah pull `6354bec`. Keenam path file 06 §6.3 (`/.env`, `/app/Config/App.php`, `/writable/logs/`, `/vendor/autoload.php`, `/composer.json`, `/.git/config`) menghasilkan HTTP 403.
 - **Validasi CI Tahap 1:** commit `de64d8d` PASS untuk push dan pull request pada MySQL 5.7 serta MariaDB 10.4. **Validasi CI Tahap 2:** PR #2, commit `44fa32e`, PASS pada MySQL 5.7 dan MariaDB 10.4; masing-masing 20 tes dan 55 assertions.
 - **Kriteria Tahap 1:** PASS dan PR #1 merged. Tidak ada blocker Tahap 1 terkait hosting; verifikasi hosting dipindahkan ke Tahap 12 — Deploy.
@@ -19,10 +19,10 @@
 | 1 | Fondasi (setup CI4, `schema.sql`, seeder) | ☑ | PASS: reset DB + seeder lokal, PHPUnit, enam path HTTP sensitif 403, CI MySQL 5.7 + MariaDB 10.4 (push dan PR). Hosting dipindahkan ke Tahap 12. |
 | 2 | Admin: Auth, layout Sneat, dashboard | ☑ | PASS: login/logout Shield, role Super Admin/Operator, dashboard Sneat, throttling, session timeout, CSRF dan pembatasan route. Operator menerima HTTP 403 saat membuka `/manager/system` (uji browser pemilik proyek). PHPUnit lokal pada head `ee14d9f`: 20 tes/56 assertions, tanpa kegagalan; satu warning karena driver code coverage tidak tersedia. CI run #199 pada head `ee14d9f`: success. PR #2 squash-merged ke `main` pada 17 Des 2026, merge commit `8f512743d534f0b0cb008dd25f1fbd2afd27f87e`.
 | 3 | Modul master (menu, sub-menu, kategori, tahun, user, setting) | ☑ | PR #3 squash-merged ke `main` pada 17 Des 2026, merge commit `80d97f79fa3e33ee721f3a78907aad1c9433343b`. PHPUnit lokal pemilik proyek 35 tes/102 assertions PASS; CI PASS; penerimaan browser setelah perbaikan Activity Log dilaporkan OK. |
-| 4A | Modul Halaman | ◐ | Branch `tahap-4a-modul-halaman`. Implementasi dan PHPUnit lokal 62/185 PASS; GitHub Actions pada commit `d72de20` lulus di MySQL 5.7 dan MariaDB 10.4. Menunggu PR #4 di-merge sebelum Tahap 4B. |
-| 4B | Modul Objek | ☐ | Dikerjakan setelah Tahap 4A selesai dan merged. |
-| 4C | Modul Item Konten | ☐ | Dikerjakan setelah Tahap 4B selesai dan merged. |
-| 4D | Upload dan Google Drive | ☐ | Dikerjakan setelah Tahap 4C selesai dan merged. |
+| 4A | Modul Halaman | ☑ | PR #4 merged ke `main` pada 17 Des 2026, merge commit `2044f192ce73eb902ad2e34a119046fca93de434`; PHPUnit 62/185 dan CI MySQL 5.7/MariaDB 10.4 PASS. |
+| 4B | Editor Halaman & Pustaka Objek | ◐ | Kontrak v2.4 diterapkan dan ditinjau; PHPUnit lokal 72/241 PASS. CI push #312 pada `d740de6` PASS untuk MySQL 5.7 dan MariaDB 10.4. Menunggu PR dan penerimaan browser sebelum ditutup. |
+| 4C | Modul Item Konten | ☐ | Datatable/Kalender; profil dengan dokumen mewajibkan file per item publish, profil tanpa dokumen menyembunyikan field file; audit, pencarian, lifecycle. Dikerjakan setelah 4B selesai dan merged. |
+| 4D | Gambar & Google Drive | ☐ | Upload gambar resmi dan media; metadata/link Drive untuk lampiran item. Dikerjakan setelah 4C selesai dan merged. |
 | 5 | Frontend (layout, render semua jenis, routing dinamis, Beranda) | ☐ | Beranda Opsi B sesuai file 14 dan ZIP acuan. |
 | 6 | Integrasi WP | ☐ | Menunggu OQ-22 |
 | 7 | Integrasi SAPA | ☐ | Menunggu OQ-22 |
@@ -233,3 +233,66 @@ Acuan: Master Dokumen v2.3 (docs/00, 05, 09, 10 §10.3–10.7, 11, 12, 15) dan i
 - Fixture diperbaiki agar memakai ulang `jenis_konten` dan `jenis_objek` dasar bila tersedia, membuat baris hanya jika belum ada, dan hanya menghapus baris registry yang dibuatnya sendiri saat teardown.
 - Verifikasi lokal database kosong: PHPUnit **62 tes/185 assertions PASS**. Verifikasi kondisi CI: `DatabaseSeeder` dijalankan dua kali pada `ppid_test`, lalu PHPUnit **62 tes/185 assertions PASS**. Database aplikasi tidak disentuh.
 - Perbaikan fixture di-commit sebagai `d72de20` dan dipush ke PR #4. CI terbaru pada commit tersebut lulus untuk MySQL 5.7 dan MariaDB 10.4. Tahap 4A tetap ◐ sampai PR #4 di-merge; Tahap 4B belum dimulai sesuai urutan kerja.
+
+### Implementasi awal Tahap 4B — 17 Desember 2026
+
+- Route `/manager/objek` mengizinkan Super Admin dan Operator. Daftar/form memakai registry `jenis_objek`; kode jenis tidak di-hardcode pada controller.
+- CRUD menyimpan `data` dan `konfigurasi` sebagai objek JSON LONGTEXT yang tervalidasi. Field di luar `skema_field` ditolak; isi rich text pada key `isi` disanitasi dengan HTMLPurifier. Konfigurasi objek digabung dengan default registry.
+- Referensi Halaman dapat dikelola pada form Objek; pilihan dibatasi ke Halaman dinamis dengan `objek_diizinkan` yang cocok. Urutan, aktif, dan `konfigurasi_override` tersimpan pada `halaman_objek`. Menghapus referensi dilakukan dengan melepas pilihan dan menyimpan. Soft delete Objek ditolak saat masih dipakai agar Halaman tidak kehilangan kontennya.
+- Edit menampilkan peringatan pemakaian “Objek ini dipakai di N Halaman”. Aksi buat/ubah/hapus/pulihkan dicatat di Activity Log. Tidak ada perubahan skema atau database aplikasi.
+- Tes feature Objek: 6 tes/39 assertions PASS. Suite penuh pada `ppid_test`: **68 tes/224 assertions PASS**. Coverage: 31.56% baris (374/1185), 34.18% metode (27/79), 24% kelas (6/25); `ObjekController` 96.65% baris dan 73.33% metode. PHP lint dan `git diff --check` PASS. PHPUnit memakai konfigurasi sementara untuk bootstrap lokal; file sementara dibersihkan.
+- Catatan uji manual untuk Super Admin dan Operator: buka `/manager/objek`; tambah Objek Teks Kaya pada Halaman yang kompatibel, isi Data JSON dan konfigurasi, simpan; ubah isi dan pastikan peringatan jumlah Halaman; lepas referensi lalu simpan; soft delete dan pulihkan dengan status Aktif/Nonaktif; periksa Activity Log. Pastikan Jenis Objek tidak kompatibel tidak tersedia untuk Halaman yang dipilih. Uji browser dan CI untuk branch 4B belum dijalankan.
+- Database yang dipakai PHPUnit hanya `ppid_test`; database aplikasi `ppid` tidak disentuh. Tidak ada commit/push.
+
+### Penyesuaian awal Editor Objek v2.4 — 17 Desember 2026
+
+- Form Objek diubah dari JSON mentah ke field terstruktur untuk Teks Kaya, Gambar, Tombol, Datatable, Grafik, Number Card Content, dan Kalender. Nilai grafik manual divalidasi, termasuk jumlah label/nilai; palet warna dibatasi ke pilihan bernama.
+- Pustaka menampilkan tab/filter jenis dan pencarian; Referensi Halaman kini tidak memeriksa `objek_diizinkan` dan tidak menampilkan Jenis Konten. Editor Halaman kini memiliki layar terpisah untuk memilih instance reusable, mengatur urutan dan status tampil, serta menyimpan referensi tanpa menyalin konten. Metadata Jenis Konten tetap diisi internal demi FK lama.
+- Registry seeder menyelaraskan label Number Card Content, format Grafik manual, profil dokumen Datatable, serta status File Dokumen/Daftar Pengumuman sebagai bukan kontainer. Tes feature/kontrak diperbarui untuk perubahan alur.
+- PHP lint pada controller, seeder, view dan file tes lulus; `php spark routes` berhasil mendaftarkan route editor; `git diff --check` lulus. PHPUnit belum berhasil mulai: runtime PHP mengembalikan `is_readable() = false` untuk bootstrap CI4 meski file ada dan dapat dibaca dengan `file_get_contents`; PHPUnit menolak membuka bootstrap baik melalui konfigurasi biasa maupun sementara. Tes belum dinyatakan lulus.
+- Hasil PHPUnit dari pemilik proyek setelah pemberian izin bootstrap: 69 tes/213 assertions, dengan 3 error dan 2 failure. Perbaikan lokal: fallback Jenis Konten legacy untuk fixture tanpa registry, judul form memakai cek id yang benar, assertion nilai numerik dibuat fleksibel, dan kontrak tes diperbarui karena Jenis Konten bukan lagi selector runtime. Belum dijalankan ulang dari lingkungan ini karena akses PHP ke bootstrap kembali ditolak oleh sandbox.
+- Hasil PHPUnit lanjutan dari pemilik proyek: 69 tes/227 assertions, 2 error. Perbaikan fixture: teardown kini menghapus Halaman uji yang menggunakan registry Jenis Konten buatannya sebelum menghapus registry. Assertion kontrak unit memakai string literal agar `$typeId` tidak dievaluasi oleh PHP. Syntax PHP dan `git diff --check` lulus setelah koreksi; menunggu eksekusi suite lanjutan oleh pemilik proyek karena pembatasan akses bootstrap pada runtime tool.
+- Pemilik proyek menjalankan ulang suite: **69 tes/228 assertions PASS**. Sesi ini menambahkan alur “Tambah Objek Baru” langsung dari Editor Halaman, otomatis menandai Halaman asal dan kembali ke editor setelah simpan; label override kini dipertahankan saat form objek diedit. Ditambahkan tes feature untuk alur kembali + pembuatan Referensi. PHP lint, `php spark routes`, dan `git diff --check` lulus setelah perubahan tambahan; tes feature baru belum dijalankan ulang.
+- Pemilik proyek menjalankan suite kembali setelah fixture diperbaiki: **70 tes/232 assertions PASS**. Pekerjaan lanjutan menambahkan dropdown Kategori Data dan Tahun pada konfigurasi Datatable/Kalender, dengan validasi ID aktif di server; tes otomatis untuk perubahan dropdown ini belum dijalankan ulang.
+- Editor Halaman kini menonaktifkan Objek nonaktif yang belum dipakai dan mempertahankan referensi yang sudah ada; controller juga menolak referensi baru paksa ke Objek nonaktif. Tes feature untuk penolakan tersebut ditambahkan. PHP lint dan `git diff --check` lulus; suite perlu dijalankan ulang setelah perubahan terbaru.
+- Form Gambar kini memilih dari file gambar lokal yang sudah terdaftar dan server memastikan ID merujuk file gambar lokal aktif; unggah file baru tetap pada Tahap 4D. Pilihan palet warna hanya muncul untuk Grafik dan Number Card Content, sedangkan Tombol memakai gaya visual terkurasi.
+- Pemilik proyek menjalankan ulang PHPUnit setelah perubahan form Gambar dan warna: **71 tes/234 assertions PASS**. Ini verifikasi otomatis terbaru; pengulangan suite dilakukan setelah ada perubahan kode berikutnya, bukan sekadar mengulang pemeriksaan yang sama.
+- Pemilik proyek menjalankan ulang suite setelah pengamanan Objek nonaktif: **71 tes/234 assertions PASS**. Status Tahap 4B tetap ◐ sampai sisa verifikasi dan perapian selesai; belum ada commit/push.
+
+### Titik lanjut Tahap 4B — sesi berikutnya
+
+- Baca ulang bagian Tahap 4B ini dan Master Dokumen v2.4.
+- Lanjutkan review Editor Halaman/Pustaka Objek terhadap K50–K59: form Gambar (integrasi upload dikerjakan di 4D), validasi field/config Grafik/Number Card/Datatable/Kalender, perilaku reusable, lalu tambah tes bila ada perubahan.
+- Jalankan ulang `vendor\bin\phpunit.bat --no-coverage` di PowerShell pemilik proyek; bootstrap sebelumnya perlu izin baca via `icacls` bila kembali gagal dibuka.
+- Periksa `git diff --check`, PHP lint, route, dan status Git. Database aplikasi dan `ppid_test` tidak di-reset/diubah pada sesi ini; tidak ada commit/push.
+- Penerimaan browser belum dilakukan. Bila verifikasi otomatis tetap cukup untuk sesi berikutnya sesuai instruksi pemilik, catat keterbatasan tersebut tanpa mengklaim uji browser.
+- Tidak ada perubahan skema/database. Belum ada commit/push. Tahap 4B tetap berjalan sampai tes dapat dijalankan dan implementasi lengkap.
+
+### Review dan perapian Tahap 4B — 18 Desember 2026
+
+- Review menemukan default urutan Objek baru pada Editor Halaman dapat sama; default kini bertambah dari urutan tertinggi yang sudah ada.
+- Form edit Objek kini menampilkan Referensi ke Halaman dinamis yang sudah terhapus beserta penandanya. Referensi tersebut tetap terpilih saat form dibuka, sehingga penyimpanan Objek tidak melepasnya tanpa sengaja. Override yang sudah ada dipertahankan ketika label bagian diedit; form tidak menerima konfigurasi JSON mentah.
+- Validasi Grafik kini menolak label kosong. Aturan validasi umum untuk field `data`/`konfigurasi` JSON lama yang tidak digunakan form terstruktur telah dibuang.
+- Ditambahkan satu tes feature untuk tampilan/pelestarian referensi ke Halaman terhapus. Tidak ada perubahan skema atau database aplikasi; tidak ada commit/push.
+- PHP lint untuk controller, view, dan tes PASS; `php spark routes --no-header` PASS; `git diff --check` PASS (peringatan yang tampil hanya line ending Git). Eksekusi PHPUnit dari proses PHP tool masih gagal membuka bootstrap, meskipun ACL file memberi `RX` untuk `ARD\kompa` dan `file_get_contents()` berhasil sementara `is_readable()` tetap `false`. Pemilik proyek menjalankan suite terbaru di PowerShell: **72 tes/241 assertions PASS**, termasuk tes regresi baru.
+- Database aplikasi dan `ppid_test` tidak di-reset atau diubah oleh sesi ini. Penerimaan browser dan CI revisi terbaru belum dilakukan; Tahap 4B tetap ◐.
+
+### Perbaikan assertion fixture CI Tahap 4B — 18 Desember 2026
+
+- CI push #311 (`70ea47d`) menjalankan 72 tes pada MariaDB 10.4 dan MySQL 5.7; keduanya gagal pada assertion `Statistik/Angka` di `testObjectListDisplaysRegistryAndPageUsageWarningOnEdit`. CI memakai registry seeder dengan nama berbeda dari fixture lokal. Tidak ada kegagalan fitur; test run melaporkan satu assertion gagal pada kedua DB.
+- Assertion kini membaca nama Jenis Objek dari fixture database yang sedang dipakai sebelum memeriksa daftar. PHP lint dan `git diff --check` PASS. PHPUnit dan CI ulang belum dijalankan setelah koreksi ini.
+- Perubahan hanya pada tes; tidak ada perubahan database. Perlu commit/push perbaikan agar CI berjalan ulang, lalu periksa PR dan lakukan penerimaan browser.
+
+### Hasil CI ulang Tahap 4B — 18 Desember 2026
+
+- Pemilik proyek memperbaiki tes fixture pada commit `d740de6` dan mendorong branch `tahap-4b-modul-objek`.
+- GitHub Actions run #312 pada commit tersebut **PASS** di MySQL 5.7 dan MariaDB 10.4; kedua job menyelesaikan PHPUnit dengan sukses.
+- Tidak ada PR terbuka untuk branch 4B saat pemeriksaan ini. Belum ada penerimaan browser; Tahap 4B tetap ◐.
+
+### Penyusunan ulang Master Dokumen CMS — 17 Desember 2026
+
+- Dokumen inti dinaikkan ke v2.4: ringkasan (00), aturan CMS (02), model konten (03), aturan area (04), keputusan final (08), urutan tahap dan tes (10), seed halaman (11), skema konseptual (12), kontrak SAPA (13), desain UI (14), CHANGELOG.
+- Keputusan utama: isi awal halaman bersifat fleksibel; Jenis Konten hanya metadata legacy; dua kontainer saja (Datatable/Kalender); daftar pengumuman adalah nama kumpulan; berkas adalah lampiran; grafik dan Number Card Content di halaman manual dengan palet warna; SAPA tetap khusus slot Beranda; Struktur Organisasi memakai gambar resmi.
+- Urutan pengerjaan ditata menjadi 4A metadata halaman (selesai), 4B editor + pustaka Objek (aktif, perlu penyesuaian implementasi), 4C Item Konten, 4D gambar + Drive, lalu Frontend dan tahap integrasi berikutnya.
+- Revisi ini hanya mengubah dokumentasi. Tidak ada perubahan kode, skema SQL, atau database. Tidak menjalankan PHPUnit karena tidak ada perubahan implementasi; pemeriksaan dokumentasi dilakukan dengan `git diff --check` dan pencarian kontradiksi.
+- Catatan konsistensi: `docs/STATUS.md` mencatat tes lama 4B sebagai hasil implementasi sebelumnya; hasil itu bukan bukti lulus untuk kebutuhan baru v2.4. Perubahan kode belum dilakukan dan tidak ada commit/push.

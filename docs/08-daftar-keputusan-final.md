@@ -1,6 +1,6 @@
 # 08 — Daftar Keputusan Final
 
-> Versi 2.3 · K1–K30 = keputusan asli (tidak diubah). K31–K42 = keputusan v2 yang sudah **disetujui pemilik proyek**.
+> Versi 2.4 · K1–K49 adalah riwayat keputusan; bila ada konflik, K50–K59 menjadi keputusan terbaru yang berlaku.
 
 ## 8.1 Keputusan
 
@@ -55,12 +55,22 @@
 | K47 | Alur kerja repo: lokal pasang CI4 → push GitHub → AI mengerjakan di branch per tahap → lokal pull, uji, merge (file 15) | 16 Des 2026 | Final |
 | K48 | Lokal memakai PowerShell; hosting punya terminal bash → deploy `git pull` + `composer install --no-dev -o` bila tersedia (file 15) | 16 Des 2026 | Final |
 | K49 | Tata letak Beranda = **Opsi B** (hero split + panel statistik SAPA), dengan kedalaman visual sesuai file 14 §14.8; footer memuat kredit "By : LemahTeles @2026" | 16 Des 2026 | Final |
+| K50 | Halaman dinamis adalah kontainer fleksibel ala Page/Post WordPress; isi dari seed Master Dokumen hanya contoh awal dan dapat ditambah, diubah, dihapus, serta diurutkan. Beranda tetap landing page dengan komposisi slot khusus | 17 Des 2026 | Final |
+| K51 | Jenis Konten Excel/Master Dokumen hanya label pemetaan penulis; tidak tampil sebagai field wajib editor, tidak mengatur template, dan tidak membatasi Objek. Registry/tabel/kolom lama dipertahankan sementara untuk kompatibilitas; jangan hapus tanpa perubahan skema terencana | 17 Des 2026 | Final |
+| K52 | Registry Jenis Objek berisi kemampuan komponen yang disediakan developer; admin/operator membuat dan memakai instance Objek. Halaman mereferensikan instance, tidak menyalin kontennya. Pustaka Objek disusun dengan tab per jenis, cari, tambah, edit, dan jumlah pemakai | 17 Des 2026 | Final |
+| K53 | Editor Halaman memakai pola blok WordPress: Teks Kaya sebagai konten dasar; tombol Tambah Objek bisa membuat instance atau memilih instance reusable; field form khusus per jenis, bukan JSON mentah | 17 Des 2026 | Final |
+| K54 | Jenis khusus yang disepakati: Datatable, Grafik, Number Card Content, Kalender; kemampuan dasar editor juga mencakup Teks Kaya, Gambar, dan Tombol. Tree/Bagan tidak didukung sebagai Objek; halaman Struktur Organisasi menggunakan gambar resmi dan empty state bila aset belum tersedia | 17 Des 2026 | Final |
+| K55 | Datatable adalah satu jenis kontainer tabel. “Daftar Pengumuman” hanya nama/konteks kumpulan Datatable. Profil Datatable “dengan dokumen” mewajibkan file di setiap item yang dipublish; “tanpa dokumen” tidak menyediakan field file. Tampilan tabel tetap tabel; mode tampilan daftar tidak ditambahkan | 17 Des 2026 | Final |
+| K56 | File dokumen adalah lampiran Item Konten, bukan kontainer/jenis Objek File Dokumen tersendiri. Baris Datatable dan Kalender disimpan di `item_konten` | 17 Des 2026 | Final |
+| K57 | SAPA hanya mengisi statistik pada slot tetap Beranda. Grafik dan Number Card Content pada Halaman diinput manual dan tidak mengambil nilai SAPA | 17 Des 2026 | Final |
+| K58 | Grafik manual mendukung batang, garis, pie; grafik dan Number Card Content mempunyai pilihan warna/palet yang harmonis dengan referensi portal madrasah (forest/emerald, teal, mint, gold, putih). Gold aksen; warna teks tetap kontras; pilihan berupa swatch terkontrol | 17 Des 2026 | Final |
+| K59 | Master Dokumen disusun ulang agar Tahap 4B mencakup editor Halaman dan Pustaka Objek; 4C Item Konten; 4D Gambar dan Google Drive. Tahap berikutnya bergantung pada penyelesaian tahap sebelumnya; pekerjaan kode 4B yang sudah ada perlu dinilai ulang terhadap kontrak baru | 17 Des 2026 | Final |
 
 ## 8.2 Perubahan di Masa Depan
 
 | # | Perubahan | Prosedur |
 |---|---|---|
-| P1 | Penambahan jenis konten baru  | Developer: registry + template + deploy |
+| P1 | Penambahan kemampuan/jenis Objek baru | Developer: registry + form/validasi + template + deploy |
 | P2 | Penambahan objek baru | Developer: pustaka + template + deploy |
 | P3 | Perubahan komposisi landing page Beranda | Developer: template + deploy |
 | P4 | Perubahan template render | Developer: template + deploy |

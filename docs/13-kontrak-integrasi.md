@@ -1,6 +1,6 @@
 # 13 — Kontrak Integrasi (Drive, WordPress, SAPA)
 
-> Versi 2.0 · **Drive = final.** **WP dan SAPA = ASUMSI** (bertanda ⚠) sampai pemilik proyek memberi contoh respons asli (OQ-22). Selama itu, bangun adapter sesuai antarmuka di bawah dan uji dengan data dummy; mengganti asumsi tidak boleh mengubah antarmuka.
+> Versi 2.4 · **Drive = final.** **WP dan SAPA = ASUMSI** (bertanda ⚠) sampai pemilik proyek memberi contoh respons asli (OQ-22). Selama itu, bangun adapter sesuai antarmuka di bawah dan uji dengan data dummy; mengganti asumsi tidak boleh mengubah antarmuka.
 
 ## 13.1 Google Drive (final)
 
@@ -101,7 +101,7 @@ interface SapaAdapterInterface {
 4. Catat `sapa_log_sinkron` (sukses/gagal, jumlah, pesan, durasi).
 5. Gagal total → data lama tetap; tanggal sinkron terakhir tidak berubah.
 
-**Beranda:** metrik `tampil_beranda = 1` dan `aktif = 1`, urut `urutan`: angka besar + grafik bar; keterangan "Data per {tanggal sinkron terakhir}".
+**Beranda saja:** metrik `tampil_beranda = 1` dan `aktif = 1`, urut `urutan`: angka besar + grafik bar; keterangan "Data per {tanggal sinkron terakhir}". Grafik dan Number Card Content pada Halaman tidak memakai adapter/SAPA; kontennya diisi manual melalui editor CMS.
 
 ### Data yang saya butuhkan dari pemilik proyek (OQ-22)
 

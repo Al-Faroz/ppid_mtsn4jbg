@@ -4,10 +4,47 @@ namespace App\Controllers\Manager;
 
 use App\Controllers\BaseController;
 use App\Libraries\AuditLogger;
-use App\Libraries\PageContentTypePolicy;
 
 class HalamanController extends BaseController
 {
+    public function editor(int $id)
+    {
+        $db = db_connect();
+        $page = $db->table('halaman')->where('id', $id)->where('rezim', 'dinamis')->where('deleted_at', null)->get()->getRowArray();
+        if (! $page) return $this->response->setStatusCode(404)->setBody('404 Not Found');
+        $objects = $db->table('objek o')->select('o.id,o.nama,o.aktif,o.data,o.konfigurasi,jo.kode,jo.nama AS jenis_nama')
+            ->join('jenis_objek jo','jo.id=o.jenis_objek_id')->where('o.deleted_at',null)->whereIn('jo.kode',['teks_kaya','gambar_tunggal','tombol_cta','datatable','grafik','statistik','kalender'])->orderBy('jo.nama')->orderBy('o.nama')->get()->getResultArray();
+        $references = $db->table('halaman_objek')->where('halaman_id',$id)->orderBy('urutan')->get()->getResultArray();
+        return view('manager/halaman/editor',['page'=>$page,'objects'=>$objects,'references'=>$references]);
+    }
+
+    public function saveEditor(int $id)
+    {
+        $db = db_connect();
+        $page = $db->table('halaman')->where('id',$id)->where('rezim','dinamis')->where('deleted_at',null)->get()->getRowArray();
+        if (! $page) return $this->response->setStatusCode(404)->setBody('404 Not Found');
+        $submitted = $this->request->getPost('objek');
+        if (! is_array($submitted)) return redirect()->back()->withInput()->with('error','Susunan Objek tidak valid.');
+        $current = $db->table('halaman_objek')->select('objek_id')->where('halaman_id',$id)->get()->getResultArray();
+        $currentObjectIds = array_map('intval', array_column($current, 'objek_id'));
+        $objectQuery = $db->table('objek o')->select('o.id')->join('jenis_objek jo','jo.id=o.jenis_objek_id')->where('o.deleted_at',null)->whereIn('jo.kode',['teks_kaya','gambar_tunggal','tombol_cta','datatable','grafik','statistik','kalender']);
+        $objectQuery->groupStart()->where('o.aktif',1);
+        if ($currentObjectIds !== []) $objectQuery->orWhereIn('o.id',$currentObjectIds);
+        $validIds = array_map('intval',array_column($objectQuery->groupEnd()->get()->getResultArray(),'id'));
+        $now=date('Y-m-d H:i:s'); $selected=[]; $db->transStart();
+        foreach ($submitted as $objectId=>$entry) {
+            if (! is_array($entry) || ($entry['pilih']??'')!=='1') continue;
+            $objectId=filter_var($objectId,FILTER_VALIDATE_INT); $order=filter_var($entry['urutan']??'0',FILTER_VALIDATE_INT);
+            if ($objectId===false || !in_array((int)$objectId,$validIds,true) || $order===false || $order<0 || $order>65535) { $db->transRollback(); return redirect()->back()->withInput()->with('error','Pilih Objek aktif dan urutan yang valid.'); }
+            $selected[(int)$objectId]=['aktif'=>($entry['aktif']??'')==='1'?1:0,'urutan'=>$order,'updated_at'=>$now];
+        }
+        $current=$db->table('halaman_objek')->where('halaman_id',$id)->get()->getResultArray(); $existing=[];
+        foreach($current as $ref){$oid=(int)$ref['objek_id'];$existing[]=$oid;if(!isset($selected[$oid]))$db->table('halaman_objek')->where('id',$ref['id'])->delete();else$db->table('halaman_objek')->where('id',$ref['id'])->update($selected[$oid]);}
+        foreach($selected as $oid=>$ref)if(!in_array($oid,$existing,true))$db->table('halaman_objek')->insert($ref+['halaman_id'=>$id,'objek_id'=>$oid,'created_at'=>$now]);
+        $db->transComplete(); if(!$db->transStatus())return redirect()->back()->withInput()->with('error','Susunan Objek gagal disimpan.');
+        (new AuditLogger())->record('ubah','halaman',$id,'Memperbarui susunan Objek Halaman');
+        return redirect()->to(site_url('manager/halaman/'.$id.'/editor'))->with('message','Susunan Objek berhasil disimpan.');
+    }
     public function index()
     {
         $builder = db_connect()->table('halaman h')
@@ -29,7 +66,7 @@ class HalamanController extends BaseController
 
     public function create()
     {
-        return view('manager/halaman/form', ['row' => [], 'types' => $this->contentTypes()]);
+        return view('manager/halaman/form', ['row' => []]);
     }
 
     public function store()
@@ -62,7 +99,7 @@ class HalamanController extends BaseController
         if (! $row) return $this->response->setStatusCode(404)->setBody('404 Not Found');
         if ($row['rezim'] === 'landing') return $this->response->setStatusCode(403)->setBody('Halaman Beranda dikelola melalui Pengaturan Beranda.');
 
-        return view('manager/halaman/form', ['row' => $row, 'types' => $this->contentTypes((int) $row['jenis_konten_id'])]);
+        return view('manager/halaman/form', ['row' => $row]);
     }
 
     public function update(int $id)
@@ -76,9 +113,6 @@ class HalamanController extends BaseController
         if ($data instanceof \CodeIgniter\HTTP\ResponseInterface) return $data;
         if ($this->slugExists($data['slug'], $id)) {
             return redirect()->back()->withInput()->with('error', 'Slug sudah digunakan, termasuk oleh Halaman yang terhapus.');
-        }
-        if ($data['jenis_konten_id'] !== (int) $current['jenis_konten_id'] && ! $this->referencesFitContentType($id, $data['jenis_konten_id'])) {
-            return redirect()->back()->withInput()->with('error', 'Jenis Konten baru tidak mengizinkan semua Objek yang sudah direferensikan Halaman ini.');
         }
 
         $now = date('Y-m-d H:i:s');
@@ -144,7 +178,6 @@ class HalamanController extends BaseController
         $rules = [
             'judul' => 'required|max_length[200]',
             'slug' => 'required|alpha_dash|max_length[200]',
-            'jenis_konten_id' => 'required|is_natural_no_zero',
             'ringkasan' => 'permit_empty|max_length[65535]',
             'status' => 'required|in_list[draft,publish]',
             'meta_title' => 'permit_empty|max_length[200]',
@@ -158,13 +191,11 @@ class HalamanController extends BaseController
         }
 
         $post = $this->request->getPost();
-        $typeId = (int) $post['jenis_konten_id'];
-        $typeQuery = db_connect()->table('jenis_konten')->where('id', $typeId)->where('kode !=', 'landing');
-        $typeQuery->groupStart()->where('aktif', 1);
-        if ($currentTypeId !== null) $typeQuery->orWhere('id', $currentTypeId);
-        $type = $typeQuery->groupEnd()->get()->getRowArray();
-        if (! $type) {
-            return redirect()->back()->withInput()->with('error', 'Jenis Konten tidak aktif atau tidak ditemukan.');
+        $typeId = $currentTypeId;
+        if ($typeId === null) {
+            $legacyType = db_connect()->table('jenis_konten')->where('kode','fulltext')->get()->getRowArray();
+            if (! $legacyType) $legacyType = db_connect()->table('jenis_konten')->where('kode !=','landing')->orderBy('id')->get()->getRowArray();
+            $typeId = (int) ($legacyType['id'] ?? 0);
         }
         $canonical = trim((string) ($post['canonical_url'] ?? ''));
         if ($canonical !== '') {
@@ -178,7 +209,7 @@ class HalamanController extends BaseController
             'judul' => trim($post['judul']),
             'slug' => strtolower(trim($post['slug'])),
             'jenis_konten_id' => $typeId,
-            'template' => $type['template_render'],
+            'template' => 'default',
             'ringkasan' => trim((string) ($post['ringkasan'] ?? '')),
             'status' => $post['status'],
             'meta_title' => trim((string) ($post['meta_title'] ?? '')) ?: null,
@@ -189,13 +220,6 @@ class HalamanController extends BaseController
         ];
     }
 
-    private function contentTypes(?int $selected = null): array
-    {
-        $builder = db_connect()->table('jenis_konten')->orderBy('nama')->groupStart()->where('aktif', 1)->where('kode !=', 'landing');
-        if ($selected !== null) $builder->orWhere('id', $selected);
-        return $builder->groupEnd()->get()->getResultArray();
-    }
-
     private function slugExists(string $slug, ?int $exceptId = null): bool
     {
         $builder = db_connect()->table('halaman')->where('slug', $slug);
@@ -203,21 +227,4 @@ class HalamanController extends BaseController
         return $builder->countAllResults() > 0;
     }
 
-    private function referencesFitContentType(int $pageId, int $typeId): bool
-    {
-        $db = db_connect();
-        $type = $db->table('jenis_konten')->select('objek_diizinkan')->where('id', $typeId)->get()->getRowArray();
-        $allowed = json_decode((string) ($type['objek_diizinkan'] ?? ''), true);
-        if (! is_array($allowed)) return false;
-
-        $references = $db->table('halaman_objek ho')
-            ->select('jo.kode')
-            ->join('objek o', 'o.id = ho.objek_id')
-            ->join('jenis_objek jo', 'jo.id = o.jenis_objek_id')
-            ->where('ho.halaman_id', $pageId)
-            ->get()
-            ->getResultArray();
-
-        return PageContentTypePolicy::allows($allowed, array_column($references, 'kode'));
-    }
 }

@@ -1,6 +1,6 @@
 # 10 — Panduan Kerja AI
 
-> Versi 2.1 · Ringkasan cepat: file 00. File ini = urutan tahap, kriteria selesai, rencana pengujian.
+> Versi 2.4 · Ringkasan cepat: file 00. File ini = urutan tahap, kriteria selesai, rencana pengujian.
 
 ## 10.1 Cara Memakai Master Dokumen
 
@@ -55,8 +55,11 @@ Prioritas jika bertentangan: **09 > 11/12 > file lain > Excel lama**. Keputusan 
 | 1 | **Fondasi** | Setup CI4, struktur folder (06), `.env`, koneksi DB, `database/schema.sql` (12) + `scripts\db-reset.ps1`, seeder: jenis_objek, jenis_konten, kategori, tahun, setting, struktur organisasi, menu/halaman/objek (11), indeks pencarian | Setelah `scripts\db-reset.ps1` (schema + seed) di MariaDB lokal: 8 menu, 33 sub-menu, 35 halaman, 4 kategori, 1 tahun, 13 jenis_konten, 24 jenis_objek. CI membuktikan kompatibilitas MySQL/MariaDB. Akses `/.env`, `/app`, `/writable` = 403/404. Impor dan verifikasi hosting dilakukan pada Tahap 12 (Deploy), bukan blocker Tahap 1. –
 | 2 | **Admin: Auth & layout** | Shield (grup superadmin/operator), filter, throttling, expiry session, layout Sneat Free, dashboard | Operator ke route Super Admin = 403; tanpa login → redirect; login salah 5× → diblokir 15 menit; session idle 30 menit habis; CSRF aktif – |
 | 3 | **Modul master** | CRUD menu, sub-menu, kategori, tahun, user, Setting (umum, sosial, link, wp, sapa, seo, beranda), soft delete/pulihkan, audit log | Hapus kategori/tahun terpakai ditolak; menu nonaktif tidak tampil; log tercatat tanpa isi lama; Operator tidak melihat menu Super Admin – |
-| 4 | **Modul konten** | CRUD halaman/objek/referensi, item konten per jenis, upload gambar (validasi + re-encode), file Drive (parse URL, Cek Link), struktur organisasi, datatable admin server-side, filter tahun, soft delete/pulihkan/hapus permanen, daftar "Belum diverifikasi", peringatan "objek dipakai di N halaman", ubah slug + redirect | Upload `.php` ditolak; slug berubah → redirect 301 terbentuk; Operator tidak bisa hapus permanen; `indeks_pencarian` ikut ter-update – |
-| 5 | **Frontend** | Layout, navigasi dari DB, routing `/{slug}`, render semua jenis, Beranda (slot; data dummy bila integrasi belum ada), detail item, halaman sistem | 35 halaman termuat tanpa error; halaman draft/nonaktif/terhapus = 404; empty state informatif; tanpa hardcode menu | OQ-23 (boleh pakai default) |
+| 4A | **Metadata Halaman** | CRUD judul, slug, ringkasan, status, SEO; redirect slug | Redirect 301 tanpa rantai; Beranda terlindungi; tidak ada field Jenis Konten di UI | Selesai/merged |
+| 4B | **Editor Halaman & Pustaka Objek** | Editor ala WordPress: konten Teks Kaya + tambah/pilih instance Objek, susun/urutkan, edit, lepas; tab pustaka per jenis; form terstruktur, bukan JSON; peringatan dampak perubahan reusable; objek Teks Kaya, Tombol, Grafik manual (bar/line/pie + warna), Number Card Content (nilai + warna), dan referensi Datatable/Kalender | Tidak ada pembatas `objek_diizinkan`; seed bisa diubah; invalidasi/validasi per field; perubahan reusable menampilkan jumlah halaman; kontrol warna terbatas pada palet desain file 14; tes setiap alur dan peran | Tahap aktif; implementasi lama perlu diselaraskan |
+| 4C | **Item Konten** | CRUD baris Datatable dan Kalender; kategori/tahun; status, slug/detail, pencarian admin; file wajib per item pada Datatable “dengan dokumen”, tanpa field file pada “tanpa dokumen”; indeks pencarian, audit, soft delete/pulihkan/hapus permanen | Validasi aturan file per profil; mode tabel konsisten; filter/paginasi benar; Operator tidak bisa hapus permanen | Setelah 4B selesai/merged |
+| 4D | **Gambar & Google Drive** | Upload gambar lokal, validasi/re-encode, alt/caption; metadata Drive, parser URL dan Cek Link; integrasi ke Objek Gambar serta lampiran Item Konten | Upload non-gambar ditolak; URL Drive tervalidasi; tidak mengubah data produksi; manual verifikasi link | Setelah 4C selesai/merged |
+| 5 | **Frontend** | Layout, navigasi dari DB, routing `/{slug}`, render jenis aktif, Beranda (slot; data dummy bila integrasi belum ada), detail item, halaman sistem | 35 halaman termuat tanpa error; halaman draft/nonaktif/terhapus = 404; empty state informatif; tanpa hardcode menu | Logo mandiri dapat diganti setelah tersedia |
 | 6 | **Integrasi WP** | Client, cache, fallback, grid Beranda, cache gambar, tombol sinkron, log | API dimatikan → tampil cache lama; tanpa cache → empty state; timeout 10 detik; atribusi tampil; kartu menuju WP | OQ-22 |
 | 7 | **Integrasi SAPA** | Adapter, mirror `sapa_metrik`, sinkron manual + web-cron bertoken, grafik Beranda | Token salah → 404; gagal sinkron → data lama tetap; tanggal sinkron terakhir tampil; metrik dinamis dari admin | OQ-22 |
 | 8 | **Search, SEO, redirect** | `/search`, indeks, meta/OG/canonical, `sitemap.xml`, `robots.txt` | Pencarian multi-kata AND, urutan judul>ringkasan>isi; kata kurang dari minimal ditolak; sitemap hanya halaman publish | – |
@@ -73,14 +76,19 @@ Prioritas jika bertentangan: **09 > 11/12 > file lain > Excel lama**. Keputusan 
 | T-02 | Landing | Ubah teks hero di Pengaturan Beranda | Tampil di `/` |
 | T-03 | Dinamis | Tambah objek Teks Kaya ke halaman, urutkan, nonaktifkan | Mengikuti urutan; nonaktif tidak tampil |
 | T-04 | Dinamis | Ubah objek yang dipakai 2 halaman | Peringatan N halaman; kedua halaman ikut berubah |
-| T-05 | Dinamis | Objek di luar `objek_diizinkan` | Ditolak |
+| T-05 | Editor Halaman | Pasang Objek dari jenis yang didukung tanpa melihat Jenis Konten | Diizinkan; metadata lama tidak membatasi editor; jenis yang belum didukung tidak ditawarkan |
 | T-06 | Menu | Nonaktifkan sub-menu | Hilang dari navigasi; halaman tetap |
 | T-07 | Menu | Hapus menu | Sub-menu ikut soft delete; halaman tetap |
 | T-08 | Slug | Ubah slug halaman | `/slug-lama` → 301 → `/slug-baru`; tidak ada loop |
 | T-09 | Kategori/Tahun | Hapus yang dipakai item | Ditolak |
 | T-10 | Kategori/Tahun | Nonaktifkan | Tidak muncul di form baru; item lama tampil |
 | T-11 | Datatable | Filter tahun + kategori, search, paginasi | Hasil benar; default tahun terbaru |
-| T-12 | Datatable | Mode `detail` dan `file` | Detail `/informasi/{slug}` / buka Drive |
+| T-12 | Datatable | Mode `detail` dan `file`, profil dengan/tanpa dokumen | Detail `/informasi/{slug}` / buka Drive; file wajib hanya pada profil dengan dokumen |
+| T-39 | Editor Halaman | Tambah Teks Kaya/Tombol dan urutkan blok | Urutan tersimpan dan sama pada pratinjau |
+| T-40 | Grafik | Input data manual, pilih batang/garis/pie dan warna | Grafik sesuai tipe/palet; tidak mengambil metrik SAPA |
+| T-41 | Number Card Content | Isi label, nilai, satuan/keterangan, warna | Kartu tampil sesuai input dan palet dengan kontras terbaca |
+| T-42 | Reusable | Edit Objek yang dipakai di beberapa halaman | Jumlah pemakai terlihat; perubahan dampak bersama dikonfirmasi |
+| T-43 | Struktur Organisasi | Buka halaman Struktur Organisasi tanpa gambar resmi | Empty state; aplikasi tidak mengarang/merender tree |
 | T-13 | DIP | Item di beberapa kontainer | Semua item publish muncul di 3.A |
 | T-14 | Drive | Tempel URL variasi (file/d, open?id, uc?id) | ID terekstrak; URL ngawur ditolak |
 | T-15 | Drive | Cek Link pada link mati | `status_link = mati`; frontend tampil state ramah |

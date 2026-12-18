@@ -1,6 +1,6 @@
 # 12 — Skema Database
 
-> **Status:** v2.2 — final. Skema ditulis sebagai **`database/schema.sql`** buatan tangan (tanpa migrasi CI4) dan harus jalan di **MySQL (lokal) dan MariaDB (hosting)** — lihat §12.9.
+> **Status:** v2.4 — skema konseptual diselaraskan dengan editor CMS. Perubahan aktual tetap memerlukan revisi `database/schema.sql`/patch sesuai §12.7; dokumen ini sendiri tidak mengubah database.
 > Istilah mengikuti Master Dokumen (Bahasa Indonesia). Pengecualian: kolom standar CI4 (`created_at`, `updated_at`, `deleted_at`) dan tabel milik Shield/Settings.
 
 ## 12.1 Konvensi
@@ -15,7 +15,7 @@
 ## 12.2 Diagram relasi (teks)
 
 ```
-jenis_konten ──< halaman >──< halaman_objek >── objek >── jenis_objek
+jenis_konten (metadata legacy; bukan aturan runtime) ── halaman ──< halaman_objek >── objek >── jenis_objek
                     │                              │
                     │                              └──< item_konten >── kategori_data
                     │                                        │    └─── tahun
@@ -29,18 +29,21 @@ redirect, indeks_pencarian, wp_cache_post, sapa_metrik, *_log_sinkron  (berdiri 
 ## 12.3 Keputusan penyimpanan objek
 
 - Isi objek disimpan di kolom **LONGTEXT (berisi JSON)** `objek.data`; konfigurasi default di `objek.konfigurasi`; override per halaman di `halaman_objek.konfigurasi_override`.
-- Objek jenis **kontainer** (Datatable, Daftar Pengumuman, Kalender, File Dokumen) tidak menyimpan barisnya di JSON. Barisnya ada di tabel **`item_konten`** dengan `objek_id` = objek kontainer.
-- Kategori yang "dikunci" (kolom Kat. di file 11) disimpan di `objek.konfigurasi.kategori_id`; `null` = semua kategori.
+- Hanya **Datatable** dan **Kalender** menjadi jenis kontainer yang menyimpan baris pada `item_konten`; “Daftar Pengumuman” adalah nama/konteks kumpulan Datatable. File Dokumen bukan kontainer dan tersimpan sebagai lampiran opsional `item_konten.file_id`.
+- Profil Datatable `dengan_dokumen` mewajibkan file pada setiap item yang dipublish; `tanpa_dokumen` tidak menampilkan input file. Aturan wajib ini divalidasi di aplikasi, bukan constraint skema.
+- Filter kategori/tahun, profil lampiran, mode aksi, dan opsi tampilan disimpan di konfigurasi Objek; file 11 memberi nilai awal yang bisa diubah.
 - Pencarian memakai tabel terpisah **`indeks_pencarian`** (bukan LIKE ke JSON atau file cache).
 
 ## 12.4 Tabel
 
 ### Registry (di-seed, diubah developer)
 
+`jenis_konten` dan `halaman.jenis_konten_id` tetap dipertahankan sementara sebagai metadata pemetaan/kompatibilitas lama. Nilai `objek_diizinkan`, `butuh_file`, dan kolom sejenis tidak boleh menjadi pembatas editor atau validasi runtime. Penghapusan tabel/kolom hanya dilakukan pada perubahan skema terencana yang memeriksa dependensi dan data, memperbarui `schema.sql`, serta menyediakan patch SQL; tidak dilakukan sebagai bagian dari pembaruan dokumen ini.
+
 ```
 jenis_konten
   id, kode VARCHAR(30) UNIQUE, nama VARCHAR(100), template_render VARCHAR(100),
-  objek_diizinkan LONGTEXT            -- array kode jenis_objek
+  objek_diizinkan LONGTEXT            -- array legacy; tidak membatasi editor
   butuh_file TINYINT(1), butuh_kategori TINYINT(1), butuh_tahun TINYINT(1),
   sumber_data VARCHAR(30)         -- internal|wp_api|sapa|drive|link_eksternal
   aktif TINYINT(1) DEFAULT 1, created_at, updated_at
@@ -48,7 +51,7 @@ jenis_konten
 jenis_objek
   id, kode VARCHAR(30) UNIQUE, nama VARCHAR(100), template_render VARCHAR(100),
   skema_field LONGTEXT, konfigurasi_default LONGTEXT,
-  kontainer TINYINT(1) DEFAULT 0  -- 1 = menampung item_konten
+  kontainer TINYINT(1) DEFAULT 0  -- 1 = hanya Datatable/Kalender menampung item_konten
   aktif TINYINT(1) DEFAULT 1, created_at, updated_at
 ```
 
@@ -58,7 +61,7 @@ jenis_objek
 halaman ✂
   id, kode VARCHAR(10) NULL       -- kode Excel, mis. 4.A
   judul VARCHAR(200), slug VARCHAR(200) UNIQUE,
-  jenis_konten_id FK, rezim ENUM('landing','dinamis'),
+  jenis_konten_id FK,               -- metadata pemetaan legacy; bukan aturan runtime
   template VARCHAR(50) DEFAULT 'default',
   ringkasan TEXT NULL,            -- pengantar halaman, tampil di bawah judul; juga bahan SEO default
   status ENUM('draft','publish') DEFAULT 'draft',
@@ -76,7 +79,7 @@ objek ✂
 
 halaman_objek                      -- referensi halaman–objek (BUKAN salinan)
   id, halaman_id FK, objek_id FK, urutan SMALLINT, aktif TINYINT(1) DEFAULT 1,
-  konfigurasi_override LONGTEXT NULL,   -- JSON  -- termasuk "tab_label" untuk tampilan tab
+  konfigurasi_override LONGTEXT NULL,   -- JSON untuk override tampilan per Halaman
   created_at, updated_at
   UNIQUE (halaman_id, objek_id), INDEX (halaman_id, urutan)
 
