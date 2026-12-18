@@ -115,7 +115,8 @@ final class ObjekManagementTest extends CIUnitTestCase
 
         $list = $this->get('/manager/objek');
         $list->assertOK();
-        $list->assertSee('Statistik/Angka');
+        $typeName = $this->fixtureDb->table('jenis_objek')->where('id', $this->objectTypeId)->get()->getRow('nama');
+        $list->assertSee((string) $typeName);
         $list->assertSee('1 Halaman');
         $edit = $this->get('/manager/objek/' . $objectId . '/edit');
         $edit->assertOK();

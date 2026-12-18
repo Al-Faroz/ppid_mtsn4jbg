@@ -5,7 +5,7 @@
 
 ## Posisi saat ini
 
-- **Tahap aktif:** Tahap 4B — Editor Halaman & Pustaka Objek, branch `tahap-4b-modul-objek`, berbasis merge commit PR #4 `2044f19`. Kontrak v2.4 diterapkan: editor kontainer Halaman dan form terstruktur untuk Objek aktif. Review/perapian lokal selesai dan PHPUnit 72/241 PASS; menunggu CI dan penerimaan browser.
+- **Tahap aktif:** Tahap 4B — Editor Halaman & Pustaka Objek, branch `tahap-4b-modul-objek`, berbasis merge commit PR #4 `2044f19`. Kontrak v2.4 diterapkan: editor kontainer Halaman dan form terstruktur untuk Objek aktif. PHPUnit lokal 72/241 PASS; CI push `70ea47d` menemukan satu assertion fixture yang bergantung pada nama registry; tes diperbaiki dan menunggu CI ulang serta penerimaan browser.
 - **Terakhir selesai:** Tahap 0–3 dan Tahap 4A — Modul Halaman (PR #4 merged ke `main`, merge commit `2044f192ce73eb902ad2e34a119046fca93de434`). Validasi Tahap 4A: PHPUnit lokal 62 tes/185 assertions PASS; CI MySQL 5.7 dan MariaDB 10.4 PASS. Hosting tetap ditunda sampai Tahap 12 — Deploy.
 - **Validasi lokal:** PASS dilaporkan pemilik proyek pada 16 Des 2026: Composer, ekspor skema resmi Shield/Settings, reset DB utama dan DB tes, seeder dua kali, PHPUnit, serta uji Apache lengkap setelah pull `6354bec`. Keenam path file 06 §6.3 (`/.env`, `/app/Config/App.php`, `/writable/logs/`, `/vendor/autoload.php`, `/composer.json`, `/.git/config`) menghasilkan HTTP 403.
 - **Validasi CI Tahap 1:** commit `de64d8d` PASS untuk push dan pull request pada MySQL 5.7 serta MariaDB 10.4. **Validasi CI Tahap 2:** PR #2, commit `44fa32e`, PASS pada MySQL 5.7 dan MariaDB 10.4; masing-masing 20 tes dan 55 assertions.
@@ -20,7 +20,7 @@
 | 2 | Admin: Auth, layout Sneat, dashboard | ☑ | PASS: login/logout Shield, role Super Admin/Operator, dashboard Sneat, throttling, session timeout, CSRF dan pembatasan route. Operator menerima HTTP 403 saat membuka `/manager/system` (uji browser pemilik proyek). PHPUnit lokal pada head `ee14d9f`: 20 tes/56 assertions, tanpa kegagalan; satu warning karena driver code coverage tidak tersedia. CI run #199 pada head `ee14d9f`: success. PR #2 squash-merged ke `main` pada 17 Des 2026, merge commit `8f512743d534f0b0cb008dd25f1fbd2afd27f87e`.
 | 3 | Modul master (menu, sub-menu, kategori, tahun, user, setting) | ☑ | PR #3 squash-merged ke `main` pada 17 Des 2026, merge commit `80d97f79fa3e33ee721f3a78907aad1c9433343b`. PHPUnit lokal pemilik proyek 35 tes/102 assertions PASS; CI PASS; penerimaan browser setelah perbaikan Activity Log dilaporkan OK. |
 | 4A | Modul Halaman | ☑ | PR #4 merged ke `main` pada 17 Des 2026, merge commit `2044f192ce73eb902ad2e34a119046fca93de434`; PHPUnit 62/185 dan CI MySQL 5.7/MariaDB 10.4 PASS. |
-| 4B | Editor Halaman & Pustaka Objek | ◐ | Kontrak v2.4 diterapkan dan ditinjau; suite PHPUnit terbaru PASS: 72 tes/241 assertions setelah perapian. Menunggu CI dan penerimaan browser sebelum ditutup. |
+| 4B | Editor Halaman & Pustaka Objek | ◐ | Kontrak v2.4 diterapkan dan ditinjau; PHPUnit lokal 72/241 PASS. CI push `70ea47d` gagal pada assertion nama registry yang fixture-dependent; tes diperbaiki. Menunggu CI ulang dan penerimaan browser sebelum ditutup. |
 | 4C | Modul Item Konten | ☐ | Datatable/Kalender; profil dengan dokumen mewajibkan file per item publish, profil tanpa dokumen menyembunyikan field file; audit, pencarian, lifecycle. Dikerjakan setelah 4B selesai dan merged. |
 | 4D | Gambar & Google Drive | ☐ | Upload gambar resmi dan media; metadata/link Drive untuk lampiran item. Dikerjakan setelah 4C selesai dan merged. |
 | 5 | Frontend (layout, render semua jenis, routing dinamis, Beranda) | ☐ | Beranda Opsi B sesuai file 14 dan ZIP acuan. |
@@ -276,6 +276,12 @@ Acuan: Master Dokumen v2.3 (docs/00, 05, 09, 10 §10.3–10.7, 11, 12, 15) dan i
 - Ditambahkan satu tes feature untuk tampilan/pelestarian referensi ke Halaman terhapus. Tidak ada perubahan skema atau database aplikasi; tidak ada commit/push.
 - PHP lint untuk controller, view, dan tes PASS; `php spark routes --no-header` PASS; `git diff --check` PASS (peringatan yang tampil hanya line ending Git). Eksekusi PHPUnit dari proses PHP tool masih gagal membuka bootstrap, meskipun ACL file memberi `RX` untuk `ARD\kompa` dan `file_get_contents()` berhasil sementara `is_readable()` tetap `false`. Pemilik proyek menjalankan suite terbaru di PowerShell: **72 tes/241 assertions PASS**, termasuk tes regresi baru.
 - Database aplikasi dan `ppid_test` tidak di-reset atau diubah oleh sesi ini. Penerimaan browser dan CI revisi terbaru belum dilakukan; Tahap 4B tetap ◐.
+
+### Perbaikan assertion fixture CI Tahap 4B — 18 Desember 2026
+
+- CI push #311 (`70ea47d`) menjalankan 72 tes pada MariaDB 10.4 dan MySQL 5.7; keduanya gagal pada assertion `Statistik/Angka` di `testObjectListDisplaysRegistryAndPageUsageWarningOnEdit`. CI memakai registry seeder dengan nama berbeda dari fixture lokal. Tidak ada kegagalan fitur; test run melaporkan satu assertion gagal pada kedua DB.
+- Assertion kini membaca nama Jenis Objek dari fixture database yang sedang dipakai sebelum memeriksa daftar. PHP lint dan `git diff --check` PASS. PHPUnit dan CI ulang belum dijalankan setelah koreksi ini.
+- Perubahan hanya pada tes; tidak ada perubahan database. Perlu commit/push perbaikan agar CI berjalan ulang, lalu periksa PR dan lakukan penerimaan browser.
 
 ### Penyusunan ulang Master Dokumen CMS — 17 Desember 2026
 
