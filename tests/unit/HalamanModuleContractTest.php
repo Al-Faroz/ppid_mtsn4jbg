@@ -10,6 +10,8 @@ final class HalamanModuleContractTest extends CIUnitTestCase
         $view = file_get_contents(APPPATH . 'Views/manager/halaman/editor.php');
         $this->assertStringContainsString('document.createRange()', $view);
         $this->assertStringContainsString('range.extractContents()', $view);
+        $this->assertStringContainsString('data-command="align"', $view);
+        $this->assertStringContainsString('data-command="separator"', $view);
         $this->assertStringNotContainsString('document.execCommand', $view);
     }
 
