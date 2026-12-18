@@ -13,7 +13,10 @@
 </div></div><div class="ppid-block-body">
 <?php if($block['jenis_blok']==='teks_kaya'): ?><form method="post" action="<?= site_url('manager/halaman/'.$page['id'].'/editor') ?>" class="rich-form"><?= csrf_field() ?><input type="hidden" name="action" value="save_text"><input type="hidden" name="block_id" value="<?= (int)$block['id'] ?>"><div class="ppid-toolbar">
 <?php foreach([['bold','B'],['italic','I'],['underline','U'],['insertUnorderedList','• List'],['insertOrderedList','1. List']] as $tool): ?><button type="button" class="btn btn-sm btn-outline-secondary" data-command="<?= $tool[0] ?>"><?= $tool[1] ?></button><?php endforeach ?>
-<?php foreach(['h2'=>'H2','h3'=>'H3','blockquote'=>'Kutipan'] as $tag=>$label): ?><button type="button" class="btn btn-sm btn-outline-secondary" data-command="formatBlock" data-value="<?= $tag ?>"><?= $label ?></button><?php endforeach ?><button type="button" class="btn btn-sm btn-outline-secondary" data-command="createLink">Tautan</button></div><div class="ppid-rich" contenteditable="true" role="textbox" aria-multiline="true"><?= $block['konten'] ?></div><textarea name="konten" class="d-none"></textarea><div class="d-flex justify-content-end mt-2"><button class="btn btn-primary btn-sm">Simpan Teks</button></div></form>
+<?php foreach(['h2'=>'H2','h3'=>'H3','blockquote'=>'Kutipan'] as $tag=>$label): ?><button type="button" class="btn btn-sm btn-outline-secondary" data-command="formatBlock" data-value="<?= $tag ?>"><?= $label ?></button><?php endforeach ?>
+<?php foreach(['left'=>'Rata kiri','center'=>'Tengah','right'=>'Rata kanan','justify'=>'Rata kanan-kiri'] as $align=>$label): ?><button type="button" class="btn btn-sm btn-outline-secondary" data-command="align" data-value="<?= $align ?>"><?= $label ?></button><?php endforeach ?>
+<button type="button" class="btn btn-sm btn-outline-secondary" data-command="separator">Garis pemisah</button>
+<button type="button" class="btn btn-sm btn-outline-secondary" data-command="createLink">Tautan</button></div><div class="ppid-rich" contenteditable="true" role="textbox" aria-multiline="true"><?= $block['konten'] ?></div><textarea name="konten" class="d-none"></textarea><div class="d-flex justify-content-end mt-2"><button class="btn btn-primary btn-sm">Simpan Teks</button></div></form>
 <?php else: ?><div class="fw-semibold mb-1">Instance Library #<?= (int)$block['objek_id'] ?></div><p class="text-muted small mb-0">Blok ini mereferensikan Objek Library. Menghapus blok tidak menghapus instance.</p><a class="btn btn-sm btn-outline-primary mt-2" href="<?= site_url('manager/objek/'.(int)$block['objek_id'].'/edit') ?>">Buka Objek</a><?php endif ?>
 <div class="d-flex justify-content-between align-items-center border-top mt-3 pt-3"><form method="post" action="<?= site_url('manager/halaman/'.$page['id'].'/editor') ?>"><?= csrf_field() ?><input type="hidden" name="action" value="toggle"><input type="hidden" name="block_id" value="<?= (int)$block['id'] ?>"><input type="hidden" name="aktif" value="<?= $block['aktif']?'0':'1' ?>"><button class="btn btn-sm btn-outline-secondary"><?= $block['aktif']?'Sembunyikan':'Tampilkan' ?></button></form><form method="post" action="<?= site_url('manager/halaman/'.$page['id'].'/editor') ?>" onsubmit="return confirm('Hapus blok ini dari halaman? Instance Library tidak dihapus.');"><?= csrf_field() ?><input type="hidden" name="action" value="delete"><input type="hidden" name="block_id" value="<?= (int)$block['id'] ?>"><button class="btn btn-sm btn-outline-danger">Hapus blok</button></form></div></div></section><?php endforeach ?>
 <?php if (!empty($deletedBlocks)): ?>
@@ -119,6 +122,33 @@ document.querySelectorAll('.rich-form').forEach(function(form){
         }
         wrapInline('a',{href:trimmed});
     }
+    function alignBlock(alignment){
+        const range=currentRange();
+        if(!range)return;
+        let node=range.startContainer.nodeType===Node.ELEMENT_NODE?range.startContainer:range.startContainer.parentElement;
+        while(node&&node!==editor&&!/^(P|H2|H3|H4|BLOCKQUOTE)$/.test(node.tagName))node=node.parentElement;
+        if(node&&node!==editor)node.setAttribute('align',alignment);
+        else{
+            formatBlock('p');
+            const updated=currentRange();
+            if(!updated)return;
+            node=updated.startContainer.nodeType===Node.ELEMENT_NODE?updated.startContainer:updated.startContainer.parentElement;
+            while(node&&node!==editor&&!/^(P|H2|H3|H4|BLOCKQUOTE)$/.test(node.tagName))node=node.parentElement;
+            if(node&&node!==editor)node.setAttribute('align',alignment);
+        }
+    }
+    function insertSeparator(){
+        const range=currentRange();
+        if(!range)return;
+        const separator=document.createElement('hr');
+        range.deleteContents();
+        range.insertNode(separator);
+        range.setStartAfter(separator);
+        range.collapse(true);
+        const selection=window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+    }
     form.querySelectorAll('[data-command]').forEach(function(button){
         button.addEventListener('mousedown',function(event){event.preventDefault();});
         button.addEventListener('click',function(){
@@ -130,6 +160,8 @@ document.querySelectorAll('.rich-form').forEach(function(form){
             else if(command==='insertUnorderedList')makeList('ul');
             else if(command==='insertOrderedList')makeList('ol');
             else if(command==='formatBlock')formatBlock(button.dataset.value||'p');
+            else if(command==='align')alignBlock(button.dataset.value||'left');
+            else if(command==='separator')insertSeparator();
             else if(command==='createLink')makeLink();
             editor.dispatchEvent(new Event('input',{bubbles:true}));
         });
