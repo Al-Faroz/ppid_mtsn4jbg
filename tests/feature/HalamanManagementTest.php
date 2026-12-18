@@ -24,6 +24,7 @@ final class HalamanManagementTest extends CIUnitTestCase
     private array $objectIds = [];
     private array $pageIds = [];
     private array $ownedFileIds = [];
+    private array $ownedMediaPaths = [];
 
     protected function setUp(): void
     {
@@ -86,6 +87,9 @@ final class HalamanManagementTest extends CIUnitTestCase
                 $this->fixtureDb->table('halaman')->whereIn('id', $allPageIds)->delete();
             }
 
+            foreach ($this->ownedMediaPaths as $mediaPath) {
+                if (is_file($mediaPath)) @unlink($mediaPath);
+            }
             if ($this->ownedFileIds !== []) $this->fixtureDb->table('file')->whereIn('id', $this->ownedFileIds)->delete();
             if ($this->objectIds !== []) $this->fixtureDb->table('objek')->whereIn('id', $this->objectIds)->delete();
             if ($this->ownedObjectTypeIds !== []) $this->fixtureDb->table('jenis_objek')->whereIn('id', $this->ownedObjectTypeIds)->delete();
@@ -181,6 +185,66 @@ final class HalamanManagementTest extends CIUnitTestCase
 
         $this->assertNull($this->fixtureDb->table('file')->where('id', $fileId)->get()->getRow('deleted_at'));
         $this->assertSame(1, $this->fixtureDb->table('halaman_blok_media')->where('file_id', $fileId)->countAllResults());
+    }
+
+    public function testPublicMediaEndpointServesVerifiedLocalImageBytes(): void
+    {
+        $directory = WRITEPATH . 'uploads/media';
+        if (! is_dir($directory)) mkdir($directory, 0750, true);
+        $path = $directory . '/ci-' . $this->suffix . '.png';
+        $image = imagecreatetruecolor(1, 1);
+        ob_start();
+        imagepng($image);
+        $bytes = (string) ob_get_clean();
+        imagedestroy($image);
+        file_put_contents($path, $bytes);
+        $this->ownedMediaPaths[] = $path;
+
+        $this->fixtureDb->table('file')->insert([
+            'jenis' => 'lokal',
+            'judul' => 'Gambar publik ' . $this->suffix,
+            'mime_type' => 'image/png',
+            'path_lokal' => 'uploads/media/ci-' . $this->suffix . '.png',
+            'lebar' => 1,
+            'tinggi' => 1,
+            'ukuran_byte' => strlen($bytes),
+        ]);
+        $fileId = (int) $this->fixtureDb->insertID();
+        $this->ownedFileIds[] = $fileId;
+
+        $response = $this->get('/media/' . $fileId);
+        $response->assertOK();
+        $response->assertHeader('Content-Type', 'image/png');
+        $this->assertSame($bytes, $response->response()->getBody());
+    }
+
+    public function testMediaMetadataCanBeUpdatedAndUnusedMediaSoftDeleted(): void
+    {
+        $this->fixtureDb->table('file')->insert([
+            'jenis' => 'lokal',
+            'judul' => 'Media awal ' . $this->suffix,
+            'mime_type' => 'image/png',
+            'path_lokal' => 'uploads/media/unused-' . $this->suffix . '.png',
+            'lebar' => 1,
+            'tinggi' => 1,
+            'ukuran_byte' => 68,
+        ]);
+        $fileId = (int) $this->fixtureDb->insertID();
+        $this->ownedFileIds[] = $fileId;
+
+        $this->postWithCsrf('/manager/media/' . $fileId, [
+            'judul' => 'Metadata diperbarui',
+            'teks_alt' => 'Teks alternatif baru',
+        ])->assertRedirectTo('/manager/media');
+
+        $updated = $this->fixtureDb->table('file')->where('id', $fileId)->get()->getRowArray();
+        $this->assertSame('Metadata diperbarui', $updated['judul']);
+        $this->assertSame('Teks alternatif baru', $updated['teks_alt']);
+
+        $this->postWithCsrf('/manager/media/' . $fileId . '/delete')->assertRedirectTo('/manager/media');
+        $deleted = $this->fixtureDb->table('file')->where('id', $fileId)->get()->getRowArray();
+        $this->assertNotNull($deleted['deleted_at']);
+        $this->get('/media/' . $fileId)->assertStatus(404);
     }
 
     public function testPublicMediaEndpointRejectsPathTraversalMetadata(): void
