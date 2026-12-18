@@ -125,10 +125,33 @@ class PageBlockService
             throw new RuntimeException('Blok Teks Kaya tidak ditemukan pada halaman ini.');
         }
 
-        $this->db->table('halaman_blok')->where('id', $blockId)->where('halaman_id', $pageId)->update([
-            'konten' => $this->sanitizeRichText($html),
-            'updated_at' => date('Y-m-d H:i:s'),
-        ]);
+        $safeHtml = $this->sanitizeRichText($html);
+        $mediaIds = $this->inlineMediaIds($safeHtml);
+        $this->db->transBegin();
+
+        try {
+            $this->db->table('halaman_blok')->where('id', $blockId)->where('halaman_id', $pageId)->update([
+                'konten' => $safeHtml,
+                'updated_at' => date('Y-m-d H:i:s'),
+            ]);
+
+            $this->db->table('halaman_blok_media')->where('halaman_blok_id', $blockId)->delete();
+            foreach ($mediaIds as $mediaId) {
+                $this->db->table('halaman_blok_media')->insert([
+                    'halaman_blok_id' => $blockId,
+                    'file_id' => $mediaId,
+                    'created_at' => date('Y-m-d H:i:s'),
+                ]);
+            }
+
+            if ($this->db->transStatus() === false) {
+                throw new RuntimeException('Penyimpanan Teks Kaya dan referensi media gagal.');
+            }
+            $this->db->transCommit();
+        } catch (Throwable $exception) {
+            $this->db->transRollback();
+            throw $exception;
+        }
     }
 
     public function attachObject(int $pageId, int $objectId, ?string $override = null): int
@@ -287,10 +310,97 @@ class PageBlockService
 
     private function sanitizeRichText(string $html): string
     {
+        $html = $this->normalizeInlineImages($html);
         $config = HTMLPurifier_Config::createDefault();
-        $config->set('HTML.Allowed', 'p,br,strong,b,em,i,u,h2,h3,h4,ul,ol,li,blockquote,a[href|title],hr');
+        $config->set('HTML.Allowed', 'p,br,strong,b,em,i,u,h2,h3,h4,ul,ol,li,blockquote,a[href|title],hr,img[src|alt|title|width|height]');
         $config->set('URI.AllowedSchemes', ['http' => true, 'https' => true, 'mailto' => true]);
 
         return (new HTMLPurifier($config))->purify($html);
+    }
+
+    /**
+     * Only Media Library records may be embedded. Arbitrary remote/data URLs are
+     * removed before HTMLPurifier sees the fragment.
+     */
+    private function normalizeInlineImages(string $html): string
+    {
+        if (trim($html) === '' || ! class_exists(\\DOMDocument::class)) {
+            return $html;
+        }
+
+        $previous = libxml_use_internal_errors(true);
+        try {
+            $document = new \\DOMDocument('1.0', 'UTF-8');
+            $loaded = $document->loadHTML('<?xml encoding="UTF-8"><div id="ppid-rich-root">' . $html . '</div>', LIBXML_HTML_NODEFDTD);
+            if (! $loaded) {
+                return '';
+            }
+
+            $containers = $document->getElementsByTagName('div');
+            $root = $containers->item(0);
+            if (! $root) {
+                return '';
+            }
+
+            $images = [];
+            foreach ($root->getElementsByTagName('img') as $image) {
+                $images[] = $image;
+            }
+
+            foreach ($images as $image) {
+                $mediaId = filter_var($image->getAttribute('data-media-id'), FILTER_VALIDATE_INT);
+                if ($mediaId === false || $mediaId < 1) {
+                    $path = parse_url($image->getAttribute('src'), PHP_URL_PATH);
+                    if (is_string($path) && preg_match('~/media/([1-9][0-9]*)$~', $path, $matches)) {
+                        $mediaId = (int) $matches[1];
+                    }
+                }
+
+                $media = $mediaId !== false && $mediaId > 0
+                    ? $this->db->table('file')->select('id,mime_type')
+                        ->where('id', (int) $mediaId)->where('jenis', 'lokal')
+                        ->where('deleted_at', null)->get()->getRowArray()
+                    : null;
+
+                if (! $media || ! in_array($media['mime_type'], ['image/jpeg', 'image/png', 'image/gif', 'image/webp'], true)) {
+                    $image->parentNode?->removeChild($image);
+                    continue;
+                }
+
+                $image->setAttribute('src', site_url('media/' . (int) $media['id']));
+                foreach (['width', 'height'] as $dimension) {
+                    $value = filter_var($image->getAttribute($dimension), FILTER_VALIDATE_INT);
+                    if ($value === false || $value < 1 || $value > 2400) {
+                        $image->removeAttribute($dimension);
+                    } else {
+                        $image->setAttribute($dimension, (string) $value);
+                    }
+                }
+                $image->removeAttribute('style');
+                $image->removeAttribute('onerror');
+                $image->removeAttribute('onclick');
+            }
+
+            $fragment = '';
+            foreach ($root->childNodes as $child) {
+                $fragment .= $document->saveHTML($child);
+            }
+            return $fragment;
+        } finally {
+            libxml_clear_errors();
+            libxml_use_internal_errors($previous);
+        }
+    }
+
+    /** @return list<int> One entry per image occurrence, including repeated use. */
+    private function inlineMediaIds(string $html): array
+    {
+        $ids = [];
+        if (preg_match_all('~(?:https?://[^/]+)?(?:/[^/]+)*/media/([1-9][0-9]*)~', $html, $matches)) {
+            foreach ($matches[1] as $id) {
+                $ids[] = (int) $id;
+            }
+        }
+        return $ids;
     }
 }
