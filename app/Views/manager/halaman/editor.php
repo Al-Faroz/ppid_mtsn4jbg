@@ -38,6 +38,68 @@
 </section>
 <?php endif ?>
 </main>
-<aside class="ppid-side"><div class="card mb-3"><div class="card-header"><strong>Tambah blok</strong></div><div class="card-body"><form method="post" action="<?= site_url('manager/halaman/'.$page['id'].'/editor') ?>"><?= csrf_field() ?><input type="hidden" name="action" value="add_text"><button class="btn btn-primary w-100">＋ Teks Kaya</button></form><hr><form method="post" action="<?= site_url('manager/halaman/'.$page['id'].'/editor') ?>"><?= csrf_field() ?><input type="hidden" name="action" value="attach_object"><label class="form-label" for="objek_id">Objek dari Library</label><select class="form-select mb-2" name="objek_id" id="objek_id" required><option value="">Pilih objek...</option><?php foreach($objects as $object): ?><option value="<?= (int)$object['id'] ?>"><?= esc($object['nama']) ?> — <?= esc($object['jenis_nama']) ?></option><?php endforeach ?></select><button class="btn btn-outline-primary w-100" <?= !$objects?'disabled':'' ?>>Tambahkan Objek</button></form><a class="btn btn-sm btn-outline-primary w-100 mt-2" href="<?= site_url('manager/objek/new?halaman_id='.(int)$page['id']) ?>">Buat instance Objek baru</a><?php if(!$objects): ?><p class="small text-muted mt-2 mb-0">Belum ada instance objek khusus aktif di Library.</p><?php endif ?></div></div><div class="card"><div class="card-header"><strong>Pengaturan halaman</strong></div><div class="card-body small"><div class="mb-2"><span class="text-muted">Slug</span><div>/<?= esc($page['slug']) ?></div></div><div class="mb-2"><span class="text-muted">Status</span><div><?= esc(ucfirst($page['status'])) ?></div></div><div><span class="text-muted">Jenis</span><div>Halaman dinamis</div></div><a class="btn btn-sm btn-outline-secondary mt-3 w-100" href="<?= site_url('manager/halaman/'.$page['id'].'/edit') ?>">Edit metadata</a></div></div></aside></div>
-<script>document.querySelectorAll('.rich-form').forEach(function(form){const editor=form.querySelector('[contenteditable=true]'),out=form.querySelector('textarea[name=konten]');form.querySelectorAll('[data-command]').forEach(function(btn){btn.addEventListener('click',function(){editor.focus();let cmd=btn.dataset.command;if(cmd==='createLink'){let url=window.prompt('URL tautan (http/https/mailto):');if(url)document.execCommand(cmd,false,url);}else document.execCommand(cmd,false,btn.dataset.value||null);});});form.addEventListener('submit',function(){out.value=editor.innerHTML;});});</script>
+<aside class="ppid-side"><div class="card mb-3"><div class="card-header"><strong>Tambah blok</strong></div><div class="card-body"><form method="post" action="<?= site_url('manager/halaman/'.$page['id'].'/editor') ?>"><?= csrf_field() ?><input type="hidden" name="action" value="add_text"><button class="btn btn-primary w-100">＋ Teks Kaya</button></form><hr><form method="post" action="<?= site_url('manager/halaman/'.$page['id'].'/editor') ?>"><?= csrf_field() ?><input type="hidden" name="action" value="attach_object"><label class="form-label" for="objek_id">Objek dari Library</label><select class="form-select mb-2" name="objek_id" id="objek_id" required><option value="">Pilih objek...</option><?php foreach($objects as $object): ?><option value="<?= (int)$object['id'] ?>"><?= esc($object['nama']) ?> — <?= esc($object['jenis_nama']) ?></option><?php endforeach ?></select><button class="btn btn-outline-primary w-100" <?= !$objects?'disabled':'' ?>>Tambahkan Objek</button></form><a class="btn btn-sm btn-outline-primary w-100 mt-2" href="<?= site_url('manager/objek/new?halaman_id='.(int)$page['id']) ?>">Buat instance Objek baru</a><?php if(!$objects): ?><p class="small text-muted mt-2 mb-0">Belum ada instance objek khusus aktif di Library.</p><?php endif ?></div></div>
+<div class="card mb-3"><div class="card-header d-flex justify-content-between align-items-center"><strong>Media Library</strong><a class="small" href="<?= site_url('manager/media') ?>" target="_blank" rel="noopener">Kelola</a></div><div class="card-body">
+<?php if (empty($mediaFiles)): ?><p class="small text-muted mb-0">Belum ada gambar. Unggah melalui Media Library untuk menyisipkannya ke Teks Kaya.</p><?php else: ?>
+<p class="small text-muted">Pilih gambar untuk menyisipkannya pada posisi kursor di blok Teks Kaya.</p>
+<div class="d-grid gap-2"><?php foreach ($mediaFiles as $media): ?><button type="button" class="btn btn-outline-secondary text-start d-flex align-items-center gap-2 insert-media" data-media-id="<?= (int) $media['id'] ?>" data-media-src="<?= esc(site_url('media/' . (int) $media['id']), 'attr') ?>" data-media-alt="<?= esc($media['teks_alt'] ?? $media['judul'], 'attr') ?>"><img src="<?= site_url('media/' . (int) $media['id']) ?>" alt="" style="width:46px;height:40px;object-fit:cover;border-radius:.25rem"><span class="small text-truncate"><?= esc($media['judul']) ?></span></button><?php endforeach ?></div>
+<?php endif ?>
+</div></div><div class="card"><div class="card-header"><strong>Pengaturan halaman</strong></div><div class="card-body small"><div class="mb-2"><span class="text-muted">Slug</span><div>/<?= esc($page['slug']) ?></div></div><div class="mb-2"><span class="text-muted">Status</span><div><?= esc(ucfirst($page['status'])) ?></div></div><div><span class="text-muted">Jenis</span><div>Halaman dinamis</div></div><a class="btn btn-sm btn-outline-secondary mt-3 w-100" href="<?= site_url('manager/halaman/'.$page['id'].'/edit') ?>">Edit metadata</a></div></div></aside></div>
+<script>
+document.querySelectorAll('.rich-form').forEach(function(form){
+    const editor=form.querySelector('[contenteditable=true]');
+    const output=form.querySelector('textarea[name=konten]');
+    let savedRange=null;
+    function rememberSelection(){
+        const selection=window.getSelection();
+        if(!selection||selection.rangeCount===0)return;
+        const range=selection.getRangeAt(0);
+        if(editor.contains(range.commonAncestorContainer))savedRange=range.cloneRange();
+    }
+    editor.addEventListener('keyup',rememberSelection);
+    editor.addEventListener('mouseup',rememberSelection);
+    editor.addEventListener('focus',rememberSelection);
+    form.querySelectorAll('[data-command]').forEach(function(button){
+        button.addEventListener('click',function(){
+            editor.focus();
+            const command=button.dataset.command;
+            if(command==='createLink'){
+                const url=window.prompt('URL tautan (http/https/mailto):');
+                if(url)document.execCommand(command,false,url);
+            }else{
+                document.execCommand(command,false,button.dataset.value||null);
+            }
+            rememberSelection();
+        });
+    });
+    form.addEventListener('submit',function(){output.value=editor.innerHTML;});
+    editor.addEventListener('input',rememberSelection);
+});
+document.querySelectorAll('.insert-media').forEach(function(button){
+    button.addEventListener('mousedown',function(event){event.preventDefault();});
+    button.addEventListener('click',function(){
+        const editor=document.querySelector('.rich-form:focus-within [contenteditable=true]')||document.querySelector('.rich-form [contenteditable=true]');
+        if(!editor){window.alert('Buka blok Teks Kaya terlebih dahulu.');return;}
+        editor.focus();
+        const image=document.createElement('img');
+        image.src=button.dataset.mediaSrc;
+        image.alt=button.dataset.mediaAlt||'';
+        image.dataset.mediaId=button.dataset.mediaId;
+        image.style.maxWidth='100%';
+        const selection=window.getSelection();
+        if(selection&&selection.rangeCount){
+            const range=selection.getRangeAt(0);
+            if(editor.contains(range.commonAncestorContainer)){
+                range.deleteContents();
+                range.insertNode(image);
+                range.setStartAfter(image);
+                range.collapse(true);
+                selection.removeAllRanges();
+                selection.addRange(range);
+            }else{editor.appendChild(image);}
+        }else{editor.appendChild(image);}
+        editor.dispatchEvent(new Event('input',{bubbles:true}));
+    });
+});
+</script>
 <?= $this->endSection() ?>
