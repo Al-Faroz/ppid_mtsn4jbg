@@ -185,17 +185,13 @@ class MasterController extends BaseController
                 }
             }
             if ($key === 'drive_album_sources') {
-                $lines = array_values(array_filter(array_map('trim', preg_split('/\\r
-|\\r|
-/', (string) $value) ?: []), static fn ($line) => $line !== '' && ! str_starts_with($line, '#')));
+                $lines = array_values(array_filter(array_map('trim', preg_split('/\R/u', (string) $value) ?: []), static fn ($line) => $line !== '' && ! str_starts_with($line, '#')));
                 if (count(TrustedSourceRegistry::driveSources((string) $value)) !== count($lines)) {
                     return redirect()->back()->withInput()->with('error', 'Daftar folder Drive tidak valid. Gunakan format kode|nama|folder_id, satu sumber per baris.');
                 }
             }
             if ($key === 'embed_internal_sources') {
-                $lines = array_values(array_filter(array_map('trim', preg_split('/\\r
-|\\r|
-/', (string) $value) ?: []), static fn ($line) => $line !== '' && ! str_starts_with($line, '#')));
+                $lines = array_values(array_filter(array_map('trim', preg_split('/\R/u', (string) $value) ?: []), static fn ($line) => $line !== '' && ! str_starts_with($line, '#')));
                 if (count(TrustedSourceRegistry::embedSources((string) $value)) !== count($lines)) {
                     return redirect()->back()->withInput()->with('error', 'Daftar Embed Internal tidak valid. Gunakan format kode|nama|https://origin|/path-prefix, satu sumber per baris.');
                 }
