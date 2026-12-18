@@ -87,7 +87,14 @@ class MediaController extends BaseController
                 throw new \RuntimeException('Record media tidak berhasil dibuat.');
             }
             (new AuditLogger($db))->record('buat', 'file', $id, 'Mengunggah gambar ke Media Library');
+            if ($db->transStatus() === false) {
+                throw new \RuntimeException('Transaksi Media Library gagal.');
+            }
+            $db->transCommit();
         } catch (\Throwable $exception) {
+            if (isset($db)) {
+                $db->transRollback();
+            }
             $storedPath = $directory . DIRECTORY_SEPARATOR . $filename;
             if (is_file($storedPath)) {
                 @unlink($storedPath);
