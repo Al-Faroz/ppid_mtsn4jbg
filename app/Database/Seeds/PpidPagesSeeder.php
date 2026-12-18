@@ -15,11 +15,6 @@ class PpidPagesSeeder extends Seeder
             $contentTypes[$row['kode']] = (int) $row['id'];
         }
 
-        $categoryIds = [];
-        foreach ($db->table('kategori_data')->get()->getResultArray() as $row) {
-            $categoryIds[$row['slug']] = (int) $row['id'];
-        }
-
         $definitions = [
             ['1', 'Beranda', 'beranda', 'landing', 'Portal informasi publik MTsN 4 Jombang. Statistik SAPA dan berita WordPress akan tampil setelah integrasi tersedia.', null, false, []],
             ['2.A', 'Profil PPID', 'profil-ppid', 'fulltext', 'Pengantar PPID, sejarah singkat madrasah, serta peran Pejabat Pengelola Informasi dan Dokumentasi.', null, false, ['teks_kaya']],
@@ -58,9 +53,9 @@ class PpidPagesSeeder extends Seeder
             ['8.E', 'Media Informasi Offline', 'media-informasi-offline', 'fulltext_foto', 'Informasi media offline seperti buku pedoman, panduan, banner, pamflet, dan layar TV dinding.', null, false, ['teks_kaya', 'galeri']],
         ];
 
-        foreach ($definitions as [$code, $title, $slug, $type, $summary, $categorySlug, $yearFilter, $objectCodes]) {
+        foreach ($definitions as [$code, $title, $slug, $type, $summary]) {
             if (! isset($contentTypes[$type])) {
-                throw new \RuntimeException("Registry jenis konten '{$type}' belum tersedia.");
+                throw new \\RuntimeException("Registry jenis konten '{$type}' belum tersedia.");
             }
 
             $status = in_array($code, ['4.H', '7.F'], true) ? 'draft' : 'publish';
@@ -83,128 +78,63 @@ class PpidPagesSeeder extends Seeder
                 'updated_at' => $now,
             ];
 
-            $page = $db->table('halaman')->where('kode', $code)->get()->getRowArray();
-            if ($page) {
-                $pageId = (int) $page['id'];
-                $effectiveStatus = ($page['deleted_at'] ?? null) === null ? $page['status'] : 'deleted';
-                $effectiveTitle = $page['judul'];
-                $effectiveSummary = $page['ringkasan'] ?? '';
-                $effectiveSlug = $page['slug'];
-            } else {
-                $pageData['created_at'] = $now;
-                $db->table('halaman')->insert($pageData);
-                $pageId = (int) $db->insertID();
-                $effectiveStatus = $status;
-                $effectiveTitle = $title;
-                $effectiveSummary = $summary;
-                $effectiveSlug = $slug;
-            }
-
-            if ($effectiveStatus === 'publish') {
-                $this->upsertSearchIndex($db, $pageId, $effectiveTitle, $effectiveSummary, $effectiveSlug, $now);
-            } else {
-                $db->table('indeks_pencarian')->where(['tipe' => 'halaman', 'entitas_id' => $pageId])->update(['aktif' => 0, 'updated_at' => $now]);
-            }
-
-            foreach ($objectCodes as $index => $objectCode) {
-                $categoryId = $categorySlug !== null ? ($categoryIds[$categorySlug] ?? null) : null;
-                $data = [];
-                $config = [];
-
-                if ($objectCode === 'teks_kaya') {
-                    $data = ['judul' => $title, 'isi' => $this->mockupText($code, $title)];
-                } elseif ($objectCode === 'datatable') {
-                    $mode = in_array($code, ['3.A', '3.B', '4.C'], true) ? 'detail' : 'file';
-                    $config = [
-                        'sumber' => $code === '3.A' ? 'semua' : 'sendiri',
-                        'mode_aksi' => $mode,
-                        'kategori_id' => $categoryId,
-                        'filter_tahun' => $yearFilter,
-                        'filter_kategori' => true,
-                        'search' => true,
-                        'jumlah_baris' => 10,
-                    ];
-                } elseif ($objectCode === 'daftar_pengumuman') {
-                    $config = ['kategori_id' => $categoryId, 'jumlah_item' => 5, 'tampilkan_tanggal' => true, 'urut' => 'desc'];
-                } elseif ($objectCode === 'kalender') {
-                    $config = ['kategori_id' => $categoryId, 'mode' => 'kalender', 'bulan_awal' => 'current'];
-                } elseif ($objectCode === 'tree') {
-                    $config = ['sumber' => 'struktur_organisasi', 'mode' => 'hierarki', 'tampilkan_foto' => true];
-                } elseif ($objectCode === 'profil_pejabat') {
-                    $config = ['sumber' => 'struktur_organisasi.tampil_profil', 'tampilan' => 'kartu', 'ukuran_foto' => 'medium'];
-                } elseif ($objectCode === 'tombol_cta') {
-                    $settingKeys = [
-                        '6.A' => 'link_permohonan',
-                        '6.B' => 'link_keberatan',
-                        '6.E' => 'link_pengaduan',
-                        '8.B' => 'link_kotak_lapor',
-                        '8.C' => 'link_buku_tamu',
-                    ];
-                    $config = ['setting_url_key' => $settingKeys[$code] ?? null, 'label' => 'Buka layanan'];
-                } elseif ($objectCode === 'galeri') {
-                    $config = ['kolom' => 3, 'mode' => 'grid'];
-                } elseif ($objectCode === 'file_dokumen') {
-                    $config = ['mode_tampil' => 'unduh', 'label_tombol' => 'Lihat dokumen', 'filter_tahun' => $yearFilter];
-                } elseif ($objectCode === 'tabel_statis') {
-                    $data = ['header' => ['Informasi', 'Keterangan'], 'baris' => [['Hari layanan', 'Menunggu konfirmasi pengelola'], ['Jam layanan', 'Menunggu konfirmasi pengelola']], 'caption' => 'Contoh struktur informasi; seluruh rincian wajib diverifikasi sebelum dipublikasikan.'];
-                } elseif ($objectCode === 'placeholder') {
-                    $data = ['judul' => $title, 'pesan' => 'Halaman ini sedang disiapkan.'];
+            $db->transBegin();
+            try {
+                $page = $db->table('halaman')->where('kode', $code)->get()->getRowArray();
+                if ($page) {
+                    $pageId = (int) $page['id'];
+                    $effectiveStatus = ($page['deleted_at'] ?? null) === null ? $page['status'] : 'deleted';
+                    $effectiveTitle = $page['judul'];
+                    $effectiveSummary = $page['ringkasan'] ?? '';
+                    $effectiveSlug = $page['slug'];
+                } else {
+                    $pageData['created_at'] = $now;
+                    $db->table('halaman')->insert($pageData);
+                    $pageId = (int) $db->insertID();
+                    $effectiveStatus = $status;
+                    $effectiveTitle = $title;
+                    $effectiveSummary = $summary;
+                    $effectiveSlug = $slug;
                 }
 
-                $existingAtPosition = $db->table('halaman_objek')
-                    ->where('halaman_id', $pageId)
-                    ->where('urutan', $index + 1)
-                    ->get()->getRowArray();
-                if ($existingAtPosition) {
-                    continue;
+                if ($effectiveStatus === 'publish') {
+                    $this->upsertSearchIndex($db, $pageId, $effectiveTitle, $effectiveSummary, $effectiveSlug, $now);
+                } else {
+                    $db->table('indeks_pencarian')->where(['tipe' => 'halaman', 'entitas_id' => $pageId])->update(['aktif' => 0, 'updated_at' => $now]);
                 }
 
-                $objectId = $this->upsertObject($db, $objectCode, $code, $index, $data, $config, $now);
-                $relationData = [
-                    'urutan' => $index + 1,
-                    'aktif' => 1,
-                    'konfigurasi_override' => $code === '6.D'
-                        ? json_encode(['tab_label' => $index === 0 ? 'SOP Layanan Informasi Publik' : 'SOP Unit Lain'], JSON_UNESCAPED_UNICODE)
-                        : null,
-                    'updated_at' => $now,
-                ];
+                // Teks Kaya adalah blok native halaman, bukan instance Library.
+                // Seed satu blok kosong untuk setiap halaman dinamis yang belum memilikinya.
+                if (($page['rezim'] ?? $pageData['rezim']) === 'dinamis') {
+                    $hasBlock = $db->table('halaman_blok')
+                        ->where('halaman_id', $pageId)
+                        ->where('deleted_at', null)
+                        ->countAllResults() > 0;
 
-                $relationData['halaman_id'] = $pageId;
-                $relationData['objek_id'] = $objectId;
-                $relationData['created_at'] = $now;
-                $db->table('halaman_objek')->insert($relationData);
+                    if (! $hasBlock) {
+                        $db->table('halaman_blok')->insert([
+                            'halaman_id' => $pageId,
+                            'jenis_blok' => 'teks_kaya',
+                            'objek_id' => null,
+                            'konten' => '',
+                            'konfigurasi_override' => null,
+                            'urutan' => 1,
+                            'aktif' => 1,
+                            'created_at' => $now,
+                            'updated_at' => $now,
+                        ]);
+                    }
+                }
+
+                if ($db->transStatus() === false) {
+                    throw new \\RuntimeException("Gagal menyiapkan halaman '{$code}'.");
+                }
+                $db->transCommit();
+            } catch (\\Throwable $e) {
+                $db->transRollback();
+                throw $e;
             }
         }
-    }
-
-    private function upsertObject($db, string $type, string $pageCode, int $index, array $data, array $config, string $now): int
-    {
-        $typeRow = $db->table('jenis_objek')->where('kode', $type)->get()->getRowArray();
-        if (! $typeRow) {
-            throw new \RuntimeException("Registry jenis objek '{$type}' belum tersedia.");
-        }
-
-        $name = $pageCode . ' - ' . $type . ' ' . ($index + 1);
-        $existing = $db->table('objek')->where('nama', $name)->where('jenis_objek_id', $typeRow['id'])->get()->getRowArray();
-        $objectData = [
-            'jenis_objek_id' => (int) $typeRow['id'],
-            'nama' => $name,
-            'data' => json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
-            'konfigurasi' => json_encode($config, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
-            'aktif' => 1,
-            'is_mockup' => 1,
-            'diubah_oleh' => null,
-            'updated_at' => $now,
-        ];
-
-        if ($existing) {
-            return (int) $existing['id'];
-        }
-
-        $objectData['created_at'] = $now;
-        $objectData['dibuat_oleh'] = null;
-        $db->table('objek')->insert($objectData);
-        return (int) $db->insertID();
     }
 
     private function upsertSearchIndex($db, int $id, string $title, string $summary, string $slug, string $now): void
@@ -229,27 +159,4 @@ class PpidPagesSeeder extends Seeder
         }
     }
 
-    private function mockupText(string $code, string $title): string
-    {
-        $texts = [
-            '2.A' => 'PPID mengelola pelayanan informasi dan dokumentasi publik di lingkungan madrasah. Madrasah berakar dari Pondok Pesantren Mamba\'ul Ma\'arif Denanyar yang didirikan pada 1923 oleh KH. M. Bisri Syansuri; berkembang menjadi Madrasah Tsanawiyah Denanyar, berstatus negeri melalui SK Menag RI No. 24 Tahun 1969, dan menggunakan nama MTsN 4 Jombang sejak 2017. Informasi sejarah ini merupakan mockup dan wajib diverifikasi sebelum go-live.',
-            '2.C' => 'Visi: Mewujudkan generasi yang beriman dan bertaqwa, berilmu, beramal, berakhlaqul karimah, berbudaya lingkungan, serta berwawasan global. Misi dan moto perlu dilengkapi dengan rumusan resmi madrasah.',
-            '2.D' => 'PPID menjalankan fungsi pengelolaan permohonan informasi, dokumentasi, pemutakhiran daftar informasi, dan penyampaian informasi publik sesuai ketentuan yang berlaku.',
-            '6.A' => 'Pemohon dapat menelusuri informasi yang tersedia, menyampaikan permohonan melalui kanal resmi yang ditetapkan, dan mengikuti petunjuk pada formulir eksternal.',
-            '6.B' => 'Pemohon dapat menyampaikan keberatan melalui kanal resmi yang disediakan dengan menyebutkan alasan keberatan sesuai ketentuan. Informasi persyaratan dan alur rinci harus diverifikasi pengelola.',
-            '6.C' => 'Penyelesaian sengketa informasi mengikuti mekanisme dan lembaga yang berwenang. Rincian prosedur dan dasar hukum harus diverifikasi sebelum dipublikasikan.',
-            '6.E' => 'Masyarakat dapat menyampaikan pengaduan melalui kanal resmi yang disediakan madrasah. Pengaduan ditangani sesuai prosedur yang ditetapkan.',
-            '6.F' => 'Madrasah berupaya menyediakan akses layanan informasi yang mudah dijangkau, termasuk bagi penyandang disabilitas dan kelompok rentan.',
-            '7.B' => 'Rincian hari dan jam pelayanan akan ditampilkan setelah dikonfirmasi oleh pengelola layanan.',
-            '7.C' => 'Informasi biaya atau tarif layanan ditampilkan berdasarkan kebijakan resmi yang telah diverifikasi oleh pengelola.',
-            '7.E' => 'Arah kebijakan layanan informasi menekankan kemudahan akses, kejelasan informasi, dan pengelolaan dokumentasi yang tertib.',
-            '8.A' => 'Alamat, telepon, email, dan kanal media sosial resmi ditampilkan berdasarkan data pada Pengaturan Umum dan Sosial Media.',
-            '8.B' => 'Gunakan kanal eksternal resmi yang ditautkan pada halaman ini untuk menyampaikan saran atau laporan.',
-            '8.C' => 'Informasi ruang layanan, SK pengelola layanan, dan buku tamu elektronik tersedia melalui kanal yang ditetapkan pengelola.',
-            '8.D' => 'Papan informasi dan papan kehadiran pejabat menjadi sarana penyampaian informasi kepada masyarakat.',
-            '8.E' => 'Media informasi offline dapat berupa buku pedoman, panduan, banner, pamflet, dan layar TV dinding yang dikelola madrasah.',
-        ];
-
-        return $texts[$code] ?? 'Konten awal halaman ' . $title . ' merupakan mockup untuk dilengkapi dan diverifikasi oleh pengelola PPID.';
-    }
 }
