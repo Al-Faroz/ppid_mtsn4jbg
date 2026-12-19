@@ -31,7 +31,7 @@ class SapaStatisticsSyncService
                 'body' => json_encode(['action' => 'ulasanPublik'], JSON_THROW_ON_ERROR),
                 'timeout' => $timeout,
                 'http_errors' => false,
-                'allow_redirects' => ['max' => 3, 'strict' => true],
+                'allow_redirects' => ['max' => 3],
             ]);
 
             if ($response->getStatusCode() < 200 || $response->getStatusCode() >= 300) {
