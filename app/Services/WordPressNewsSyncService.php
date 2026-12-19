@@ -49,7 +49,8 @@ class WordPressNewsSyncService
                 $id = filter_var($post['id'], FILTER_VALIDATE_INT);
                 $link = filter_var($post['link'], FILTER_VALIDATE_URL);
                 $linkHost = strtolower((string) parse_url((string) $post['link'], PHP_URL_HOST));
-                if ($id === false || $id < 1 || $link === false || $linkHost !== 'matsafour.mtsn4jombang.sch.id') {
+                $linkScheme = strtolower((string) parse_url((string) $post['link'], PHP_URL_SCHEME));
+                if ($id === false || $id < 1 || $link === false || $linkScheme !== 'https' || $linkHost !== 'matsafour.mtsn4jombang.sch.id') {
                     continue;
                 }
                 $title = $this->plainText((string) $post['title']['rendered']);
@@ -135,7 +136,8 @@ class WordPressNewsSyncService
         if (!is_array($parts)
             || strtolower((string) ($parts['scheme'] ?? '')) !== 'https'
             || strtolower((string) ($parts['host'] ?? '')) !== 'matsafour.mtsn4jombang.sch.id'
-            || isset($parts['user']) || isset($parts['pass'])
+            || isset($parts['user']) || isset($parts['pass']) || isset($parts['query']) || isset($parts['fragment'])
+            || (isset($parts['path']) && !in_array($parts['path'], ['', '/'], true))
         ) {
             throw new RuntimeException('URL WordPress harus menggunakan HTTPS pada domain Matsafour yang ditetapkan.');
         }
