@@ -894,12 +894,12 @@ final class HalamanManagementTest extends CIUnitTestCase
         return $id;
     }
 
-    private function pageInput(string $slugSuffix): array
+    private function pageInput(string $slugSuffix, string $status = 'draft'): array
     {
         return [
             'judul' => 'Halaman Uji ' . $this->suffix,
             'slug' => $slugSuffix . '-' . $this->suffix,
-            'status' => 'draft',
+            'status' => $status,
             'ringkasan' => 'Ringkasan pengujian',
             'meta_title' => '',
             'meta_description' => '',
