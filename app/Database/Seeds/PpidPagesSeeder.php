@@ -147,7 +147,7 @@ class PpidPagesSeeder extends Seeder
                 }
                 $pageIds[$code] = $pageId;
 
-                if ($regime === 'dinamis') {
+                {
                     $textBlock = $db->table('halaman_blok')
                         ->where('halaman_id', $pageId)
                         ->where('jenis_blok', 'teks_kaya')
