@@ -44,6 +44,7 @@ class PageRendererService
             ->orderBy('urutan', 'ASC')->orderBy('id', 'ASC')->get()->getResultArray();
 
         $richTextSanitizer = new PageBlockService($this->db);
+        $datasets = new IntegrationDatasetService($this->db);
         foreach ($blocks as &$block) {
             if ($block['jenis_blok'] === 'teks_kaya') {
                 $block['konten'] = $richTextSanitizer->sanitizeRichTextForOutput((string) ($block['konten'] ?? ''));
@@ -110,6 +111,17 @@ class PageRendererService
                 $block['object'] = $object;
             }
 
+            if ($object['kode'] === 'statistik') {
+                $metric = $datasets->sapaMetric((string)($object['config']['dataset_kode'] ?? ''));
+                if ($metric !== null) {
+                    $object['data']['label']=$metric['label'];
+                    $object['data']['nilai']=$metric['value'];
+                    $object['data']['satuan']=$metric['unit'];
+                    $object['dataset_meta']=$metric['meta'];
+                }
+                $block['object']=$object;
+            }
+
             if ($object['kode'] === 'kalender') {
                 $block['items'] = $this->db->table('item_konten')
                     ->where('objek_id', (int) $object['id'])
@@ -128,48 +140,58 @@ class PageRendererService
                 $search = mb_substr($search, 0, 100);
                 $pageSize = (int) ($config['jumlah_baris'] ?? 10);
                 $pageSize = max(1, min(100, $pageSize));
-                $base = $this->db->table('item_konten i')
-                    ->select('i.*, f.judul AS file_judul, f.status_link AS file_status')
-                    ->select('CASE WHEN f.id IS NULL THEN 0 ELSE 1 END AS file_verified', false)
-                    ->join('file f', 'f.id=i.file_id AND f.deleted_at IS NULL', 'left')
-                    ->where('i.objek_id', $objectId)
-                    ->where('i.status', 'publish')->where('i.deleted_at', null);
-                if ($search !== '') {
-                    $searchFields = array_values(array_intersect(
-                        array_column($columns, 'field'),
-                        ['judul', 'ringkasan', 'tanggal', 'tanggal_selesai', 'lokasi', 'isi']
-                    ));
-                    if ($searchFields === []) $searchFields = ['judul'];
-                    $base->groupStart();
-                    foreach ($searchFields as $index => $field) {
-                        if ($index === 0) $base->like('i.' . $field, $search);
-                        else $base->orLike('i.' . $field, $search);
+                $datasetKey = (string)($config['dataset_sumber'] ?? '');
+                if ($datasetKey === 'wordpress.berita') {
+                    $dataset=$datasets->wordpressNews(100);
+                    $rows=$dataset['rows'];
+                    if ($search !== '') {
+                        $needle=mb_strtolower($search);
+                        $rows=array_values(array_filter($rows,static fn(array $r):bool =>
+                            str_contains(mb_strtolower($r['judul']),$needle) || str_contains(mb_strtolower($r['ringkasan']),$needle)
+                        ));
                     }
-                    $base->groupEnd();
+                    $total=count($rows);
+                    $pages=max(1,(int)ceil($total/$pageSize));
+                    $page=max(1,min($pages,(int)$request->getGet($pageKey)));
+                    $block['items']=array_slice($rows,($page-1)*$pageSize,$pageSize);
+                    $object['dataset_source']=$dataset['source'];
+                    $object['dataset_meta']=$dataset['meta'];
+                    $block['object']=$object;
+                } else {
+                    $base=$this->db->table('item_konten i')
+                        ->select('i.*, f.judul AS file_judul, f.status_link AS file_status')
+                        ->select('CASE WHEN f.id IS NULL THEN 0 ELSE 1 END AS file_verified',false)
+                        ->join('file f','f.id=i.file_id AND f.deleted_at IS NULL','left')
+                        ->where('i.objek_id',$objectId)->where('i.status','publish')->where('i.deleted_at',null);
+                    if ($search !== '') {
+                        $searchFields=array_values(array_intersect(array_column($columns,'field'),['judul','ringkasan','tanggal','tanggal_selesai','lokasi','isi']));
+                        if ($searchFields===[]) $searchFields=['judul'];
+                        $base->groupStart();
+                        foreach($searchFields as $index=>$field) {
+                            if($index===0)$base->like('i.'.$field,$search); else $base->orLike('i.'.$field,$search);
+                        }
+                        $base->groupEnd();
+                    }
+                    $total=(clone $base)->countAllResults();
+                    $pages=max(1,(int)ceil($total/$pageSize));
+                    $page=max(1,min($pages,(int)$request->getGet($pageKey)));
+                    $sortFields=['urutan'=>'i.urutan','judul'=>'i.judul','tanggal'=>'i.tanggal','tanggal_selesai'=>'i.tanggal_selesai'];
+                    $sortKey=(string)($config['urutkan_berdasarkan'] ?? 'urutan');
+                    $sortColumn=$sortFields[$sortKey] ?? 'i.urutan';
+                    $sortDirection=strtolower((string)($config['arah_urutan'] ?? 'asc'))==='desc'?'DESC':'ASC';
+                    if(in_array($sortKey,['tanggal','tanggal_selesai'],true))$base->orderBy("{$sortColumn} IS NULL",'ASC',false);
+                    $block['items']=$base->orderBy($sortColumn,$sortDirection)->orderBy('i.urutan','ASC')->orderBy('i.id','DESC')
+                        ->limit($pageSize,($page-1)*$pageSize)->get()->getResultArray();
                 }
-                $total = (clone $base)->countAllResults();
-                $pages = max(1, (int) ceil($total / $pageSize));
-                $page = max(1, min($pages, (int) $request->getGet($pageKey)));
-                $sortFields = ['urutan' => 'i.urutan', 'judul' => 'i.judul', 'tanggal' => 'i.tanggal', 'tanggal_selesai' => 'i.tanggal_selesai'];
-                $sortKey = (string) ($config['urutkan_berdasarkan'] ?? 'urutan');
-                $sortColumn = $sortFields[$sortKey] ?? 'i.urutan';
-                $sortDirection = strtolower((string) ($config['arah_urutan'] ?? 'asc')) === 'desc' ? 'DESC' : 'ASC';
-                if (in_array($sortKey, ['tanggal', 'tanggal_selesai'], true)) {
-                    // DATE columns are nullable in the schema. MySQL's IS NULL sort key
-                    // reliably puts NULL dates last, independently of ASC/DESC date order.
-                    $base->orderBy("{$sortColumn} IS NULL", 'ASC', false);
-                }
-                $block['items'] = $base->orderBy($sortColumn, $sortDirection)->orderBy('i.urutan', 'ASC')->orderBy('i.id', 'DESC')
-                    ->limit($pageSize, ($page - 1) * $pageSize)->get()->getResultArray();
-                $block['pagination'] = [
-                    'enabled' => $pages > 1 || $searchEnabled,
-                    'search_enabled' => $searchEnabled,
-                    'search' => $search,
-                    'page' => $page,
-                    'pages' => $pages,
-                    'total' => $total,
-                    'query_key' => $queryKey,
-                    'page_key' => $pageKey,
+                $block['pagination']=[
+                    'enabled'=>$pages>1 || $searchEnabled,
+                    'search_enabled'=>$searchEnabled,
+                    'search'=>$search,
+                    'page'=>$page,
+                    'pages'=>$pages,
+                    'total'=>$total,
+                    'query_key'=>$queryKey,
+                    'page_key'=>$pageKey,
                 ];
             }
         }

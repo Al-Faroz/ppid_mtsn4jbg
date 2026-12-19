@@ -265,9 +265,9 @@ class ObjekController extends BaseController
     {
         return [
             'tombol_cta' => ['data' => ['label' => 'text', 'url' => 'destination', 'teks_aksesibilitas' => 'text'], 'config' => ['gaya' => 'select:primary,outline', 'buka_tab_baru' => 'check']],
-            'datatable' => ['data' => [], 'config' => ['judul_tabel' => 'text', 'pengantar' => 'text', 'profil_dokumen' => 'select:dengan_dokumen,tanpa_dokumen', 'kolom' => 'columns', 'search' => 'check', 'jumlah_baris' => 'number', 'urutkan_berdasarkan' => 'select:urutan,judul,tanggal,tanggal_selesai', 'arah_urutan' => 'select:asc,desc']],
+            'datatable' => ['data' => [], 'config' => ['dataset_sumber' => 'select:wordpress.berita', 'judul_tabel' => 'text', 'pengantar' => 'text', 'profil_dokumen' => 'select:dengan_dokumen,tanpa_dokumen', 'kolom' => 'columns', 'search' => 'check', 'jumlah_baris' => 'number', 'urutkan_berdasarkan' => 'select:urutan,judul,tanggal,tanggal_selesai', 'arah_urutan' => 'select:asc,desc']],
             'grafik' => ['data' => ['judul' => 'text', 'jenis' => 'select:bar,line,pie', 'legenda' => 'text', 'label' => 'lines', 'nilai' => 'numbers'], 'config' => ['warna' => 'palette', 'tinggi' => 'number']],
-            'statistik' => ['data' => ['label' => 'text', 'nilai' => 'number', 'satuan' => 'text', 'keterangan' => 'text'], 'config' => ['warna' => 'palette']],
+            'statistik' => ['data' => ['label' => 'text', 'nilai' => 'number', 'satuan' => 'text', 'keterangan' => 'text'], 'config' => ['dataset_kode' => 'select:sapa.jumlah_ulasan,sapa.rata_ulasan,sapa.ulasan_bintang_1,sapa.ulasan_bintang_2,sapa.ulasan_bintang_3,sapa.ulasan_bintang_4,sapa.ulasan_bintang_5', 'warna' => 'palette']],
             'kalender' => ['data' => [], 'config' => ['mode' => 'select:bulan,agenda']],
             'album_foto_drive' => ['data' => ['judul' => 'text', 'deskripsi' => 'text', 'sumber_kode' => 'drive_source'], 'config' => ['kolom' => 'number', 'tampilkan_caption' => 'check', 'cache_menit' => 'number']],
             'embed_internal' => ['data' => ['judul' => 'text', 'sumber_kode' => 'embed_source', 'path' => 'path'], 'config' => ['tinggi' => 'number', 'tampilkan_tautan' => 'check']],
@@ -293,7 +293,7 @@ class ObjekController extends BaseController
             if ($kind === 'image_file' && $value === '') return redirect()->back()->withInput()->with('error', 'Pilih gambar untuk Objek Gambar.');
             if ($kind === 'image_file' && $value !== '' && (! ctype_digit($value) || ! $this->imageFileExists((int) $value))) return redirect()->back()->withInput()->with('error', 'Pilih gambar lokal yang tersedia.');
             if ($kind === 'number' && $value !== '' && (! is_numeric($value) || ! is_finite((float) $value))) return redirect()->back()->withInput()->with('error', 'Nilai angka harus berupa angka terbatas yang valid.');
-            if ($kind === 'number' && $key === 'nilai' && $value === '') return redirect()->back()->withInput()->with('error', 'Nilai kartu wajib diisi.');
+            if ($kind === 'number' && $key === 'nilai' && $value === '' && trim((string)($post['opsi']['dataset_kode'] ?? '')) === '') return redirect()->back()->withInput()->with('error', 'Nilai kartu wajib diisi.');
             if ($kind === 'text' && $key === 'label' && mb_strlen($value) > 120) return redirect()->back()->withInput()->with('error', 'Label Button CTA maksimal 120 karakter.');
             if ($kind === 'text' && $key === 'teks_aksesibilitas' && mb_strlen($value) > 160) return redirect()->back()->withInput()->with('error', 'Teks aksesibilitas Button CTA maksimal 160 karakter.');
             if ($kind === 'destination' && ! $this->isAllowedCtaDestination($value)) return redirect()->back()->withInput()->with('error', 'Tujuan Button CTA harus berupa URL HTTP/HTTPS yang valid atau rute internal yang diawali satu garis miring.');
@@ -383,7 +383,7 @@ class ObjekController extends BaseController
                 $rawColumns = $input[$key] ?? [];
                 if (! is_array($rawColumns)) return redirect()->back()->withInput()->with('error', 'Definisi kolom Datatable tidak valid.');
                 if (count($rawColumns) > 8) return redirect()->back()->withInput()->with('error', 'Datatable maksimal memiliki 8 kolom.');
-                $allowed = ['judul', 'ringkasan', 'tanggal', 'tanggal_selesai', 'lokasi', 'isi', 'file_id'];
+                $allowed = ['judul', 'ringkasan', 'tanggal', 'tanggal_selesai', 'lokasi', 'isi', 'file_id', 'tautan'];
                 $columns = []; $seen = [];
                 foreach ($rawColumns as $column) {
                     if (! is_array($column)) continue;
