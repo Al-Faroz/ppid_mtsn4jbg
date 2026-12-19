@@ -23,6 +23,10 @@
         .chart-track{height:12px;background:linear-gradient(to right,transparent 49.7%,#9aa9a2 49.7%,#9aa9a2 50.3%,transparent 50.3%),#edf1ef;border-radius:99px;overflow:hidden;position:relative}.chart-bar{height:100%;position:absolute;top:0;border-radius:99px}
         .mockup-note{font-size:.8rem;color:#8a5b16;background:#fff8e8;padding:.25rem .5rem;border-radius:.3rem}
         footer{padding:2rem 0;color:#65727d;font-size:.9rem}.preview-banner{background:#fff3cd;color:#664d03;padding:.75rem 1rem;margin-bottom:1rem;border-radius:.5rem}
+        article figure.shape-left,article figure.shape-right{max-width:48%;margin:.25rem 1.25rem .8rem 0;shape-margin:12px}
+        article figure.shape-left{float:left}article figure.shape-right{float:right;margin:.25rem 0 .8rem 1.25rem}
+        article figure.shape-left img,article figure.shape-right img{max-width:100%;height:auto}
+        @media(max-width:640px){article figure.shape-left,article figure.shape-right{float:none;max-width:100%;margin:1rem auto;text-align:center;shape-outside:none!important}}
         @media(max-width:640px){header{padding-top:1.2rem}.chart-row{grid-template-columns:1fr auto}.chart-track{grid-column:1/-1;grid-row:2}.chart-row strong{grid-column:2;grid-row:1}}
     </style>
 </head>
@@ -39,5 +43,13 @@
     </article>
 </main>
 <footer>PPID MTsN 4 Jombang</footer>
+<script>
+document.querySelectorAll('article figure.shape-left,article figure.shape-right').forEach(function(figure){
+    const image=figure.querySelector('img');
+    if(!image)return;
+    const applyShape=function(){if(image.naturalWidth>0)figure.style.shapeOutside='url("'+image.currentSrc.replace(/["\\]/g,'')+'")';};
+    if(image.complete)applyShape();else image.addEventListener('load',applyShape,{once:true});
+});
+</script>
 </body>
 </html>
