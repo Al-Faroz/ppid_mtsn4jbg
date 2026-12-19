@@ -105,3 +105,13 @@ Detail implementasi autentikasi, tabel generik atau tabel adapter khusus, format
 - Penyebab dikonfirmasi dari log job CI, bukan dugaan. File diperbaiki dengan separator namespace PHP yang benar dan commit `7a62d17` pada `main`.
 - CI run #1001 dipicu untuk MySQL 5.7 dan MariaDB 10.4. Hasil lint dan PHPUnit masih menunggu; jangan menandai acceptance sebelum hasil keduanya tersedia.
 - Tidak ada perubahan database aplikasi atau dump SQL dalam perbaikan ini.
+
+### Landing Page presentation variant and CI #1003 — 19 Desember 2026
+- CI #1003 passed on MySQL 5.7 and MariaDB 10.4. Each engine completed PHP syntax checks and PHPUnit: 162 tests / 829 assertions.
+- Master v3.2 requires Landing Page to share Page Editor, `halaman_blok`, Library Objek, preview, publishing, and renderer with dynamic pages, while allowing a curated presentation variant.
+- `PageRendererService::renderPage()` now passes a curated presentation key: `landing` for the landing regime and `default` for dynamic pages. Content loading/order remains exclusively in the shared block renderer.
+- Public layout adds a responsive landing presentation class. It does not revive legacy slots, hero settings, or a second content renderer.
+- Added feature coverage proving a landing-regime page renders its `halaman_blok` content through the shared renderer and receives the landing presentation class.
+- CI #1006 was triggered for this change; its result must be checked before acceptance.
+- The seven object renderer audit found five active renderers (CTA, Datatable, Grafik, Statistik, Kalender); Album Foto Drive and Embed Internal deliberately show safe placeholders pending the integration phase. No unsupported iframe or external fetch is exposed.
+- No application database reset or mutation was performed.
