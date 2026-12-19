@@ -40,6 +40,7 @@ class PpidSettingsSeeder extends Seeder
             'wp_atribusi_url' => '',
             'sapa_url_sumber' => '',
             'sapa_timeout' => 10,
+            'sapa_ttl' => 1800,
             'sapa_jadwal_aktif' => false,
             'sapa_token_cron' => '',
             'sapa_terakhir_sinkron' => '',
