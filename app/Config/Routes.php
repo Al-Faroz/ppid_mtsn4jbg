@@ -50,6 +50,7 @@ $routes->group('manager/halaman', ['filter' => ['session', 'ppidSession', 'group
     $routes->post('/', 'Manager\\HalamanController::store');
     $routes->get('(:num)/edit', 'Manager\\HalamanController::edit/$1');
     $routes->get('(:num)/editor', 'Manager\\HalamanController::editor/$1');
+    $routes->get('(:num)/preview', 'Manager\\PagePreviewController::show/$1');
     $routes->post('(:num)/editor', 'Manager\\HalamanController::saveEditor/$1');
     $routes->post('(:num)', 'Manager\\HalamanController::update/$1');
     $routes->post('(:num)/delete', 'Manager\\HalamanController::delete/$1');
@@ -89,3 +90,6 @@ $routes->group('manager/master', ['filter' => ['session', 'ppidSession', 'group:
     $routes->get('setting/(:segment)', 'Manager\\MasterController::settings/$1');
     $routes->post('setting/(:segment)', 'Manager\\MasterController::saveSettings/$1');
 });
+
+// Public CMS pages: keep this catch-all after all fixed application routes.
+$routes->get('(:segment)', 'PublicPageController::show/$1');
