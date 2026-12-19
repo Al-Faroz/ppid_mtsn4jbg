@@ -23,10 +23,15 @@ class Home extends BaseController
             array_unshift($slots, 'hero');
         }
 
+        $sapaSync = new SapaStatisticsSyncService();
+        $sapaMetrics = $sapaSync->cachedMetrics();
+
         return $this->response->setBody(view('public/landing', [
             'page' => $landing,
             'navigation' => $renderer->navigation(),
             'slots' => array_values(array_unique($slots)),
+            'sapa_metrics' => $sapaMetrics,
+            'sapa_last_synced' => $get('sapa_terakhir_sinkron'),
             'settings' => [
                 'nama_situs' => $get('nama_situs', 'PPID MTsN 4 Jombang'),
                 'nama_madrasah' => $get('nama_madrasah', 'MTsN 4 Jombang'),
