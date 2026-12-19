@@ -4,6 +4,7 @@ namespace App\Controllers\Manager;
 
 use App\Controllers\BaseController;
 use App\Libraries\AuditLogger;
+use RuntimeException;
 
 class HalamanController extends BaseController
 {
