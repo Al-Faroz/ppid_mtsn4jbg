@@ -312,6 +312,28 @@ final class PublicPageRenderingTest extends CIUnitTestCase
         $this->assertLessThan(strpos($body, 'Alpha ' . $this->suffix), strpos($body, 'Bravo ' . $this->suffix));
     }
 
+    public function testDatatableDateSortKeepsUndatedRowsAtTheEnd(): void
+    {
+        $pageId = $this->createPage('datatable-date-sort', 'publish');
+        $objectId = $this->createObjectBlock($pageId, 'datatable', [
+            'judul_tabel' => 'Tabel Tanggal',
+            'kolom' => [['field' => 'judul', 'label' => 'Judul']],
+            'search' => false,
+            'jumlah_baris' => 10,
+            'urutkan_berdasarkan' => 'tanggal',
+            'arah_urutan' => 'desc',
+        ]);
+        $this->createItem($objectId, 'Tanpa tanggal ' . $this->suffix, 'publish', ['tanggal' => null, 'urutan' => 1]);
+        $this->createItem($objectId, 'Tanggal lama ' . $this->suffix, 'publish', ['tanggal' => '2026-01-10', 'urutan' => 2]);
+        $this->createItem($objectId, 'Tanggal baru ' . $this->suffix, 'publish', ['tanggal' => '2026-12-10', 'urutan' => 3]);
+
+        $response = $this->get('/datatable-date-sort-' . $this->suffix);
+        $response->assertOK();
+        $body = $response->getBody();
+        $this->assertLessThan(strpos($body, 'Tanggal baru ' . $this->suffix), strpos($body, 'Tanggal lama ' . $this->suffix));
+        $this->assertLessThan(strpos($body, 'Tanpa tanggal ' . $this->suffix), strpos($body, 'Tanggal lama ' . $this->suffix));
+    }
+
     public function testDatatableShowsAttachmentAvailabilityOnlyForVerifiedNonDeletedFiles(): void
     {
         $pageId = $this->createPage('datatable-files', 'publish');
