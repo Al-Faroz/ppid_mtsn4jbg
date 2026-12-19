@@ -15,7 +15,7 @@ Pengerjaan sedang berada pada tahap rekonsiliasi fondasi CMS v3.1 berdasarkan Ma
    - 35 halaman: 1 Landing Page dan 34 halaman dinamis.
    - 7 menu utama dan 29 submenu.
    - 34 objek awal: 24 CTA, 4 Datatable, 5 Embed Internal, dan 1 Album Foto Drive.
-   - 18 baris item konten simulasi.
+   - 21 baris item konten simulasi.
    - 68 blok halaman: 34 blok Teks Kaya dan 34 blok Objek.
    - Seeder idempoten; konten yang sudah diedit operator tidak ditimpa saat seed dijalankan ulang.
    - Seluruh data contoh diberi is_mockup; pada environment production halaman dan item contoh dibuat draft.
