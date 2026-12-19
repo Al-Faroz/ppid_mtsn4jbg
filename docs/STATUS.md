@@ -18,6 +18,7 @@ Dokumen `docs/START-POINT-PPID-CMS-v3.0.md` adalah catatan operasional titik awa
 - CI run #500 sebelumnya **PASS** pada kedua DB: 96 tests / 383 assertions.
 - Hasil PHPUnit lokal terakhir yang dilaporkan pemilik proyek sebelum rangkaian perubahan ini: 87 tests / 324 assertions PASS.
 - **Tahap 4C: FIX / DITERIMA untuk melanjutkan pekerjaan.** Pemilik proyek menginstruksikan agar status 4C ditetapkan FIX berdasarkan rangkaian implementasi dan pengujian yang telah dilakukan sebelumnya. Tidak perlu mengulang pengujian browser yang sudah pernah dilakukan. Jika kelak ditemukan kendala atau bug, catat sebagai temuan/regresi dan perbaiki pada saat ditemukan; status 4C tidak dibuka kembali hanya karena checklist lama belum diperbarui.
+- **Head dokumentasi terbaru:** `4d39ae2ff10daaa805393de97b945d2216dfc2fb` (pembaruan keputusan status 4C). CI run #542 sedang berjalan saat catatan ini diperbarui.
 
 ## Kondisi dump database terakhir yang diperiksa
 
@@ -58,7 +59,7 @@ Implikasi: **tidak ada konten lama pada dump terakhir yang perlu dihapus ulang**
 
 Laporan review dan status perbaikan tersedia di [REPORT-AUDIT-IMPLEMENTASI-4A-4C-v3.0.md](REPORT-AUDIT-IMPLEMENTASI-4A-4C-v3.0.md). AUD-01 sampai AUD-05 telah mendapat perubahan kode dan tes regresi pada `main`: delivery media memvalidasi ulang file fisik; konversi daftar memproses BR sebagai batas baris; lifecycle Halaman dan CRUD Master menyatukan mutasi dengan audit dalam transaksi; serta matriks Operator/Super Admin diuji.
 
-CI #532 pada commit `5898687` **PASS** pada MySQL 5.7 dan MariaDB 10.4: masing-masing 107 tests / 435 assertions. Saat regresi lokal ditemukan dua masalah isolasi tes: pergantian Operator ke Super Admin tanpa logout, dan status transaksi strict CI4 yang tertinggal gagal setelah fault-injection trigger. Keduanya diperbaiki pada test suite; `HalamanController` juga diperbaiki agar memakai kelas `RuntimeException` yang benar. Tes rollback lifecycle Halaman dan CRUD Master kini lulus CI. AUD-06 tetap menunggu renderer publik Tahap 4E. **Jangan lanjut ke 4D** sebelum acceptance browser 4C dilakukan. Database aplikasi tidak diubah.
+CI #532 pada commit `5898687` **PASS** pada MySQL 5.7 dan MariaDB 10.4: masing-masing 107 tests / 435 assertions. Saat regresi lokal ditemukan dua masalah isolasi tes: pergantian Operator ke Super Admin tanpa logout, dan status transaksi strict CI4 yang tertinggal gagal setelah fault-injection trigger. Keduanya diperbaiki pada test suite; `HalamanController` juga diperbaiki agar memakai kelas `RuntimeException` yang benar. Tes rollback lifecycle Halaman dan CRUD Master kini lulus CI. AUD-06 tetap menunggu renderer publik Tahap 4E. Status 4C kemudian ditetapkan FIX oleh pemilik proyek pada 19 Desember 2026 sehingga 4D dapat dimulai. Database aplikasi tidak diubah.
 
 ## Status implementasi Tahap 4C — implementasi kode siap untuk acceptance browser
 
@@ -77,7 +78,7 @@ CI #532 pada commit `5898687` **PASS** pada MySQL 5.7 dan MariaDB 10.4: masing-m
 - CI #508 PASS pada MySQL 5.7 dan MariaDB 10.4: 99 tests / 408 assertions per DB.
 - CI #532 PASS pada MySQL 5.7 dan MariaDB 10.4: 107 tests / 435 assertions per DB setelah tes fault-injection dan otorisasi diperbaiki.
 
-**Keputusan dependency editor:** untuk V1 dipertahankan editor native `contenteditable` + DOM Range tanpa dependency JavaScript eksternal. Evaluasi Quill dan Tiptap, alasan pemilihan, batasan, dan fallback tercatat pada `docs/EDITOR-RICH-TEXT-EVALUATION-v3.0.md`. Keputusan ini tetap bergantung pada acceptance browser; jika perilaku selection/paste tidak stabil, evaluasi ulang sebelum 4C diterima.
+**Keputusan dependency editor:** untuk V1 dipertahankan editor native `contenteditable` + DOM Range tanpa dependency JavaScript eksternal. Evaluasi Quill dan Tiptap, alasan pemilihan, batasan, dan fallback tercatat pada `docs/EDITOR-RICH-TEXT-EVALUATION-v3.0.md`. Jika setelah status FIX ditemukan perilaku selection/paste yang tidak stabil, tangani sebagai bug/regresi berdasarkan temuan nyata.
 
 **Status penerimaan:** 4C ditetapkan **FIX / DITERIMA** atas instruksi eksplisit pemilik proyek pada 19 Desember 2026. Pengujian browser yang telah dilakukan sebelumnya tidak diminta untuk diulang. Kendala atau bug yang ditemukan kemudian ditangani sebagai perbaikan lanjutan/regresi.
 
