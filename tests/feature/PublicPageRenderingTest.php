@@ -443,7 +443,7 @@ final class PublicPageRenderingTest extends CIUnitTestCase
         $this->createTextBlock($pageId, '<p>Blok Landing dari halaman_blok</p>', 1, 1);
         $page = $this->db->table('halaman')->where('id', $pageId)->get()->getRowArray();
 
-        $html = (new \\App\\Services\\PageRendererService($this->db))->renderPage($page);
+        $html = (new \App\Services\PageRendererService($this->db))->renderPage($page);
 
         $this->assertStringContainsString('class="layout-landing"', $html);
         $this->assertStringContainsString('Blok Landing dari halaman_blok', $html);
