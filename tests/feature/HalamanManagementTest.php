@@ -768,6 +768,13 @@ final class HalamanManagementTest extends CIUnitTestCase
         $this->get('/manager/halaman/' . $pageId . '/edit')->assertOK();
         $this->get('/manager/halaman/' . $pageId . '/editor')->assertOK();
 
+        $this->postWithCsrf('/manager/halaman/' . $pageId, $this->pageInput('landing-renamed'))
+            ->assertRedirectTo('/manager/halaman');
+        $this->assertSame(
+            'landing-' . $this->suffix,
+            $this->fixtureDb->table('halaman')->where('id', $pageId)->get()->getRow('slug')
+        );
+
         $this->postWithCsrf('/manager/halaman/' . $pageId . '/editor', [
             'action' => 'add_text',
         ])->assertRedirectTo('/manager/halaman/' . $pageId . '/editor');
