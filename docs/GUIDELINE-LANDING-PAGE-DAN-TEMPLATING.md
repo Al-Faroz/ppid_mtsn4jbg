@@ -1,11 +1,11 @@
 # GUIDELINE TAMPILAN LANDING PAGE DAN HALAMAN
 ## PPID MTsN 4 Jombang
 
-**Status:** Dokumen turunan Master CMS v3.1  
+**Status:** Dokumen turunan Master CMS v3.2  
 **Tanggal:** 19 Desember 2026  
 **Cakupan:** Arah visual, struktur Landing Page, template halaman publik, pengelolaan tampilan melalui Dashboard, kebutuhan data, dan kriteria penerimaan.
 
-> Dokumen ini mengikuti `docs/MASTER-CMS.md` sebagai sumber kebenaran tunggal. Jika ada perbedaan, Master CMS v3.1 yang berlaku. Dokumen ini adalah pedoman tampilan dan perilaku editor, bukan spesifikasi arsitektur atau sumber data resmi yang berdiri sendiri.
+> Dokumen ini mengikuti `docs/MASTER-CMS.md` sebagai sumber kebenaran tunggal. Jika ada perbedaan, Master CMS versi terbaru yang berlaku (saat ini v3.2). Dokumen ini adalah pedoman tampilan dan perilaku editor, bukan spesifikasi arsitektur atau sumber data resmi yang berdiri sendiri.
 
 ---
 
@@ -361,9 +361,9 @@ Saat meminta data:
 
 ---
 
-## 9. Kondisi implementasi yang ditemukan saat guideline disusun
+## 9. Baseline implementasi saat guideline disusun (catatan historis)
 
-Bagian ini mencatat kondisi kode yang diperiksa pada branch `main`. Ini bukan pernyataan bahwa fitur telah selesai memenuhi guideline.
+Bagian ini adalah snapshot historis saat guideline pertama disusun, bukan status implementasi terkini. Perubahan setelah tanggal tersebut dicatat dalam `docs/REFACTORING-2.md`; audit ulang wajib dilakukan sebelum menjadikan temuan tabel ini sebagai fakta kondisi sekarang.
 
 | Area | Kondisi yang ditemukan | Implikasi pekerjaan |
 |---|---|---|
@@ -488,3 +488,12 @@ Urutan ini adalah rekomendasi pelaksanaan guideline; Plan Refactoring dan Master
 6. Setiap perubahan implementasi harus disertai pengujian dan catatan hasil yang benar-benar dijalankan.
 
 **Kesimpulan:** Landing Page menggunakan Opsi B sebagai komposisi utama dengan panel Statistik Layanan SAPA di sisi kanan hero. Statistik Madrasah menjadi section tersendiri. Halaman dinamis menggunakan template publik yang konsisten, dengan Teks Kaya dan gambar inline sebagai kemampuan dasar, sedangkan Objek khusus ditambahkan sesuai kebutuhan. Seluruh konten dan pengaturan tampilan dikelola melalui Dashboard, dan data yang belum tersedia diminta pada saat pengerjaan/pengisian bagian tersebut.
+
+
+## 10. Ketentuan konsistensi setelah Master CMS v3.2
+
+1. Landing Page bukan sistem konten tersendiri. Gunakan model halaman, `halaman_blok`, Page Editor, Library Objek, dan renderer publik yang sama dengan halaman dinamis.
+2. Dua belas kelompok pengaturan pada Bagian 4 adalah pengelompokan kebutuhan UX Dashboard, bukan mandat membuat dua belas tabel atau slot konten. Konten disusun sebagai blok; pengaturan global hanya untuk konfigurasi situs yang benar-benar lintas halaman.
+3. Data SAPA dan WordPress berasal dari lapisan Integrasi/Dataset. Komponen presentasi mengonsumsi dataset melalui kontrak; controller Landing Page tidak boleh memanggil service eksternal/cache khusus secara langsung.
+4. Statistik Layanan SAPA dan Statistik Madrasah tetap dua domain data berbeda. Data kelembagaan memerlukan sumber resmi, periode, definisi, dan status verifikasi.
+5. Seluruh temuan pada Bagian 9 harus direkonsiliasi terhadap kode aktual sebelum implementasi; jangan menyalin arsitektur legacy hanya karena tercantum dalam snapshot.
