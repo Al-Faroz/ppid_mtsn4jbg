@@ -177,7 +177,7 @@ final class HalamanModuleContractTest extends CIUnitTestCase
 
         $this->assertStringContainsString("f.status_link AS file_status", $renderer);
         $this->assertStringContainsString("f.deleted_at IS NULL", $renderer);
-        $this->assertStringContainsString("($item['file_status'] ?? '') === 'ok'", $view);
+        $this->assertStringContainsString("(\$item['file_status'] ?? '') === 'ok'", $view);
         $this->assertStringContainsString('Dokumen tidak tersedia', $view);
     }
 
