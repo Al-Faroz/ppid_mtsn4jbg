@@ -16,7 +16,28 @@ $destination = trim((string) ($data['url'] ?? ''));
 $accessibleText = trim((string) ($data['teks_aksesibilitas'] ?? ''));
 $styleClass = ($config['gaya'] ?? 'primary') === 'outline' ? 'btn-outline-primary' : 'btn-primary';
 $newTab = ($config['buka_tab_baru'] ?? false) === true;
-$href = str_starts_with($destination, '/') && ! str_starts_with($destination, '//')
+
+// Revalidate at render time as stored rows may predate current validation or
+// be changed outside the manager form. Attribute escaping alone does not
+// prevent executable URL schemes such as javascript:.
+$allowedDestination = false;
+if ($destination !== '' && ! preg_match('/[\\x00-\\x20\\x7f]/', $destination) && ! str_contains($destination, '\\\\')) {
+    if (str_starts_with($destination, '/') && ! str_starts_with($destination, '//')) {
+        $path = rawurldecode(rawurldecode((string) (parse_url($destination, PHP_URL_PATH) ?? '')));
+        $allowedDestination = ! preg_match('~%(?:2f|5c|0[0-9a-f]|1[0-9a-f])~i', $destination)
+            && ! preg_match('~(?:^|/)\\.\\.(?:/|$)~', $path);
+    } else {
+        $parts = parse_url($destination);
+        $allowedDestination = filter_var($destination, FILTER_VALIDATE_URL) !== false
+            && is_array($parts)
+            && isset($parts['scheme'], $parts['host'])
+            && in_array(strtolower($parts['scheme']), ['http', 'https'], true)
+            && ! isset($parts['user'])
+            && ! isset($parts['pass']);
+    }
+}
+if (! $allowedDestination) $destination = '';
+$href = $destination !== '' && str_starts_with($destination, '/')
     ? site_url(ltrim($destination, '/'))
     : $destination;
 ?>
