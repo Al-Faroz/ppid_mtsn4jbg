@@ -54,6 +54,7 @@ Implikasi: **tidak ada konten lama pada dump terakhir yang perlu dihapus ulang**
 - Tautan divalidasi di browser dan server. Protokol relatif seperti `//host` ditolak; URL HTTP/HTTPS, mailto, path internal aman, dan anchor diizinkan.
 - Media Library mendukung upload JPG/PNG/GIF/WebP maksimum 5 MB, dimensi maksimum 6000 × 6000 / 20 megapiksel, metadata judul/alt, soft delete dengan pemeriksaan referensi, serta arsip/pemulihan.
 - Pemulihan media memeriksa file fisik, containment path di direktori media, isi gambar, dan kecocokan MIME. Arsip yang file-nya hilang/rusak tidak dapat diaktifkan kembali.
+- Pemulihan media juga mengulang validasi batas upload: ukuran fisik maksimum 5 MB, dimensi maksimum 6000 × 6000, dan total maksimum 20 megapiksel; arsip yang berubah atau melampaui batas tidak dipulihkan.
 - Media Library mempunyai pencarian nama/alt dan paginasi. Panel editor memakai pencarian asinkron serta tombol muat berikutnya; daftar tidak lagi dibatasi 60 gambar. Pencarian tidak memuat ulang editor.
 - Penyisipan gambar mendukung posisi kursor, alt text yang dapat diedit saat penyisipan, caption, alignment, dan lebar.
 - File disimpan di `writable/uploads/media` (di luar webroot) dan disajikan melalui endpoint media yang hanya melayani record lokal aktif dengan MIME gambar yang diizinkan.
