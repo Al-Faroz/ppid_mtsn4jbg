@@ -9,7 +9,7 @@ foreach ($types as $type) if ((string) $type['id'] === $typeId) $selectedType = 
 $savedData = json_decode((string) ($row['data'] ?? '{}'), true) ?: [];
 $savedConfig = json_decode((string) ($row['konfigurasi'] ?? '{}'), true) ?: [];
 $definition = $typeDefinitions[$selectedType['kode'] ?? ''] ?? ['data' => [], 'config' => []];
-$fieldLabels = ['legenda'=>'Legenda','url'=>'Tujuan tombol (URL atau rute internal)','teks_aksesibilitas'=>'Teks aksesibilitas','judul_tabel'=>'Judul tabel','pengantar'=>'Pengantar tabel'];
+$fieldLabels = ['legenda'=>'Keterangan seri (opsional)','url'=>'Tujuan tombol','teks_aksesibilitas'=>'Teks aksesibilitas (opsional)','judul_tabel'=>'Judul tabel (opsional)','pengantar'=>'Pengantar tabel (opsional)','label'=>($selectedType['kode'] ?? '') === 'statistik' ? 'Nama Statistik' : 'Teks Tombol','nilai'=>'Nilai Statistik','satuan'=>'Satuan (opsional)','keterangan'=>'Keterangan (opsional)'];
 $typeLabels = ['tombol_cta'=>'Button CTA','datatable'=>'Datatable','grafik'=>'Grafik','statistik'=>'Statistik','kalender'=>'Kalender','album_foto_drive'=>'Album Foto Google Drive','embed_internal'=>'Embed Internal'];
 $returnPageId = $returnPageId ?? null;
 ?>
@@ -23,7 +23,7 @@ $returnPageId = $returnPageId ?? null;
     <?= csrf_field() ?>
     <?php if (!$editing && !empty($returnPageId)): ?><input type="hidden" name="halaman_id" value="<?= (int) $returnPageId ?>"><?php endif ?>
     <div class="card mb-4"><div class="card-body">
-        <div class="mb-3"><label for="nama" class="form-label">Nama internal</label><input id="nama" name="nama" class="form-control" maxlength="150" required value="<?= esc(old('nama', $row['nama'] ?? '')) ?>"></div>
+        <div class="mb-3"><label for="nama" class="form-label">Nama internal</label><input id="nama" name="nama" class="form-control" maxlength="150" required value="<?= esc(old('nama', $row['nama'] ?? '')) ?>" placeholder="Contoh: Statistik Peserta Didik"><div class="form-text">Nama ini hanya untuk mengenali Objek di Library, bukan judul yang tampil di website.</div></div>
         <div class="mb-3"><label for="jenis_objek_id" class="form-label">Jenis Objek</label><select id="jenis_objek_id" name="jenis_objek_id" class="form-select" required <?= !$editing ? '' : 'disabled' ?>>
             <?php foreach ($types as $type): ?><option value="<?= (int) $type['id'] ?>" <?= (string) $type['id'] === $typeId ? 'selected' : '' ?>><?= esc($typeLabels[$type['kode']] ?? $type['nama']) ?></option><?php endforeach ?>
         </select><?php if ($editing): ?><input type="hidden" name="jenis_objek_id" value="<?= (int) $row['jenis_objek_id'] ?>"><?php endif ?><small class="text-muted">Jenis Objek ditetapkan saat objek dibuat agar template dan field tetap konsisten.</small></div>
@@ -63,11 +63,12 @@ $fieldLabel = $key === 'label' ? (($selectedType['kode'] ?? '') === 'grafik' ? '
             <?php elseif ($kind==='rich'): ?><textarea id="konten-<?= esc($key) ?>" class="form-control" rows="8" name="konten[<?= esc($key) ?>]" required><?= esc($value) ?></textarea>
             <?php elseif ($key==='legenda'): ?><input id="konten-<?= esc($key) ?>" class="form-control" type="text" maxlength="80" name="konten[<?= esc($key) ?>]" value="<?= esc($value) ?>" placeholder="Nama seri data (opsional)"><div class="form-text">Legenda opsional untuk menjelaskan seri data grafik.</div>
             <?php elseif ($isList): ?><textarea id="konten-<?= esc($key) ?>" class="form-control" rows="5" name="konten[<?= esc($key) ?>]" placeholder="Satu nilai per baris" required><?= esc($value) ?></textarea>
-            <?php else: ?><input id="konten-<?= esc($key) ?>" class="form-control" type="<?= $kind==='number'?'number':'text' ?>" name="konten[<?= esc($key) ?>]" value="<?= esc($value) ?>" <?= $key==='label'?'maxlength="120"':($key==='teks_aksesibilitas'?'maxlength="160"':'') ?> <?= in_array($key,['judul','isi','label','url','teks_aksesibilitas'],true)||($key==='nilai'&&$kind==='number')?'required':'' ?>><?php endif ?></div>
+            <?php elseif ($key === 'keterangan'): ?><textarea id="konten-<?= esc($key) ?>" class="form-control" rows="2" maxlength="240" name="konten[<?= esc($key) ?>]" placeholder="Contoh: Data per Desember 2026"><?= esc($value) ?></textarea>
+            <?php else: ?><input id="konten-<?= esc($key) ?>" class="form-control" type="<?= $kind==='number'?'number':'text' ?>" <?= $key==='nilai' && ($selectedType['kode'] ?? '') === 'statistik' ? 'step="any"' : '' ?> name="konten[<?= esc($key) ?>]" value="<?= esc($value) ?>" placeholder="<?= $key==='satuan'?'Contoh: orang, dokumen, persen':'' ?>" <?= $key==='label'?'maxlength="120"':($key==='teks_aksesibilitas'?'maxlength="160"':'') ?> <?= in_array($key,['judul','isi','label','url','teks_aksesibilitas'],true)||($key==='nilai'&&$kind==='number')?'required':'' ?>><?php endif ?></div>
         <?php endforeach ?>
-        <h5 class="mb-3">Tampilan & Warna</h5>
+        <?php if (!empty($definition['config'])): ?><h5 class="mb-3">Tampilan</h5><?php endif ?>
         <?php foreach ($definition['config'] as $key => $kind): $value = old('opsi.' . $key, $savedConfig[$key] ?? ''); ?>
-            <div class="mb-3"><label class="form-label" for="opsi-<?= esc($key) ?>"><?= esc(ucfirst(str_replace('_',' ',$key))) ?></label>
+            <div class="mb-3"><label class="form-label" for="opsi-<?= esc($key) ?>"><?= esc($key === 'mode' && ($selectedType['kode'] ?? '') === 'kalender' ? 'Tampilan awal' : ucfirst(str_replace('_',' ',$key))) ?></label>
             <?php if ($kind==='columns'): $columns = old('opsi.kolom', $savedConfig['kolom'] ?? [['field'=>'judul','label'=>'Judul'],['field'=>'tanggal','label'=>'Tanggal']]); $columnFields = ['judul'=>'Judul','ringkasan'=>'Ringkasan','tanggal'=>'Tanggal mulai','tanggal_selesai'=>'Tanggal selesai','lokasi'=>'Lokasi','isi'=>'Deskripsi','file_id'=>'Lampiran']; ?>
                 <div class="form-text mb-2">Pilih field baris yang akan ditampilkan. Maksimal 8 kolom; field tidak boleh berulang.</div>
                 <div id="datatable-column-rows">
