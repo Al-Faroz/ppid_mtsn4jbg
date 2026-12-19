@@ -213,3 +213,14 @@ Riwayat implementasi terperinci dan keputusan sebelumnya dipertahankan dalam `do
 - Menambahkan tes regresi untuk redirect langsung, tujuan draft/terhapus, target invalid, dan self-loop.
 - CI run #560 pada commit `45cf131674ddd56fd6daadf45817eb10f89e506c` **PASS** pada MySQL 5.7 dan MariaDB 10.4; masing-masing menjalankan PHP syntax check dan PHPUnit: **129 tests / 541 assertions PASS**.
 - Perubahan ini tidak mengubah skema maupun database aplikasi `ppid`. Acceptance browser Tahap 4E masih diperlukan; Tahap 4E belum dinyatakan selesai.
+
+
+## 19 Desember 2026 — Tahap 4E: renderer Datatable/Kalender dan CI terbaru
+
+- Renderer Datatable publik kini menerapkan pencarian berdasarkan kolom terkonfigurasi, ukuran halaman, paginasi, dan pembatasan pada item terbit. Parameter pencarian/paginasi tiap instance dibuat terpisah.
+- Tampilan Datatable menyediakan form pencarian, reset, status hasil kosong, dan navigasi halaman; metadata paginasi diteruskan dari renderer halaman ke view objek.
+- Renderer Kalender menampilkan rentang tanggal agenda multi-hari serta rentang waktu jika tersedia.
+- Menambahkan tes regresi Datatable (pencarian, paginasi, ukuran halaman, dan item draft tidak tampil) serta Kalender (tanggal mulai/selesai).
+- CI run `50465281026` pada commit `406f1547d67c3d5c06e8547ac02e128f96f8d083` **PASS** pada MySQL 5.7 dan MariaDB 10.4. Masing-masing: PHP syntax check lulus dan PHPUnit **131 tests / 557 assertions PASS**.
+- Perbaikan fixture tes menggunakan ulang jenis objek yang sudah disediakan seeder sehingga tidak menimbulkan duplikasi kode jenis objek.
+- Tidak ada perubahan skema atau database aplikasi `ppid`. Acceptance browser lokal masih diperlukan; Tahap 4E belum dinyatakan selesai.
