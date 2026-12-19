@@ -153,5 +153,6 @@ Riwayat implementasi terperinci dan keputusan sebelumnya dipertahankan dalam `do
 - Registry seeder diselaraskan dengan field CTA terbaru; tidak ada migrasi atau eksekusi seeder pada database aplikasi.
 - Menambahkan partial renderer bersama `components/objects/button_cta`: output di-escape, gaya dibatasi pada palet CTA, label aksesibilitas diterapkan, dan tab baru selalu memakai `rel="noopener noreferrer"`.
 - Menambahkan feature tests untuk rute internal, URL eksternal, dan tujuan berbahaya; unit tests untuk escaping dan atribut tab baru.
-- **Status implementasi:** kode dan tes sudah dikirim ke `main`; menunggu hasil CI dan verifikasi lokal PHPUnit/lint setelah sinkronisasi. Renderer ini menjadi partial bersama untuk preview/CDA; integrasi renderer halaman publik tetap Tahap 4E.
+- **Status verifikasi otomatis:** selesai. CI run #557 pada commit `d330c12b577ea0d3f03935ad2d5809cd6e8f0934` sukses pada MySQL 5.7 dan MariaDB 10.4; masing-masing menjalankan PHP syntax check dan PHPUnit (112 tes, 468 assertion, tanpa kegagalan).
+- **Batas tahap:** partial renderer CTA tersedia sebagai kontrak komponen; integrasi ke preview editor dan renderer halaman publik dilakukan terpadu pada Tahap 4E agar keduanya memakai renderer yang sama. Penerimaan visual/browser CTA menunggu integrasi 4E dan uji browser.
 - Database aplikasi `ppid` tidak diubah.
