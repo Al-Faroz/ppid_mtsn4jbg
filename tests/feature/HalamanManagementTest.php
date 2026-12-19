@@ -307,6 +307,41 @@ final class HalamanManagementTest extends CIUnitTestCase
         $this->get('/media/' . $fileId)->assertStatus(404);
     }
 
+    public function testMediaLibraryIndexSearchesByTitleOrAltAndShowsMatchingCount(): void
+    {
+        $this->fixtureDb->table('file')->insert([
+            'jenis' => 'lokal',
+            'judul' => 'Media Index ' . $this->suffix,
+            'teks_alt' => 'Foto kegiatan',
+            'mime_type' => 'image/png',
+            'path_lokal' => 'uploads/media/index-' . $this->suffix . '.png',
+            'lebar' => 1,
+            'tinggi' => 1,
+            'ukuran_byte' => 68,
+        ]);
+        $firstId = (int) $this->fixtureDb->insertID();
+        $this->ownedFileIds[] = $firstId;
+
+        $this->fixtureDb->table('file')->insert([
+            'jenis' => 'lokal',
+            'judul' => 'Media lain ' . $this->suffix,
+            'teks_alt' => 'KataCariAlt ' . $this->suffix,
+            'mime_type' => 'image/png',
+            'path_lokal' => 'uploads/media/index-alt-' . $this->suffix . '.png',
+            'lebar' => 1,
+            'tinggi' => 1,
+            'ukuran_byte' => 68,
+        ]);
+        $secondId = (int) $this->fixtureDb->insertID();
+        $this->ownedFileIds[] = $secondId;
+
+        $response = $this->get('/manager/media?q=KataCariAlt+' . $this->suffix);
+        $response->assertOK();
+        $response->assertSee('Media lain ' . $this->suffix);
+        $response->assertDontSee('Media Index ' . $this->suffix);
+        $response->assertSee('1 file');
+    }
+
     public function testMediaSearchEndpointFindsImagesByTitleOrAltAndPaginates(): void
     {
         for ($index = 1; $index <= 25; $index++) {
