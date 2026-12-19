@@ -432,3 +432,11 @@ Master Dokumen asli (file 01–10).
 - Memperluas tes siklus hapus/pulihkan halaman: URL publik harus 404 saat halaman dihapus dan kembali menampilkan halaman setelah dipulihkan dengan status Publish.
 - Memastikan status database, akses publik, dan audit log hapus/pulihkan konsisten dalam satu alur fitur.
 - Perubahan hanya pada cakupan tes; tidak mengubah data atau perilaku database aplikasi.
+
+
+## 19 Desember 2026 — Pemisahan pemulihan dan publikasi halaman
+
+- Pemulihan halaman kini selalu mengembalikan halaman ke status Draft, mengabaikan input status dari klien.
+- Form daftar Terhapus menampilkan aksi “Pulihkan sebagai Draft”; pemulihan tidak lagi menawarkan pilihan Publish.
+- Publikasi ulang dilakukan secara terpisah melalui pengaturan halaman setelah halaman dipulihkan dan diperiksa.
+- Tes feature diperbarui untuk memastikan halaman tetap tidak tersedia secara publik setelah pemulihan, lalu kembali tersedia hanya setelah tindakan publikasi terpisah.
