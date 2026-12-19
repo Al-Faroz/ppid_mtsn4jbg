@@ -213,7 +213,7 @@ final class ObjekManagementTest extends CIUnitTestCase
         $payload = [
             'jenis_objek_id' => (string) $this->grafikTypeId,
             'nama' => 'Grafik uji ' . $this->suffix,
-            'konten' => ['judul' => 'Komposisi data uji', 'jenis' => 'bar', 'legenda' => 'Jumlah', 'label' => "A\nB", 'nilai' => "10\n20"],
+            'konten' => ['judul' => 'Komposisi data uji', 'jenis' => 'bar', 'legenda' => 'Jumlah', 'label' => ['A', 'B'], 'nilai' => ['10', '20']],
             'opsi' => ['warna' => 'emerald', 'tinggi' => '300'],
             'aktif' => '1', 'is_mockup' => '1',
         ];
@@ -236,12 +236,12 @@ final class ObjekManagementTest extends CIUnitTestCase
             'aktif' => '1', 'is_mockup' => '1',
         ];
         $mismatch = $base + ['nama' => 'Grafik mismatch ' . $this->suffix,
-            'konten' => ['judul' => 'Uji', 'jenis' => 'bar', 'legenda' => '', 'label' => "A\nB", 'nilai' => "10"]];
+            'konten' => ['judul' => 'Uji', 'jenis' => 'bar', 'legenda' => '', 'label' => ['A', 'B'], 'nilai' => ['10']]];
         $this->postWithCsrf('/manager/objek', $mismatch)->assertRedirect();
         $this->assertSame(0, $this->fixtureDb->table('objek')->where('nama', $mismatch['nama'])->countAllResults());
 
         $negativePie = $base + ['nama' => 'Grafik pie negatif ' . $this->suffix,
-            'konten' => ['judul' => 'Uji pie', 'jenis' => 'pie', 'legenda' => '', 'label' => "A\nB", 'nilai' => "10\n-2"]];
+            'konten' => ['judul' => 'Uji pie', 'jenis' => 'pie', 'legenda' => '', 'label' => ['A', 'B'], 'nilai' => ['10', '-2']]];
         $this->postWithCsrf('/manager/objek', $negativePie)->assertRedirect();
         $this->assertSame(0, $this->fixtureDb->table('objek')->where('nama', $negativePie['nama'])->countAllResults());
     }
