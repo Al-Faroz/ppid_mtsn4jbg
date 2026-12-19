@@ -202,6 +202,9 @@ class ObjekController extends BaseController
 
         $post = $this->request->getPost();
         $typeId = (int) $post['jenis_objek_id'];
+        if ($currentTypeId !== null && $typeId !== $currentTypeId) {
+            return redirect()->back()->withInput()->with('error', 'Jenis Objek tidak dapat diubah setelah instance dibuat. Buat instance baru untuk jenis Objek yang berbeda.');
+        }
         $query = db_connect()->table('jenis_objek')->where('id', $typeId)->groupStart()->where('aktif', 1);
         if ($currentTypeId !== null) $query->orWhere('id', $currentTypeId);
         $type = $query->groupEnd()->get()->getRowArray();
