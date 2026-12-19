@@ -160,6 +160,7 @@ Catatan:
 - “Daftar Pengumuman” adalah konteks kumpulan Datatable, bukan jenis objek.
 - Payload objek tetap JSON terstruktur di LONGTEXT; operator memakai form, bukan JSON mentah.
 - `item_konten` tetap menyimpan baris Datatable/Kalender. Lampiran dokumen tetap di `item_konten.file_id`. Profil Datatable dengan dokumen memvalidasi lampiran pada setiap item publish; profil tanpa dokumen tidak menampilkan field file.
+- Agenda Kalender menggunakan `tanggal` (wajib), `waktu_mulai` (opsional), `tanggal_selesai` (opsional), dan `waktu_selesai` (opsional) pada `item_konten`. Waktu disimpan sebagai TIME nullable; pada agenda satu hari, waktu selesai tidak boleh lebih awal dari waktu mulai. Patch skema tambahan `002_item_konten_calendar_times.sql` menambahkan dua kolom tanpa mengubah data lama.
 - Grafik dan Statistik halaman bersifat manual; SAPA hanya mengisi slot Landing Page.
 
 ## 6. Perlakuan struktur lama
