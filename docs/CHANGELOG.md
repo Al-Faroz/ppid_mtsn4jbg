@@ -412,3 +412,8 @@ Master Dokumen asli (file 01–10).
 - Validasi konfigurasi Datatable kini menolak request dengan lebih dari 8 kolom, bukan diam-diam memotong kolom setelah batas.
 - Menambahkan tes fitur yang mengirim 9 kolom melalui request dan memastikan Objek tidak tersimpan.
 - PHPUnit lokal menunggu verifikasi setelah pull.
+
+
+## 19 Desember 2026 — Filter Library Objek lengkap
+- Navigasi filter Library Objek kini menampilkan label yang konsisten untuk seluruh tujuh tipe yang didukung: Button CTA, Datatable, Grafik, Statistik, Kalender, Album Foto Drive, dan Embed Internal.
+- Menambahkan tes kontrak agar tipe baru tidak hilang dari navigasi filter Library.
