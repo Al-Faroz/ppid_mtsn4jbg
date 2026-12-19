@@ -97,14 +97,13 @@ final class HalamanManagementTest extends CIUnitTestCase
                 }
                 $this->fixtureDb->table('users')->where('id', $this->superAdminId)->delete();
             }
-        }
-        parent::tearDown();
+        }        parent::tearDown();
     }
 
     public function testOperatorCanPreviewDraftWithoutPublishingOrCachingIt(): void
     {
         $pageId = $this->createPage('preview-draft');
-        (new \\App\\Services\\PageBlockService($this->fixtureDb))->createRichText($pageId);
+        (new \App\Services\PageBlockService($this->fixtureDb))->createRichText($pageId);
 
         $preview = $this->get('/manager/halaman/' . $pageId . '/preview');
         $preview->assertOK();
@@ -197,8 +196,7 @@ final class HalamanManagementTest extends CIUnitTestCase
         (new \App\Services\PageBlockService($this->fixtureDb))->updateRichText(
             $pageId,
             $blockId,
-            '<figure><img data-media-id="' . $fileId . '" alt="Masih dipakai"></figure>'
-        );
+            '<figure><img data-media-id="' . $fileId . '" alt="Masih dipakai"></figure>'        );
 
         $this->postWithCsrf('/manager/media/' . $fileId . '/delete')->assertRedirectTo('/manager/media');
 
@@ -297,7 +295,6 @@ final class HalamanManagementTest extends CIUnitTestCase
         ]);
         $fileId = (int) $this->fixtureDb->insertID();
         $this->ownedFileIds[] = $fileId;
-
         $this->postWithCsrf('/manager/media/' . $fileId . '/restore')->assertRedirectTo('/manager/media');
 
         $archived = $this->fixtureDb->table('file')->where('id', $fileId)->get()->getRowArray();
@@ -397,8 +394,7 @@ final class HalamanManagementTest extends CIUnitTestCase
         $fileId = (int) $this->fixtureDb->insertID();
         $this->ownedFileIds[] = $fileId;
 
-        $this->get('/media/' . $fileId)->assertStatus(404);
-    }
+        $this->get('/media/' . $fileId)->assertStatus(404);    }
 
     public function testPublicMediaEndpointRejectsPathTraversalMetadata(): void
     {
@@ -497,8 +493,7 @@ final class HalamanManagementTest extends CIUnitTestCase
 
     public function testSuperAdminCanAccessSuperAdminOnlyManagerRoutes(): void
     {
-        // The test starts authenticated as Operator. Shield deliberately rejects
-        // a second login while the previous user is still present in the session.
+        // The test starts authenticated as Operator. Shield deliberately rejects        // a second login while the previous user is still present in the session.
         // Log out first and use a distinct persisted Super Admin fixture.
         auth()->logout();
         $_SESSION = [];
@@ -648,257 +643,3 @@ final class HalamanManagementTest extends CIUnitTestCase
             'updated_at' => $now,
         ]);
         $this->pageIds[] = $pageId;
-
-        $this->assertSame(0, $this->fixtureDb->table('halaman_blok')
-            ->where('halaman_id', $pageId)->countAllResults());
-    }
-
-
-    public function testStoreRejectsAReservedSlugFromASoftDeletedPage(): void
-    {
-        $pageId = $this->createPage('reserved');
-        $this->fixtureDb->table('halaman')->where('id', $pageId)->update(['deleted_at' => date('Y-m-d H:i:s')]);
-        $input = $this->pageInput('reserved');
-
-        $this->postWithCsrf('/manager/halaman', $input)->assertRedirect();
-
-        $this->assertSame(1, $this->fixtureDb->table('halaman')->where('slug', $input['slug'])->countAllResults());
-    }
-
-    public function testStoreRejectsCanonicalUrlsOutsideHttpAndHttps(): void
-    {
-        $input = $this->pageInput('invalid-canonical');
-        $input['canonical_url'] = 'javascript:alert(1)';
-
-        $this->postWithCsrf('/manager/halaman', $input)->assertRedirect();
-
-        $this->assertSame(0, $this->fixtureDb->table('halaman')->where('slug', $input['slug'])->countAllResults());
-    }
-
-
-
-    public function testEditFormDoesNotExposeLegacyContentType(): void
-    {
-        $pageId = $this->createPage('edit-inactive');
-
-        $response = $this->get('/manager/halaman/' . $pageId . '/edit');
-
-        $response->assertOK();
-        $response->assertDontSee('Jenis Konten');
-    }
-
-    public function testUpdateRejectsSlugUsedByAnotherPage(): void
-    {
-        $pageId = $this->createPage('original');
-        $otherPageId = $this->createPage('already-used');
-        $otherSlug = 'already-used-' . $this->suffix;
-        $input = $this->pageInput('replacement');
-        $input['slug'] = $otherSlug;
-
-        $this->postWithCsrf('/manager/halaman/' . $pageId, $input)->assertRedirect();
-
-        $this->assertSame('original-' . $this->suffix, $this->fixtureDb->table('halaman')->where('id', $pageId)->get()->getRow('slug'));
-        $this->assertSame($otherSlug, $this->fixtureDb->table('halaman')->where('id', $otherPageId)->get()->getRow('slug'));
-    }
-
-
-    public function testChangingSlugCreatesDirectPermanentRedirectAndUpdatesOldSources(): void
-    {
-        $pageId = $this->createPage('redirect-old');
-        $this->fixtureDb->table('redirect')->insert([
-            'dari_path' => '/historic-' . $this->suffix,
-            'ke_path' => '/redirect-old-' . $this->suffix,
-            'kode_http' => 301,
-        ]);
-        $input = $this->pageInput('redirect-new');
-
-        $this->postWithCsrf('/manager/halaman/' . $pageId, $input)->assertRedirectTo('/manager/halaman');
-
-        $redirects = $this->fixtureDb->table('redirect')->where('ke_path', '/redirect-new-' . $this->suffix)->get()->getResultArray();
-        $this->assertCount(2, $redirects);
-        foreach ($redirects as $redirect) $this->assertSame(301, (int) $redirect['kode_http']);
-        $this->assertSame(0, $this->fixtureDb->table('redirect')->where('ke_path', '/redirect-old-' . $this->suffix)->countAllResults());
-    }
-
-    public function testChangingSlugRemovesRedirectSourceThatWouldShadowTheNewPage(): void
-    {
-        $pageId = $this->createPage('collision-old');
-        $newPath = '/collision-new-' . $this->suffix;
-        $this->fixtureDb->table('redirect')->insert(['dari_path' => $newPath, 'ke_path' => '/other-' . $this->suffix, 'kode_http' => 301]);
-
-        $this->postWithCsrf('/manager/halaman/' . $pageId, $this->pageInput('collision-new'))->assertRedirectTo('/manager/halaman');
-
-        $this->assertSame(0, $this->fixtureDb->table('redirect')->where('dari_path', $newPath)->countAllResults());
-        $this->assertSame(1, $this->fixtureDb->table('redirect')->where('dari_path', '/collision-old-' . $this->suffix)->where('ke_path', $newPath)->countAllResults());
-    }
-
-    public function testDeletedPageAppearsInDeletedListOnly(): void
-    {
-        $pageId = $this->createPage('deleted-list');
-        $this->postWithCsrf('/manager/halaman/' . $pageId . '/delete')->assertRedirectTo('/manager/halaman');
-
-        $activeList = $this->get('/manager/halaman');
-        $activeList->assertDontSee('Halaman Uji ' . $this->suffix);
-        $deletedList = $this->get('/manager/halaman?terhapus=1');
-        $deletedList->assertSee('Halaman Uji ' . $this->suffix);
-        $deletedList->assertSee('Status setelah dipulihkan');
-    }
-
-    public function testLandingPageIsReadOnlyAndCannotBeDeleted(): void
-    {
-        $pageId = $this->createPage('landing', 'landing');
-
-        $this->get('/manager/halaman/' . $pageId . '/edit')->assertStatus(403);
-        $this->postWithCsrf('/manager/halaman/' . $pageId . '/delete')->assertStatus(403);
-        $this->assertNull($this->fixtureDb->table('halaman')->where('id', $pageId)->get()->getRow('deleted_at'));
-    }
-
-    public function testPageUpdateRollsBackWhenAuditInsertFails(): void
-    {
-        $pageId = $this->createPage('atomic-before');
-        $trigger = 'fail_page_audit_' . $this->suffix;
-        $this->fixtureDb->query(
-            "CREATE TRIGGER `{$trigger}` BEFORE INSERT ON `log_audit` FOR EACH ROW "
-            . "SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'forced audit failure'"
-        );
-
-        try {
-            $this->postWithCsrf('/manager/halaman/' . $pageId, $this->pageInput('atomic-after'))
-                ->assertRedirect();
-
-            $page = $this->fixtureDb->table('halaman')->where('id', $pageId)->get()->getRowArray();
-            $this->assertSame('atomic-before-' . $this->suffix, $page['slug']);
-            $this->assertSame(0, $this->fixtureDb->table('redirect')
-                ->where('dari_path', '/atomic-before-' . $this->suffix)->countAllResults());
-        } finally {
-            $this->fixtureDb->query("DROP TRIGGER IF EXISTS `{$trigger}`");
-            // A failed statement marks CI4's strict transaction status as failed.
-            // Reset it after the fault-injection case so later feature tests can
-            // start independent transactions on the shared test connection.
-            $this->fixtureDb->resetTransStatus();
-        }
-    }
-
-    public function testYearMasterCreateRollsBackWhenAuditInsertFails(): void
-    {
-        $trigger = 'fail_master_audit_' . $this->suffix;
-        $this->fixtureDb->query(
-            "CREATE TRIGGER `{$trigger}` BEFORE INSERT ON `log_audit` FOR EACH ROW "
-            . "SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'forced audit failure'"
-        );
-
-        try {
-            $this->postWithCsrf('/manager/master/tahun', [
-                'tahun' => 2199,
-                'aktif' => 1,
-            ])->assertRedirect();
-
-            $this->assertSame(0, $this->fixtureDb->table('tahun')->where('tahun', 2199)->countAllResults());
-        } finally {
-            $this->fixtureDb->query("DROP TRIGGER IF EXISTS `{$trigger}`");
-            $this->fixtureDb->resetTransStatus();
-        }
-    }
-
-    public function testSoftDeleteAndRestoreKeepThePageAndWriteAuditEvents(): void
-    {
-        $pageId = $this->createPage('soft-delete');
-
-        $this->postWithCsrf('/manager/halaman/' . $pageId . '/delete')->assertRedirectTo('/manager/halaman');
-        $deleted = $this->fixtureDb->table('halaman')->where('id', $pageId)->get()->getRowArray();
-        $this->assertNotEmpty($deleted['deleted_at']);
-        $this->assertSame('draft', $deleted['status']);
-
-        $this->postWithCsrf('/manager/halaman/' . $pageId . '/restore', ['status' => 'publish'])->assertRedirectTo('/manager/halaman?terhapus=1');
-        $restored = $this->fixtureDb->table('halaman')->where('id', $pageId)->get()->getRowArray();
-        $this->assertNull($restored['deleted_at']);
-        $this->assertSame('publish', $restored['status']);
-        $this->assertSame(1, $this->fixtureDb->table('log_audit')->where('entitas_id', $pageId)->where('aksi', 'hapus')->countAllResults());
-        $this->assertSame(1, $this->fixtureDb->table('log_audit')->where('entitas_id', $pageId)->where('aksi', 'pulihkan')->countAllResults());
-    }
-
-    public function testRestoreRequiresAnExplicitValidPublicationStatus(): void
-    {
-        $pageId = $this->createPage('restore-status');
-        $this->postWithCsrf('/manager/halaman/' . $pageId . '/delete')->assertRedirectTo('/manager/halaman');
-
-        $this->postWithCsrf('/manager/halaman/' . $pageId . '/restore', ['status' => 'published'])->assertRedirect();
-
-        $row = $this->fixtureDb->table('halaman')->where('id', $pageId)->get()->getRowArray();
-        $this->assertNotEmpty($row['deleted_at']);
-        $this->assertSame('draft', $row['status']);
-    }
-
-    private function createObjectType(string $code): int
-    {
-        $existing = $this->fixtureDb->table('jenis_objek')->where('kode', $code)->get()->getRowArray();
-        if ($existing !== null) {
-            $id = (int) $existing['id'];
-        } else {
-            $this->fixtureDb->table('jenis_objek')->insert([
-                'kode' => $code,
-                'nama' => 'Objek Uji ' . $code,
-                'template_render' => 'default',
-                'skema_field' => '{}',
-                'konfigurasi_default' => '{}',
-                'kontainer' => 0,
-                'aktif' => 1,
-            ]);
-            $id = (int) $this->fixtureDb->insertID();
-            $this->ownedObjectTypeIds[] = $id;
-        }
-        $this->objectTypeIds[$code] = $id;
-        return $id;
-    }
-
-    private function createObject(string $code): int
-    {
-        $this->fixtureDb->table('objek')->insert([
-            'jenis_objek_id' => $this->objectTypeIds[$code],
-            'nama' => 'Objek Uji ' . $this->suffix,
-            'data' => '{}',
-            'aktif' => 1,
-        ]);
-        $id = (int) $this->fixtureDb->insertID();
-        $this->objectIds[] = $id;
-        return $id;
-    }
-
-    private function createPage(string $slugSuffix, string $regime = 'dinamis'): int
-    {
-        $this->fixtureDb->table('halaman')->insert([
-            'judul' => 'Halaman Uji ' . $this->suffix,
-            'slug' => $slugSuffix . '-' . $this->suffix,
-            'rezim' => $regime,
-            'template' => 'default',
-            'status' => 'draft',
-        ]);
-        $id = (int) $this->fixtureDb->insertID();
-        $this->pageIds[] = $id;
-        return $id;
-    }
-
-    private function pageInput(string $slugSuffix): array
-    {
-        return [
-            'judul' => 'Halaman Uji ' . $this->suffix,
-            'slug' => $slugSuffix . '-' . $this->suffix,
-            'status' => 'draft',
-            'ringkasan' => 'Ringkasan pengujian',
-            'meta_title' => '',
-            'meta_description' => '',
-            'meta_keywords' => '',
-            'canonical_url' => '',
-            'robots' => '',
-        ];
-    }
-
-    private function postWithCsrf(string $path, array $params = []): \CodeIgniter\Test\TestResponse
-    {
-        $params[csrf_token()] = csrf_hash();
-        $response = $this->post($path, $params);
-        $this->withSession($_SESSION);
-
-        return $response;
-    }
-}
