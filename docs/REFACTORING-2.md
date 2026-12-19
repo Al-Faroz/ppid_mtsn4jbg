@@ -65,3 +65,11 @@ Detail implementasi autentikasi, tabel generik atau tabel adapter khusus, format
 - URL featured image hanya diterima jika HTTPS dan host tepat `matsafour.mtsn4jombang.sch.id`; URL eksternal lain diabaikan.
 - Nilai URL tersimpan ke kolom `wp_cache_post.gambar_url_asli` yang memang sudah ada di schema. Unduhan/proxy lokal belum diimplementasikan.
 - Ditambahkan unit test untuk menerima host tepercaya dan menolak host eksternal. Test belum dieksekusi pada runtime lokal pengguna.
+
+### Implementasi cache SAPA
+- Menambahkan pengaturan `sapa_ttl` dengan default 1.800 detik (30 menit), validasi 0–86.400 detik, dan input di Manager → Pengaturan SAPA.
+- Perintah `sapa:sync` kini memeriksa waktu sinkronisasi sukses terakhir pada `sapa_log_sinkron`; sinkronisasi terjadwal dilewati jika snapshot masih dalam TTL.
+- `--force` tetap melewati pemeriksaan jadwal dan TTL. TTL 0 berarti tidak ada skip berbasis cache.
+- Percobaan gagal tidak memperpanjang TTL karena hanya log berstatus sukses yang dijadikan acuan.
+- Dokumen integrasi SAPA dan guideline Landing Page diselaraskan ke Master v3.2.
+- CI untuk perubahan ini belum selesai saat catatan ditulis.
