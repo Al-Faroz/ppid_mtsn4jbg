@@ -64,11 +64,10 @@ class GoogleDriveAlbumSyncService
             $now = date('Y-m-d H:i:s');
             $this->db->transBegin();
             $transactionStarted = true;
-            $table = $this->db->table('drive_album_file');
             $currentIds = array_keys($files);
 
             foreach ($files as $fileId => $file) {
-                $existing = $table->where('source_key', $sourceKey)
+                $existing = $this->db->table('drive_album_file')->where('source_key', $sourceKey)
                     ->where('drive_file_id', $fileId)->get()->getRowArray();
                 $values = [
                     'source_key' => $sourceKey,
@@ -87,10 +86,10 @@ class GoogleDriveAlbumSyncService
                     'updated_at' => $now,
                 ];
                 if ($existing) {
-                    $table->where('id', (int) $existing['id'])->update($values);
+                    $this->db->table('drive_album_file')->where('id', (int) $existing['id'])->update($values);
                 } else {
                     $values['created_at'] = $now;
-                    $table->insert($values);
+                    $this->db->table('drive_album_file')->insert($values);
                 }
             }
 
