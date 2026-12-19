@@ -20,15 +20,14 @@ class MasterController extends BaseController
         'integrasi' => ['drive_album_sources','embed_internal_sources'],
     ];
 
-    public function index(string $resource = 'kategori')
+    public function index(string $resource = 'tahun')
     {
-        $allowed = ['kategori','tahun','menu','submenu','users','activity'];
+        $allowed = ['tahun','menu','submenu','users','activity'];
         if (! in_array($resource, $allowed, true)) return $this->response->setStatusCode(404)->setBody('404 Not Found');
         if (in_array($resource, ['menu','submenu','users','activity'], true) && ! $this->isSuperAdmin()) return $this->forbidden();
 
         $db = db_connect();
         $rows = match ($resource) {
-            'kategori' => $db->table('kategori_data')->orderBy('urutan')->get()->getResultArray(),
             'tahun' => $db->table('tahun')->orderBy('tahun','DESC')->get()->getResultArray(),
             'menu' => $db->table('menu')->orderBy('urutan')->get()->getResultArray(),
             'submenu' => $db->table('sub_menu')->orderBy('menu_id')->orderBy('urutan')->get()->getResultArray(),
@@ -130,8 +129,8 @@ class MasterController extends BaseController
         }
         $db=db_connect(); $table=$this->table($resource); if (!$table) return $this->response->setStatusCode(404);
         if (! $db->table($table)->where('id',$id)->countAllResults()) return $this->response->setStatusCode(404);
-        if (in_array($resource,['kategori','tahun'],true)) {
-            $column=$resource==='kategori'?'kategori_id':'tahun_id';
+        if ($resource === 'tahun') {
+            $column = 'tahun_id';
             if ($db->table('item_konten')->where($column,$id)->countAllResults()>0) {
                 return redirect()->back()->with('error','Data masih digunakan oleh item konten dan tidak dapat dihapus.');
             }
@@ -338,7 +337,6 @@ class MasterController extends BaseController
     {
         $post=$this->request->getPost(); $now=date('Y-m-d H:i:s');
         return match($resource) {
-            'kategori' => $this->validate(['nama'=>'required|max_length[100]','slug'=>'required|alpha_dash|max_length[100]']) ? ['nama'=>trim($post['nama']),'slug'=>strtolower(trim($post['slug'])),'urutan'=>(int)($post['urutan']??0),'aktif'=>(int)($post['aktif']??1)] : redirect()->back()->withInput()->with('error','Nama dan slug kategori wajib valid.'),
             'tahun' => $this->validate(['tahun'=>'required|integer|greater_than[1990]|less_than[2200]']) ? ['tahun'=>(int)$post['tahun'],'aktif'=>(int)($post['aktif']??1)] : redirect()->back()->withInput()->with('error','Tahun tidak valid.'),
             'menu' => $this->validate(['nama'=>'required|max_length[100]']) ? ['nama'=>trim($post['nama']),'halaman_id'=>($post['halaman_id']??'')===''?null:(int)$post['halaman_id'],'urutan'=>(int)($post['urutan']??0),'aktif'=>(int)($post['aktif']??1)] : redirect()->back()->withInput()->with('error','Nama menu wajib diisi.'),
             'submenu' => $this->validate(['menu_id'=>'required|is_natural_no_zero','halaman_id'=>'required|is_natural_no_zero','nama'=>'required|max_length[150]']) ? ['menu_id'=>(int)$post['menu_id'],'halaman_id'=>(int)$post['halaman_id'],'nama'=>trim($post['nama']),'urutan'=>(int)($post['urutan']??0),'aktif'=>(int)($post['aktif']??1)] : redirect()->back()->withInput()->with('error','Data sub-menu tidak valid.'),
@@ -368,14 +366,14 @@ class MasterController extends BaseController
             && in_array(strtolower($parts['scheme']), ['http', 'https'], true);
     }
 
-    private function table(string $resource): ?string { return ['kategori'=>'kategori_data','tahun'=>'tahun','menu'=>'menu','submenu'=>'sub_menu'][$resource] ?? null; }
+    private function table(string $resource): ?string { return ['tahun'=>'tahun','menu'=>'menu','submenu'=>'sub_menu'][$resource] ?? null; }
     private function canManage(string $resource): bool
     {
-        if (! in_array($resource, ['kategori', 'tahun', 'menu', 'submenu', 'users'], true)) {
+        if (! in_array($resource, ['tahun', 'menu', 'submenu', 'users'], true)) {
             return false;
         }
 
-        return $this->isSuperAdmin() || in_array($resource, ['kategori', 'tahun'], true);
+        return $this->isSuperAdmin() || $resource === 'tahun';
     }
     private function isSuperAdmin(): bool { return auth()->loggedIn() && auth()->user()->inGroup('superadmin'); }
     private function forbidden() { return $this->response->setStatusCode(403)->setBody('403 Forbidden'); }
