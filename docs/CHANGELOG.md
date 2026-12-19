@@ -346,3 +346,9 @@ Master Dokumen asli (file 01–10).
 - Grafik batang memakai sumbu nol di tengah sehingga nilai positif dan negatif terlihat berlawanan arah.
 - Menambahkan assertion kontrak renderer untuk skala bertanda.
 - Perubahan ini belum diuji PHPUnit lokal dan belum melalui acceptance browser.
+
+## 19 Desember 2026 — Hitungan pemakaian Library Objek
+- Menyelaraskan jumlah halaman pemakai dan rincian halaman pemakai agar hanya menghitung blok Objek yang aktif dan belum dihapus.
+- Blok nonaktif atau terhapus tidak lagi membuat Library melaporkan pemakaian aktif.
+- Menambahkan assertion kontrak untuk kedua query pemakaian.
+- Perubahan belum diuji PHPUnit lokal dan belum melalui acceptance browser.
