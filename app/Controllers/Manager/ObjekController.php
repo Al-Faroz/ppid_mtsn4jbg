@@ -253,7 +253,7 @@ class ObjekController extends BaseController
             if ($kind === 'path' && ! TrustedSourceRegistry::resolveEmbedUrl((string) ($data['sumber_kode'] ?? ''), $value)) return redirect()->back()->withInput()->with('error', 'Path tidak diizinkan untuk sumber Embed Internal yang dipilih.');
             if ($kind === 'image_file' && $value === '') return redirect()->back()->withInput()->with('error', 'Pilih gambar untuk Objek Gambar.');
             if ($kind === 'image_file' && $value !== '' && (! ctype_digit($value) || ! $this->imageFileExists((int) $value))) return redirect()->back()->withInput()->with('error', 'Pilih gambar lokal yang tersedia.');
-            if ($kind === 'number' && $value !== '' && ! is_numeric($value)) return redirect()->back()->withInput()->with('error', 'Nilai angka tidak valid.');
+            if ($kind === 'number' && $value !== '' && (! is_numeric($value) || ! is_finite((float) $value))) return redirect()->back()->withInput()->with('error', 'Nilai angka harus berupa angka terbatas yang valid.');
             if ($kind === 'number' && $key === 'nilai' && $value === '') return redirect()->back()->withInput()->with('error', 'Nilai kartu wajib diisi.');
             if ($kind === 'text' && $key === 'label' && mb_strlen($value) > 120) return redirect()->back()->withInput()->with('error', 'Label Button CTA maksimal 120 karakter.');
             if ($kind === 'text' && $key === 'teks_aksesibilitas' && mb_strlen($value) > 160) return redirect()->back()->withInput()->with('error', 'Teks aksesibilitas Button CTA maksimal 160 karakter.');
