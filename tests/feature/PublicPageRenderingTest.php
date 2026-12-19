@@ -14,6 +14,7 @@ final class PublicPageRenderingTest extends CIUnitTestCase
     private array $blockIds = [];
     private array $redirectPaths = [];
     private array $itemIds = [];
+    private array $fileIds = [];
     private array $objectIds = [];
     private array $typeIds = [];
 
@@ -28,6 +29,7 @@ final class PublicPageRenderingTest extends CIUnitTestCase
     {
         if ($this->blockIds !== []) $this->db->table('halaman_blok')->whereIn('id', $this->blockIds)->delete();
         if ($this->itemIds !== []) $this->db->table('item_konten')->whereIn('id', $this->itemIds)->delete();
+        if ($this->fileIds !== []) $this->db->table('file')->whereIn('id', $this->fileIds)->delete();
         if ($this->pageIds !== []) $this->db->table('halaman')->whereIn('id', $this->pageIds)->delete();
         if ($this->objectIds !== []) $this->db->table('objek')->whereIn('id', $this->objectIds)->delete();
         if ($this->typeIds !== []) $this->db->table('jenis_objek')->whereIn('id', $this->typeIds)->delete();
@@ -180,6 +182,35 @@ final class PublicPageRenderingTest extends CIUnitTestCase
         $search->assertDontSee('Dokumen Alpha ' . $this->suffix);
     }
 
+    public function testDatatableShowsAttachmentAvailabilityOnlyForVerifiedNonDeletedFiles(): void
+    {
+        $pageId = $this->createPage('datatable-files', 'publish');
+        $objectId = $this->createObjectBlock($pageId, 'datatable', [
+            'judul_tabel' => 'Status Lampiran',
+            'kolom' => [
+                ['field' => 'judul', 'label' => 'Dokumen'],
+                ['field' => 'file_id', 'label' => 'Lampiran'],
+            ],
+        ]);
+
+        $availableFileId = $this->createFile('Dokumen tersedia', 'ok');
+        $unverifiedFileId = $this->createFile('Dokumen belum diverifikasi', 'belum_dicek');
+        $deletedFileId = $this->createFile('Dokumen terhapus', 'ok', true);
+
+        $this->createItem($objectId, 'Baris lampiran tersedia ' . $this->suffix, 'publish', ['file_id' => $availableFileId]);
+        $this->createItem($objectId, 'Baris lampiran belum diverifikasi ' . $this->suffix, 'publish', ['file_id' => $unverifiedFileId]);
+        $this->createItem($objectId, 'Baris lampiran terhapus ' . $this->suffix, 'publish', ['file_id' => $deletedFileId]);
+
+        $response = $this->get('/datatable-files-' . $this->suffix);
+        $response->assertOK();
+        $body = $response->getBody();
+
+        $this->assertSame(1, substr_count($body, 'Dokumen tersedia'));
+        $this->assertSame(2, substr_count($body, 'Dokumen tidak tersedia'));
+        $this->assertStringNotContainsString('drive.example', $body);
+        $this->assertStringNotContainsString('download_url', $body);
+    }
+
     public function testCalendarDisplaysMultiDayAgendaDateRange(): void
     {
         $pageId = $this->createPage('calendar', 'publish');
@@ -316,6 +347,24 @@ final class PublicPageRenderingTest extends CIUnitTestCase
         ]);
         $this->blockIds[] = (int) $this->db->insertID();
         return $objectId;
+    }
+
+    private function createFile(string $title, string $status, bool $deleted = false): int
+    {
+        $this->db->table('file')->insert([
+            'jenis' => 'drive',
+            'judul' => $title . ' ' . $this->suffix,
+            'drive_file_id' => 'file-' . strtolower(bin2hex(random_bytes(5))),
+            'drive_url' => 'https://drive.example/view',
+            'view_url' => 'https://drive.example/view',
+            'download_url' => 'https://drive.example/download',
+            'mime_type' => 'application/pdf',
+            'status_link' => $status,
+            'deleted_at' => $deleted ? date('Y-m-d H:i:s') : null,
+        ]);
+        $id = (int) $this->db->insertID();
+        $this->fileIds[] = $id;
+        return $id;
     }
 
     private function createItem(int $objectId, string $title, string $status, array $extra = []): void
