@@ -208,6 +208,16 @@ final class ObjekManagementTest extends CIUnitTestCase
         $response->assertDontSee('Label tombol');
     }
 
+    public function testStatistikFormShowsOnlyMeaningfulFields(): void
+    {
+        $response = $this->get('/manager/objek/new?jenis=statistik');
+        $response->assertOK();
+        $response->assertSee('Nama Statistik');
+        $response->assertSee('Nilai Statistik');
+        $response->assertSee('Satuan (opsional)');
+        $response->assertDontSee('Warna');
+    }
+
     public function testGrafikPersistsLegendAndManualPairedData(): void
     {
         $payload = [
