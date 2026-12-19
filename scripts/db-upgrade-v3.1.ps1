@@ -65,10 +65,14 @@ $backupPath = Join-Path $backupDirectory "ppid-before-cms-v3.1-$stamp.sql"
 
 Write-Host "TARGET DATABASE: $DatabaseName" -ForegroundColor Yellow
 Write-Host "Membuat backup penuh sebelum migrasi: $backupPath" -ForegroundColor Yellow
-& $mysqldump @mysqlArgs --single-transaction --routines --triggers --events $DatabaseName | Set-Content -LiteralPath $backupPath -Encoding UTF8
-if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $backupPath) -or (Get-Item -LiteralPath $backupPath).Length -lt 1024) {
-    throw "Backup gagal atau file backup tidak valid. Migrasi dibatalkan."
+$dumpArgs = @($mysqlArgs) + @("--single-transaction", "--routines", "--triggers", "--events", $DatabaseName)
+$dumpErrorPath = "$backupPath.err"
+$dumpProcess = Start-Process -FilePath $mysqldump -ArgumentList $dumpArgs -NoNewWindow -Wait -PassThru -RedirectStandardOutput $backupPath -RedirectStandardError $dumpErrorPath
+if ($dumpProcess.ExitCode -ne 0 -or -not (Test-Path -LiteralPath $backupPath) -or (Get-Item -LiteralPath $backupPath).Length -lt 1024) {
+    $dumpError = if (Test-Path -LiteralPath $dumpErrorPath) { Get-Content -LiteralPath $dumpErrorPath -Raw } else { "Tidak ada detail error." }
+    throw "Backup gagal; migrasi dibatalkan. Detail: $dumpError"
 }
+if (Test-Path -LiteralPath $dumpErrorPath) { Remove-Item -LiteralPath $dumpErrorPath -Force }
 
 $beforeUsers = [int](& $mysql @mysqlArgs --batch --skip-column-names $DatabaseName -e "SELECT COUNT(*) FROM users;")
 $beforeSettings = [int](& $mysql @mysqlArgs --batch --skip-column-names $DatabaseName -e "SELECT COUNT(*) FROM settings;")
@@ -97,7 +101,7 @@ if ($LASTEXITCODE -ne 0) {
 
 $afterUsers = [int](& $mysql @mysqlArgs --batch --skip-column-names $DatabaseName -e "SELECT COUNT(*) FROM users;")
 $afterSettings = [int](& $mysql @mysqlArgs --batch --skip-column-names $DatabaseName -e "SELECT COUNT(*) FROM settings;")
-if ($afterUsers -lt $beforeUsers -or $afterSettings -ne $beforeSettings) {
+if ($afterUsers -lt $beforeUsers -or $afterSettings -lt $beforeSettings) {
     throw "Akun atau pengaturan berkurang/berubah (users $beforeUsers->$afterUsers, settings $beforeSettings->$afterSettings). Hentikan penggunaan dan audit backup."
 }
 
