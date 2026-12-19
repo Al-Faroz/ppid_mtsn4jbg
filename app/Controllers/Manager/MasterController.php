@@ -236,6 +236,14 @@ class MasterController extends BaseController
         foreach(self::SETTINGS[$group] as $key) {
             $value=$this->request->getPost($key);
             $value = is_string($value) ? trim($value) : $value;
+            if ($key === 'wp_base_url' && $value !== '') {
+                $parts = parse_url((string) $value);
+                if (!is_array($parts) || strtolower((string) ($parts['scheme'] ?? '')) !== 'https'
+                    || strtolower((string) ($parts['host'] ?? '')) !== 'matsafour.mtsn4jombang.sch.id'
+                    || isset($parts['user']) || isset($parts['pass'])) {
+                    return redirect()->back()->withInput()->with('error','URL WordPress harus menggunakan HTTPS pada domain Matsafour yang ditetapkan.');
+                }
+            }
             if ($key === 'sapa_url_sumber' && $value !== '') {
                 $parts = parse_url((string) $value);
                 if (!is_array($parts) || strtolower((string) ($parts['scheme'] ?? '')) !== 'https'
