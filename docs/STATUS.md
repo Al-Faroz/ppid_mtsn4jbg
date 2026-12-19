@@ -17,7 +17,7 @@
 
 **Pembaruan Tahap D–E:** validasi angka Statistik menolak nilai non-finite; Grafik Pie memiliki warna segmen dan legenda yang berbeda; Kalender mengikuti mode bulanan/agenda dengan fallback agenda pada layar mobile. Lampiran Datatable hanya menerima PDF/DOCX/XLSX dengan status tautan terverifikasi (`ok`); renderer memeriksa ulang status dan penghapusan file sebelum menampilkan ketersediaannya. Validasi konfigurasi Datatable juga menolak lebih dari 8 kolom yang dikirim melalui request. Filter Library Objek kini mencakup seluruh tujuh tipe objek. URL/akses dokumen publik belum diaktifkan sebelum izin akses dipastikan. Album Foto Drive dan Embed Internal tetap menunggu sumber dan izin Tahap F.
 
-Pengerjaan berada pada penyelesaian audit fungsional Tahap D–E berdasarkan Master v3.1 dan source repository.
+Pengerjaan berada pada penyelesaian audit fungsional Tahap D–E berdasarkan Master v3.1 dan source repository.\n\n**Verifikasi lokal terbaru (19 Desember 2026):** pemilik proyek menjalankan PHPUnit pada commit `fd9278b4c1f024b2e8fde0b32aea2ef734ebaec1`; hasil 144 tes dan 679 assertions lulus tanpa kegagalan. Satu PHPUnit runner warning meminta `XDEBUG_MODE=coverage` atau `xdebug.mode=coverage`; ini hanya memengaruhi pengumpulan coverage, bukan kelulusan tes.\n\n**Temuan audit Library Objek:** label field Teks Aksesibilitas CTA sebelumnya menyebut opsional, padahal validasi server mewajibkan nilainya; label telah diselaraskan. Placeholder Album Foto Drive dan Embed Internal kini sama-sama merujuk Tahap F sesuai urutan Master v3.1. Integrasi tetap nonaktif/placeholder sampai sumber dan izin tersedia.
 
 ### Sudah diterapkan pada repository
 
