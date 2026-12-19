@@ -221,7 +221,7 @@ final class HalamanModuleContractTest extends CIUnitTestCase
         $view = file_get_contents(APPPATH . 'Views/manager/objek/form.php');
 
         $this->assertStringContainsString("'referenceCount' => \$this->pageReferenceCount(\$id)", $controller);
-        $this->assertStringContainsString("->select('halaman_id, aktif')", $controller);
+        $this->assertStringContainsString("->select('halaman_id, aktif, deleted_at')", $controller);
         $this->assertStringContainsString('$page[\'blok_nonaktif\'] =', $controller);
         $this->assertStringContainsString("where('deleted_at', null)", $controller);
         $this->assertStringContainsString('$referenceCount > 0', $view);
