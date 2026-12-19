@@ -429,6 +429,31 @@ final class ObjekManagementTest extends CIUnitTestCase
         $this->assertNull($this->fixtureDb->table('objek')->where('id', $objectId)->get()->getRow('deleted_at'));
     }
 
+    public function testObjectCannotBeSoftDeletedWhileSoftDeletedPageBlockStillReferencesIt(): void
+    {
+        $objectId = $this->createObject();
+        $pageId = $this->createPage();
+        $this->fixtureDb->table('halaman_blok')->insert([
+            'halaman_id' => $pageId,
+            'jenis_blok' => 'objek',
+            'objek_id' => $objectId,
+            'konten' => null,
+            'konfigurasi_override' => null,
+            'urutan' => 1,
+            'aktif' => 1,
+            'deleted_at' => date('Y-m-d H:i:s'),
+            'created_at' => date('Y-m-d H:i:s'),
+            'updated_at' => date('Y-m-d H:i:s'),
+        ]);
+
+        $this->postWithCsrf('/manager/objek/' . $objectId . '/delete')->assertRedirectTo('manager/objek');
+
+        $this->assertNull($this->fixtureDb->table('objek')->where('id', $objectId)->get()->getRow('deleted_at'));
+        $edit = $this->get('/manager/objek/' . $objectId . '/edit');
+        $edit->assertOK();
+        $edit->assertSee('1 blok terhapus');
+    }
+
     public function testObjectWithContentItemsCannotBeSoftDeleted(): void
     {
         $objectId = $this->createObject();
