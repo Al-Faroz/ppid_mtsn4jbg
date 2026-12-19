@@ -61,6 +61,13 @@ final class HalamanModuleContractTest extends CIUnitTestCase
         $this->assertStringContainsString("'Manager\\\\MediaController::search'", $routes);
     }
 
+    public function testMockupPagesAreExcludedFromSearchIndexing(): void
+    {
+        $layout = file_get_contents(APPPATH . 'Views/public/layout.php');
+        $this->assertStringContainsString("!empty($preview) || !empty($page['is_mockup'])", $layout);
+        $this->assertStringContainsString('name="robots" content="noindex,nofollow"', $layout);
+    }
+
     public function testPageRoutesAreRestrictedToAuthenticatedAdminRoles(): void
     {
         $routes = file_get_contents(APPPATH . 'Config/Routes.php');
