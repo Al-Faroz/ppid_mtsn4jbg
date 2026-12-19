@@ -48,6 +48,25 @@
 <div class="d-grid gap-2" id="media-picker-results" data-search-url="<?= esc($mediaSearchUrl, 'attr') ?>" aria-live="polite"><p class="small text-muted mb-0">Memuat gambar...</p></div>
 <button type="button" class="btn btn-sm btn-outline-secondary w-100 mt-2 d-none" id="media-picker-more">Muat gambar berikutnya</button>
 </div></div><div class="card"><div class="card-header"><strong>Pengaturan halaman</strong></div><div class="card-body small"><div class="mb-2"><span class="text-muted">Slug</span><div>/<?= esc($page['slug']) ?></div></div><div class="mb-2"><span class="text-muted">Status</span><div><?= esc(ucfirst($page['status'])) ?></div></div><div><span class="text-muted">Jenis</span><div>Halaman dinamis</div></div><a class="btn btn-sm btn-outline-secondary mt-3 w-100" href="<?= site_url('manager/halaman/'.$page['id'].'/edit') ?>">Edit metadata</a></div></div></aside></div>
+<dialog id="inline-image-dialog" class="border-0 rounded-3 shadow-lg p-0" style="width:min(520px,calc(100% - 2rem));">
+    <form id="inline-image-form" class="p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3"><h5 class="mb-0">Sisipkan gambar</h5><button type="button" class="btn-close" id="inline-image-cancel" aria-label="Tutup"></button></div>
+        <div class="mb-3"><label class="form-label" for="inline-image-alt">Teks alternatif</label><input class="form-control" id="inline-image-alt" maxlength="255" required></div>
+        <div class="mb-3"><label class="form-label" for="inline-image-caption">Caption <span class="text-muted">(opsional)</span></label><input class="form-control" id="inline-image-caption" maxlength="255"></div>
+        <div class="mb-3"><label class="form-label" for="inline-image-alignment">Perataan gambar</label><select class="form-select" id="inline-image-alignment"><option value="left">Rata kiri</option><option value="center" selected>Tengah</option><option value="right">Rata kanan</option></select></div>
+        <div class="mb-3"><label class="form-label" for="inline-image-width">Lebar gambar</label><select class="form-select" id="inline-image-width"><option value="auto" selected>Otomatis (ukuran asli)</option><option value="320">Kecil — 320 px</option><option value="480">Sedang — 480 px</option><option value="640">Besar — 640 px</option><option value="custom">Isi lebar sendiri</option></select><input class="form-control mt-2 d-none" id="inline-image-width-custom" type="number" min="1" max="2400" step="1" placeholder="Lebar dalam piksel"></div>
+        <div class="mb-4"><label class="form-label" for="inline-image-flow">Alur teks</label><select class="form-select" id="inline-image-flow"><option value="normal" selected>Normal — teks di bawah gambar</option><option value="wrap-left">Teks mengalir di sisi kanan gambar</option><option value="wrap-right">Teks mengalir di sisi kiri gambar</option></select><div class="form-text">Alur teks menggunakan batas kotak gambar, bukan mengikuti kontur transparansi.</div></div>
+        <div class="d-flex justify-content-end gap-2"><button type="button" class="btn btn-outline-secondary" id="inline-image-cancel-2">Batal</button><button type="submit" class="btn btn-primary">Sisipkan gambar</button></div>
+    </form>
+</dialog>
+<style>
+#inline-image-dialog::backdrop{background:rgba(15,23,42,.45)}
+.ppid-rich figure.wrap-left{float:left;max-width:48%;margin:.25rem 1.25rem .8rem 0;text-align:left}
+.ppid-rich figure.wrap-right{float:right;max-width:48%;margin:.25rem 0 .8rem 1.25rem;text-align:right}
+.ppid-rich figure.wrap-left img,.ppid-rich figure.wrap-right img{max-width:100%;height:auto}
+.ppid-rich figure.wrap-left+*,.ppid-rich figure.wrap-right+*{margin-top:.25rem}
+@media(max-width:640px){.ppid-rich figure.wrap-left,.ppid-rich figure.wrap-right{float:none;max-width:100%;margin:1rem auto;text-align:center}}
+</style>
 <script>
 document.querySelectorAll('.rich-form').forEach(function(form){
     const editor=form.querySelector('[contenteditable=true]');
@@ -366,44 +385,68 @@ if(mediaPicker&&mediaSearch&&mediaMore){
         if(!editor){window.alert('Buka blok Teks Kaya terlebih dahulu.');return;}
         editor.focus();
         const range=lastRichRange&&editor.contains(lastRichRange.commonAncestorContainer)?lastRichRange.cloneRange():null;
-        const altInput=window.prompt('Teks alternatif gambar:',button.dataset.mediaAlt||'');
-        if(altInput===null)return;
-        const caption=window.prompt('Caption gambar (opsional):','');
-        if(caption===null)return;
-        const alignmentInput=window.prompt('Perataan gambar: left, center, atau right','center');
-        if(alignmentInput===null)return;
-        const alignment=['left','center','right'].includes(alignmentInput.trim().toLowerCase())?alignmentInput.trim().toLowerCase():'center';
-        const widthInput=window.prompt('Lebar gambar dalam piksel (kosong untuk ukuran otomatis):','');
-        if(widthInput===null)return;
-        const figure=document.createElement('figure');
-        figure.className='align-'+alignment;
-        const image=document.createElement('img');
-        image.src=button.dataset.mediaSrc;
-        image.alt=altInput.trim().slice(0,255);
-        image.dataset.mediaId=button.dataset.mediaId;
-        const width=parseInt(widthInput,10);
-        if(Number.isInteger(width)&&width>0&&width<=2400)image.width=width;
-        figure.appendChild(image);
-        if(caption.trim()){
-            const figcaption=document.createElement('figcaption');
-            figcaption.textContent=caption.trim();
-            figure.appendChild(figcaption);
-        }
-        if(range){
-            range.deleteContents();
-            range.insertNode(figure);
-            range.setStartAfter(figure);
-            range.collapse(true);
-            const selection=window.getSelection();
-            selection.removeAllRanges();
-            selection.addRange(range);
-            lastRichRange=range.cloneRange();
-        }else{
-            editor.appendChild(figure);
-            lastRichRange=null;
-        }
-        lastRichEditor=editor;
-        editor.dispatchEvent(new Event('input',{bubbles:true}));
+        const dialog=document.getElementById('inline-image-dialog');
+        const form=document.getElementById('inline-image-form');
+        const widthSelect=document.getElementById('inline-image-width');
+        const customWidth=document.getElementById('inline-image-width-custom');
+        const altField=document.getElementById('inline-image-alt');
+        const captionField=document.getElementById('inline-image-caption');
+        const alignmentField=document.getElementById('inline-image-alignment');
+        const flowField=document.getElementById('inline-image-flow');
+        const closeDialog=function(){if(dialog.open)dialog.close();};
+        document.getElementById('inline-image-cancel').onclick=closeDialog;
+        document.getElementById('inline-image-cancel-2').onclick=closeDialog;
+        widthSelect.onchange=function(){customWidth.classList.toggle('d-none',widthSelect.value!=='custom');if(widthSelect.value==='custom')customWidth.focus();};
+        altField.value=button.dataset.mediaAlt||'';
+        captionField.value='';
+        alignmentField.value='center';
+        widthSelect.value='auto';
+        customWidth.value='';
+        customWidth.classList.add('d-none');
+        flowField.value='normal';
+        form.onsubmit=function(submitEvent){
+            submitEvent.preventDefault();
+            const altInput=altField.value.trim();
+            if(!altInput){altField.focus();return;}
+            let width=null;
+            if(widthSelect.value==='custom'){
+                width=Number.parseInt(customWidth.value,10);
+                if(!Number.isInteger(width)||width<1||width>2400){customWidth.focus();window.alert('Lebar harus antara 1 sampai 2400 piksel.');return;}
+            }else if(widthSelect.value!=='auto'){
+                width=Number.parseInt(widthSelect.value,10);
+            }
+            const figure=document.createElement('figure');
+            const flow=flowField.value;
+            figure.className='align-'+alignmentField.value+(flow==='normal'?'':' '+flow);
+            const image=document.createElement('img');
+            image.src=button.dataset.mediaSrc;
+            image.alt=altInput.slice(0,255);
+            image.dataset.mediaId=button.dataset.mediaId;
+            if(width!==null)image.width=width;
+            figure.appendChild(image);
+            if(captionField.value.trim()){
+                const figcaption=document.createElement('figcaption');
+                figcaption.textContent=captionField.value.trim().slice(0,255);
+                figure.appendChild(figcaption);
+            }
+            if(range){
+                range.deleteContents();
+                range.insertNode(figure);
+                range.setStartAfter(figure);
+                range.collapse(true);
+                const selection=window.getSelection();
+                selection.removeAllRanges();
+                selection.addRange(range);
+                lastRichRange=range.cloneRange();
+            }else{
+                editor.appendChild(figure);
+                lastRichRange=null;
+            }
+            lastRichEditor=editor;
+            editor.dispatchEvent(new Event('input',{bubbles:true}));
+            closeDialog();
+        };
+        dialog.showModal();
     });
     loadMediaPicker(true);
 }
