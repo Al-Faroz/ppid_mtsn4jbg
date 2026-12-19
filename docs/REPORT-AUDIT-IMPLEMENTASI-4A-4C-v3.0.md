@@ -117,20 +117,27 @@ Dokumen ini mencatat hasil review pada commit yang disebut di atas. Jika `main` 
 
 ## 7. Status tindak lanjut — 19 Desember 2026
 
-Perbaikan kode telah diterapkan langsung pada `main`:
+Perbaikan kode dan tes telah diterapkan langsung pada `main`:
 
 | Temuan | Implementasi | Bukti regresi | Status |
 |---|---|---|---|
-| AUD-01 | `e33482c`: delivery memeriksa ukuran fisik, isi gambar/MIME, dan batas dimensi sebelum membaca body. | `7c27725`: tes MIME fisik tidak cocok dan file fisik di atas 5 MB harus menghasilkan 404. | Menunggu CI |
-| AUD-02 | `1a125a4`: node `BR` diproses sebagai batas baris; item kosong tidak dibuat dan fallback mempertahankan konten asli. | `a3ec020`: kontrak editor memeriksa perilaku batas baris. Uji browser paste/list tetap bagian acceptance manual. | Menunggu CI dan browser |
-| AUD-03 | `4473c39`: update/delete/restore Halaman, redirect, dan AuditLogger memakai transaksi DB yang sama. | `556295c`: kontrak memeriksa transaksi lifecycle. Tes fault-injection `testPageUpdateRollsBackWhenAuditInsertFails()` ditambahkan ke feature suite; menunggu CI. | Implementasi ada; rollback failure test masih terbuka |
-| AUD-04 | `42c0361` dan `18ea04d`: CRUD Master, menu/submenu, dan perubahan akun melalui Shield disatukan dengan audit dalam transaksi. | `988d932`: kontrak memeriksa penggunaan transaksi. Tes fault-injection `testMasterCreateRollsBackWhenAuditInsertFails()` ditambahkan ke feature suite; menunggu CI. | Implementasi ada; rollback failure test masih terbuka |
-| AUD-05 | `7c27725`: feature test Operator 403 dan Super Admin 200 untuk system, integrasi, users, dan menu. | Tes feature Operator/Super Admin ditambahkan ke `tests/feature/HalamanManagementTest.php`; menunggu CI. | Menunggu CI |
+| AUD-01 | `e33482c`: delivery memeriksa ukuran fisik, isi gambar/MIME, dan batas dimensi sebelum membaca body. | `7c27725`: tes MIME fisik tidak cocok dan file fisik di atas 5 MB harus menghasilkan 404. | Lulus CI #532 |
+| AUD-02 | `1a125a4`: node `BR` diproses sebagai batas baris; item kosong tidak dibuat dan fallback mempertahankan konten asli. | `a3ec020`: kontrak editor memeriksa perilaku batas baris. Uji browser paste/list tetap bagian acceptance manual. | Lulus CI #532; browser masih menunggu |
+| AUD-03 | `4473c39`: update/delete/restore Halaman, redirect, dan AuditLogger memakai transaksi DB yang sama. | `556295c` dan tes fault-injection `testPageUpdateRollsBackWhenAuditInsertFails()`. | Lulus CI #532 |
+| AUD-04 | `42c0361` dan `18ea04d`: CRUD Master, menu/submenu, dan perubahan akun melalui Shield disatukan dengan audit dalam transaksi. | `988d932` dan tes fault-injection `testMasterCreateRollsBackWhenAuditInsertFails()`. | Lulus CI #532 |
+| AUD-05 | `7c27725`: feature test Operator 403 dan Super Admin 200 untuk system, integrasi, users, dan menu. | Fixture Super Admin kini menggunakan user tersendiri dan logout sebelum pergantian identitas; data fixture dibersihkan setelah tes. | Lulus CI #532 |
 
-### Hasil CI setelah perubahan
+### Hasil CI setelah remediasi
 
-Run #520 pada commit `18ea04d` gagal di kedua mesin database pada satu assertion statis lama di `HalamanModuleContractTest` yang masih mengharuskan pola `new AuditLogger()`. Kegagalan ini bukan syntax error; lint berhasil. Assertion tersebut telah disesuaikan pada commit `556295c` agar memverifikasi AuditLogger menerima koneksi transaksi. Setelah itu ditambahkan tes regresi AUD-01/AUD-05 dan kontrak AUD-02/AUD-04.
+- Run #520 pada commit `18ea04d` sebelumnya gagal karena assertion statis lama masih mengharuskan pola `new AuditLogger()`; assertion diperbarui pada `556295c`.
+- Run #529 pada commit `a6c3d3b` menemukan error pergantian identitas Shield serta sembilan failure lanjutan.
+- Analisis lanjutan menemukan bahwa dua tes fault-injection membuat query audit gagal dengan trigger SQL. Pada strict transaction mode CodeIgniter, status transaksi pada koneksi tes bersama tetap gagal setelah rollback. Tes berikutnya kemudian ikut rollback dan gagal.
+- Perbaikan: fixture Super Admin dibuat terpisah dan sesi Operator di-logout sebelum login; kedua tes fault-injection memanggil `resetTransStatus()` setelah trigger dibuang. Impor `RuntimeException` pada `HalamanController` juga diperbaiki.
+- **CI run #532 pada commit `5898687f310eb337e9fc6742389595b77fb9ee61` PASS**:
+  - MySQL 5.7: **107 tests / 435 assertions**.
+  - MariaDB 10.4: **107 tests / 435 assertions**.
+  - PHP syntax check, Composer validation/install, schema reset test, dan seeder idempotency juga lulus.
 
-CI untuk head terbaru belum memberikan hasil yang dapat diverifikasi pada saat dokumen ini diperbarui. Karena itu, temuan tidak dinyatakan lulus hanya berdasarkan commit. Tahap 4D tetap diblokir sampai CI hijau, uji rollback yang masih terbuka diselesaikan, dan acceptance browser Tahap 4C dilakukan.
+AUD-01 sampai AUD-05 telah lulus CI. AUD-06 tetap menunggu renderer CDA/preview pada Tahap 4E. **Tahap 4D tetap diblokir sampai acceptance browser Tahap 4C oleh pemilik proyek selesai.** CI hijau tidak menggantikan acceptance browser.
 
 Database aplikasi tidak diubah.
