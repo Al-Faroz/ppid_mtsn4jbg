@@ -11,7 +11,7 @@ class ItemKontenController extends BaseController
     {
         $db = db_connect();
         if ($objekId === null) {
-            $objects = $db->table('objek o')->select('o.id,o.nama,o.aktif,o.is_mockup')
+            $objects = $db->table('objek o')->select('o.id,o.nama,o.aktif,o.is_mockup,jo.kode AS jenis_kode')
                 ->join('jenis_objek jo','jo.id=o.jenis_objek_id')->whereIn('jo.kode',['datatable','kalender'])
                 ->where('o.deleted_at',null)->orderBy('o.nama')->get()->getResultArray();
             foreach ($objects as &$object) $object['jumlah_item'] = $db->table('item_konten')->where('objek_id',$object['id'])->where('deleted_at',null)->countAllResults();
@@ -127,8 +127,8 @@ class ItemKontenController extends BaseController
 
     private function findDatatable(int $id): ?array
     {
-        return db_connect()->table('objek o')->select('o.*')->join('jenis_objek jo','jo.id=o.jenis_objek_id')
-            ->where('o.id',$id)->where('jo.kode','datatable')->where('o.aktif',1)->where('o.deleted_at',null)->get()->getRowArray() ?: null;
+        return db_connect()->table('objek o')->select('o.*,jo.kode AS jenis_kode')->join('jenis_objek jo','jo.id=o.jenis_objek_id')
+            ->where('o.id',$id)->whereIn('jo.kode',['datatable','kalender'])->where('o.aktif',1)->where('o.deleted_at',null)->get()->getRowArray() ?: null;
     }
 
     private function validatedItem(array $object,?int $ignoreId=null)
