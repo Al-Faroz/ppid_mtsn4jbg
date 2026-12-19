@@ -4,7 +4,9 @@
 
 ## Sumber kebenaran
 - Satu-satunya acuan normatif: [MASTER-CMS.md](MASTER-CMS.md) v3.1.
-- Progres aktif: [STATUS.md](STATUS.md).\n- Plan Refactoring baru akan disusun setelah audit aktual repository dan dump database. Plan v3.0 lama hanya bahan rekonsiliasi dan tidak boleh dijalankan.
+- Progres aktif: [STATUS.md](STATUS.md).
+- Struktur data: [DESAIN-MODEL-DATA.md](DESAIN-MODEL-DATA.md).
+- Tahapan refactoring: [PLAN-REFACTORING-v3.1.md](PLAN-REFACTORING-v3.1.md).\n- Plan Refactoring baru akan disusun setelah audit aktual repository dan dump database. Plan v3.0 lama hanya bahan rekonsiliasi dan tidak boleh dijalankan.
 - Data eksternal yang perlu diminta saat fitur terkait: [OPEN-QUESTIONS.md](OPEN-QUESTIONS.md).
 - Riwayat: [CHANGELOG.md](CHANGELOG.md).
 - Dokumen v2.4/v3.0 yang telah digantikan hanya arsip historis; jangan gunakan sebagai pedoman implementasi.
@@ -25,8 +27,8 @@
 ## Urutan wajib
 1. Penyusunan ulang Master Dokumen.
 2. Audit repository aktual (`app/`, `public/`, `tests/`, konfigurasi, database, seeder) dan dump SQL.
-3. Finalisasi Plan Refactoring v3.1 berdasarkan audit source dan dump aktual.
+3. Ikuti [Plan Refactoring v3.1](PLAN-REFACTORING-v3.1.md) untuk tahapan implementasi dan acceptance.
 4. Implementasi CMS dan seed data v3.1 (sedang berjalan).
 5. Pengisian konten resmi setelah CMS diterima.
 
-**Master v3.1 dan dokumen DATA-MENU-HALAMAN-SEED.md sudah aktif. Implementasi awal schema, seed website, dan navigasi sudah masuk main. Tahap sekarang: menyelesaikan CI, memvalidasi upgrade database lokal secara aman, dan melanjutkan audit/refactoring yang tersisa.**
+**Master v3.1, dokumen data website, desain model data, dan Plan Refactoring v3.1 sudah tersedia. Baseline CI lulus pada MySQL 5.7 dan MariaDB 10.4. Tahap sekarang: penerapan upgrade aman pada database lokal, verifikasi browser, lalu penyelesaian Tahap C–G.**

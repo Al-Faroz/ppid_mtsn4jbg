@@ -49,6 +49,20 @@ jobs:
           extensions: intl, mbstring, mysqli, curl, gd, zip, fileinfo
           coverage: pcov
 
+      - name: Validate PowerShell database scripts
+        shell: pwsh
+        run: |
+          $files = @('scripts/db-reset.ps1', 'scripts/db-upgrade-v3.1.ps1', 'scripts/db-seed-test.ps1')
+          foreach ($file in $files) {
+            $tokens = $null
+            $parseErrors = $null
+            $null = [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $file).Path, [ref]$tokens, [ref]$parseErrors)
+            if ($null -ne $parseErrors -and $parseErrors.Count -gt 0) {
+              $parseErrors | Format-List
+              exit 1
+            }
+          }
+
       - name: Validate and install locked Composer dependencies
         run: |
           composer validate --strict

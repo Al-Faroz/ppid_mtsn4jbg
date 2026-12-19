@@ -61,8 +61,9 @@ if (-not (Test-Path -LiteralPath $migration -PathType Leaf)) {
 
 $backupDirectory = "backups"
 New-Item -ItemType Directory -Force -Path $backupDirectory | Out-Null
+$backupDirectoryPath = (Resolve-Path -LiteralPath $backupDirectory).Path
 $stamp = Get-Date -Format "yyyyMMdd-HHmmss"
-$backupPath = Join-Path $backupDirectory "ppid-before-cms-v3.1-$stamp.sql"
+$backupPath = Join-Path $backupDirectoryPath "ppid-before-cms-v3.1-$stamp.sql"
 
 try {
 Write-Host "TARGET DATABASE: $DatabaseName" -ForegroundColor Yellow

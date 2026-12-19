@@ -178,7 +178,7 @@ final class PublicPageRenderingTest extends CIUnitTestCase
 
         $response = $this->get('/' . $slug);
         $response->assertOK();
-        $this->assertStringContainsString('Profil PPID Bertingkat', $response->getBody(), 'Response body excerpt: ' . substr(preg_replace('/\\s+/', ' ', strip_tags($response->getBody())), 0, 1200));
+        $response->assertSee('Profil PPID Bertingkat');
         $response->assertSee('Konten halaman bertingkat');
     }
 

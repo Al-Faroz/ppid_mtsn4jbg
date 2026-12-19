@@ -47,20 +47,18 @@ Akun, autentikasi Shield, Settings, konfigurasi, secret, dan audit log diperlaku
 
 ## Status pengujian
 
-- Seeder dijalankan dua kali pada CI untuk MySQL 5.7 dan MariaDB 10.4; langkah reset skema, seed idempoten, dan PHP syntax check berhasil.
-- PHPUnit pada CI run #720 menemukan 1 error dan 3 kegagalan kontrak akibat fixture/test lama yang masih mengasumsikan halaman_objek/jenis_konten, serta satu fixture blok yang belum mengisi jenis_blok.
-- Perbaikan sudah diterapkan pada fixture dan contract tests. CI terbaru setelah perbaikan sedang menunggu/berjalan; status PASS belum diklaim sampai hasil akhirnya diperiksa.
-- Tes tambahan mencakup navigasi dari database dan routing slug bertingkat.
-- Pengujian browser lokal belum dilakukan pada kode terbaru.
+- **CI run #747: PASS** pada MySQL 5.7 dan MariaDB 10.4.
+- Masing-masing matriks: 122 tes dan 535 assertions lulus.
+- Import skema fresh, seed dua kali, hitungan menu/halaman/objek/item/blok, PHP syntax check, dan migrasi legacy dengan fixture berhasil.
+- Pengujian browser lokal dan penerapan patch ke database lokal belum dilakukan.
 
 ## Langkah berikutnya
 
-1. Selesaikan CI MySQL 5.7 dan MariaDB 10.4 sampai PASS.
-2. Tarik main pada komputer lokal.
-3. Jalankan scripts/db-upgrade-v3.1.ps1 -DatabaseName ppid untuk backup, migrasi, dan seed database aplikasi.
-4. Jalankan scripts/db-reset.ps1 -Test, lalu scripts/db-seed-test.ps1, kemudian PHPUnit.
-5. Periksa hasil tampilan CMS, menu publik, halaman, Datatable, CTA, Embed placeholder, dan konten simulasi pada browser lokal.
-6. Setelah acceptance fondasi, lanjutkan audit/perbaikan renderer dan editor sesuai Master.
+1. Tarik main pada komputer lokal.
+2. Jalankan scripts/db-upgrade-v3.1.ps1 -DatabaseName ppid untuk backup, migrasi, dan seed database aplikasi.
+3. Jalankan scripts/db-reset.ps1 -Test, lalu scripts/db-seed-test.ps1, kemudian PHPUnit.
+4. Periksa hasil tampilan CMS, menu publik, halaman, Datatable, CTA, Embed placeholder, dan konten simulasi pada browser lokal.
+5. Lanjutkan Tahap C–G sesuai PLAN-REFACTORING-v3.1.md.
 
 ## Aturan
 
