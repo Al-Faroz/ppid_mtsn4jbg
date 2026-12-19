@@ -1,0 +1,4 @@
+<section class="page-block object-card"><h2><?= esc($object['nama']) ?></h2>
+<?php if (!$items): ?><p class="muted">Belum ada agenda yang dipublikasikan.</p><?php else: ?>
+<?php foreach ($items as $item): ?><div class="agenda-item"><div class="agenda-date"><?= esc(date('d M Y', strtotime($item['tanggal']))) ?><?php if (!empty($item['waktu_mulai'])): ?> · <?= esc(substr($item['waktu_mulai'],0,5)) ?><?php if (!empty($item['waktu_selesai'])): ?>–<?= esc(substr($item['waktu_selesai'],0,5)) ?><?php endif ?><?php endif ?></div><strong><?= esc($item['judul']) ?></strong><?php if (!empty($item['lokasi'])): ?><div class="muted"><?= esc($item['lokasi']) ?></div><?php endif ?><?php if (!empty($item['isi'])): ?><p><?= esc(strip_tags($item['isi'])) ?></p><?php endif ?></div><?php endforeach ?>
+<?php endif ?></section>
