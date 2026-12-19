@@ -45,7 +45,7 @@ final class HalamanModuleContractTest extends CIUnitTestCase
         $routes = file_get_contents(APPPATH . 'Config/Routes.php');
 
         $this->assertStringContainsString('public function search(): ResponseInterface', $controller);
-        $this->assertStringContainsString("'has_more' => $hasMore", $controller);
+        $this->assertStringContainsString("'has_more' => \$hasMore", $controller);
         $this->assertStringContainsString('->limit($perPage + 1', $controller);
         $this->assertStringNotContainsString("->limit(60)", $editorController);
         $this->assertStringContainsString('media-picker-search', $editor);
