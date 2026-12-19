@@ -30,6 +30,18 @@ if (! defined('COMPOSER_PATH')) {
 }
 
 /*
+ | --------------------------------------------------------------------------
+ | Test Support Path
+ | --------------------------------------------------------------------------
+ | CodeIgniter 4.7's AutoloadConfig references SUPPORTPATH whenever the
+ | CLI/server environment variable is set to testing. Define it during the
+ | main constants load, before the framework autoloader is instantiated.
+ */
+if (! defined('SUPPORTPATH') && defined('TESTPATH')) {
+    define('SUPPORTPATH', TESTPATH . '_support' . DIRECTORY_SEPARATOR);
+}
+
+/*
  |--------------------------------------------------------------------------
  | Timing Constants
  |--------------------------------------------------------------------------
