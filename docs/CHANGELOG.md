@@ -371,3 +371,10 @@ Master Dokumen asli (file 01–10).
 - Assertion tetap memastikan referensi blok yang belum dihapus dihitung tanpa mensyaratkan blok tersebut aktif.
 - Ini memperbaiki false negative pada tes; tidak mengubah perilaku aplikasi atau database.
 - PHPUnit lokal dan acceptance browser menunggu verifikasi setelah pull.
+
+## 19 Desember 2026 — Audit dampak Objek reusable dan referensi nonaktif
+- Daftar halaman terdampak saat mengubah instance Objek kini mencakup seluruh blok yang masih tersimpan, bukan hanya blok aktif.
+- Rincian per halaman membedakan jumlah blok aktif dan nonaktif; halaman terhapus tetap ditandai.
+- Peringatan dan konfirmasi perubahan juga muncul bila Objek hanya memiliki referensi nonaktif yang masih dapat dipulihkan.
+- Hitungan pemakaian aktif tetap hanya menghitung blok aktif sesuai Plan v3.1; pemeriksaan referensi tersimpan tetap menjadi jalur terpisah untuk keselamatan penghapusan dan perubahan.
+- Menambahkan tes kontrak untuk dampak referensi nonaktif. PHPUnit lokal dan acceptance browser menunggu verifikasi setelah pull.
