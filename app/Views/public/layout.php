@@ -35,7 +35,7 @@
         <?php if (!empty($page['is_mockup'])): ?><p><span class="mockup-note">Konten simulasi</span></p><?php endif ?>
         <h1><?= esc($page['judul']) ?></h1>
         <?php if (!empty($page['ringkasan'])): ?><p class="page-summary"><?= esc($page['ringkasan']) ?></p><?php endif ?>
-        <?= $this->renderSection('content') ?>
+        <?= $content ?? $this->renderSection('content') ?>
     </article>
 </main>
 <footer>PPID MTsN 4 Jombang</footer>
