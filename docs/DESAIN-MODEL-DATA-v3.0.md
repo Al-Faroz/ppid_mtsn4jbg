@@ -1,8 +1,8 @@
 # DESAIN MODEL DATA DAN STRATEGI MIGRASI CMS PPID v3.0
-## Tahap 3B — Desain Final untuk Fondasi Halaman dan Blok
+## Desain Model Data — Dokumen Turunan Master CMS v3.1
 **Tanggal:** 18 Desember 2026  
 **Baseline:** `main` `738057daa34ecae6fa25b756c274ff53f112f6ce`  
-**Acuan:** `docs/MASTER-CMS-v3.0.md`, `docs/PLAN-REFACTORING-v3.0.md`, dan `docs/REPORT-AUDIT-TEKNIS-v3.0.md`.
+**Acuan normatif tunggal:** `docs/MASTER-CMS.md` v3.1. Dokumen ini harus direvisi bila bertentangan. Acuan historis lainnya: `docs/PLAN-REFACTORING-v3.0.md`, dan `docs/REPORT-AUDIT-TEKNIS-v3.0.md`.
 
 > Dokumen ini menetapkan kontrak data untuk implementasi 4A. Ini bukan instruksi reset. Belum ada SQL dijalankan, tabel dibuat, record diubah, atau data dihapus.
 
@@ -16,8 +16,8 @@
 | D3B-04 | Payload Teks Kaya disimpan sebagai HTML ter-sanitasi di `konten LONGTEXT`. | Mendukung format teks dan gambar inline. |
 | D3B-05 | Blok Objek menyimpan `objek_id` dan `konfigurasi_override`; data utama tetap di `objek.data`/`objek.konfigurasi`. | Halaman mereferensikan instance, tidak menyalin kontennya. |
 | D3B-06 | `halaman_blok_media` mencatat setiap pemakaian file lokal oleh Teks Kaya. | FK mencegah media yang masih dipakai dihapus; pemakaian berulang diizinkan. |
-| D3B-07 | `halaman.jenis_konten_id` menjadi nullable; tabel, index, dan FK legacy tetap dipertahankan sementara. | Jenis Konten bukan field wajib atau pengatur runtime (K51). |
-| D3B-08 | `halaman_objek` dipertahankan sementara untuk kompatibilitas/mapping, bukan sumber data editor/renderer v3.0 setelah cutover. | Menghindari dua arsitektur aktif. |
+| D3B-07 | Registry `jenis_konten` dan kolom `halaman.jenis_konten_id` bukan bagian dari target; hapus setelah dependensi runtime dipetakan. | Jenis Konten bukan field wajib atau pengatur runtime (K51). |
+| D3B-08 | `halaman_objek` adalah legacy; hapus setelah data yang diperlukan dimigrasikan. Tidak boleh menjadi sumber aktif. | Menghindari dua arsitektur aktif. |
 | D3B-09 | `item_konten` tetap menyimpan baris Datatable/Kalender dan lampiran. | Konsisten dengan K55–K56. |
 | D3B-10 | Landing Page tetap rezim khusus dan tidak memperoleh blok Teks Kaya otomatis. | Landing memakai template/slot khusus. |
 | D3B-11 | Tidak membuat migrasi CI4 aplikasi; perubahan skema melalui `schema.sql` dan patch SQL bernomor. | K43. |
