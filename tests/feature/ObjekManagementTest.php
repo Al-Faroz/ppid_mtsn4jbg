@@ -105,6 +105,68 @@ final class ObjekManagementTest extends CIUnitTestCase
         $this->assertSame(1, $this->fixtureDb->table('log_audit')->where('entitas', 'objek')->where('entitas_id', $row['id'])->where('aksi', 'buat')->countAllResults());
     }
 
+
+    public function testCtaAcceptsSafeInternalRouteAndPersistsAccessibilityText(): void
+    {
+        $type = $this->fixtureDb->table('jenis_objek')->where('kode', 'tombol_cta')->get()->getRowArray();
+        $this->assertIsArray($type, 'Registry CTA harus tersedia pada fixture CI.');
+        $payload = [
+            'jenis_objek_id' => (string) $type['id'],
+            'nama' => 'CTA internal ' . $this->suffix,
+            'konten' => ['label' => 'Lihat layanan', 'url' => '/layanan/permohonan', 'teks_aksesibilitas' => 'Buka halaman layanan permohonan'],
+            'opsi' => ['gaya' => 'primary', 'buka_tab_baru' => '0'],
+            'aktif' => '1',
+            'is_mockup' => '0',
+        ];
+
+        $this->postWithCsrf('/manager/objek', $payload)->assertRedirectTo('/manager/objek');
+        $row = $this->fixtureDb->table('objek')->where('nama', $payload['nama'])->get()->getRowArray();
+        $this->assertIsArray($row);
+        $this->objectIds[] = (int) $row['id'];
+        $data = json_decode($row['data'], true);
+        $this->assertSame('/layanan/permohonan', $data['url']);
+        $this->assertSame('Buka halaman layanan permohonan', $data['teks_aksesibilitas']);
+    }
+
+    public function testCtaAcceptsOnlyHttpHttpsExternalUrls(): void
+    {
+        $type = $this->fixtureDb->table('jenis_objek')->where('kode', 'tombol_cta')->get()->getRowArray();
+        $this->assertIsArray($type);
+        $payload = [
+            'jenis_objek_id' => (string) $type['id'],
+            'nama' => 'CTA eksternal ' . $this->suffix,
+            'konten' => ['label' => 'Portal', 'url' => 'https://example.org/portal', 'teks_aksesibilitas' => 'Buka portal eksternal'],
+            'opsi' => ['gaya' => 'outline', 'buka_tab_baru' => '1'],
+            'aktif' => '1',
+            'is_mockup' => '0',
+        ];
+
+        $this->postWithCsrf('/manager/objek', $payload)->assertRedirectTo('/manager/objek');
+        $row = $this->fixtureDb->table('objek')->where('nama', $payload['nama'])->get()->getRowArray();
+        $this->assertIsArray($row);
+        $this->objectIds[] = (int) $row['id'];
+        $this->assertSame('https://example.org/portal', json_decode($row['data'], true)['url']);
+        $this->assertTrue(json_decode($row['konfigurasi'], true)['buka_tab_baru']);
+    }
+
+    public function testCtaRejectsDangerousAndProtocolRelativeDestinations(): void
+    {
+        $type = $this->fixtureDb->table('jenis_objek')->where('kode', 'tombol_cta')->get()->getRowArray();
+        $this->assertIsArray($type);
+        foreach (['javascript:alert(1)', 'data:text/html,test', 'vbscript:msgbox(1)', '//evil.example/path', '/\u{202e}evil'] as $index => $destination) {
+            $payload = [
+                'jenis_objek_id' => (string) $type['id'],
+                'nama' => 'CTA invalid ' . $index . ' ' . $this->suffix,
+                'konten' => ['label' => 'Tidak aman', 'url' => $destination, 'teks_aksesibilitas' => 'Tombol tidak aman'],
+                'opsi' => ['gaya' => 'primary', 'buka_tab_baru' => '0'],
+                'aktif' => '1',
+                'is_mockup' => '0',
+            ];
+            $this->postWithCsrf('/manager/objek', $payload)->assertRedirect();
+            $this->assertSame(0, $this->fixtureDb->table('objek')->where('nama', $payload['nama'])->countAllResults());
+        }
+    }
+
     public function testCreateRejectsInvalidTypedValues(): void
     {
         $invalid = $this->input();
