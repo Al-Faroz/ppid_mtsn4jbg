@@ -453,7 +453,7 @@ Master Dokumen asli (file 01–10).
 ## 19 Desember 2026 — Implementasi renderer Embed Internal
 
 - Mengaktifkan renderer iframe responsif untuk Embed Internal hanya ketika kode sumber terdaftar pada allowlist Super Admin dan path lolos validasi registry.
-- Menambahkan title aksesibilitas, lazy loading, referrer policy no-referrer, sandbox terbatas, tinggi yang dibatasi 320–1200 px, serta tautan fallback “Buka di tab baru”.
+- Menambahkan title aksesibilitas, lazy loading, referrer policy no-referrer, sandbox terbatas, tinggi yang dibatasi 200–2000 px, serta tautan fallback “Buka di tab baru”.
 - Halaman publik menambahkan kebijakan CSP frame-src yang dibatasi pada origin HTTPS yang benar-benar dipakai oleh blok Embed Internal pada halaman tersebut.
 - Sumber tidak terdaftar atau path di luar prefix tetap menghasilkan empty state tanpa membocorkan path tersimpan.
 - Menambahkan tes fitur renderer aktif, kebijakan frame-src, dan validasi registry.
