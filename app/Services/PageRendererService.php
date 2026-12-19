@@ -191,9 +191,14 @@ class PageRendererService
         }
         $page['has_mockup_content'] = $hasMockupObject;
 
-        return view('public/page', [
+        $content = view('public/page', [
             'page' => $page,
             'blocks' => $blocks,
+        ]);
+
+        return view('public/layout', [
+            'page' => $page,
+            'content' => $content,
             'navigation' => $this->navigation(),
             'preview' => $preview,
         ]);
