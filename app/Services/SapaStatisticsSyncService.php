@@ -18,6 +18,7 @@ class SapaStatisticsSyncService
         $timeout = max(1, min(60, (int) ($settings->get('Ppid.sapa_timeout') ?? 10)));
         $endpoint = trim((string) ($settings->get('Ppid.sapa_url_sumber') ?? '')) ?: self::DEFAULT_ENDPOINT;
 
+        $transactionStarted = false;
         try {
             $this->assertEndpoint($endpoint);
             /** @var CURLRequest $client */
@@ -46,6 +47,7 @@ class SapaStatisticsSyncService
             $metrics = $this->normalizePayload($payload);
             $now = date('Y-m-d H:i:s');
             $db->transBegin();
+            $transactionStarted = true;
 
             foreach ($metrics as $code => $metric) {
                 $existing = $db->table('sapa_metrik')->select('id')->where('kode', $code)->get()->getRowArray();
@@ -83,14 +85,15 @@ class SapaStatisticsSyncService
                 throw new RuntimeException('Penyimpanan statistik SAPA gagal.');
             }
             $db->transCommit();
+            $transactionStarted = false;
             $settings->set('Ppid.sapa_terakhir_sinkron', $now);
 
             return ['success' => true, 'count' => count($metrics), 'synced_at' => $now, 'metrics' => $metrics];
         } catch (Throwable $exception) {
-            if ($db->transStatus() !== false) {
+            if ($transactionStarted) {
                 $db->transRollback();
             }
-            $message = mb_substr($exception->getMessage(), 0, 240);
+            $message = substr($exception->getMessage(), 0, 240);
             try {
                 $db->table('sapa_log_sinkron')->insert([
                     'pemicu' => $trigger === 'otomatis' ? 'otomatis' : 'manual',
