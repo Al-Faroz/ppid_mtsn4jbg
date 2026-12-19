@@ -100,7 +100,7 @@ class PpidRegistrySeeder extends Seeder
         $db->transComplete();
 
         if ($db->transStatus() === false) {
-            throw new \RuntimeException('Gagal memperbarui registry objek CMS v3.0.');
+            throw new \RuntimeException('Gagal memperbarui registry objek CMS v3.1.');
         }
     }
 
