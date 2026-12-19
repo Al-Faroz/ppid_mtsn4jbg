@@ -59,3 +59,9 @@ Detail implementasi autentikasi, tabel generik atau tabel adapter khusus, format
 - Tujuh jenis objek presentasi aktif tercatat di `PpidRegistrySeeder`.
 - SAPA dan WordPress saat ini memakai service/tabel cache khusus; WordPress meminta `_embed=wp:featuredmedia` tetapi gambar unggulan belum disimpan.
 - Temuan tersebut adalah awal audit, belum hasil pembacaan menyeluruh.
+
+### Implementasi awal — WordPress featured media
+- `WordPressNewsSyncService` kini meminta field `_embedded` secara eksplisit dan mengekstrak featured image.
+- URL featured image hanya diterima jika HTTPS dan host tepat `matsafour.mtsn4jombang.sch.id`; URL eksternal lain diabaikan.
+- Nilai URL tersimpan ke kolom `wp_cache_post.gambar_url_asli` yang memang sudah ada di schema. Unduhan/proxy lokal belum diimplementasikan.
+- Ditambahkan unit test untuk menerima host tepercaya dan menolak host eksternal. Test belum dieksekusi pada runtime lokal pengguna.
