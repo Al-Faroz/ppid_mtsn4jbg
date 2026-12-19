@@ -5,6 +5,12 @@
 > **Plan:** `docs/PLAN-REFACTORING-v3.0.md` (disetujui)  
 > **Pola Git:** main-only; tidak membuat branch/PR paralel dan tidak melakukan force push.
 
+### Standar UX Library Objek v3.0
+- Dokumen `docs/STANDAR-UX-LIBRARY-OBJEK-v3.0.md` dibuat sebagai pedoman UX operator berdasarkan Master CMS v3.0.
+- Prinsip: hanya field yang dibutuhkan, input data dinamis yang mudah, bahasa operator, pemisahan identitas/konten/tampilan, serta pengaturan lanjutan yang tidak mengganggu.
+- Menetapkan pola interaksi khusus untuk CTA, Datatable, Grafik, Statistik, Kalender, Album Foto Drive, dan Embed Internal.
+- Dokumentasi saja; belum mengubah kode, skema, seeder, atau database. Penerapan dilakukan sesuai urutan dan acceptance Plan Refactoring.
+
 ### Tahap 4D.3 — Grafik (implementasi)
 - Menambahkan field legenda opsional pada data Grafik dan menyelaraskan kontrak form serta registry seeder.
 - Validasi data manual: maksimal 30 pasangan, label maksimal 80 karakter, nilai harus numerik finite, jumlah label/nilai harus sama, dan pie menolak nilai negatif atau total nol.
