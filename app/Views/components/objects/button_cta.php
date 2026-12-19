@@ -6,8 +6,8 @@
  * - $data: validated CTA data (label, url, teks_aksesibilitas)
  * - $config: validated CTA config (gaya, buka_tab_baru)
  *
- * The caller must pass the same validated instance data to preview and public
- * rendering. Destinations are validated on write by ObjekController.
+ * The caller passes the same instance data to preview and public rendering.
+ * Destinations are validated on write and rechecked here before output.
  */
 $data = is_array($data ?? null) ? $data : [];
 $config = is_array($config ?? null) ? $config : [];
@@ -21,7 +21,7 @@ $newTab = ($config['buka_tab_baru'] ?? false) === true;
 // be changed outside the manager form. Attribute escaping alone does not
 // prevent executable URL schemes such as javascript:.
 $allowedDestination = false;
-if ($destination !== '' && ! preg_match('/[\\x00-\\x20\\x7f]/', $destination) && ! str_contains($destination, '\\\\')) {
+if ($destination !== '' && ! preg_match('/[\\x00-\\x20\\x7f]/', $destination) && ! str_contains($destination, '\\')) {
     if (str_starts_with($destination, '/') && ! str_starts_with($destination, '//')) {
         $path = rawurldecode(rawurldecode((string) (parse_url($destination, PHP_URL_PATH) ?? '')));
         $allowedDestination = ! preg_match('~%(?:2f|5c|0[0-9a-f]|1[0-9a-f])~i', $destination)
