@@ -127,4 +127,15 @@ final class HalamanModuleContractTest extends CIUnitTestCase
         $this->assertStringContainsString('public function saveEditor(int $id)', $controller);
         $this->assertStringContainsString("whereIn('jo.kode'", $controller);
     }
+
+    public function testBarAndLineChartsRenderNegativeValuesOnAZeroCenteredScale(): void
+    {
+        $chart = file_get_contents(APPPATH . 'Views/public/objects/grafik.php');
+        $this->assertStringContainsString('$minValue = min(0, ...$numericValues);', $chart);
+        $this->assertStringContainsString('$maxValue = max(0, ...$numericValues);', $chart);
+        $this->assertStringContainsString('$zeroY = 20 + ($maxValue / $valueRange * 180);', $chart);
+        $this->assertStringContainsString('$barLeft = $barValue < 0 ? 50 - $barWidth : 50;', $chart);
+        $this->assertStringContainsString('width:<?= esc((string) $barWidth', $chart);
+    }
+
 }
