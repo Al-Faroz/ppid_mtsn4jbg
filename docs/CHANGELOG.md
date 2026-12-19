@@ -320,3 +320,10 @@ Master Dokumen asli (file 01–10).
 - CI run `50465281026` pada commit `406f1547d67c3d5c06e8547ac02e128f96f8d083` **PASS** pada MySQL 5.7 dan MariaDB 10.4. Masing-masing: PHP syntax check lulus dan PHPUnit **131 tests / 557 assertions PASS**.
 - Perbaikan fixture tes menggunakan ulang jenis objek yang sudah disediakan seeder sehingga tidak menimbulkan duplikasi kode jenis objek.
 - Tidak ada perubahan skema atau database aplikasi `ppid`. Acceptance browser lokal masih diperlukan; Tahap 4E belum dinyatakan selesai.
+
+
+## 19 Desember 2026 — Perbaikan paste multiline Page Editor
+- Memperbaiki pemisahan baris saat paste teks biasa ke Teks Kaya. Sebelumnya JavaScript memisahkan pada karakter literal `\\n`, bukan karakter newline, sehingga teks multiline dapat masuk sebagai satu baris dengan backslash-n.
+- Menambahkan assertion kontrak pada `HalamanModuleContractTest` agar pemisah newline tetap benar.
+- Perubahan kode: `29b497cc0a4574b0ab2bae0745196e6d966f8856`; tes kontrak: `e99dc5a32d04a8106aee576f0ef51a69ee4ef24e`.
+- PHPUnit dan acceptance browser belum dijalankan pada perubahan ini.
