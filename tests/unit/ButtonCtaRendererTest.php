@@ -17,6 +17,7 @@ final class ButtonCtaRendererTest extends CIUnitTestCase
         ]);
 
         $this->assertStringContainsString('href="https://example.org/layanan?a=1&amp;b=2"', $html);
+        $this->assertStringContainsString('class="btn btn-outline-primary"', $html);
         $this->assertStringContainsString('aria-label="Buka layanan"', $html);
         $this->assertStringContainsString('target="_blank" rel="noopener noreferrer"', $html);
         $this->assertStringContainsString('&lt;Layanan&gt;', $html);
@@ -30,6 +31,7 @@ final class ButtonCtaRendererTest extends CIUnitTestCase
             'config' => ['gaya' => 'primary', 'buka_tab_baru' => false],
         ]);
 
+        $this->assertStringContainsString('class="btn btn-primary"', $html);
         $this->assertStringContainsString('href="/layanan"', $html);
         $this->assertStringNotContainsString('target="_blank"', $html);
         $this->assertStringNotContainsString('rel="noopener noreferrer"', $html);
