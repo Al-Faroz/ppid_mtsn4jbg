@@ -26,6 +26,22 @@ class SapaSync extends BaseCommand
             return EXIT_SUCCESS;
         }
 
+        $db = db_connect();
+        $ttl = max(0, min(86400, (int) ($settings->get('Ppid.sapa_ttl') ?? 1800)));
+        if (! $force && $ttl > 0) {
+            $lastSuccess = $db->table('sapa_log_sinkron')
+                ->select('created_at')
+                ->where('status', 'sukses')
+                ->orderBy('created_at', 'DESC')
+                ->orderBy('id', 'DESC')
+                ->get(1)->getRowArray();
+
+            if ($lastSuccess && strtotime((string) $lastSuccess['created_at']) > time() - $ttl) {
+                CLI::write('Cache SAPA masih berlaku; sinkronisasi dilewati.', 'yellow');
+                return EXIT_SUCCESS;
+            }
+        }
+
         $result = (new SapaStatisticsSyncService())->sync($force ? 'manual' : 'otomatis');
         if (! $result['success']) {
             CLI::error('Sinkronisasi SAPA gagal: ' . $result['message']);
