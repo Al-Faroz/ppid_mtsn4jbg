@@ -295,3 +295,9 @@ Master Dokumen asli (file 01–10).
 
 ### Kalender — waktu agenda opsional
 - Menambahkan field waktu mulai/selesai opsional pada agenda Kalender, validasi rentang waktu, tampilan daftar agenda, dan patch SQL `002_item_konten_calendar_times.sql`.
+
+## 19 Desember 2026 — Landing Page slot konfigurabel
+- Menambahkan urutan/visibilitas slot Beranda yang dikelola melalui Pengaturan Beranda CMS.
+- Merender Hero, Akses Layanan, Berita, Statistik, dan Kontak berdasarkan setting; validasi server memakai allowlist dan menjaga Hero tetap pertama.
+- Slot Berita/Statistik tetap menampilkan status integrasi yang belum aktif sampai kontrak WordPress/SAPA diverifikasi pada Tahap 4I.
+- Tidak menambah atau mengubah skema database.
