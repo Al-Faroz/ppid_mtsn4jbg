@@ -208,6 +208,14 @@ final class PublicPageRenderingTest extends CIUnitTestCase
             'nilai' => [2, 3],
         ]);
 
+        $negativePiePage = $this->createPage('graph-negative-pie', 'publish');
+        $this->createObjectBlock($negativePiePage, 'grafik', [], [
+            'judul' => 'Grafik Pie Nilai Negatif ' . $this->suffix,
+            'jenis' => 'pie',
+            'label' => ['Positif', 'Negatif'],
+            'nilai' => [5, -2],
+        ]);
+
         $emptyPiePage = $this->createPage('graph-empty-pie', 'publish');
         $this->createObjectBlock($emptyPiePage, 'grafik', [], [
             'judul' => 'Grafik Pie Kosong ' . $this->suffix,
@@ -239,6 +247,11 @@ final class PublicPageRenderingTest extends CIUnitTestCase
         $pie->assertOK();
         $this->assertStringContainsString('conic-gradient(', $pie->getBody());
         $this->assertStringContainsString('Merah: 2', $pie->getBody());
+
+        $negativePie = $this->get('/graph-negative-pie-' . $this->suffix);
+        $negativePie->assertOK();
+        $this->assertStringContainsString('Diagram pie tidak dapat menampilkan nilai negatif.', $negativePie->getBody());
+        $this->assertStringNotContainsString('conic-gradient(', $negativePie->getBody());
 
         $emptyPie = $this->get('/graph-empty-pie-' . $this->suffix);
         $emptyPie->assertOK();
