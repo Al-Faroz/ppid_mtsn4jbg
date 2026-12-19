@@ -1,5 +1,11 @@
 # CHANGELOG — Master Dokumen PPID MTsN 4 Jombang
 
+## 19 Desember 2026 — Standar UX Library Objek v3.0
+- Menambahkan `docs/STANDAR-UX-LIBRARY-OBJEK-v3.0.md` sebagai pedoman UX operator untuk tujuh jenis Objek.
+- Menetapkan prinsip field minimal yang benar-benar dibutuhkan, pengisian data dinamis, istilah nonteknis, pemisahan konten dan tampilan, serta pengaturan lanjutan.
+- Merinci pola input Datatable, pasangan label/nilai Grafik, agenda Kalender melalui Item Konten, dan kebutuhan form CTA, Statistik, Album Foto Drive, serta Embed Internal.
+- Menetapkan acceptance UX berbasis tugas operator; dokumentasi saja, tidak mengubah kode, skema, seeder, atau database.
+
 ## 19 Desember 2026 — Tahap 4D.3 Grafik
 - Menambahkan legenda opsional pada kontrak data Grafik dan form Library.
 - Memperketat validasi data grafik manual: batas jumlah pasangan, panjang label, angka finite, kesamaan jumlah label/nilai, serta aturan nilai pie non-negatif dengan total positif.
