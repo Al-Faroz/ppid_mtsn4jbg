@@ -53,8 +53,18 @@ class MasterController extends BaseController
         $data['created_at'] = $now; $data['updated_at'] = $now;
         $table = $this->table($resource);
         if (! $table) return $this->response->setStatusCode(404);
-        $db->table($table)->insert($data); $id = (int) $db->insertID();
-        (new AuditLogger())->record('buat',$resource,$id,'Membuat data '.$resource);
+        $db->transBegin();
+        try {
+            $db->table($table)->insert($data);
+            $id = (int) $db->insertID();
+            (new AuditLogger($db))->record('buat',$resource,$id,'Membuat data '.$resource);
+            if ($db->transStatus() === false) throw new \RuntimeException('Transaksi pembuatan data gagal.');
+            $db->transCommit();
+        } catch (\Throwable $exception) {
+            $db->transRollback();
+            log_message('error', 'Master create gagal: {message}', ['message' => $exception->getMessage()]);
+            return redirect()->back()->withInput()->with('error','Data gagal ditambahkan.');
+        }
         return redirect()->to(site_url('manager/master/'.$resource))->with('message','Data berhasil ditambahkan.');
     }
 
@@ -77,8 +87,17 @@ class MasterController extends BaseController
         if (! $db->table($table)->where('id',$id)->countAllResults()) return $this->response->setStatusCode(404);
         $data = $this->validatedData($resource); if ($data instanceof \CodeIgniter\HTTP\ResponseInterface) return $data;
         $data['updated_at'] = date('Y-m-d H:i:s');
-        $db->table($table)->where('id',$id)->update($data);
-        (new AuditLogger())->record('ubah',$resource,$id,'Memperbarui data '.$resource);
+        $db->transBegin();
+        try {
+            $db->table($table)->where('id',$id)->update($data);
+            (new AuditLogger($db))->record('ubah',$resource,$id,'Memperbarui data '.$resource);
+            if ($db->transStatus() === false) throw new \RuntimeException('Transaksi perubahan data gagal.');
+            $db->transCommit();
+        } catch (\Throwable $exception) {
+            $db->transRollback();
+            log_message('error', 'Master update gagal: {message}', ['message' => $exception->getMessage()]);
+            return redirect()->back()->withInput()->with('error','Data gagal diperbarui.');
+        }
         return redirect()->to(site_url('manager/master/'.$resource))->with('message','Data berhasil diperbarui.');
     }
 
@@ -95,8 +114,18 @@ class MasterController extends BaseController
             if ($target->inGroup('superadmin') && $this->countSuperAdmins() <= 1) {
                 return redirect()->back()->with('error','Super Admin terakhir tidak boleh dihapus.');
             }
-            $model->delete($id);
-            (new AuditLogger())->record('hapus','user',$id,'Menghapus akun pengguna (soft delete)');
+            $db = db_connect();
+            $db->transBegin();
+            try {
+                $model->delete($id);
+                (new AuditLogger($db))->record('hapus','user',$id,'Menghapus akun pengguna (soft delete)');
+                if ($db->transStatus() === false) throw new \RuntimeException('Transaksi penghapusan akun gagal.');
+                $db->transCommit();
+            } catch (\Throwable $exception) {
+                $db->transRollback();
+                log_message('error', 'Penghapusan akun gagal: {message}', ['message' => $exception->getMessage()]);
+                return redirect()->back()->with('error','Akun pengguna gagal dihapus.');
+            }
             return redirect()->back()->with('message','Akun pengguna dipindahkan ke daftar terhapus.');
         }
         $db=db_connect(); $table=$this->table($resource); if (!$table) return $this->response->setStatusCode(404);
@@ -108,11 +137,20 @@ class MasterController extends BaseController
             }
         }
         $deletedAt = date('Y-m-d H:i:s');
-        if ($resource==='menu') {
-            $db->table('sub_menu')->where('menu_id',$id)->where('deleted_at',null)->update(['deleted_at'=>$deletedAt,'updated_at'=>$deletedAt]);
+        $db->transBegin();
+        try {
+            if ($resource==='menu') {
+                $db->table('sub_menu')->where('menu_id',$id)->where('deleted_at',null)->update(['deleted_at'=>$deletedAt,'updated_at'=>$deletedAt]);
+            }
+            $db->table($table)->where('id',$id)->update(['deleted_at'=>$deletedAt,'updated_at'=>$deletedAt]);
+            (new AuditLogger($db))->record('hapus',$resource,$id,'Menghapus (soft delete) '.$resource);
+            if ($db->transStatus() === false) throw new \RuntimeException('Transaksi penghapusan data gagal.');
+            $db->transCommit();
+        } catch (\Throwable $exception) {
+            $db->transRollback();
+            log_message('error', 'Master delete gagal: {message}', ['message' => $exception->getMessage()]);
+            return redirect()->back()->with('error','Data gagal dihapus.');
         }
-        $db->table($table)->where('id',$id)->update(['deleted_at'=>$deletedAt,'updated_at'=>$deletedAt]);
-        (new AuditLogger())->record('hapus',$resource,$id,'Menghapus (soft delete) '.$resource);
         return redirect()->back()->with('message','Data dipindahkan ke daftar terhapus.');
     }
 
@@ -123,8 +161,18 @@ class MasterController extends BaseController
             $model = (new UserModel())->withDeleted();
             $user = $model->find($id);
             if (! $user || empty($user->deleted_at)) return $this->response->setStatusCode(404);
-            $model->builder()->where('id',$id)->update(['deleted_at'=>null]);
-            (new AuditLogger())->record('pulihkan','user',$id,'Memulihkan akun pengguna');
+            $db = db_connect();
+            $db->transBegin();
+            try {
+                $model->builder()->where('id',$id)->update(['deleted_at'=>null]);
+                (new AuditLogger($db))->record('pulihkan','user',$id,'Memulihkan akun pengguna');
+                if ($db->transStatus() === false) throw new \RuntimeException('Transaksi pemulihan akun gagal.');
+                $db->transCommit();
+            } catch (\Throwable $exception) {
+                $db->transRollback();
+                log_message('error', 'Pemulihan akun gagal: {message}', ['message' => $exception->getMessage()]);
+                return redirect()->back()->with('error','Akun pengguna gagal dipulihkan.');
+            }
             return redirect()->back()->with('message','Akun pengguna berhasil dipulihkan.');
         }
         $table=$this->table($resource); if (!$table) return $this->response->setStatusCode(404);
@@ -132,11 +180,20 @@ class MasterController extends BaseController
         if (! $db->table($table)->where('id',$id)->where('deleted_at IS NOT NULL',null,false)->countAllResults()) return $this->response->setStatusCode(404);
         $deletedAt = $resource==='menu' ? $db->table($table)->select('deleted_at')->where('id',$id)->get()->getRow('deleted_at') : null;
         $now = date('Y-m-d H:i:s');
-        $db->table($table)->where('id',$id)->update(['deleted_at'=>null,'updated_at'=>$now]);
-        if ($resource==='menu' && $deletedAt !== null) {
-            $db->table('sub_menu')->where('menu_id',$id)->where('deleted_at',$deletedAt)->update(['deleted_at'=>null,'updated_at'=>$now]);
+        $db->transBegin();
+        try {
+            $db->table($table)->where('id',$id)->update(['deleted_at'=>null,'updated_at'=>$now]);
+            if ($resource==='menu' && $deletedAt !== null) {
+                $db->table('sub_menu')->where('menu_id',$id)->where('deleted_at',$deletedAt)->update(['deleted_at'=>null,'updated_at'=>$now]);
+            }
+            (new AuditLogger($db))->record('pulihkan',$resource,$id,'Memulihkan '.$resource);
+            if ($db->transStatus() === false) throw new \RuntimeException('Transaksi pemulihan data gagal.');
+            $db->transCommit();
+        } catch (\Throwable $exception) {
+            $db->transRollback();
+            log_message('error', 'Master restore gagal: {message}', ['message' => $exception->getMessage()]);
+            return redirect()->back()->with('error','Data gagal dipulihkan.');
         }
-        (new AuditLogger())->record('pulihkan',$resource,$id,'Memulihkan '.$resource);
         return redirect()->back()->with('message','Data berhasil dipulihkan.');
     }
 
