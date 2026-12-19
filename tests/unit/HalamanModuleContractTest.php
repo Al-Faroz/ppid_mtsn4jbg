@@ -163,8 +163,11 @@ final class HalamanModuleContractTest extends CIUnitTestCase
         $controller = file_get_contents(APPPATH . 'Controllers/Manager/ObjekController.php');
         $this->assertStringContainsString('$referenceCount = $this->pageReferenceCount($id);', $controller);
         $this->assertStringContainsString('if ($referenceCount > 0 || $itemUsageCount > 0)', $controller);
-        $this->assertStringContainsString("->where('objek_id', \$id)->where('deleted_at', null)", $controller);
-        $this->assertStringNotContainsString("->where('objek_id', \$id)->where('aktif', 1)->where('deleted_at', null)->get()->getResultArray();", $controller);
+        $matched = preg_match('/private function pageReferenceCount\\(int \\$id\\): int\\s*\\{(.*?)\\n    \\}/s', $controller, $method);
+        $this->assertSame(1, $matched, 'Metode pageReferenceCount harus tersedia.');
+        $this->assertStringContainsString("->where('objek_id', \\$id)", $method[1]);
+        $this->assertStringContainsString("->where('deleted_at', null)", $method[1]);
+        $this->assertStringNotContainsString("->where('aktif', 1)", $method[1]);
     }
 
 }
