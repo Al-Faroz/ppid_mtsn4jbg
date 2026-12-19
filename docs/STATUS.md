@@ -50,7 +50,7 @@ Implikasi: **tidak ada konten lama pada dump terakhir yang perlu dihapus ulang**
 
 Laporan review dan status perbaikan tersedia di [REPORT-AUDIT-IMPLEMENTASI-4A-4C-v3.0.md](REPORT-AUDIT-IMPLEMENTASI-4A-4C-v3.0.md). AUD-01 sampai AUD-05 telah mendapat perubahan kode dan/atau tes regresi pada `main`: delivery media memvalidasi ulang file fisik; konversi daftar memproses BR sebagai batas baris; lifecycle Halaman dan CRUD Master menyatukan mutasi dengan audit dalam transaksi; serta feature test Operator/Super Admin ditambahkan.
 
-CI #520 gagal pada satu assertion statis lama yang masih mengharuskan `new AuditLogger()`; lint kedua mesin database lulus. Assertion telah diperbarui, kemudian tes regresi baru ditambahkan. Hasil CI untuk head terbaru belum terverifikasi. Tes rollback saat audit sengaja gagal juga masih perlu ditambahkan. AUD-06 tetap menunggu renderer publik Tahap 4E. **Jangan lanjut ke 4D** sebelum CI hijau, tes rollback diselesaikan, dan acceptance browser 4C dilakukan. Database aplikasi tidak diubah.
+CI #520 gagal pada satu assertion statis lama yang masih mengharuskan `new AuditLogger()`; lint kedua mesin database lulus. Assertion telah diperbarui, kemudian tes regresi baru ditambahkan. Hasil CI untuk head terbaru belum terverifikasi. Tes fault-injection untuk rollback pada lifecycle Halaman dan CRUD Master sudah ditambahkan; hasilnya menunggu CI. AUD-06 tetap menunggu renderer publik Tahap 4E. **Jangan lanjut ke 4D** sebelum CI hijau, tes rollback diselesaikan, dan acceptance browser 4C dilakukan. Database aplikasi tidak diubah.
 
 ## Status implementasi Tahap 4C — implementasi kode siap untuk acceptance browser
 
