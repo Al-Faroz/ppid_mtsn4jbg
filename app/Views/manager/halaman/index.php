@@ -28,12 +28,12 @@
                     <td class="text-nowrap">
                     <?php if ($row['deleted_at']): ?>
                         <form method="post" action="<?= site_url('manager/halaman/' . $row['id'] . '/restore') ?>" class="d-inline"><?= csrf_field() ?><button class="btn btn-sm btn-outline-success">Pulihkan sebagai Draft</button></form>
-                    <?php elseif ($row['rezim'] !== 'landing'): ?>
+                    <?php else: ?>
                         <a class="btn btn-sm btn-outline-primary" href="<?= site_url('manager/halaman/' . $row['id'] . '/editor') ?>">Edit isi</a>
                         <a class="btn btn-sm btn-outline-secondary" href="<?= site_url('manager/halaman/' . $row['id'] . '/edit') ?>">Pengaturan</a>
+                        <?php if ($row['rezim'] !== 'landing'): ?>
                         <form method="post" action="<?= site_url('manager/halaman/' . $row['id'] . '/delete') ?>" class="d-inline" onsubmit="return confirm('Pindahkan Halaman ini ke daftar terhapus?')"><?= csrf_field() ?><button class="btn btn-sm btn-outline-danger">Hapus</button></form>
-                    <?php else: ?>
-                        <span class="text-muted small">Diatur melalui Beranda</span>
+                        <?php endif ?>
                     <?php endif ?>
                     </td>
                 </tr>
