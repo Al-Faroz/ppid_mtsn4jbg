@@ -14,6 +14,41 @@ class Home extends BaseController
             return $this->response->setBody(view('public/landing_empty'));
         }
 
-        return $this->response->setBody(view('public/landing', ['page' => $landing]));
+        $settings = service('settings');
+        $get = static fn (string $key, string $default = ''): string => (string) ($settings->get('Ppid.' . $key) ?? $default);
+        $order = preg_split('/\R/u', $get('landing_slot_order', "hero\nlayanan\nberita\nstatistik\nkontak")) ?: [];
+        $allowed = ['hero', 'layanan', 'berita', 'statistik', 'kontak'];
+        $slots = array_values(array_filter(array_map('trim', $order), static fn ($slot) => in_array($slot, $allowed, true)));
+        if (!in_array('hero', $slots, true)) {
+            array_unshift($slots, 'hero');
+        }
+
+        return $this->response->setBody(view('public/landing', [
+            'page' => $landing,
+            'slots' => array_values(array_unique($slots)),
+            'settings' => [
+                'nama_situs' => $get('nama_situs', 'PPID MTsN 4 Jombang'),
+                'nama_madrasah' => $get('nama_madrasah', 'MTsN 4 Jombang'),
+                'alamat' => $get('alamat'),
+                'email' => $get('email'),
+                'telepon' => $get('telepon'),
+                'hero_judul' => $get('hero_judul', $landing['judul']),
+                'hero_teks' => $get('hero_teks', $landing['ringkasan'] ?? ''),
+                'hero_tombol1_label' => $get('hero_tombol1_label'),
+                'hero_tombol1_url' => $get('hero_tombol1_url'),
+                'hero_tombol2_label' => $get('hero_tombol2_label'),
+                'hero_tombol2_url' => $get('hero_tombol2_url'),
+                'link_sapa' => $get('link_sapa'),
+                'link_permohonan' => $get('link_permohonan'),
+                'link_keberatan' => $get('link_keberatan'),
+                'link_pengaduan' => $get('link_pengaduan'),
+                'instagram' => $get('instagram'),
+                'youtube' => $get('youtube'),
+                'facebook' => $get('facebook'),
+                'whatsapp' => $get('whatsapp'),
+                'x' => $get('x'),
+                'footer_teks' => $get('footer_teks'),
+            ],
+        ]));
     }
 }
