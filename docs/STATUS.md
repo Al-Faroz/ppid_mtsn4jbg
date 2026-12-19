@@ -7,6 +7,9 @@
 
 ## Kondisi aktif
 
+**Penyempurnaan renderer Grafik dan Statistik (menunggu PHPUnit lokal):** Grafik Pie kini menolak payload dengan nilai negatif pada saat render publik dan menampilkan pesan yang menjelaskan masalah, sehingga tidak menghasilkan rentang `conic-gradient` yang tidak valid. Validasi form Grafik Pie juga sudah menolak nilai negatif. Statistik kini memiliki pilihan warna terkurasi dari palet registry dan renderer menerapkan warna yang dipilih; warna default `emerald`. Tes regresi ditambahkan untuk kedua perilaku ini.
+
+
 **Renderer Grafik dan Statistik:** Grafik menangani payload tersimpan yang tidak valid dengan empty state, menghitung rentang numerik dengan aman saat pasangan nilai kosong, mempertahankan visualisasi batang/garis, dan tidak mengubah pie bernilai total nol menjadi grafik batang. Pie memiliki deskripsi aksesibel dan legenda nilai. Tes feature mencakup batang dengan nilai negatif, garis, pie, pie kosong, payload rusak, serta escaping dan penanda dummy Statistik. Perbaikan renderer publik dan tes regresi sudah diterapkan di main; menunggu verifikasi PHPUnit lokal.
 
 **Renderer Datatable:** pengujian feature memeriksa status lampiran. Hanya file yang ditemukan melalui join (belum dihapus) dan berstatus `ok` yang ditampilkan tersedia; file belum diverifikasi atau sudah dihapus ditampilkan tidak tersedia. URL dokumen tidak dirender ke publik sampai izin akses dipastikan. Menunggu verifikasi PHPUnit lokal.
