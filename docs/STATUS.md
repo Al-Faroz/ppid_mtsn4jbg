@@ -1,3 +1,15 @@
+# STATUS TERKINI — 19 Desember 2026, 22:07 WIB
+
+**Acuan normatif aktif: Master CMS v3.2** (`docs/MASTER-CMS.md`). Catatan status dan plan v3.1 di bawah merupakan riwayat/baseline yang harus dibaca tunduk pada Master v3.2.
+
+- Refactoring Landing Page diteruskan pada branch `main`: Home dan halaman dinamis memakai `PageRendererService`/layout publik yang sama; susunan konten bersumber dari `halaman_blok`.
+- Pengaturan Beranda legacy dialihkan ke Page Editor; validasi slot legacy dan default seeder hero/slot sudah dipensiunkan. Nilai legacy di database lama tidak dihapus secara destruktif.
+- CI run #1000 gagal pada PHP syntax check karena deklarasi namespace/import di `app/Controllers/Home.php` berisi separator namespace ganda. Penyebab telah dikonfirmasi dari log.
+- Perbaikan namespace telah di-commit ke `main` pada commit `7a62d17`. CI run #1001 untuk MySQL 5.7 dan MariaDB 10.4 sedang berjalan; PHPUnit belum boleh dinyatakan lulus sampai kedua matriks selesai.
+- Database aplikasi `ppid` dan dump `ppid (7).sql` tidak diubah oleh pekerjaan ini. Tidak ada reset database pada tahap ini.
+
+---
+
 ## Update integrasi eksternal — 19 Desember 2026
 - WordPress Matsafour: konektor REST API publik, cache berita, log sinkronisasi, dan command `wordpress:sync` telah ditambahkan. Endpoint situs belum berhasil diverifikasi dari lingkungan ini; uji koneksi lokal diperlukan.
 - SAPA: konektor action `ulasanPublik`, penyimpanan agregat saja (jumlah, rata-rata, sebaran bintang 1–5), log sinkronisasi, dan command `sapa:sync` telah ditambahkan. Array ulasan individual sengaja tidak disimpan.
