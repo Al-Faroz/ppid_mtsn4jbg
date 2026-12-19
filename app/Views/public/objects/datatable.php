@@ -1,7 +1,37 @@
-<?php $config = $object['config']; $columns = $config['kolom'] ?? [['field'=>'judul','label'=>'Judul']]; ?>
-<section class="page-block object-card"><h2><?= esc($config['judul_tabel'] ?? $object['nama']) ?></h2>
-<?php if (!empty($config['pengantar'])): ?><p><?= esc($config['pengantar']) ?></p><?php endif ?>
-<?php if (!$items): ?><p class="muted">Belum ada data yang dipublikasikan.</p><?php else: ?>
-<div class="responsive-table"><table><thead><tr><?php foreach ($columns as $column): ?><th><?= esc($column['label'] ?? '') ?></th><?php endforeach ?></tr></thead><tbody>
-<?php foreach ($items as $item): ?><tr><?php foreach ($columns as $column): $field = $column['field'] ?? 'judul'; ?><td><?php if ($field === 'file_id' && !empty($item['file_id'])): ?>Dokumen tersedia<?php elseif ($field === 'isi'): ?><?= esc(strip_tags((string)($item[$field] ?? ''))) ?><?php else: ?><?= esc((string)($item[$field] ?? '')) ?><?php endif ?></td><?php endforeach ?></tr><?php endforeach ?>
-</tbody></table></div><?php endif ?></section>
+<?php
+$config = $object['config'];
+$columns = $config['kolom'] ?? [['field' => 'judul', 'label' => 'Judul']];
+$pagination = $pagination ?? [];
+$searchEnabled = ! empty($pagination['enabled']);
+$baseUrl = site_url(uri_string());
+$searchUrl = $baseUrl . '?' . http_build_query(array_merge($_GET ?? [], [$pagination['query_key'] ?? '' => $pagination['search'] ?? '', $pagination['page_key'] ?? '' => 1]));
+?>
+<section class="page-block object-card">
+    <h2><?= esc($config['judul_tabel'] ?? $object['nama']) ?></h2>
+    <?php if (!empty($config['pengantar'])): ?><p><?= esc($config['pengantar']) ?></p><?php endif ?>
+    <?php if ($searchEnabled): ?>
+        <form method="get" action="<?= esc($baseUrl, 'attr') ?>" class="datatable-search">
+            <?php foreach (($_GET ?? []) as $key => $value): if (!in_array($key, [$pagination['query_key'], $pagination['page_key']], true) && is_scalar($value)): ?>
+                <input type="hidden" name="<?= esc($key, 'attr') ?>" value="<?= esc((string) $value, 'attr') ?>">
+            <?php endif; endforeach ?>
+            <label for="datatable-search-<?= (int) $object['id'] ?>">Cari data</label>
+            <input id="datatable-search-<?= (int) $object['id'] ?>" type="search" name="<?= esc($pagination['query_key'], 'attr') ?>" value="<?= esc($pagination['search'], 'attr') ?>" maxlength="100">
+            <button type="submit">Cari</button>
+            <?php if ($pagination['search'] !== ''): ?><a href="<?= esc($baseUrl, 'attr') ?>">Reset</a><?php endif ?>
+        </form>
+    <?php endif ?>
+    <?php if (!$items): ?><p class="muted"><?= $searchEnabled && $pagination['search'] !== '' ? 'Tidak ada data yang cocok dengan pencarian.' : 'Belum ada data yang dipublikasikan.' ?></p><?php else: ?>
+        <div class="responsive-table"><table><thead><tr><?php foreach ($columns as $column): ?><th><?= esc($column['label'] ?? '') ?></th><?php endforeach ?></tr></thead><tbody>
+        <?php foreach ($items as $item): ?><tr><?php foreach ($columns as $column): $field = $column['field'] ?? 'judul'; ?><td><?php if ($field === 'file_id' && !empty($item['file_id'])): ?>Dokumen tersedia<?php elseif ($field === 'isi'): ?><?= esc(strip_tags((string)($item[$field] ?? ''))) ?><?php else: ?><?= esc((string)($item[$field] ?? '')) ?><?php endif ?></td><?php endforeach ?></tr><?php endforeach ?>
+        </tbody></table></div>
+        <?php if (!empty($pagination['enabled']) && $pagination['pages'] > 1): ?>
+            <nav class="datatable-pagination" aria-label="Paginasi tabel">
+                <span>Halaman <?= (int) $pagination['page'] ?> dari <?= (int) $pagination['pages'] ?> · <?= (int) $pagination['total'] ?> data</span>
+                <?php for ($page = 1; $page <= $pagination['pages']; $page++): ?>
+                    <?php $params = array_merge($_GET ?? [], [$pagination['query_key'] => $pagination['search'], $pagination['page_key'] => $page]); ?>
+                    <a href="<?= esc($baseUrl . '?' . http_build_query($params), 'attr') ?>" <?= $page === $pagination['page'] ? 'aria-current="page"' : '' ?>><?= $page ?></a>
+                <?php endfor ?>
+            </nav>
+        <?php endif ?>
+    <?php endif ?>
+</section>
