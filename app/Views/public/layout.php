@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><?= esc($page['meta_title'] ?: $page['judul']) ?></title>
+    <?php if (!empty($page['meta_description'])): ?><meta name="description" content="<?= esc($page['meta_description'], 'attr') ?>"><?php endif ?>
+    <?php if (!empty($page['canonical_url'])): ?><link rel="canonical" href="<?= esc($page['canonical_url'], 'attr') ?>"><?php endif ?>
+    <?php if (($page['robots'] ?? '') !== ''): ?><meta name="robots" content="<?= esc($page['robots'], 'attr') ?>"><?php endif ?>
+    <style>
+        :root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#17212b;background:#f7f8fa;font-synthesis:none}
+        *{box-sizing:border-box}body{margin:0;line-height:1.65}a{color:#145b49}header,main,footer{width:min(1100px,calc(100% - 2rem));margin-inline:auto}
+        header{padding:2rem 0 1rem}header a{text-decoration:none;font-weight:700;color:inherit}
+        main{background:#fff;padding:clamp(1.2rem,4vw,3rem);border-radius:1rem;min-height:55vh;box-shadow:0 8px 30px #14202b0b}
+        h1{font-size:clamp(1.8rem,4vw,2.6rem);line-height:1.2;margin:.25rem 0 1rem}h2,h3{line-height:1.3}
+        .page-summary{color:#52616b;font-size:1.08rem;margin-bottom:2rem}.page-block{margin:1.5rem 0}
+        .rich-content img{max-width:100%;height:auto}.rich-content figure{margin:1rem 0}.rich-content figcaption{color:#65727d;font-size:.9rem}
+        .object-card{border:1px solid #e4e9ed;border-radius:.8rem;padding:1rem;margin:1rem 0}.object-card h2{margin-top:0}
+        .stat-value{font-size:2rem;font-weight:750;color:#145b49}.muted{color:#65727d}.responsive-table{overflow-x:auto}
+        table{border-collapse:collapse;width:100%;min-width:480px}th,td{text-align:left;padding:.7rem;border-bottom:1px solid #e5e9ed;vertical-align:top}
+        .agenda-item{padding:.8rem 0;border-bottom:1px solid #e5e9ed}.agenda-date{font-weight:700;color:#145b49}
+        .chart-list{display:grid;gap:.8rem}.chart-row{display:grid;grid-template-columns:minmax(90px,1fr) 3fr auto;gap:.7rem;align-items:center}
+        .chart-track{height:12px;background:#edf1ef;border-radius:99px;overflow:hidden}.chart-bar{height:100%;background:#24765e;border-radius:99px}
+        .mockup-note{font-size:.8rem;color:#8a5b16;background:#fff8e8;padding:.25rem .5rem;border-radius:.3rem}
+        footer{padding:2rem 0;color:#65727d;font-size:.9rem}.preview-banner{background:#fff3cd;color:#664d03;padding:.75rem 1rem;margin-bottom:1rem;border-radius:.5rem}
+        @media(max-width:640px){header{padding-top:1.2rem}.chart-row{grid-template-columns:1fr auto}.chart-track{grid-column:1/-1;grid-row:2}.chart-row strong{grid-column:2;grid-row:1}}
+    </style>
+</head>
+<body>
+<header><a href="<?= site_url('/') ?>">PPID MTsN 4 Jombang</a></header>
+<main>
+    <?php if (!empty($preview)): ?><div class="preview-banner">Mode pratinjau — konten ini belum tentu tampil untuk pengunjung publik.</div><?php endif ?>
+    <article>
+        <h1><?= esc($page['judul']) ?></h1>
+        <?php if (!empty($page['ringkasan'])): ?><p class="page-summary"><?= esc($page['ringkasan']) ?></p><?php endif ?>
+        <?= $this->renderSection('content') ?>
+    </article>
+</main>
+<footer>PPID MTsN 4 Jombang</footer>
+</body>
+</html>
