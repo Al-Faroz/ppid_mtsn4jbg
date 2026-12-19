@@ -21,6 +21,19 @@ $returnPageId = $returnPageId ?? null;
     <p class="text-muted mb-0">Kelola instance reusable. Penempatan Objek pada halaman dilakukan melalui Page Editor.</p>
 </div>
 <?php if (session('error')): ?><div class="alert alert-danger"><?= esc(session('error')) ?></div><?php endif ?>
+<?php if (($selectedType['kode'] ?? '') === 'album_foto_drive' && !empty($row['id'])): ?>
+<?php $albumStatus = $albumStatus ?? ['last_sync' => null, 'photo_count' => 0]; $lastSync = $albumStatus['last_sync'] ?? null; ?>
+<div class="card mb-4"><div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-3">
+<div><h5 class="mb-1">Sinkronisasi Google Drive</h5>
+<p class="text-muted mb-1">Foto publik pada folder sumber ditampilkan otomatis tanpa persetujuan foto satu per satu.</p>
+<div class="small">Foto tersedia: <strong><?= (int) ($albumStatus['photo_count'] ?? 0) ?></strong>
+<?php if ($lastSync): ?> · Sinkronisasi terakhir: <strong><?= esc($lastSync['created_at']) ?></strong> · Status: <strong><?= esc($lastSync['status'] === 'sukses' ? 'Berhasil' : 'Gagal') ?></strong><?php else: ?> · Belum pernah disinkronkan<?php endif ?>
+</div>
+<?php if ($lastSync && $lastSync['status'] === 'gagal' && !empty($lastSync['pesan'])): ?><div class="small text-danger mt-1"><?= esc($lastSync['pesan']) ?></div><?php endif ?>
+</div>
+<form method="post" action="<?= site_url('manager/objek/' . (int) $row['id'] . '/sync-album') ?>"><?= csrf_field() ?><button type="submit" class="btn btn-outline-primary" onclick="return confirm('Sinkronkan ulang daftar foto dari folder Google Drive yang dipilih?')">Sinkronkan Sekarang</button></form>
+</div></div>
+<?php endif ?>
 <?php $referenceCount = $referenceCount ?? 0; ?>
 <?php if ($usageCount > 0 || $referenceCount > 0 || $itemUsageCount > 0): ?>
 <div class="alert alert-warning">

@@ -63,6 +63,7 @@ $routes->group('manager/objek', ['filter' => ['session', 'ppidSession', 'group:s
     $routes->post('/', 'Manager\\ObjekController::store');
     $routes->get('(:num)/edit', 'Manager\\ObjekController::edit/$1');
     $routes->post('(:num)', 'Manager\\ObjekController::update/$1');
+    $routes->post('(:num)/sync-album', 'Manager\\ObjekController::syncAlbum/$1');
     $routes->post('(:num)/delete', 'Manager\\ObjekController::delete/$1');
     $routes->post('(:num)/restore', 'Manager\\ObjekController::restore/$1');
 });

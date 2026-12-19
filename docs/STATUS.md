@@ -4,6 +4,8 @@
 
 ## Verifikasi CI terbaru
 
+- CI run #1040 pada commit `d1b0da5c9cee56d739a4233442f8c7e18961bafa`: **FAIL** sebelum PHPUnit dijalankan karena indeks publik Drive masih merujuk kolom `publication_approved` yang telah dihapus. Indeks diperbaiki pada commit `5d6a985`; CI ulang sedang berjalan.
+
 - CI run #1036 pada commit `b8f2ee2373eaa981dc964503f232de05c24a2507`: **PASS** pada MySQL 5.7 dan MariaDB 10.4, masing-masing **179 tests / 911 assertions**; mencakup adapter Drive API dan provider OAuth service account berbasis file rahasia eksternal.
 - CI run #1034 pada commit `31ba62cc395994646f6de48049e7c6e58e3ed285`: **PASS** pada MySQL 5.7 dan MariaDB 10.4, masing-masing **175 tests / 892 assertions**; mencakup adapter read-only Google Drive API dan kebijakan pemeriksaan izin publik.
 - CI run #1031 pada commit `e580b09e7625a5bc88b7df3e23dd74f54330a5aa`: **PASS** pada MySQL 5.7 dan MariaDB 10.4, masing-masing **170 tests / 875 assertions**.
@@ -23,7 +25,7 @@
 - Perubahan allowlist Google Drive dan Embed Internal kini ditolak jika menghapus atau mengalihkan target yang masih direferensikan oleh instance Objek, termasuk instance yang soft-deleted. Label sumber boleh diperbarui tanpa mengubah target.
 - Embed Internal kini merender iframe hanya dari sumber HTTPS yang terdaftar dan path yang lolos allowlist; iframe memiliki sandbox, title aksesibilitas, lazy loading, tinggi terbatasi, tautan fallback, dan CSP frame-src yang hanya mengizinkan origin terkait.
 - Tabel cache metadata `drive_album_file` dan log `drive_album_sync_log` serta layanan snapshot Google Drive kini tersedia. Sinkronisasi membaca seluruh halaman dan izin sebelum transaksi DB. Semua foto pada folder tepercaya yang memiliki izin `anyone: reader` otomatis tersedia bagi album; tidak ada persetujuan foto satu per satu. File yang hilang atau kehilangan izin publik tidak ditampilkan. Kegagalan API mempertahankan snapshot terakhir. Metadata URL thumbnail dan tautan Drive disimpan untuk renderer.
-- Adapter read-only Google Drive API v3 kini tersedia dengan token provider yang diinjeksi, daftar metadata foto per folder, pagination, normalisasi metadata, dan pemeriksaan izin `anyone: reader`. Provider OAuth service account opsional menandatangani JWT RS256, mengambil token Bearer, menyimpan token hanya di memori proses, dan membaca file kredensial dari luar repository melalui `PPID_GOOGLE_DRIVE_SERVICE_ACCOUNT_FILE`. Belum ada kredensial aktual yang dikonfigurasi; adapter belum dihubungkan ke penyimpanan cache atau renderer publik. Sinkronisasi terjadwal, cache/proxy media, dan workflow sinkronisasi terjadwal dan uji browser album masih terbuka.
+- Adapter read-only Google Drive API v3 kini tersedia dengan token provider yang diinjeksi, daftar metadata foto per folder, pagination, normalisasi metadata, dan pemeriksaan izin `anyone: reader`. Provider OAuth service account opsional menandatangani JWT RS256, mengambil token Bearer, menyimpan token hanya di memori proses, dan membaca file kredensial dari luar repository melalui `PPID_GOOGLE_DRIVE_SERVICE_ACCOUNT_FILE`. Belum ada kredensial aktual yang dikonfigurasi; adapter belum dihubungkan ke penyimpanan cache atau renderer publik. Sinkronisasi terjadwal, cache/proxy media, dan kontrol sinkronisasi manual Operator kini tersedia pada form Album Foto; workflow sinkronisasi terjadwal dan uji browser album masih terbuka.
 
 ## Batas acceptance yang masih terbuka
 
