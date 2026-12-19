@@ -182,7 +182,7 @@ final class ObjekManagementTest extends CIUnitTestCase
         $savedData = json_decode($row['data'], true);
         $this->assertSame('Tentang PPID', $savedData['label']);
         $this->assertEquals(12, $savedData['nilai']);
-        $this->assertSame([], json_decode($row['konfigurasi'], true));
+        $this->assertSame(['warna' => 'emerald'], json_decode($row['konfigurasi'], true));
         $this->assertSame((string) $this->operatorId, (string) $row['dibuat_oleh']);
         $this->assertSame(1, $this->fixtureDb->table('log_audit')->where('entitas', 'objek')->where('entitas_id', $row['id'])->where('aksi', 'buat')->countAllResults());
     }
@@ -264,7 +264,8 @@ final class ObjekManagementTest extends CIUnitTestCase
         $response->assertSee('Nama Statistik');
         $response->assertSee('Nilai Statistik');
         $response->assertSee('Satuan (opsional)');
-        $response->assertDontSee('Warna');
+        $response->assertSee('Warna');
+        $response->assertSee('emerald');
     }
 
     public function testGrafikPersistsLegendAndManualPairedData(): void
