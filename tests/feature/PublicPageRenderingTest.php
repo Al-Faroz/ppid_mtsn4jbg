@@ -330,7 +330,8 @@ final class PublicPageRenderingTest extends CIUnitTestCase
         $response = $this->get('/datatable-date-sort-' . $this->suffix);
         $response->assertOK();
         $body = $response->getBody();
-        $this->assertLessThan(strpos($body, 'Tanggal baru ' . $this->suffix), strpos($body, 'Tanggal lama ' . $this->suffix));
+        // PHPUnit assertLessThan(expected, actual): actual must appear earlier.
+        $this->assertLessThan(strpos($body, 'Tanggal lama ' . $this->suffix), strpos($body, 'Tanggal baru ' . $this->suffix));
         $this->assertLessThan(strpos($body, 'Tanpa tanggal ' . $this->suffix), strpos($body, 'Tanggal lama ' . $this->suffix));
     }
 
