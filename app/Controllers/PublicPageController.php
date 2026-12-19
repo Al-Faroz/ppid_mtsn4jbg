@@ -6,8 +6,9 @@ use App\Services\PageRendererService;
 
 class PublicPageController extends BaseController
 {
-    public function show(string $slug)
+    public function show(string $slug, string ...$remaining)
     {
+        $slug = trim(implode('/', array_merge([$slug], $remaining)), '/');
         $renderer = new PageRendererService();
         $page = $renderer->findPublishedBySlug($slug);
 
