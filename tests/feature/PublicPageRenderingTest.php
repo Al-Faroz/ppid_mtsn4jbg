@@ -197,14 +197,23 @@ final class PublicPageRenderingTest extends CIUnitTestCase
 
     private function createObjectBlock(int $pageId, string $code, array $config): int
     {
-        $this->db->table('jenis_objek')->insert([
-            'kode' => $code,
-            'nama' => ucfirst($code),
-            'template_render' => $code,
-            'aktif' => 1,
-        ]);
-        $typeId = (int) $this->db->insertID();
-        $this->typeIds[] = $typeId;
+        $type = $this->db->table('jenis_objek')
+            ->where('kode', $code)
+            ->get()
+            ->getRowArray();
+
+        if ($type !== null) {
+            $typeId = (int) $type['id'];
+        } else {
+            $this->db->table('jenis_objek')->insert([
+                'kode' => $code,
+                'nama' => ucfirst($code),
+                'template_render' => $code,
+                'aktif' => 1,
+            ]);
+            $typeId = (int) $this->db->insertID();
+            $this->typeIds[] = $typeId;
+        }
         $this->db->table('objek')->insert([
             'jenis_objek_id' => $typeId,
             'nama' => 'Objek ' . $code,
