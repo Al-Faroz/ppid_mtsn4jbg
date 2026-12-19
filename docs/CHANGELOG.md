@@ -398,3 +398,11 @@ Master Dokumen asli (file 01–10).
 - Menambahkan tes fitur untuk memastikan tautan belum diverifikasi ditolak dan tautan terverifikasi dapat direferensikan oleh item.
 - Tidak membuka endpoint dokumen publik atau mengekspos URL Drive; kebijakan izin publikasi dokumen tetap harus dipastikan sebelum fitur tautan/preview publik diaktifkan.
 - PHPUnit lokal menunggu verifikasi setelah pull.
+
+
+## 19 Desember 2026 — Status lampiran pada renderer Datatable
+- Renderer Datatable kini membaca status tautan dan status penghapusan file yang direlasikan pada item.
+- Kolom lampiran tidak lagi menampilkan klaim umum “Dokumen tersedia” untuk file yang sudah mati, belum terverifikasi, atau dihapus; status ditampilkan sesuai kondisi file.
+- URL dan akses dokumen tidak diekspos. Fitur tautan/preview publik tetap menunggu keputusan izin publikasi.
+- Menambahkan tes kontrak untuk query dan label ketersediaan lampiran.
+- PHPUnit lokal menunggu verifikasi setelah pull.
