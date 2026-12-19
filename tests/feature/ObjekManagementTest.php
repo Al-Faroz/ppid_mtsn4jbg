@@ -238,6 +238,17 @@ final class ObjekManagementTest extends CIUnitTestCase
         $this->assertSame(0, $this->fixtureDb->table('objek')->where('nama', $negativePie['nama'])->countAllResults());
     }
 
+    public function testStatistikRejectsNonFiniteNumericValues(): void
+    {
+        foreach (['1e309', '-1e309'] as $index => $value) {
+            $payload = $this->input();
+            $payload['nama'] = 'Statistik nonfinite ' . $index . ' ' . $this->suffix;
+            $payload['konten']['nilai'] = $value;
+            $this->postWithCsrf('/manager/objek', $payload)->assertRedirect();
+            $this->assertSame(0, $this->fixtureDb->table('objek')->where('nama', $payload['nama'])->countAllResults());
+        }
+    }
+
     public function testCreateRejectsInvalidTypedValues(): void
     {
         $invalid = $this->input();
