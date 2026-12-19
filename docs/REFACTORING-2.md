@@ -73,3 +73,13 @@ Detail implementasi autentikasi, tabel generik atau tabel adapter khusus, format
 - Percobaan gagal tidak memperpanjang TTL karena hanya log berstatus sukses yang dijadikan acuan.
 - Dokumen integrasi SAPA dan guideline Landing Page diselaraskan ke Master v3.2.
 - CI untuk perubahan ini belum selesai saat catatan ditulis.
+
+### Implementasi awal penyatuan Page Editor
+- `PageBlockService` tidak lagi membatasi operasi blok hanya untuk `rezim=dinamis`; Landing Page dan halaman dinamis kini memakai layanan blok yang sama.
+- Pembuatan halaman semua rezim menghasilkan blok native Teks Kaya awal.
+- `PpidPagesSeeder` kini melengkapi blok Teks Kaya awal pada Landing Page yang sudah ada, tanpa menimpa konten blok yang sudah tersimpan.
+- Modul Halaman kini membuka Editor dan Pengaturan untuk Landing Page. Penghapusan Landing Page tetap dilarang; slug root dan template dipertahankan saat metadata disimpan.
+- Preview menerima semua rezim halaman.
+- Landing Page mulai membaca dan merender blok native melalui partial `public/page`. Slot Settings lama masih aktif sebagai jalur transisi; refactoring belum dianggap selesai sampai konten slot dipindahkan dan Home/landing khusus dihapus.
+- Ditambahkan/perbarui test kontrak dan feature untuk akses editor, pembuatan blok, pelestarian route root, dan rendering blok.
+- CI untuk commit refactoring ini masih menunggu hasil.
