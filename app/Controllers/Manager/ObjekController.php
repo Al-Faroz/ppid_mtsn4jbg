@@ -364,8 +364,9 @@ class ObjekController extends BaseController
                 $config[$key] = (int) $value;
                 continue;
             }
-            if ($kind === 'check') $config[$key] = ($input[$key] ?? '') === '1';
-            elseif ($kind === 'number' && $value !== '') $config[$key] = (int) $value;
+            if ($kind === 'check') {
+                if (array_key_exists($key, $input)) $config[$key] = (string) $input[$key] === '1';
+            } elseif ($kind === 'number' && $value !== '') $config[$key] = (int) $value;
             elseif ($value !== '') $config[$key] = $value;
         }
         return $config;
