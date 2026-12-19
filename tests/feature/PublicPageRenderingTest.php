@@ -112,6 +112,39 @@ final class PublicPageRenderingTest extends CIUnitTestCase
         $response->assertDontSee('Blok nonaktif');
     }
 
+    public function testCtaRendererRejectsUnsafeStoredDestinationAndKeepsSafeExternalLinkAttributes(): void
+    {
+        $unsafePage = $this->createPage('cta-unsafe', 'publish');
+        $this->createObjectBlock($unsafePage, 'tombol_cta', [
+            'gaya' => 'primary',
+            'buka_tab_baru' => true,
+        ], [
+            'label' => 'Tombol tidak aman',
+            'url' => 'javascript:alert(1)',
+        ]);
+
+        $safePage = $this->createPage('cta-safe', 'publish');
+        $this->createObjectBlock($safePage, 'tombol_cta', [
+            'gaya' => 'outline',
+            'buka_tab_baru' => true,
+        ], [
+            'label' => 'Situs resmi',
+            'url' => 'https://example.com/layanan',
+            'teks_aksesibilitas' => 'Buka situs layanan resmi',
+        ]);
+
+        $unsafe = $this->get('/cta-unsafe-' . $this->suffix);
+        $unsafe->assertOK();
+        $unsafe->assertDontSee('Tombol tidak aman');
+        $this->assertStringNotContainsString('javascript:', $unsafe->getBody());
+
+        $safe = $this->get('/cta-safe-' . $this->suffix);
+        $safe->assertOK();
+        $safe->assertSee('href="https://example.com/layanan"', false);
+        $safe->assertSee('target="_blank" rel="noopener noreferrer"', false);
+        $safe->assertSee('aria-label="Buka situs layanan resmi"', false);
+    }
+
     public function testDatatableSearchAndPaginationRespectPublishedItemsAndPageSize(): void
     {
         $pageId = $this->createPage('datatable', 'publish');
@@ -243,7 +276,7 @@ final class PublicPageRenderingTest extends CIUnitTestCase
         $this->redirectPaths[] = $from;
     }
 
-    private function createObjectBlock(int $pageId, string $code, array $config): int
+    private function createObjectBlock(int $pageId, string $code, array $config, array $data = []): int
     {
         $type = $this->db->table('jenis_objek')
             ->where('kode', $code)
@@ -265,7 +298,7 @@ final class PublicPageRenderingTest extends CIUnitTestCase
         $this->db->table('objek')->insert([
             'jenis_objek_id' => $typeId,
             'nama' => 'Objek ' . $code,
-            'data' => '{}',
+            'data' => json_encode($data),
             'konfigurasi' => json_encode($config),
             'aktif' => 1,
             'is_mockup' => 0,
