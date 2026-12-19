@@ -111,13 +111,9 @@ class PageRendererService
                 $sortColumn = $sortFields[$sortKey] ?? 'i.urutan';
                 $sortDirection = strtolower((string) ($config['arah_urutan'] ?? 'asc')) === 'desc' ? 'DESC' : 'ASC';
                 if (in_array($sortKey, ['tanggal', 'tanggal_selesai'], true)) {
-                    // Keep NULL, empty, and legacy zero-date values after dated rows in either direction.
-                    // CAST avoids MySQL's implicit DATE-to-empty-string comparison semantics.
-                    $base->orderBy(
-                        "CASE WHEN {$sortColumn} IS NULL OR CAST({$sortColumn} AS CHAR) IN ('', '0000-00-00', '0000-00-00 00:00:00') THEN 1 ELSE 0 END",
-                        'ASC',
-                        false
-                    );
+                    // DATE columns are nullable in the schema. MySQL's IS NULL sort key
+                    // reliably puts NULL dates last, independently of ASC/DESC date order.
+                    $base->orderBy("{$sortColumn} IS NULL", 'ASC', false);
                 }
                 $block['items'] = $base->orderBy($sortColumn, $sortDirection)->orderBy('i.urutan', 'ASC')->orderBy('i.id', 'DESC')
                     ->limit($pageSize, ($page - 1) * $pageSize)->get()->getResultArray();
