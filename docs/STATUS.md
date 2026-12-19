@@ -7,6 +7,7 @@
 - CI run #1023 pada commit `0179c2a4cd059f2c7dbd40ee8de0e4c0b17e7a4d`: **PASS** pada MySQL 5.7 dan MariaDB 10.4.
 - Masing-masing engine menjalankan PHP syntax check dan PHPUnit: **167 tests / 859 assertions**.
 - CI run #1022 pada commit `7053281b6fc767ba7bbae5372d06bf207c98f809`: **PASS** pada kedua engine, masing-masing **166 tests / 853 assertions**.
+- CI run #1027 pada commit `ba66d45148d716d5123f9f3fb55b91d7c5d5bde6`: **PASS** pada kedua engine, masing-masing **168 tests / 865 assertions**; mencakup validasi referensi Menu dan Sub-menu.
 - CI #1022 mencakup renderer Embed Internal, CSP frame-src per origin, fallback sumber/path tidak valid, dan tes registry.
 - CI #1023 mencakup preservasi override gambar lokal WordPress saat sinkronisasi serta penolakan snapshot nonkosong yang hanya lolos validasi sebagian.
 
@@ -15,6 +16,7 @@
 - Landing Page tetap menggunakan model halaman, Page Editor, `halaman_blok`, Library Objek, renderer, dan public layout bersama; variasi tampilan hanya berupa varian presentasi.
 - Penghapusan instance Objek tetap ditolak selama masih direferensikan, termasuk blok nonaktif/terhapus yang dapat dipulihkan.
 - Sinkronisasi WordPress merekonsiliasi cache terhadap snapshot artikel publik terbaru, membatasi redirect ke host HTTPS Matsafour, mempertahankan gambar lokal yang dikelola CMS, dan tidak menerapkan snapshot parsial yang berisiko menghapus cache valid.
+- Validasi server-side menu/submenu kini memeriksa keberadaan halaman yang belum dihapus, membatasi halaman submenu ke rezim dinamis, dan menolak menu induk yang sudah dihapus; validasi urutan/status juga dibatasi.
 - Embed Internal kini merender iframe hanya dari sumber HTTPS yang terdaftar dan path yang lolos allowlist; iframe memiliki sandbox, title aksesibilitas, lazy loading, tinggi terbatasi, tautan fallback, dan CSP frame-src yang hanya mengizinkan origin terkait.
 - Album Foto Google Drive masih berupa placeholder aman. Integrasi Drive API, autentikasi, sinkronisasi metadata/foto, cache/proxy media, dan pemeriksaan izin publikasi belum boleh dianggap selesai.
 

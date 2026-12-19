@@ -468,3 +468,12 @@ Master Dokumen asli (file 01–10).
 - Validasi tetap membedakan snapshot kosong yang sah dari respons tidak valid.
 - Menambahkan tes unit preservasi gambar lokal dan kontrak penolakan snapshot parsial.
 - CI #1023 lulus pada MySQL 5.7 dan MariaDB 10.4: masing-masing 167 tests / 859 assertions.
+
+
+## 19 Desember 2026 — Validasi referensi navigasi server-side
+
+- Validasi menu kini menolak referensi halaman yang tidak ada, sudah dihapus, atau bukan halaman dinamis/Landing Page yang valid.
+- Validasi sub-menu kini mewajibkan menu induk yang masih tersimpan dan halaman dinamis yang belum dihapus; halaman Landing Page tidak dapat dipakai sebagai tujuan sub-menu.
+- Nilai urutan dibatasi ke bilangan bulat nonnegatif dan status aktif hanya menerima 0/1.
+- Menambahkan tes kontrak untuk memastikan pemeriksaan referensi dilakukan server-side, bukan hanya melalui opsi pada form.
+- CI #1027 lulus pada MySQL 5.7 dan MariaDB 10.4: masing-masing 168 tests / 865 assertions.
