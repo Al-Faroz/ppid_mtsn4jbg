@@ -244,7 +244,7 @@ class MasterController extends BaseController
             }
             if ($key === 'landing_slot_order') {
                 $slots = array_values(array_filter(
-                    array_map('trim', preg_split('/\\R/u', (string) $value) ?: []),
+                    array_map('trim', preg_split('/\R/u', (string) $value) ?: []),
                     static fn ($slot) => $slot !== ''
                 ));
                 $allowedSlots = ['hero', 'layanan', 'berita', 'statistik', 'kontak'];
