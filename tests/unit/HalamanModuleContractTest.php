@@ -220,6 +220,20 @@ final class HalamanModuleContractTest extends CIUnitTestCase
         $this->assertStringNotContainsString("->where('aktif', 1)", $method[1]);
     }
 
+    public function testManagerItemListExposesAttachmentVerificationAndDeletionState(): void
+    {
+        $controller = file_get_contents(APPPATH . 'Controllers/Manager/ItemKontenController.php');
+        $view = file_get_contents(APPPATH . 'Views/manager/item_konten/index.php');
+
+        $this->assertStringContainsString('f.status_link AS file_status', $controller);
+        $this->assertStringContainsString('f.deleted_at AS file_deleted_at', $controller);
+        $this->assertStringContainsString('f.mime_type AS file_mime_type', $controller);
+        $this->assertStringContainsString('Tautan belum terverifikasi', $view);
+        $this->assertStringContainsString('File dihapus', $view);
+        $this->assertStringContainsString('Format tidak didukung', $view);
+        $this->assertStringContainsString('· Terverifikasi', $view);
+    }
+
     public function testObjectLibraryExposesFiltersForAllSevenSupportedTypes(): void
     {
         $view = file_get_contents(APPPATH . 'Views/manager/objek/index.php');
