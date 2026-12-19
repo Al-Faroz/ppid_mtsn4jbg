@@ -51,7 +51,7 @@ if (($selectedType['kode'] ?? '') === 'grafik' && in_array($key, ['label', 'nila
     </div>
     <?php } continue;
 }
-$fieldLabel = $key === 'label' ? (($selectedType['kode'] ?? '') === 'grafik' ? 'Label data' : 'Label tombol') : ($fieldLabels[$key] ?? ucfirst(str_replace('_',' ',$key))); $fallbackValue = $savedData[$key] ?? ($key === 'teks_aksesibilitas' ? ($savedData['label'] ?? '') : ''); $value = old('konten.' . $key, $fallbackValue); $isList = in_array($kind, ['lines','numbers'], true); $value = $isList && is_array($value) ? implode("\n", $value) : $value; ?>
+$fieldLabel = $key === 'label' ? (($selectedType['kode'] ?? '') === 'grafik' ? 'Label data' : (($selectedType['kode'] ?? '') === 'statistik' ? 'Nama Statistik' : 'Teks Tombol')) : ($fieldLabels[$key] ?? ucfirst(str_replace('_',' ',$key))); $fallbackValue = $savedData[$key] ?? ($key === 'teks_aksesibilitas' ? ($savedData['label'] ?? '') : ''); $value = old('konten.' . $key, $fallbackValue); $isList = in_array($kind, ['lines','numbers'], true); $value = $isList && is_array($value) ? implode("\n", $value) : $value; ?>
             <div class="mb-3"><label class="form-label" for="konten-<?= esc($key) ?>"><?= esc($fieldLabel) ?></label>
             <?php if ($kind==='drive_source' || $kind==='embed_source'): $sourceOptions = $kind==='drive_source' ? ($driveSources ?? []) : ($embedSources ?? []); ?>
                 <select id="konten-<?= esc($key) ?>" class="form-select" name="konten[<?= esc($key) ?>]" required><option value="">Pilih sumber tepercaya...</option><?php foreach ($sourceOptions as $source): ?><option value="<?= esc($source['key']) ?>" <?= (string)$value===(string)$source['key']?'selected':'' ?>><?= esc($source['label']) ?></option><?php endforeach ?></select>
