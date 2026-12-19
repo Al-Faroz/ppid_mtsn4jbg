@@ -1,5 +1,11 @@
 # CHANGELOG — Master Dokumen PPID MTsN 4 Jombang
 
+## 19 Desember 2026 — Pengelolaan Agenda Kalender
+- Item Konten diperluas untuk mengelola Datatable dan Kalender.
+- Form Kalender memakai istilah agenda dan mewajibkan tanggal mulai; tanggal selesai, lokasi, ringkasan, dan deskripsi tetap opsional.
+- Daftar objek dan daftar item membedakan aksi Tambah Data dan Tambah Agenda.
+- Penyimpanan tetap menggunakan item_konten; tidak ada perubahan skema database.
+
 ## 19 Desember 2026 — Penerapan UX Library Objek
 - Form Grafik memakai input pasangan Label/Nilai per baris dengan tambah/hapus baris; validasi server menerima pasangan terstruktur dan membatasi maksimal 30 baris.
 - Form Datatable menyediakan tambah/hapus kolom secara dinamis hingga delapan kolom.
