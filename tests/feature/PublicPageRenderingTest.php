@@ -1,8 +1,8 @@
 <?php
 
-use CodeIgniter\\Test\\CIUnitTestCase;
-use CodeIgniter\\Test\\FeatureTestTrait;
-use Config\\Database;
+use CodeIgniter\Test\CIUnitTestCase;
+use CodeIgniter\Test\FeatureTestTrait;
+use Config\Database;
 
 /** @internal */
 final class PublicPageRenderingTest extends CIUnitTestCase

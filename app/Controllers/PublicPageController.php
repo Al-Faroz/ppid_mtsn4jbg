@@ -1,8 +1,8 @@
 <?php
 
-namespace App\\Controllers;
+namespace App\Controllers;
 
-use App\\Services\\PageRendererService;
+use App\Services\PageRendererService;
 
 class PublicPageController extends BaseController
 {
@@ -15,8 +15,7 @@ class PublicPageController extends BaseController
             return $this->response->setBody($renderer->renderPage($page));
         }
 
-        // A redirect is followed only when its destination is a currently published
-        // dynamic page. Resolve exactly one hop to prevent chains and redirect loops.
+        // Resolve exactly one hop; only published dynamic pages may be redirect destinations.
         $redirectRow = db_connect()->table('redirect')
             ->where('dari_path', '/' . $slug)
             ->get()->getRowArray();
