@@ -92,5 +92,9 @@ $routes->group('manager/master', ['filter' => ['session', 'ppidSession', 'group:
 });
 
 // Public CMS pages: keep this catch-all after all fixed application routes.
-// Final public catch-all must be one route so a first segment cannot shadow nested slugs.
-$routes->get('(:any)', 'PublicPageController::show/$1');
+// Public CMS slugs are hierarchical. Register longest paths first so a
+// one-segment route cannot shadow a nested page.
+$routes->get('(:segment)/(:segment)/(:segment)/(:segment)', 'PublicPageController::show/$1/$2/$3/$4');
+$routes->get('(:segment)/(:segment)/(:segment)', 'PublicPageController::show/$1/$2/$3');
+$routes->get('(:segment)/(:segment)', 'PublicPageController::show/$1/$2');
+$routes->get('(:segment)', 'PublicPageController::show/$1');
