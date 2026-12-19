@@ -391,3 +391,10 @@ Master Dokumen asli (file 01–10).
 - Memperbarui tes halaman edit Library agar memeriksa penjelasan dampak baru yang membedakan pemakaian aktif dan referensi tersimpan.
 - Memperbaiki tes kontrak hitungan: hanya `pageUsageCount()` yang memfilter blok aktif; `pageReferenceCount()` harus tetap menghitung seluruh blok yang belum dihapus untuk keamanan penghapusan.
 - Tidak mengubah perilaku aplikasi atau database. PHPUnit dan CI menunggu verifikasi setelah commit ditarik.
+
+
+## 19 Desember 2026 — Verifikasi lampiran dokumen Datatable
+- Pemilih dan validasi server-side lampiran kini hanya menerima PDF/DOCX/XLSX yang aktif dan memiliki `status_link=ok`; tautan yang belum diperiksa atau sudah mati ditolak.
+- Menambahkan tes fitur untuk memastikan tautan belum diverifikasi ditolak dan tautan terverifikasi dapat direferensikan oleh item.
+- Tidak membuka endpoint dokumen publik atau mengekspos URL Drive; kebijakan izin publikasi dokumen tetap harus dipastikan sebelum fitur tautan/preview publik diaktifkan.
+- PHPUnit lokal menunggu verifikasi setelah pull.
