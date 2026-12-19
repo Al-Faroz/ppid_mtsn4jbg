@@ -70,7 +70,7 @@ document.querySelectorAll('.rich-form').forEach(function(form){
         if(!range||plainText==='')return;
         range.deleteContents();
         const fragment=document.createDocumentFragment();
-        const lines=plainText.split('\\n');
+        const lines=plainText.split('\n');
         let lastNode=null;
         lines.forEach(function(line,index){
             if(index>0)fragment.appendChild(document.createElement('br'));
