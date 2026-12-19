@@ -44,10 +44,10 @@ if ($LASTEXITCODE -ne 0 -or "$databaseExists".Trim() -ne "1") {
 }
 
 # Force Spark's default connection to the disposable test database only.
-$previousDatabase = [Environment]::GetEnvironmentVariable("database.default.database", "Process")
 $previousEnvironment = $env:CI_ENVIRONMENT
-[Environment]::SetEnvironmentVariable("database.default.database", "ppid_test", "Process")
-$env:CI_ENVIRONMENT = "development"
+# In testing environment Config\\Database forces defaultGroup to the isolated
+# "tests" connection, whose database is ppid_test. This avoids seeding ppid.
+$env:CI_ENVIRONMENT = "testing"
 
 try {
     Write-Host "Target seeder dikunci ke ppid_test." -ForegroundColor Yellow
@@ -58,14 +58,18 @@ try {
     if ($LASTEXITCODE -ne 0) { throw "Seeder kedua (uji idempotensi) gagal." }
 }
 finally {
-    [Environment]::SetEnvironmentVariable("database.default.database", $previousDatabase, "Process")
     $env:CI_ENVIRONMENT = $previousEnvironment
 }
 
 $counts = & $mysql @mysqlArgs --batch --skip-column-names ppid_test -e "SELECT CONCAT('pages=',(SELECT COUNT(*) FROM halaman WHERE kode IN ('1','2_A','2_B','2_C','2_D','2_E','3','3_A','3_B','3_C','3_D','3_E','3_F','4','4_A','4_B','4_C','4_D','5','5_A','5_B','5_C','5_D','5_E','5_F','5_G','6','6_A','6_B','6_C','6_D','6_E','7','7_A','7_B')), ';menus=',(SELECT COUNT(*) FROM menu WHERE aktif=1), ';submenus=',(SELECT COUNT(*) FROM sub_menu WHERE aktif=1), ';objects=',(SELECT COUNT(*) FROM objek WHERE nama LIKE 'SEED:%' AND deleted_at IS NULL), ';items=',(SELECT COUNT(*) FROM item_konten WHERE slug LIKE 'seed-%' AND deleted_at IS NULL));"
 if ($LASTEXITCODE -ne 0) { throw "Gagal memverifikasi hasil seed." }
 
-Write-Host "Seed ppid_test selesai dan idempotensi dijalankan dua kali." -ForegroundColor Green
+$expected = "pages=35;menus=7;submenus=29;objects=34;items=21"
+if ("$counts".Trim() -ne $expected) {
+    throw "Verifikasi seed gagal. Diharapkan '$expected', diperoleh '$($counts.Trim())'. Periksa target koneksi dan hasil seeder."
+}
+
+Write-Host "Seed ppid_test selesai; idempotensi dua kali terverifikasi." -ForegroundColor Green
 Write-Host $counts
 } finally {
     $env:MYSQL_PWD = $previousMysqlPwd
