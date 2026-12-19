@@ -27,7 +27,7 @@ class WordPressSync extends BaseCommand
             return EXIT_SUCCESS;
         }
 
-        $result = (new WordPressNewsSyncService())->sync('otomatis');
+        $result = (new WordPressNewsSyncService())->sync($force ? 'manual' : 'otomatis');
         if (!$result['success']) {
             CLI::error('Sinkronisasi WordPress gagal: ' . $result['message']);
             return EXIT_ERROR;
