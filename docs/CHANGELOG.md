@@ -301,3 +301,11 @@ Master Dokumen asli (file 01–10).
 - Merender Hero, Akses Layanan, Berita, Statistik, dan Kontak berdasarkan setting; validasi server memakai allowlist dan menjaga Hero tetap pertama.
 - Slot Berita/Statistik tetap menampilkan status integrasi yang belum aktif sampai kontrak WordPress/SAPA diverifikasi pada Tahap 4I.
 - Tidak menambah atau mengubah skema database.
+
+
+## 19 Desember 2026 — Tahap 4E: redirect slug dan hardening rute publik
+- Public route kini memeriksa tabel `redirect` ketika slug tidak ditemukan sebagai halaman terbit.
+- Redirect hanya mengarah satu hop ke slug lokal sederhana yang telah diverifikasi sebagai halaman dinamis berstatus terbit. Target eksternal/protocol-relative, self-loop, kode HTTP yang tidak diizinkan, dan tujuan draft/terhapus ditolak dengan 404.
+- Menambahkan tes regresi untuk redirect ke halaman terbit, tujuan draft/terhapus, target invalid, dan self-loop.
+- CI run #560 pada commit kode `45cf131674ddd56fd6daadf45817eb10f89e506c` **PASS** pada MySQL 5.7 dan MariaDB 10.4: PHP syntax check dan PHPUnit **129 tests / 541 assertions** pada masing-masing engine.
+- Tidak ada perubahan skema atau database aplikasi.
