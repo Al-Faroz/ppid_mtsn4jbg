@@ -66,7 +66,10 @@ $fieldLabel = $key === 'label' ? (($selectedType['kode'] ?? '') === 'grafik' ? '
             <?php elseif ($key === 'keterangan'): ?><textarea id="konten-<?= esc($key) ?>" class="form-control" rows="2" maxlength="240" name="konten[<?= esc($key) ?>]" placeholder="Contoh: Data per Desember 2026"><?= esc($value) ?></textarea>
             <?php else: ?><input id="konten-<?= esc($key) ?>" class="form-control" type="<?= $kind==='number'?'number':'text' ?>" <?= $key==='nilai' && ($selectedType['kode'] ?? '') === 'statistik' ? 'step="any"' : '' ?> name="konten[<?= esc($key) ?>]" value="<?= esc($value) ?>" placeholder="<?= $key==='satuan'?'Contoh: orang, dokumen, persen':'' ?>" <?= $key==='label'?'maxlength="120"':($key==='teks_aksesibilitas'?'maxlength="160"':'') ?> <?= in_array($key,['judul','isi','label','url','teks_aksesibilitas'],true)||($key==='nilai'&&$kind==='number')?'required':'' ?>><?php endif ?></div>
         <?php endforeach ?>
-        <?php if (!empty($definition['config'])): ?><h5 class="mb-3">Tampilan</h5><?php endif ?>
+        <?php if (!empty($definition['config'])): ?>
+        <?php $isIntegrationObject = in_array($selectedType['kode'] ?? '', ['album_foto_drive', 'embed_internal'], true); ?>
+        <?php if ($isIntegrationObject): ?><details class="border rounded p-3 mb-3"><summary class="fw-semibold">Pengaturan tampilan dan teknis</summary><div class="pt-3"><p class="form-text">Pengaturan ini biasanya tidak perlu diubah. Gunakan nilai bawaan kecuali ada kebutuhan khusus.</p><?php else: ?><h5 class="mb-3">Tampilan</h5><?php endif ?>
+        <?php endif ?>
         <?php foreach ($definition['config'] as $key => $kind): $value = old('opsi.' . $key, $savedConfig[$key] ?? ''); ?>
             <div class="mb-3"><label class="form-label" for="opsi-<?= esc($key) ?>"><?= esc($key === 'mode' && ($selectedType['kode'] ?? '') === 'kalender' ? 'Tampilan awal' : ucfirst(str_replace('_',' ',$key))) ?></label>
             <?php if ($kind==='columns'): $columns = old('opsi.kolom', $savedConfig['kolom'] ?? [['field'=>'judul','label'=>'Judul'],['field'=>'tanggal','label'=>'Tanggal']]); $columnFields = ['judul'=>'Judul','ringkasan'=>'Ringkasan','tanggal'=>'Tanggal mulai','tanggal_selesai'=>'Tanggal selesai','lokasi'=>'Lokasi','isi'=>'Deskripsi','file_id'=>'Lampiran']; ?>
@@ -83,6 +86,7 @@ $fieldLabel = $key === 'label' ? (($selectedType['kode'] ?? '') === 'grafik' ? '
             <?php elseif ($kind==='check'): ?><input type="hidden" name="opsi[<?= esc($key) ?>]" value="0"><div class="form-check"><input id="opsi-<?= esc($key) ?>" class="form-check-input" type="checkbox" name="opsi[<?= esc($key) ?>]" value="1" <?= $value?'checked':'' ?>></div>
             <?php else: ?><input id="opsi-<?= esc($key) ?>" class="form-control" type="<?= $kind==='number'?'number':'text' ?>" name="opsi[<?= esc($key) ?>]" value="<?= esc($value) ?>"><?php endif ?></div>
         <?php endforeach ?>
+        <?php if (!empty($isIntegrationObject)): ?></div></details><?php endif ?>
         <hr>
         <p class="text-muted small mb-3">Untuk menggunakan instance ini, buka Page Editor pada halaman tujuan dan pilih Objek dari Library.</p>
         <div class="form-check mb-2"><input class="form-check-input" type="checkbox" value="1" name="aktif" id="aktif" <?= old('aktif', $row['aktif'] ?? 1) ? 'checked' : '' ?>><label class="form-check-label" for="aktif">Aktif</label></div>
