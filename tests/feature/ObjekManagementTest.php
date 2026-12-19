@@ -121,6 +121,34 @@ final class ObjekManagementTest extends CIUnitTestCase
         parent::tearDown();
     }
 
+    public function testDatatableUsesAndPersistsRegistryDefaultsWhenOptionsAreOmitted(): void
+    {
+        $form = $this->get('/manager/objek/new?jenis=datatable');
+        $form->assertOK();
+        $body = (string) $form->response()->getBody();
+        $this->assertStringContainsString('value="tanpa_dokumen" selected', $body);
+        $this->assertStringContainsString('name="opsi[jumlah_baris]" value="10"', $body);
+
+        $name = 'Datatable default ' . $this->suffix;
+        $this->postWithCsrf('/manager/objek', [
+            'jenis_objek_id' => (string) $this->datatableTypeId,
+            'nama' => $name,
+            'konten' => [],
+            'opsi' => [],
+            'aktif' => '1',
+            'is_mockup' => '0',
+        ])->assertRedirectTo('manager/objek');
+
+        $row = $this->fixtureDb->table('objek')->where('nama', $name)->get()->getRowArray();
+        $this->assertIsArray($row);
+        $this->objectIds[] = (int) $row['id'];
+        $config = json_decode($row['konfigurasi'], true);
+        $this->assertSame('tanpa_dokumen', $config['profil_dokumen']);
+        $this->assertSame(10, $config['jumlah_baris']);
+        $this->assertTrue($config['search']);
+        $this->assertSame([['field' => 'judul', 'label' => 'Judul']], $config['kolom']);
+    }
+
     public function testDatatableRejectsMoreThanEightSubmittedColumns(): void
     {
         $columns = [];
