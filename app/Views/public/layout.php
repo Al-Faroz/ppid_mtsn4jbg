@@ -11,7 +11,9 @@
         $seoDefaultImage = trim((string) ($seoSettings->get('Ppid.seo_og_default') ?? ''));
         $seoTitle = trim((string) ($page['meta_title'] ?? '')) ?: ($seoDefaultTitle ?: (string) $page['judul']);
         $seoDescription = trim((string) ($page['meta_description'] ?? '')) ?: $seoDefaultDescription;
-        $isNoIndex = ! empty($preview) || ! empty($page['is_mockup']) || ! empty($page['has_mockup_content']);
+        $isNoIndex = !empty($preview) || !empty($page['is_mockup']);
+        $hasMockupContent = !empty($page['has_mockup_content']);
+        $isNoIndex = $isNoIndex || $hasMockupContent;
         $seoRobots = $isNoIndex ? 'noindex,nofollow' : (trim((string) ($page['robots'] ?? '')) ?: $seoDefaultRobots);
         $canonicalUrl = trim((string) ($page['canonical_url'] ?? ''));
         if ($canonicalUrl === '' && empty($preview)) {
