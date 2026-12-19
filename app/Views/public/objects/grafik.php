@@ -24,6 +24,7 @@ $absoluteMax = max(array_merge([1], array_map(static fn ($v) => abs((float) $v),
 $palette = ['forest' => '#145b49', 'emerald' => '#16845d', 'teal' => '#168c91', 'mint' => '#69a98d', 'gold' => '#c18b2b', 'white' => '#64748b'];
 $color = $palette[$config['warna'] ?? 'forest'] ?? $palette['forest'];
 $total = array_sum($values);
+$pieHasNegative = $kind === 'pie' && count(array_filter($values, static fn ($value): bool => $value < 0)) > 0;
 $pieColors = ['#145b49', '#16845d', '#168c91', '#69a98d', '#c18b2b', '#64748b', '#7c5cbf', '#c05b75', '#3d78a8', '#9a7048'];
 $segments = []; $cursor = 0;
 foreach ($values as $index => $value) {
@@ -47,11 +48,11 @@ $zeroY = 20 + ($maxValue / $valueRange * 180);
     <?php if ($validPairs === []): ?>
         <p class="muted" role="status">Data grafik belum tersedia.</p>
     <?php elseif ($kind === 'pie'): ?>
-        <?php if ($total > 0): ?>
+        <?php if ($total > 0 && ! $pieHasNegative): ?>
             <div role="img" aria-label="<?= esc('Diagram pie: ' . implode('; ', array_map(static fn ($label, $value) => $label . ' ' . $value, $labels, $values)), 'attr') ?>" style="width:min(260px,100%);aspect-ratio:1;border-radius:50%;margin:1rem auto;background:conic-gradient(<?= esc(implode(',', $segments), 'attr') ?>)"></div>
             <ul class="chart-legend"><?php foreach ($labels as $i => $label): ?><li><span aria-hidden="true" style="display:inline-block;width:.75rem;height:.75rem;border-radius:2px;background:<?= esc($pieColors[$i % count($pieColors)], 'attr') ?>;margin-right:.4rem"></span><?= esc($label) ?>: <?= esc((string) $values[$i]) ?></li><?php endforeach ?></ul>
         <?php else: ?>
-            <p class="muted" role="status">Diagram pie belum dapat ditampilkan karena total nilai harus lebih dari nol.</p>
+            <p class="muted" role="status"><?= $pieHasNegative ? 'Diagram pie tidak dapat menampilkan nilai negatif.' : 'Diagram pie belum dapat ditampilkan karena total nilai harus lebih dari nol.' ?></p>
             <ul class="chart-legend"><?php foreach ($labels as $i => $label): ?><li><?= esc($label) ?>: <?= esc((string) $values[$i]) ?></li><?php endforeach ?></ul>
         <?php endif ?>
     <?php elseif ($kind === 'line'): ?>
