@@ -290,6 +290,41 @@ final class HalamanManagementTest extends CIUnitTestCase
             ->where('entitas', 'file')->where('entitas_id', $fileId)->where('aksi', 'pulihkan')->countAllResults());
     }
 
+    public function testMediaArchiveCannotBeRestoredWhenPhysicalImageExceedsUploadDimensionLimit(): void
+    {
+        $directory = WRITEPATH . 'uploads/media';
+        if (! is_dir($directory)) mkdir($directory, 0750, true);
+        $filename = 'oversized-' . $this->suffix . '.png';
+        $path = $directory . '/' . $filename;
+        $image = imagecreatetruecolor(6001, 1);
+        ob_start();
+        imagepng($image);
+        $bytes = (string) ob_get_clean();
+        imagedestroy($image);
+        file_put_contents($path, $bytes);
+        $this->ownedMediaPaths[] = $path;
+
+        $this->fixtureDb->table('file')->insert([
+            'jenis' => 'lokal',
+            'judul' => 'Arsip dimensi berlebih ' . $this->suffix,
+            'mime_type' => 'image/png',
+            'path_lokal' => 'uploads/media/' . $filename,
+            'lebar' => 1,
+            'tinggi' => 1,
+            'ukuran_byte' => strlen($bytes),
+            'deleted_at' => date('Y-m-d H:i:s'),
+        ]);
+        $fileId = (int) $this->fixtureDb->insertID();
+        $this->ownedFileIds[] = $fileId;
+
+        $this->postWithCsrf('/manager/media/' . $fileId . '/restore')->assertRedirectTo('/manager/media');
+
+        $archived = $this->fixtureDb->table('file')->where('id', $fileId)->get()->getRowArray();
+        $this->assertNotNull($archived['deleted_at']);
+        $this->assertSame(0, $this->fixtureDb->table('log_audit')
+            ->where('entitas', 'file')->where('entitas_id', $fileId)->where('aksi', 'pulihkan')->countAllResults());
+    }
+
     public function testPublicMediaEndpointRejectsPathTraversalMetadata(): void
     {
         $this->fixtureDb->table('file')->insert([
