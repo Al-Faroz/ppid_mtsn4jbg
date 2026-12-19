@@ -123,9 +123,9 @@ Perbaikan kode telah diterapkan langsung pada `main`:
 |---|---|---|---|
 | AUD-01 | `e33482c`: delivery memeriksa ukuran fisik, isi gambar/MIME, dan batas dimensi sebelum membaca body. | `7c27725`: tes MIME fisik tidak cocok dan file fisik di atas 5 MB harus menghasilkan 404. | Menunggu CI |
 | AUD-02 | `1a125a4`: node `BR` diproses sebagai batas baris; item kosong tidak dibuat dan fallback mempertahankan konten asli. | `a3ec020`: kontrak editor memeriksa perilaku batas baris. Uji browser paste/list tetap bagian acceptance manual. | Menunggu CI dan browser |
-| AUD-03 | `4473c39`: update/delete/restore Halaman, redirect, dan AuditLogger memakai transaksi DB yang sama. | `556295c`: kontrak memeriksa transaksi lifecycle. Tes kegagalan audit yang memaksa rollback belum ditambahkan. | Implementasi ada; rollback failure test masih terbuka |
-| AUD-04 | `42c0361` dan `18ea04d`: CRUD Master, menu/submenu, dan perubahan akun melalui Shield disatukan dengan audit dalam transaksi. | `988d932`: kontrak memeriksa penggunaan transaksi. Tes fault-injection untuk rollback audit belum ditambahkan. | Implementasi ada; rollback failure test masih terbuka |
-| AUD-05 | `7c27725`: feature test Operator 403 dan Super Admin 200 untuk system, integrasi, users, dan menu. | Tes feature ditambahkan ke `tests/feature/HalamanManagementTest.php`. | Menunggu CI |
+| AUD-03 | `4473c39`: update/delete/restore Halaman, redirect, dan AuditLogger memakai transaksi DB yang sama. | `556295c`: kontrak memeriksa transaksi lifecycle. Tes fault-injection `testPageUpdateRollsBackWhenAuditInsertFails()` ditambahkan ke feature suite; menunggu CI. | Implementasi ada; rollback failure test masih terbuka |
+| AUD-04 | `42c0361` dan `18ea04d`: CRUD Master, menu/submenu, dan perubahan akun melalui Shield disatukan dengan audit dalam transaksi. | `988d932`: kontrak memeriksa penggunaan transaksi. Tes fault-injection `testMasterCreateRollsBackWhenAuditInsertFails()` ditambahkan ke feature suite; menunggu CI. | Implementasi ada; rollback failure test masih terbuka |
+| AUD-05 | `7c27725`: feature test Operator 403 dan Super Admin 200 untuk system, integrasi, users, dan menu. | Tes feature Operator/Super Admin ditambahkan ke `tests/feature/HalamanManagementTest.php`; menunggu CI. | Menunggu CI |
 
 ### Hasil CI setelah perubahan
 
