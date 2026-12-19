@@ -760,6 +760,51 @@ final class HalamanManagementTest extends CIUnitTestCase
         $this->assertNull($this->fixtureDb->table('halaman')->where('id', $pageId)->get()->getRow('deleted_at'));
     }
 
+    public function testPageUpdateRollsBackWhenAuditInsertFails(): void
+    {
+        $pageId = $this->createPage('atomic-before');
+        $trigger = 'fail_page_audit_' . $this->suffix;
+        $this->fixtureDb->query(
+            "CREATE TRIGGER `{$trigger}` BEFORE INSERT ON `log_audit` FOR EACH ROW "
+            . "SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'forced audit failure'"
+        );
+
+        try {
+            $this->postWithCsrf('/manager/halaman/' . $pageId, $this->pageInput('atomic-after'))
+                ->assertRedirect();
+
+            $page = $this->fixtureDb->table('halaman')->where('id', $pageId)->get()->getRowArray();
+            $this->assertSame('atomic-before-' . $this->suffix, $page['slug']);
+            $this->assertSame(0, $this->fixtureDb->table('redirect')
+                ->where('dari_path', '/atomic-before-' . $this->suffix)->countAllResults());
+        } finally {
+            $this->fixtureDb->query("DROP TRIGGER IF EXISTS `{$trigger}`");
+        }
+    }
+
+    public function testMasterCreateRollsBackWhenAuditInsertFails(): void
+    {
+        $trigger = 'fail_master_audit_' . $this->suffix;
+        $this->fixtureDb->query(
+            "CREATE TRIGGER `{$trigger}` BEFORE INSERT ON `log_audit` FOR EACH ROW "
+            . "SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'forced audit failure'"
+        );
+        $slug = 'atomic-category-' . $this->suffix;
+
+        try {
+            $this->postWithCsrf('/manager/master/kategori', [
+                'nama' => 'Kategori atomik ' . $this->suffix,
+                'slug' => $slug,
+                'urutan' => 1,
+                'aktif' => 1,
+            ])->assertRedirect();
+
+            $this->assertSame(0, $this->fixtureDb->table('kategori_data')->where('slug', $slug)->countAllResults());
+        } finally {
+            $this->fixtureDb->query("DROP TRIGGER IF EXISTS `{$trigger}`");
+        }
+    }
+
     public function testSoftDeleteAndRestoreKeepThePageAndWriteAuditEvents(): void
     {
         $pageId = $this->createPage('soft-delete');
