@@ -53,7 +53,7 @@ Menyelesaikan refactoring CMS PPID menjadi satu sistem halaman berbasis blok, de
 7. Tambahkan tes operator untuk alur editor end-to-end.
 
 ### Tahap D — Library Objek
-**Status: implementasi inti tersedia; kontrak registry dan renderer fallback kini ditambah pengujian otomatis. Acceptance Tahap D menunggu PHPUnit lokal dan pemeriksaan browser.**
+**Status: implementasi inti dan pengujian otomatis lulus; pemeriksaan browser dan acceptance fungsional masih menunggu.**
 
 1. Pastikan seluruh 7 tipe objek memiliki schema field dan default config.
 2. Audit CRUD objek, validasi payload, dan penyimpanan konfigurasi.
@@ -64,7 +64,7 @@ Menyelesaikan refactoring CMS PPID menjadi satu sistem halaman berbasis blok, de
 7. Verifikasi registry aktif memuat tepat tujuh tipe Master, JSON schema/default valid, dan template renderer tersedia.
 
 ### Tahap E — Renderer publik
-**Status: renderer inti tujuh tipe tersedia; tes regresi ditambah untuk fallback Album Foto Drive dan Embed Internal. Acceptance renderer masih menunggu PHPUnit lokal serta pemeriksaan browser desktop/mobile.**
+**Status: renderer inti tujuh tipe tersedia; tes regresi fallback Album Foto Drive dan Embed Internal lulus pada PHPUnit lokal (151 tes/769 assertions) dan CI MySQL 5.7/MariaDB 10.4. Pemeriksaan browser desktop/mobile masih menunggu.**
 
 1. Audit renderer Teks Kaya dan sanitasi.
 2. Audit CTA, Datatable, Grafik, Statistik, Kalender, Album Foto, dan Embed.
