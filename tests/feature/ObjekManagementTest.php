@@ -267,7 +267,7 @@ final class ObjekManagementTest extends CIUnitTestCase
     {
         $objectId = $this->createObject();
         $pageId = $this->createPage();
-        $this->fixtureDb->table('halaman_blok')->insert(['halaman_id' => $pageId, 'objek_id' => $objectId, 'urutan' => 1, 'aktif' => 1]);
+        $this->fixtureDb->table('halaman_blok')->insert(['halaman_id' => $pageId, 'jenis_blok' => 'objek', 'objek_id' => $objectId, 'urutan' => 1, 'aktif' => 1]);
 
         $this->postWithCsrf('/manager/objek/' . $objectId . '/delete')->assertRedirectTo('manager/objek');
 
