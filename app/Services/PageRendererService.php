@@ -157,6 +157,10 @@ class PageRendererService
                 ->orderBy('sm.urutan', 'ASC')->orderBy('sm.id', 'ASC')
                 ->get()->getResultArray();
 
+            if ($url === null && $children === []) {
+                continue;
+            }
+
             $navigation[] = [
                 'nama' => $menu['nama'],
                 'url' => $url,
