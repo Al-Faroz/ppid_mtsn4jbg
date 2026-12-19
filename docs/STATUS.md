@@ -12,8 +12,9 @@ Dokumen `docs/START-POINT-PPID-CMS-v3.0.md` adalah catatan operasional titik awa
 ## Kondisi repository
 
 - Branch: `main`.
-- Commit implementasi 4C terbaru sebelum pembaruan dokumen: `3e28585fd24db70f497197456d4f031ca7a6aa97`.
-- CI run #508 pada MySQL 5.7 dan MariaDB 10.4 **PASS**: masing-masing **99 tests / 408 assertions**. PHP syntax check, Composer locked dependencies, schema test database, dan seeder idempotency juga lulus.
+- Head `main` setelah remediasi regresi: `5898687f310eb337e9fc6742389595b77fb9ee61`.
+- CI run #532 pada MySQL 5.7 dan MariaDB 10.4 **PASS**: masing-masing **107 tests / 435 assertions**. PHP syntax check, Composer locked dependencies, schema test database, dan seeder idempotency juga lulus.
+- CI #508 sebelumnya PASS: 99 tests / 408 assertions per DB.
 - CI run #500 sebelumnya **PASS** pada kedua DB: 96 tests / 383 assertions.
 - Hasil PHPUnit lokal terakhir yang dilaporkan pemilik proyek sebelum rangkaian perubahan ini: 87 tests / 324 assertions PASS.
 - Penerimaan browser 4C belum dilakukan. Jangan menyamakan hasil CI dengan acceptance browser.
@@ -48,9 +49,9 @@ Implikasi: **tidak ada konten lama pada dump terakhir yang perlu dihapus ulang**
 
 ## Audit ulang dan remediasi Tahap 4A–4C — 19 Desember 2026
 
-Laporan review dan status perbaikan tersedia di [REPORT-AUDIT-IMPLEMENTASI-4A-4C-v3.0.md](REPORT-AUDIT-IMPLEMENTASI-4A-4C-v3.0.md). AUD-01 sampai AUD-05 telah mendapat perubahan kode dan/atau tes regresi pada `main`: delivery media memvalidasi ulang file fisik; konversi daftar memproses BR sebagai batas baris; lifecycle Halaman dan CRUD Master menyatukan mutasi dengan audit dalam transaksi; serta feature test Operator/Super Admin ditambahkan.
+Laporan review dan status perbaikan tersedia di [REPORT-AUDIT-IMPLEMENTASI-4A-4C-v3.0.md](REPORT-AUDIT-IMPLEMENTASI-4A-4C-v3.0.md). AUD-01 sampai AUD-05 telah mendapat perubahan kode dan tes regresi pada `main`: delivery media memvalidasi ulang file fisik; konversi daftar memproses BR sebagai batas baris; lifecycle Halaman dan CRUD Master menyatukan mutasi dengan audit dalam transaksi; serta matriks Operator/Super Admin diuji.
 
-CI #520 gagal pada satu assertion statis lama yang masih mengharuskan `new AuditLogger()`; lint kedua mesin database lulus. Assertion telah diperbarui, kemudian tes regresi baru ditambahkan. Hasil CI untuk head terbaru belum terverifikasi. Tes fault-injection untuk rollback pada lifecycle Halaman dan CRUD Master sudah ditambahkan; hasilnya menunggu CI. AUD-06 tetap menunggu renderer publik Tahap 4E. **Jangan lanjut ke 4D** sebelum CI hijau, tes rollback diselesaikan, dan acceptance browser 4C dilakukan. Database aplikasi tidak diubah.
+CI #532 pada commit `5898687` **PASS** pada MySQL 5.7 dan MariaDB 10.4: masing-masing 107 tests / 435 assertions. Saat regresi lokal ditemukan dua masalah isolasi tes: pergantian Operator ke Super Admin tanpa logout, dan status transaksi strict CI4 yang tertinggal gagal setelah fault-injection trigger. Keduanya diperbaiki pada test suite; `HalamanController` juga diperbaiki agar memakai kelas `RuntimeException` yang benar. Tes rollback lifecycle Halaman dan CRUD Master kini lulus CI. AUD-06 tetap menunggu renderer publik Tahap 4E. **Jangan lanjut ke 4D** sebelum acceptance browser 4C dilakukan. Database aplikasi tidak diubah.
 
 ## Status implementasi Tahap 4C — implementasi kode siap untuk acceptance browser
 
@@ -67,6 +68,7 @@ CI #520 gagal pada satu assertion statis lama yang masih mengharuskan `new Audit
 - Sanitizer hanya mempertahankan gambar yang menunjuk record Media Library aktif; URL gambar eksternal/data dihapus. Link berbahaya dibuang server-side.
 - Penyimpanan HTML dan sinkronisasi setiap pemakaian pada `halaman_blok_media` dilakukan dalam satu transaksi.
 - CI #508 PASS pada MySQL 5.7 dan MariaDB 10.4: 99 tests / 408 assertions per DB.
+- CI #532 PASS pada MySQL 5.7 dan MariaDB 10.4: 107 tests / 435 assertions per DB setelah tes fault-injection dan otorisasi diperbaiki.
 
 **Keputusan dependency editor:** untuk V1 dipertahankan editor native `contenteditable` + DOM Range tanpa dependency JavaScript eksternal. Evaluasi Quill dan Tiptap, alasan pemilihan, batasan, dan fallback tercatat pada `docs/EDITOR-RICH-TEXT-EVALUATION-v3.0.md`. Keputusan ini tetap bergantung pada acceptance browser; jika perilaku selection/paste tidak stabil, evaluasi ulang sebelum 4C diterima.
 
