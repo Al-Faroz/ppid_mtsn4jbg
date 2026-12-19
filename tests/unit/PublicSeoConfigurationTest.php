@@ -30,6 +30,6 @@ final class PublicSeoConfigurationTest extends CIUnitTestCase
         $layout = file_get_contents(APPPATH . 'Views/public/layout.php');
 
         $this->assertStringContainsString('$isNoIndex = ! empty($preview)', $layout);
-        $this->assertStringContainsString("$seoRobots = $isNoIndex ? 'noindex,nofollow'", $layout);
+        $this->assertStringContainsString('$seoRobots = $isNoIndex ? \'noindex,nofollow\'', $layout);
     }
 }
