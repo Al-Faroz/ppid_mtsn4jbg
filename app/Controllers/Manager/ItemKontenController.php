@@ -12,7 +12,7 @@ class ItemKontenController extends BaseController
         $db = db_connect();
         if ($objekId === null) {
             $objects = $db->table('objek o')->select('o.id,o.nama,o.aktif,o.is_mockup')
-                ->join('jenis_objek jo','jo.id=o.jenis_objek_id')->where('jo.kode','datatable')
+                ->join('jenis_objek jo','jo.id=o.jenis_objek_id')->whereIn('jo.kode',['datatable','kalender'])
                 ->where('o.deleted_at',null)->orderBy('o.nama')->get()->getResultArray();
             foreach ($objects as &$object) $object['jumlah_item'] = $db->table('item_konten')->where('objek_id',$object['id'])->where('deleted_at',null)->countAllResults();
             unset($object);
@@ -135,6 +135,8 @@ class ItemKontenController extends BaseController
     {
         $post=$this->request->getPost();
         $rules=['judul'=>'required|max_length[255]','slug'=>'permit_empty|alpha_dash|max_length[255]','ringkasan'=>'permit_empty|max_length[2000]','isi'=>'permit_empty|max_length[60000]','lokasi'=>'permit_empty|max_length[255]','tanggal'=>'permit_empty|valid_date[Y-m-d]','tanggal_selesai'=>'permit_empty|valid_date[Y-m-d]','status'=>'required|in_list[draft,publish]','urutan'=>'permit_empty|integer'];
+        $objectType = db_connect()->table('jenis_objek')->select('kode')->where('id',$object['jenis_objek_id'])->get()->getRowArray()['kode'] ?? 'datatable';
+        if ($objectType === 'kalender') $rules['tanggal'] = 'required|valid_date[Y-m-d]';
         if (!$this->validate($rules)) return redirect()->back()->withInput()->with('error',implode(' ',$this->validator->getErrors()));
         $title=trim((string)$post['judul']); $slug=trim((string)($post['slug']??''));
         if ($slug==='') $slug=$this->slugify($title);
