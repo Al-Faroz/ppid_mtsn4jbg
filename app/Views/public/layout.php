@@ -3,10 +3,36 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= esc($page['meta_title'] ?: $page['judul']) ?></title>
-    <?php if (!empty($page['meta_description'])): ?><meta name="description" content="<?= esc($page['meta_description'], 'attr') ?>"><?php endif ?>
-    <?php if (!empty($page['canonical_url'])): ?><link rel="canonical" href="<?= esc($page['canonical_url'], 'attr') ?>"><?php endif ?>
-    <?php if (!empty($preview) || !empty($page['is_mockup']) || !empty($page['has_mockup_content'])): ?><meta name="robots" content="noindex,nofollow"><?php elseif (($page['robots'] ?? '') !== ''): ?><meta name="robots" content="<?= esc($page['robots'], 'attr') ?>"><?php endif ?>
+    <?php
+        $seoSettings = service('settings');
+        $seoDefaultTitle = trim((string) ($seoSettings->get('Ppid.seo_judul_default') ?? ''));
+        $seoDefaultDescription = trim((string) ($seoSettings->get('Ppid.seo_deskripsi_default') ?? ''));
+        $seoDefaultRobots = trim((string) ($seoSettings->get('Ppid.seo_robots_default') ?? 'index,follow'));
+        $seoDefaultImage = trim((string) ($seoSettings->get('Ppid.seo_og_default') ?? ''));
+        $seoTitle = trim((string) ($page['meta_title'] ?? '')) ?: ($seoDefaultTitle ?: (string) $page['judul']);
+        $seoDescription = trim((string) ($page['meta_description'] ?? '')) ?: $seoDefaultDescription;
+        $isNoIndex = ! empty($preview) || ! empty($page['is_mockup']) || ! empty($page['has_mockup_content']);
+        $seoRobots = $isNoIndex ? 'noindex,nofollow' : (trim((string) ($page['robots'] ?? '')) ?: $seoDefaultRobots);
+        $canonicalUrl = trim((string) ($page['canonical_url'] ?? ''));
+        if ($canonicalUrl === '' && empty($preview)) {
+            $canonicalUrl = site_url(uri_string());
+        }
+        $ogImage = filter_var($seoDefaultImage, FILTER_VALIDATE_URL) && in_array(strtolower((string) parse_url($seoDefaultImage, PHP_URL_SCHEME)), ['http', 'https'], true)
+            ? $seoDefaultImage
+            : '';
+    ?>
+    <title><?= esc($seoTitle) ?></title>
+    <?php if ($seoDescription !== ''): ?><meta name="description" content="<?= esc($seoDescription, 'attr') ?>"><?php endif ?>
+    <?php if ($canonicalUrl !== ''): ?><link rel="canonical" href="<?= esc($canonicalUrl, 'attr') ?>"><?php endif ?>
+    <meta name="robots" content="<?= esc($seoRobots, 'attr') ?>">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="<?= esc($seoTitle, 'attr') ?>">
+    <?php if ($seoDescription !== ''): ?><meta property="og:description" content="<?= esc($seoDescription, 'attr') ?>"><?php endif ?>
+    <?php if ($canonicalUrl !== ''): ?><meta property="og:url" content="<?= esc($canonicalUrl, 'attr') ?>"><?php endif ?>
+    <?php if ($ogImage !== ''): ?><meta property="og:image" content="<?= esc($ogImage, 'attr') ?>"><?php endif ?>
+    <meta name="twitter:card" content="<?= $ogImage !== '' ? 'summary_large_image' : 'summary' ?>">
+    <meta name="twitter:title" content="<?= esc($seoTitle, 'attr') ?>">
+    <?php if ($seoDescription !== ''): ?><meta name="twitter:description" content="<?= esc($seoDescription, 'attr') ?>"><?php endif ?>
     <style>
         :root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#17212b;background:#f7f8fa;font-synthesis:none}
         *{box-sizing:border-box}body{margin:0;line-height:1.65}a{color:#145b49}header,main,footer{width:min(1100px,calc(100% - 2rem));margin-inline:auto}
