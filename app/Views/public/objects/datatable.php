@@ -9,6 +9,9 @@ $searchUrl = $baseUrl . '?' . http_build_query(array_merge(service('request')->g
 <section class="page-block object-card">
     <h2><?= esc($config['judul_tabel'] ?? $object['nama']) ?></h2>
     <?php if (!empty($config['pengantar'])): ?><p><?= esc($config['pengantar']) ?></p><?php endif ?>
+    <?php if (!empty($object['dataset_source'])): ?>
+        <p class="muted small">Sumber: <?= esc($object['dataset_source']) ?><?php if (!empty($object['dataset_meta']['last_success'])): ?> · Snapshot: <?= esc($object['dataset_meta']['last_success']) ?><?php endif ?><?php if (!empty($object['dataset_meta']['stale'])): ?> · Data mungkin kedaluwarsa<?php endif ?></p>
+    <?php endif ?>
     <?php if ($searchEnabled): ?>
         <form method="get" action="<?= esc($baseUrl, 'attr') ?>" class="datatable-search">
             <?php foreach ((service('request')->getGet() ?? []) as $key => $value): if (!in_array($key, [$pagination['query_key'], $pagination['page_key']], true) && is_scalar($value)): ?>
@@ -22,7 +25,7 @@ $searchUrl = $baseUrl . '?' . http_build_query(array_merge(service('request')->g
     <?php endif ?>
     <?php if (!$items): ?><p class="muted"><?= $searchEnabled && $pagination['search'] !== '' ? 'Tidak ada data yang cocok dengan pencarian.' : 'Belum ada data yang dipublikasikan.' ?></p><?php else: ?>
         <div class="responsive-table"><table><thead><tr><?php foreach ($columns as $column): ?><th><?= esc($column['label'] ?? '') ?></th><?php endforeach ?></tr></thead><tbody>
-        <?php foreach ($items as $item): ?><tr><?php foreach ($columns as $column): $field = $column['field'] ?? 'judul'; ?><td><?php if ($field === 'file_id' && !empty($item['file_id'])): ?><?= !empty($item['file_verified']) && (string) $item['file_status'] === 'ok' ? 'Dokumen tersedia' : 'Dokumen tidak tersedia' ?><?php elseif ($field === 'isi'): ?><?= esc(strip_tags((string)($item[$field] ?? ''))) ?><?php else: ?><?= esc((string)($item[$field] ?? '')) ?><?php endif ?></td><?php endforeach ?></tr><?php endforeach ?>
+        <?php foreach ($items as $item): ?><tr><?php foreach ($columns as $column): $field = $column['field'] ?? 'judul'; ?><td><?php if ($field === 'file_id' && !empty($item['file_id'])): ?><?= !empty($item['file_verified']) && (string) $item['file_status'] === 'ok' ? 'Dokumen tersedia' : 'Dokumen tidak tersedia' ?><?php elseif ($field === 'tautan' && !empty($item['tautan'])): ?><a href="<?= esc($item['tautan'], 'attr') ?>" target="_blank" rel="noopener noreferrer">Baca artikel</a><?php elseif ($field === 'isi'): ?><?= esc(strip_tags((string)($item[$field] ?? ''))) ?><?php else: ?><?= esc((string)($item[$field] ?? '')) ?><?php endif ?></td><?php endforeach ?></tr><?php endforeach ?>
         </tbody></table></div>
         <?php if ($pagination['pages'] > 1): ?>
             <nav class="datatable-pagination" aria-label="Paginasi tabel">

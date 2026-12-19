@@ -20,6 +20,7 @@
 ## Perubahan fondasi terbaru
 
 - Landing Page tetap menggunakan model halaman, Page Editor, `halaman_blok`, Library Objek, renderer, dan public layout bersama; variasi tampilan hanya berupa varian presentasi.
+- Lapisan `IntegrationDatasetService` menyediakan dataset lokal reusable `wordpress.berita` dan tujuh metrik agregat SAPA beserta metadata last-attempt/last-success dan indikator stale. Datatable dapat memakai snapshot artikel WordPress; Statistik dapat mengikat satu metrik SAPA. Renderer hanya membaca cache lokal dan tidak memanggil API pada request pengunjung. Mode manual/lokal tetap menjadi default.
 - Penghapusan instance Objek tetap ditolak selama masih direferensikan, termasuk blok nonaktif/terhapus yang dapat dipulihkan.
 - Sinkronisasi WordPress merekonsiliasi cache terhadap snapshot artikel publik terbaru, membatasi redirect ke host HTTPS Matsafour, mempertahankan gambar lokal yang dikelola CMS, dan tidak menerapkan snapshot parsial yang berisiko menghapus cache valid.
 - Validasi server-side menu/submenu kini memeriksa keberadaan halaman yang belum dihapus, membatasi halaman submenu ke rezim dinamis, dan menolak menu induk yang sudah dihapus; validasi urutan/status juga dibatasi.
@@ -29,11 +30,13 @@
 - Tabel cache metadata `drive_album_file` dan log `drive_album_sync_log` serta layanan snapshot Google Drive kini tersedia. Sinkronisasi membaca seluruh halaman dan izin sebelum transaksi DB. Semua foto pada folder tepercaya yang memiliki izin `anyone: reader` otomatis tersedia bagi album; tidak ada persetujuan foto satu per satu. File yang hilang atau kehilangan izin publik tidak ditampilkan. Kegagalan API mempertahankan snapshot terakhir. Metadata URL thumbnail dan tautan Drive disimpan untuk renderer.
 - Adapter read-only Google Drive API v3 kini tersedia dengan token provider yang diinjeksi, daftar metadata foto per folder, pagination, normalisasi metadata, dan pemeriksaan izin `anyone: reader`. Provider OAuth service account opsional menandatangani JWT RS256, mengambil token Bearer, menyimpan token hanya di memori proses, dan membaca file kredensial dari luar repository melalui `PPID_GOOGLE_DRIVE_SERVICE_ACCOUNT_FILE`. Renderer publik kini mengambil metadata foto dari snapshot Drive hanya untuk folder tepercaya yang tepat, memfilter `available=1` dan `public_readable=1`, membatasi 100 foto, serta memvalidasi host HTTPS URL thumbnail/tautan sebelum ditampilkan. Command `drive:sync-albums` tersedia untuk sinkronisasi seluruh sumber tepercaya melalui cron/Windows Task Scheduler. Kontrol sinkronisasi manual tersedia bagi Super Admin dan Operator. Kredensial aktual, jadwal pada lingkungan hosting, dan uji browser album masih terbuka.
 
+- CI #1065 pada commit `6991732e14cd133133565b208e5c0ff81b822099`: PASS; lightbox Album Foto Drive dan regresi renderer lulus.
+
 ## Batas acceptance yang masih terbuka
 
 1. Browser acceptance desktop/mobile untuk Super Admin dan Operator: Page Editor, Library Objek, Media Library, preview, publikasi, navigasi, dan seluruh renderer.
 2. Uji Embed Internal dengan subdomain target sebenarnya: CSP frame-ancestors, X-Frame-Options, cookie/session lintas origin, login, dan otorisasi. Jangan embed data terbatas tanpa persetujuan.
-3. Uji sinkronisasi WordPress dan SAPA dari lingkungan lokal/hosting serta periksa hasil di halaman publik.
+3. Uji sinkronisasi WordPress dan SAPA dari lingkungan lokal/hosting; verifikasi binding dataset WordPress ke Datatable dan metrik SAPA ke Statistik, termasuk indikator snapshot kedaluwarsa.
 4. Konfigurasikan file kredensial Service Account aktual di luar repository dan berikan akses Viewer hanya ke folder yang diperlukan; lalu uji koneksi Google Drive dari lingkungan lokal/hosting.
 5. Proxy/cache media lokal dan uji browser album masih terbuka. Penjadwalan tersedia sebagai command CLI; konfigurasi cron/Task Scheduler di lingkungan target masih perlu dilakukan. UI persetujuan operator tidak diperlukan: kelayakan tampil ditentukan oleh izin publik `anyone: reader` pada Google Drive. Provider kredensial belum dikonfigurasi dan belum ada koneksi Drive nyata.
 6. Acceptance menyeluruh sebelum fase pengisian konten. Konten institusi resmi tetap menunggu data dari pemilik proyek.
