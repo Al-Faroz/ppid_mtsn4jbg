@@ -32,7 +32,7 @@ final class ButtonCtaRendererTest extends CIUnitTestCase
         ]);
 
         $this->assertStringContainsString('class="btn btn-primary"', $html);
-        $this->assertStringContainsString('href="&#x2F;layanan"', $html);
+        $this->assertStringContainsString('href="' . esc(site_url('layanan'), 'attr') . '"', $html);
         $this->assertStringNotContainsString('target="_blank"', $html);
         $this->assertStringNotContainsString('rel="noopener noreferrer"', $html);
     }
