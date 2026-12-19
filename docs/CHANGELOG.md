@@ -1,3 +1,10 @@
+## 19 Desember 2026 — Keputusan status Tahap 4C FIX dan pembukaan Tahap 4D
+
+- Atas instruksi eksplisit pemilik proyek, status Tahap 4C ditetapkan **FIX / DITERIMA** agar pekerjaan dapat berlanjut; pengujian browser yang sudah dilakukan sebelumnya tidak diminta untuk diulang.
+- Jika kendala, bug, atau regresi Rich Text/Media Library ditemukan kemudian, perbaiki saat ditemukan dan catat sebagai tindak lanjut; status 4C tidak otomatis dibuka kembali.
+- Penetapan ini merupakan keputusan status operasional pemilik proyek, bukan klaim bahwa seluruh skenario browser baru saja diuji ulang pada sesi ini.
+- Tahap 4D dibuka dengan urutan 4D.1 Button CTA. Database aplikasi `ppid` tidak diubah.
+
 ## 19 Desember 2026 — Audit persiapan Tahap 4D
 - Menambahkan `docs/REPORT-PERSIAPAN-4D-v3.0.md` berdasarkan Master CMS v3.0, Plan Refactoring, dan pemeriksaan source `main`.
 - Mencatat gap per objek: CTA, Datatable, Grafik, Statistik, dan Kalender; termasuk CRUD item konten, kontrak kolom/legenda/aksesibilitas, ketidaksesuaian default mode Kalender, konsistensi registry, taxonomy legacy, dan dependensi renderer 4E.
