@@ -339,3 +339,10 @@ Master Dokumen asli (file 01–10).
 - Mendeteksi status mockup dari objek yang benar-benar terpasang dan dirender; tidak mengubah data atau status publikasi.
 - Menambahkan assertion kontrak renderer/layout.
 - PHPUnit lokal dan acceptance browser belum dijalankan pada perubahan ini.
+
+## 19 Desember 2026 — Skala Grafik untuk nilai negatif
+- Memperbaiki renderer Grafik batang dan garis agar menerima serta memvisualisasikan nilai negatif sesuai validasi input yang memang mengizinkannya.
+- Grafik garis memakai skala yang mencakup nol dan menempatkan garis dasar pada posisi nol yang benar.
+- Grafik batang memakai sumbu nol di tengah sehingga nilai positif dan negatif terlihat berlawanan arah.
+- Menambahkan assertion kontrak renderer untuk skala bertanda.
+- Perubahan ini belum diuji PHPUnit lokal dan belum melalui acceptance browser.
