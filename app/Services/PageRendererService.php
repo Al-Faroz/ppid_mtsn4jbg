@@ -106,7 +106,11 @@ class PageRendererService
                 $total = (clone $base)->countAllResults();
                 $pages = max(1, (int) ceil($total / $pageSize));
                 $page = max(1, min($pages, (int) $request->getGet($pageKey)));
-                $block['items'] = $base->orderBy('i.urutan', 'ASC')->orderBy('i.id', 'DESC')
+                $sortFields = ['urutan' => 'i.urutan', 'judul' => 'i.judul', 'tanggal' => 'i.tanggal', 'tanggal_selesai' => 'i.tanggal_selesai'];
+                $sortKey = (string) ($config['urutkan_berdasarkan'] ?? 'urutan');
+                $sortColumn = $sortFields[$sortKey] ?? 'i.urutan';
+                $sortDirection = strtolower((string) ($config['arah_urutan'] ?? 'asc')) === 'desc' ? 'DESC' : 'ASC';
+                $block['items'] = $base->orderBy($sortColumn, $sortDirection)->orderBy('i.urutan', 'ASC')->orderBy('i.id', 'DESC')
                     ->limit($pageSize, ($page - 1) * $pageSize)->get()->getResultArray();
                 $block['pagination'] = [
                     'enabled' => $pages > 1 || $searchEnabled,
