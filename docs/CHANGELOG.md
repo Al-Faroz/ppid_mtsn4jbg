@@ -217,3 +217,12 @@ Master Dokumen asli (file 01–10).
 - Hardening lanjutan: pemulihan arsip memvalidasi ulang ukuran fisik (maks. 5 MB), dimensi (maks. 6000 × 6000), dan total piksel (maks. 20 MP); tes regresi menolak gambar arsip yang melampaui batas dimensi.
 - Commit implementasi terakhir pada saat pembaruan ini: `3e28585fd24db70f497197456d4f031ca7a6aa97`.
 - Database aplikasi `ppid` tidak diubah. Tahap 4C belum diterima sampai acceptance browser Super Admin/Operator dilakukan.
+
+
+## 19 Desember 2026 — Stabilitas regresi 4A–4C dan CI #532
+- Memperbaiki fixture otorisasi Super Admin: sesi Operator di-logout sebelum login Super Admin dan memakai record user terpisah yang dibersihkan setelah tes.
+- Memulihkan status transaksi strict CodeIgniter setelah dua tes fault-injection menjatuhkan trigger audit; `resetTransStatus()` dipanggil setelah trigger dibuang agar tes berikutnya tidak mewarisi status gagal pada koneksi bersama.
+- Memperbaiki resolusi kelas `RuntimeException` pada `HalamanController`.
+- CI #532 pada commit `5898687f310eb337e9fc6742389595b77fb9ee61` lulus pada MySQL 5.7 dan MariaDB 10.4: masing-masing 107 tests / 435 assertions.
+- AUD-01 sampai AUD-05 lulus CI. Acceptance browser Tahap 4C tetap menunggu; Tahap 4D belum boleh dimulai.
+- Database aplikasi `ppid` tidak diubah.
