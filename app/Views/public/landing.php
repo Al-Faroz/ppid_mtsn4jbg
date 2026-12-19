@@ -81,6 +81,9 @@ $canonicalUrl = site_url('/');
 <section class="section"><h2>Kontak PPID</h2><div class="card"><?php if ($settings['alamat'] !== ''): ?><p><?= esc($settings['alamat']) ?></p><?php endif ?><?php if ($settings['email'] !== ''): ?><p>Email: <a href="mailto:<?= esc($settings['email'], 'attr') ?>"><?= esc($settings['email']) ?></a></p><?php endif ?><?php if ($settings['telepon'] !== ''): ?><p>Telepon: <?= esc($settings['telepon']) ?></p><?php endif ?><p><?php foreach (['instagram'=>'Instagram','youtube'=>'YouTube','facebook'=>'Facebook','x'=>'X','whatsapp'=>'WhatsApp'] as $key=>$label): if ($settings[$key] !== ''): ?><span><?= esc($label) ?>: <?= esc($settings[$key]) ?></span> · <?php endif; endforeach ?></p></div></section>
 <?php endif ?>
 <?php endforeach ?>
+<?php if (!empty($blocks)): ?>
+<?= view('public/page', ['blocks' => $blocks]) ?>
+<?php endif ?>
 </main>
 <footer class="site-footer"><div class="container"><?= esc($settings['footer_teks'] ?: $settings['nama_madrasah']) ?></div></footer>
 </body></html>
