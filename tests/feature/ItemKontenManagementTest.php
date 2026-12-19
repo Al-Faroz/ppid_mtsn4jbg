@@ -34,10 +34,10 @@ final class ItemKontenManagementTest extends CIUnitTestCase
     }
     public function testOperatorCanCreateUpdateAndScopeItemsToOneObject(): void
     {
-        $input=$this->payload(); $this->postWithCsrf('/manager/item-konten/'.$this->objectId,$input)->assertRedirectTo('/manager/item-konten/'.$this->objectId);
+        $input=$this->payload(); $this->postWithCsrf('/manager/item-konten/'.$this->objectId,$input)->assertRedirectTo('manager/item-konten/'.$this->objectId);
         $row=$this->fixtureDb->table('item_konten')->where('objek_id',$this->objectId)->where('slug','baris-'.$this->suffix)->get()->getRowArray();
         $this->assertIsArray($row); $this->items[]=(int)$row['id']; $this->assertSame('draft',$row['status']);
-        $this->postWithCsrf('/manager/item-konten/'.$this->objectId.'/'.$row['id'],array_merge($input,['judul'=>'Judul Baru','slug'=>'judul-baru-'.$this->suffix]))->assertRedirectTo('/manager/item-konten/'.$this->objectId);
+        $this->postWithCsrf('/manager/item-konten/'.$this->objectId.'/'.$row['id'],array_merge($input,['judul'=>'Judul Baru','slug'=>'judul-baru-'.$this->suffix]))->assertRedirectTo('manager/item-konten/'.$this->objectId);
         $this->assertSame('Judul Baru',$this->fixtureDb->table('item_konten')->where('id',$row['id'])->get()->getRow('judul'));
         $this->get('/manager/item-konten/999999/'.$row['id'].'/edit')->assertNotFound();
     }
@@ -55,7 +55,7 @@ final class ItemKontenManagementTest extends CIUnitTestCase
         $this->assertSame(0,$this->fixtureDb->table('item_konten')->where('objek_id',$this->calendarObjectId)->countAllResults());
         $this->postWithCsrf('/manager/item-konten/'.$this->calendarObjectId,array_merge($base,['tanggal'=>'2026-12-20','waktu_mulai'=>'16:00','waktu_selesai'=>'15:00']))->assertRedirect();
         $this->assertSame(0,$this->fixtureDb->table('item_konten')->where('objek_id',$this->calendarObjectId)->countAllResults());
-        $this->postWithCsrf('/manager/item-konten/'.$this->calendarObjectId,array_merge($base,['tanggal'=>'2026-12-20','waktu_mulai'=>'15:00','waktu_selesai'=>'16:00']))->assertRedirectTo('/manager/item-konten/'.$this->calendarObjectId);
+        $this->postWithCsrf('/manager/item-konten/'.$this->calendarObjectId,array_merge($base,['tanggal'=>'2026-12-20','waktu_mulai'=>'15:00','waktu_selesai'=>'16:00']))->assertRedirectTo('manager/item-konten/'.$this->calendarObjectId);
         $row=$this->fixtureDb->table('item_konten')->where('objek_id',$this->calendarObjectId)->get()->getRowArray();
         $this->assertIsArray($row);
         $this->items[]=(int)$row['id'];
@@ -66,7 +66,7 @@ final class ItemKontenManagementTest extends CIUnitTestCase
     public function testDocumentProfileRequiresAttachmentOnlyForPublishedRows(): void
     {
         $this->fixtureDb->table('objek')->where('id',$this->objectId)->update(['konfigurasi'=>json_encode(['profil_dokumen'=>'dengan_dokumen'])]);
-        $this->postWithCsrf('/manager/item-konten/'.$this->objectId,$this->payload())->assertRedirectTo('/manager/item-konten/'.$this->objectId);
+        $this->postWithCsrf('/manager/item-konten/'.$this->objectId,$this->payload())->assertRedirectTo('manager/item-konten/'.$this->objectId);
         $row=$this->fixtureDb->table('item_konten')->where('objek_id',$this->objectId)->get()->getRowArray(); $this->items[]=(int)$row['id'];
         $this->postWithCsrf('/manager/item-konten/'.$this->objectId,array_merge($this->payload(),['status'=>'publish','slug'=>'publish-'.$this->suffix]))->assertRedirect();
         $this->assertSame(1,$this->fixtureDb->table('item_konten')->where('objek_id',$this->objectId)->countAllResults());
@@ -79,11 +79,11 @@ final class ItemKontenManagementTest extends CIUnitTestCase
     }
     public function testSoftDeleteAndRestoreAreScoped(): void
     {
-        $this->postWithCsrf('/manager/item-konten/'.$this->objectId,$this->payload())->assertRedirectTo('/manager/item-konten/'.$this->objectId);
+        $this->postWithCsrf('/manager/item-konten/'.$this->objectId,$this->payload())->assertRedirectTo('manager/item-konten/'.$this->objectId);
         $row=$this->fixtureDb->table('item_konten')->where('objek_id',$this->objectId)->get()->getRowArray(); $this->items[]=(int)$row['id'];
-        $this->postWithCsrf('/manager/item-konten/'.$this->objectId.'/'.$row['id'].'/delete')->assertRedirectTo('/manager/item-konten/'.$this->objectId);
+        $this->postWithCsrf('/manager/item-konten/'.$this->objectId.'/'.$row['id'].'/delete')->assertRedirectTo('manager/item-konten/'.$this->objectId);
         $this->assertNotEmpty($this->fixtureDb->table('item_konten')->where('id',$row['id'])->get()->getRow('deleted_at'));
-        $this->postWithCsrf('/manager/item-konten/'.$this->objectId.'/'.$row['id'].'/restore')->assertRedirectTo('/manager/item-konten/'.$this->objectId.'?terhapus=1');
+        $this->postWithCsrf('/manager/item-konten/'.$this->objectId.'/'.$row['id'].'/restore')->assertRedirectTo('manager/item-konten/'.$this->objectId.'?terhapus=1');
         $this->assertNull($this->fixtureDb->table('item_konten')->where('id',$row['id'])->get()->getRow('deleted_at'));
     }
     private function payload(): array
