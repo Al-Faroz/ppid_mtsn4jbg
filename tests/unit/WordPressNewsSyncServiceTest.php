@@ -51,6 +51,9 @@ final class WordPressNewsSyncServiceTest extends CIUnitTestCase
         $this->assertStringContainsString('featuredImageUrl', $source);
         $this->assertStringContainsString("table('wp_cache_post')", $source);
         $this->assertStringContainsString("table('wp_log_sinkron')", $source);
+        $this->assertStringContainsString('whereNotIn(\'wp_id\', $currentIds)->delete()', $source);
+        $this->assertStringContainsString('if ($posts !== [] && $normalized === [])', $source);
+        $this->assertStringContainsString('latest successful public snapshot', $source);
         $this->assertStringContainsString('strip_tags(', $source);
         $this->assertStringContainsString('matsafour.mtsn4jombang.sch.id', $source);
     }
