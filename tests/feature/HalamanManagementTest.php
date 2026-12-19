@@ -744,7 +744,7 @@ final class HalamanManagementTest extends CIUnitTestCase
         $activeList->assertDontSee('Halaman Uji ' . $this->suffix);
         $deletedList = $this->get('/manager/halaman?terhapus=1');
         $deletedList->assertSee('Halaman Uji ' . $this->suffix);
-        $deletedList->assertSee('Status setelah dipulihkan');
+        $deletedList->assertSee('Pulihkan sebagai Draft');
     }
 
     public function testLandingPageIsReadOnlyAndCannotBeDeleted(): void
@@ -814,10 +814,17 @@ final class HalamanManagementTest extends CIUnitTestCase
         $publicPath = '/soft-delete-' . $this->suffix;
         $this->get($publicPath)->assertNotFound();
 
-        $this->postWithCsrf('/manager/halaman/' . $pageId . '/restore', ['status' => 'publish'])->assertRedirectTo('/manager/halaman?terhapus=1');
+        $this->postWithCsrf('/manager/halaman/' . $pageId . '/restore')->assertRedirectTo('/manager/halaman?terhapus=1');
         $restored = $this->fixtureDb->table('halaman')->where('id', $pageId)->get()->getRowArray();
         $this->assertNull($restored['deleted_at']);
-        $this->assertSame('publish', $restored['status']);
+        $this->assertSame('draft', $restored['status']);
+        $this->get($publicPath)->assertNotFound();
+
+        // Publishing is a separate action after the page has been restored.
+        $this->postWithCsrf('/manager/halaman/' . $pageId, $this->pageInput('soft-delete', 'publish'))
+            ->assertRedirectTo('/manager/halaman');
+        $published = $this->fixtureDb->table('halaman')->where('id', $pageId)->get()->getRowArray();
+        $this->assertSame('publish', $published['status']);
         $publicPage = $this->get($publicPath);
         $publicPage->assertOK();
         $publicPage->assertSee('Halaman Uji ' . $this->suffix);
@@ -825,15 +832,16 @@ final class HalamanManagementTest extends CIUnitTestCase
         $this->assertSame(1, $this->fixtureDb->table('log_audit')->where('entitas_id', $pageId)->where('aksi', 'pulihkan')->countAllResults());
     }
 
-    public function testRestoreRequiresAnExplicitValidPublicationStatus(): void
+    public function testRestoreAlwaysReturnsPageAsDraftRegardlessOfSubmittedStatus(): void
     {
         $pageId = $this->createPage('restore-status');
         $this->postWithCsrf('/manager/halaman/' . $pageId . '/delete')->assertRedirectTo('/manager/halaman');
 
-        $this->postWithCsrf('/manager/halaman/' . $pageId . '/restore', ['status' => 'published'])->assertRedirect();
+        $this->postWithCsrf('/manager/halaman/' . $pageId . '/restore', ['status' => 'publish'])
+            ->assertRedirectTo('/manager/halaman?terhapus=1');
 
         $row = $this->fixtureDb->table('halaman')->where('id', $pageId)->get()->getRowArray();
-        $this->assertNotEmpty($row['deleted_at']);
+        $this->assertNull($row['deleted_at']);
         $this->assertSame('draft', $row['status']);
     }
 
