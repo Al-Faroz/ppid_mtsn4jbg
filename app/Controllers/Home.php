@@ -1,8 +1,8 @@
 <?php
 
-namespace App\\Controllers;
+namespace App\Controllers;
 
-use App\\Services\\PageRendererService;
+use App\Services\PageRendererService;
 
 class Home extends BaseController
 {
