@@ -46,9 +46,11 @@ Implikasi: **tidak ada konten lama pada dump terakhir yang perlu dihapus ulang**
 - Library memiliki tujuh jenis Objek khusus v3.0.
 - Operasi blok dasar mencakup edit Rich Text, attach reusable object, reorder, aktif/nonaktif, soft-delete, dan restore.
 
-## Audit ulang implementasi Tahap 4A–4C — 19 Desember 2026
+## Audit ulang dan remediasi Tahap 4A–4C — 19 Desember 2026
 
-Laporan review kode pada 85 commit sejak baseline 4A tersedia di [REPORT-AUDIT-IMPLEMENTASI-4A-4C-v3.0.md](REPORT-AUDIT-IMPLEMENTASI-4A-4C-v3.0.md). CI #510 lulus pada MySQL 5.7 dan MariaDB 10.4. Audit menemukan lima tindak lanjut kode/verifikasi (delivery media, konversi daftar setelah paste, atomisitas lifecycle/audit, transaksi CRUD Master, dan tes matriks role) serta satu dependensi acceptance preview pada renderer publik Tahap 4E. Jangan lanjut ke 4D sebelum temuan 4A–4C yang dapat ditutup sekarang diperbaiki dan acceptance browser 4C dilakukan. Database aplikasi tidak diubah.
+Laporan review dan status perbaikan tersedia di [REPORT-AUDIT-IMPLEMENTASI-4A-4C-v3.0.md](REPORT-AUDIT-IMPLEMENTASI-4A-4C-v3.0.md). AUD-01 sampai AUD-05 telah mendapat perubahan kode dan/atau tes regresi pada `main`: delivery media memvalidasi ulang file fisik; konversi daftar memproses BR sebagai batas baris; lifecycle Halaman dan CRUD Master menyatukan mutasi dengan audit dalam transaksi; serta feature test Operator/Super Admin ditambahkan.
+
+CI #520 gagal pada satu assertion statis lama yang masih mengharuskan `new AuditLogger()`; lint kedua mesin database lulus. Assertion telah diperbarui, kemudian tes regresi baru ditambahkan. Hasil CI untuk head terbaru belum terverifikasi. Tes rollback saat audit sengaja gagal juga masih perlu ditambahkan. AUD-06 tetap menunggu renderer publik Tahap 4E. **Jangan lanjut ke 4D** sebelum CI hijau, tes rollback diselesaikan, dan acceptance browser 4C dilakukan. Database aplikasi tidak diubah.
 
 ## Status implementasi Tahap 4C — implementasi kode siap untuk acceptance browser
 
@@ -61,7 +63,7 @@ Laporan review kode pada 85 commit sejak baseline 4A tersedia di [REPORT-AUDIT-I
 - Pemulihan media juga mengulang validasi batas upload: ukuran fisik maksimum 5 MB, dimensi maksimum 6000 × 6000, dan total maksimum 20 megapiksel; arsip yang berubah atau melampaui batas tidak dipulihkan.
 - Media Library mempunyai pencarian nama/alt dan paginasi. Panel editor memakai pencarian asinkron serta tombol muat berikutnya; daftar tidak lagi dibatasi 60 gambar. Pencarian tidak memuat ulang editor.
 - Penyisipan gambar mendukung posisi kursor, alt text yang dapat diedit saat penyisipan, caption, alignment, dan lebar.
-- File disimpan di `writable/uploads/media` (di luar webroot) dan disajikan melalui endpoint media yang hanya melayani record lokal aktif dengan MIME gambar yang diizinkan.
+- File disimpan di `writable/uploads/media` (di luar webroot) dan disajikan melalui endpoint media yang hanya melayani record lokal aktif; endpoint juga memvalidasi ulang ukuran fisik, isi gambar/MIME, serta batas dimensi sebelum membaca body.
 - Sanitizer hanya mempertahankan gambar yang menunjuk record Media Library aktif; URL gambar eksternal/data dihapus. Link berbahaya dibuang server-side.
 - Penyimpanan HTML dan sinkronisasi setiap pemakaian pada `halaman_blok_media` dilakukan dalam satu transaksi.
 - CI #508 PASS pada MySQL 5.7 dan MariaDB 10.4: 99 tests / 408 assertions per DB.
