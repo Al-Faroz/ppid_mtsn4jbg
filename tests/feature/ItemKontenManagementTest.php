@@ -50,14 +50,18 @@ final class ItemKontenManagementTest extends CIUnitTestCase
         }
         $this->fixtureDb->table('objek')->insert(['jenis_objek_id'=>(int)$type['id'],'nama'=>'Kalender '.$this->suffix,'data'=>'{}','konfigurasi'=>'{}','aktif'=>1]);
         $this->calendarObjectId=(int)$this->fixtureDb->insertID();
-        $base=['judul'=>'Agenda '.$this->suffix,'slug'=>'agenda-'.$this->suffix,'ringkasan'=>'','isi'=>'','tanggal'=>'','tanggal_selesai'=>'','lokasi'=>'','urutan'=>'1','status'=>'draft'];
+        $base=['judul'=>'Agenda '.$this->suffix,'slug'=>'agenda-'.$this->suffix,'ringkasan'=>'','isi'=>'','tanggal'=>'','waktu_mulai'=>'','tanggal_selesai'=>'','waktu_selesai'=>'','lokasi'=>'','urutan'=>'1','status'=>'draft'];
         $this->postWithCsrf('/manager/item-konten/'.$this->calendarObjectId,$base)->assertRedirect();
         $this->assertSame(0,$this->fixtureDb->table('item_konten')->where('objek_id',$this->calendarObjectId)->countAllResults());
-        $this->postWithCsrf('/manager/item-konten/'.$this->calendarObjectId,array_merge($base,['tanggal'=>'2026-12-20']))->assertRedirectTo('/manager/item-konten/'.$this->calendarObjectId);
+        $this->postWithCsrf('/manager/item-konten/'.$this->calendarObjectId,array_merge($base,['tanggal'=>'2026-12-20','waktu_mulai'=>'16:00','waktu_selesai'=>'15:00']))->assertRedirect();
+        $this->assertSame(0,$this->fixtureDb->table('item_konten')->where('objek_id',$this->calendarObjectId)->countAllResults());
+        $this->postWithCsrf('/manager/item-konten/'.$this->calendarObjectId,array_merge($base,['tanggal'=>'2026-12-20','waktu_mulai'=>'15:00','waktu_selesai'=>'16:00']))->assertRedirectTo('/manager/item-konten/'.$this->calendarObjectId);
         $row=$this->fixtureDb->table('item_konten')->where('objek_id',$this->calendarObjectId)->get()->getRowArray();
         $this->assertIsArray($row);
         $this->items[]=(int)$row['id'];
         $this->assertSame('2026-12-20',$row['tanggal']);
+        $this->assertSame('15:00:00',$row['waktu_mulai']);
+        $this->assertSame('16:00:00',$row['waktu_selesai']);
     }
     public function testDocumentProfileRequiresAttachmentOnlyForPublishedRows(): void
     {
