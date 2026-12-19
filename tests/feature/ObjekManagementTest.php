@@ -149,6 +149,45 @@ final class ObjekManagementTest extends CIUnitTestCase
         $this->assertSame([['field' => 'judul', 'label' => 'Judul']], $config['kolom']);
     }
 
+    public function testDatatableSortConfigurationIsValidatedAndPersisted(): void
+    {
+        $name = 'Datatable sorting ' . $this->suffix;
+        $this->postWithCsrf('/manager/objek', [
+            'jenis_objek_id' => (string) $this->datatableTypeId,
+            'nama' => $name,
+            'konten' => [],
+            'opsi' => [
+                'kolom' => [['field' => 'judul', 'label' => 'Judul']],
+                'urutkan_berdasarkan' => 'tanggal',
+                'arah_urutan' => 'desc',
+            ],
+            'aktif' => '1',
+            'is_mockup' => '0',
+        ])->assertRedirectTo('manager/objek');
+
+        $row = $this->fixtureDb->table('objek')->where('nama', $name)->get()->getRowArray();
+        $this->assertIsArray($row);
+        $this->objectIds[] = (int) $row['id'];
+        $config = json_decode($row['konfigurasi'], true);
+        $this->assertSame('tanggal', $config['urutkan_berdasarkan']);
+        $this->assertSame('desc', $config['arah_urutan']);
+
+        $invalidName = $name . ' invalid';
+        $this->postWithCsrf('/manager/objek', [
+            'jenis_objek_id' => (string) $this->datatableTypeId,
+            'nama' => $invalidName,
+            'konten' => [],
+            'opsi' => [
+                'urutkan_berdasarkan' => 'judul; DROP TABLE item_konten',
+                'arah_urutan' => 'sideways',
+            ],
+            'aktif' => '1',
+            'is_mockup' => '0',
+        ])->assertRedirect();
+
+        $this->assertSame(0, $this->fixtureDb->table('objek')->where('nama', $invalidName)->countAllResults());
+    }
+
     public function testDatatableRejectsMoreThanEightSubmittedColumns(): void
     {
         $columns = [];
