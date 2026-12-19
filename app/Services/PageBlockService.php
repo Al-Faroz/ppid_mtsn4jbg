@@ -30,7 +30,7 @@ class PageBlockService
 
     /**
      * Create page metadata and its initial native Rich Text block atomically.
-     * Landing pages deliberately receive no page block.
+     * Every page regime receives the same initial native Rich Text block.
      */
     public function createPage(array $pageData): int
     {
@@ -49,7 +49,7 @@ class PageBlockService
                 throw new RuntimeException('Halaman gagal dibuat.');
             }
 
-            if ($regime === 'dinamis') {
+            {
                 $now = date('Y-m-d H:i:s');
                 $this->db->table('halaman_blok')->insert([
                     'halaman_id' => $pageId,
@@ -80,7 +80,7 @@ class PageBlockService
     /** @return array<int, array<string, mixed>> */
     public function listForPage(int $pageId, bool $includeDeleted = false): array
     {
-        $this->assertDynamicPage($pageId);
+        $this->assertEditablePage($pageId);
         $builder = $this->db->table('halaman_blok')
             ->where('halaman_id', $pageId)
             ->orderBy('urutan', 'ASC')
@@ -95,7 +95,7 @@ class PageBlockService
 
     public function createRichText(int $pageId, string $html = ''): int
     {
-        $this->assertDynamicPage($pageId);
+        $this->assertEditablePage($pageId);
         $now = date('Y-m-d H:i:s');
         $nextOrder = $this->nextOrder($pageId);
 
@@ -116,7 +116,7 @@ class PageBlockService
 
     public function updateRichText(int $pageId, int $blockId, string $html): void
     {
-        $this->assertDynamicPage($pageId);
+        $this->assertEditablePage($pageId);
         $block = $this->db->table('halaman_blok')
             ->where(['id' => $blockId, 'halaman_id' => $pageId, 'jenis_blok' => 'teks_kaya'])
             ->where('deleted_at', null)->get()->getRowArray();
@@ -156,7 +156,7 @@ class PageBlockService
 
     public function attachObject(int $pageId, int $objectId, ?string $override = null): int
     {
-        $this->assertDynamicPage($pageId);
+        $this->assertEditablePage($pageId);
         $object = $this->db->table('objek o')
             ->select('o.id, o.aktif, jo.kode')
             ->join('jenis_objek jo', 'jo.id = o.jenis_objek_id')
@@ -165,7 +165,7 @@ class PageBlockService
             ->get()->getRowArray();
 
         if (! $object || (int) $object['aktif'] !== 1 || ! in_array($object['kode'], self::OBJECT_TYPES, true)) {
-            throw new RuntimeException('Objek tidak aktif atau bukan jenis Objek CMS v3.0.');
+            throw new RuntimeException('Objek tidak aktif atau bukan jenis Objek CMS yang didukung.');
         }
 
         if ($override !== null && json_decode($override, true) === null && trim($override) !== 'null') {
@@ -191,7 +191,7 @@ class PageBlockService
     /** Reorder all active blocks; IDs must belong to the requested page exactly once. */
     public function reorder(int $pageId, array $orderedBlockIds): void
     {
-        $this->assertDynamicPage($pageId);
+        $this->assertEditablePage($pageId);
         $current = array_map('intval', array_column(
             $this->db->table('halaman_blok')->select('id')
                 ->where('halaman_id', $pageId)->where('deleted_at', null)
@@ -243,7 +243,7 @@ class PageBlockService
 
     public function restore(int $pageId, int $blockId): void
     {
-        $this->assertDynamicPage($pageId);
+        $this->assertEditablePage($pageId);
         $block = $this->db->table('halaman_blok')
             ->where(['id' => $blockId, 'halaman_id' => $pageId])
             ->where('deleted_at IS NOT NULL', null, false)
@@ -273,14 +273,14 @@ class PageBlockService
         ], true);
     }
 
-    private function assertDynamicPage(int $pageId): void
+    private function assertEditablePage(int $pageId): void
     {
         $page = $this->db->table('halaman')->select('id')
-            ->where('id', $pageId)->where('rezim', 'dinamis')->where('deleted_at', null)
+            ->where('id', $pageId)->where('deleted_at', null)
             ->get()->getRowArray();
 
         if (! $page) {
-            throw new RuntimeException('Halaman dinamis tidak ditemukan.');
+            throw new RuntimeException('Halaman tidak ditemukan atau telah dihapus.');
         }
     }
 
@@ -295,7 +295,7 @@ class PageBlockService
 
     private function updateOwnedBlock(int $pageId, int $blockId, array $data, bool $includeDeleted = false): void
     {
-        $this->assertDynamicPage($pageId);
+        $this->assertEditablePage($pageId);
         $builder = $this->db->table('halaman_blok')
             ->where(['id' => $blockId, 'halaman_id' => $pageId]);
         if (! $includeDeleted) {
