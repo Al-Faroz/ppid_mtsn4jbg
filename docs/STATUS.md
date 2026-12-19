@@ -5,7 +5,7 @@
 **Acuan struktur website dan seed konten:** [DATA-MENU-HALAMAN-SEED.md](DATA-MENU-HALAMAN-SEED.md) v1.0.  
 **Branch kerja:** main. Pola kerja main-only; tidak menggunakan force push.
 
-## Kondisi aktif
+## Kondisi aktif\n\n**Pembaruan audit Tahap D–E:** perbaikan renderer Grafik Pie dan mode Kalender serta validasi angka Statistik sedang diterapkan; lampiran dokumen Datatable tetap menunggu keputusan akses publik yang aman. Album Foto Drive dan Embed Internal masih placeholder sampai sumber dan izin Tahap F tersedia.\n
 
 Pengerjaan sedang berada pada tahap rekonsiliasi fondasi CMS v3.1 berdasarkan Master baru, dokumen data menu/halaman yang baru diberikan, source repository, dan dump database terbaru.
 
