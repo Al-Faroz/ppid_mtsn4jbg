@@ -9,7 +9,7 @@ foreach ($types as $type) if ((string) $type['id'] === $typeId) $selectedType = 
 $savedData = json_decode((string) ($row['data'] ?? '{}'), true) ?: [];
 $savedConfig = json_decode((string) ($row['konfigurasi'] ?? '{}'), true) ?: [];
 $definition = $typeDefinitions[$selectedType['kode'] ?? ''] ?? ['data' => [], 'config' => []];
-$fieldLabels = ['legenda'=>'Legenda','label'=>'Label tombol','url'=>'Tujuan tombol (URL atau rute internal)','teks_aksesibilitas'=>'Teks aksesibilitas','judul_tabel'=>'Judul tabel','pengantar'=>'Pengantar tabel'];
+$fieldLabels = ['legenda'=>'Legenda','url'=>'Tujuan tombol (URL atau rute internal)','teks_aksesibilitas'=>'Teks aksesibilitas','judul_tabel'=>'Judul tabel','pengantar'=>'Pengantar tabel'];
 $typeLabels = ['tombol_cta'=>'Button CTA','datatable'=>'Datatable','grafik'=>'Grafik','statistik'=>'Statistik','kalender'=>'Kalender','album_foto_drive'=>'Album Foto Google Drive','embed_internal'=>'Embed Internal'];
 $returnPageId = $returnPageId ?? null;
 ?>
@@ -28,8 +28,8 @@ $returnPageId = $returnPageId ?? null;
             <?php foreach ($types as $type): ?><option value="<?= (int) $type['id'] ?>" <?= (string) $type['id'] === $typeId ? 'selected' : '' ?>><?= esc($typeLabels[$type['kode']] ?? $type['nama']) ?></option><?php endforeach ?>
         </select><?php if ($editing): ?><input type="hidden" name="jenis_objek_id" value="<?= (int) $row['jenis_objek_id'] ?>"><?php endif ?><small class="text-muted">Jenis Objek ditetapkan saat objek dibuat agar template dan field tetap konsisten.</small></div>
         <h5 class="mb-3">Konten Objek</h5>
-        <?php foreach ($definition['data'] as $key => $kind): $fallbackValue = $savedData[$key] ?? ($key === 'teks_aksesibilitas' ? ($savedData['label'] ?? '') : ''); $value = old('konten.' . $key, $fallbackValue); $isList = in_array($kind, ['lines','numbers'], true); $value = $isList && is_array($value) ? implode("\n", $value) : $value; ?>
-            <div class="mb-3"><label class="form-label" for="konten-<?= esc($key) ?>"><?= esc($fieldLabels[$key] ?? ucfirst(str_replace('_',' ',$key))) ?></label>
+        <?php foreach ($definition['data'] as $key => $kind): $fieldLabel = $key === 'label' ? (($selectedType['kode'] ?? '') === 'grafik' ? 'Label data' : 'Label tombol') : ($fieldLabels[$key] ?? ucfirst(str_replace('_',' ',$key))); $fallbackValue = $savedData[$key] ?? ($key === 'teks_aksesibilitas' ? ($savedData['label'] ?? '') : ''); $value = old('konten.' . $key, $fallbackValue); $isList = in_array($kind, ['lines','numbers'], true); $value = $isList && is_array($value) ? implode("\n", $value) : $value; ?>
+            <div class="mb-3"><label class="form-label" for="konten-<?= esc($key) ?>"><?= esc($fieldLabel) ?></label>
             <?php if ($kind==='drive_source' || $kind==='embed_source'): $sourceOptions = $kind==='drive_source' ? ($driveSources ?? []) : ($embedSources ?? []); ?>
                 <select id="konten-<?= esc($key) ?>" class="form-select" name="konten[<?= esc($key) ?>]" required><option value="">Pilih sumber tepercaya...</option><?php foreach ($sourceOptions as $source): ?><option value="<?= esc($source['key']) ?>" <?= (string)$value===(string)$source['key']?'selected':'' ?>><?= esc($source['label']) ?></option><?php endforeach ?></select>
                 <?php if (!$sourceOptions): ?><div class="form-text text-warning">Belum ada sumber yang disetujui. Minta Super Admin mengaturnya di Pengaturan Integrasi.</div><?php endif ?>
