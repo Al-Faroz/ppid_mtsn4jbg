@@ -29,12 +29,6 @@ class Paths
     public string $systemDirectory = __DIR__ . '/../../vendor/codeigniter4/framework/system';
 
     /**
-     * SUPPORT DIRECTORY NAME
-     * Required by CodeIgniter 4.7 when bootstrapping CLI commands.
-     */
-    public string $supportDirectory = __DIR__ . '/../../vendor/codeigniter4/framework/system/Support';
-
-    /**
      * ---------------------------------------------------------------
      * APPLICATION FOLDER NAME
      * ---------------------------------------------------------------
