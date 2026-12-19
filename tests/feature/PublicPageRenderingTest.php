@@ -476,7 +476,7 @@ final class PublicPageRenderingTest extends CIUnitTestCase
 
         $album = $this->get('/album-placeholder-' . $this->suffix);
         $album->assertOK();
-        $this->assertStringContainsString('Album foto akan ditampilkan setelah integrasi Google Drive pada Tahap F tersedia.', $album->getBody());
+        $this->assertStringContainsString('Belum ada foto publik pada folder album ini.', $album->getBody());
         $this->assertStringNotContainsString('<iframe', strtolower($album->getBody()));
 
         $embed = $this->get('/embed-placeholder-' . $this->suffix);
@@ -484,6 +484,34 @@ final class PublicPageRenderingTest extends CIUnitTestCase
         $this->assertStringContainsString('Konten internal belum dapat ditampilkan. Sumber belum disetujui atau path tidak termasuk jalur yang diizinkan.', $embed->getBody());
         $this->assertStringNotContainsString('<iframe', strtolower($embed->getBody()));
         $this->assertStringNotContainsString('private/path', $embed->getBody());
+    }
+
+    public function testPublicAlbumRendersOnlyAvailablePubliclyReadablePhotosFromItsTrustedFolder(): void
+    {
+        $settings = service('settings');
+        $previous = $settings->get('Ppid.drive_album_sources');
+        $settings->set('Ppid.drive_album_sources', 'album_utama|Album Utama|1AbCdEfGhIjKlMnOpQrStUvWx');
+        try {
+            $pageId = $this->createPage('album-public', 'publish');
+            $this->createObjectBlock($pageId, 'album_foto_drive', ['tampilkan_caption' => true], [
+                'judul' => 'Dokumentasi Kegiatan', 'deskripsi' => 'Foto kegiatan madrasah', 'sumber_kode' => 'album_utama',
+            ]);
+            $base = ['source_key'=>'album_utama','folder_id'=>'1AbCdEfGhIjKlMnOpQrStUvWx','mime_type'=>'image/jpeg','available'=>1,'synced_at'=>date('Y-m-d H:i:s')];
+            $this->db->table('drive_album_file')->insert(array_merge($base, ['drive_file_id'=>'PublicPhoto123456','nama_file'=>'Foto Publik.jpg','deskripsi'=>'Foto kegiatan','public_readable'=>1,'thumbnail_url'=>'https://lh3.googleusercontent.com/d/PublicPhoto123456','web_view_url'=>'https://drive.google.com/file/d/PublicPhoto123456/view']));
+            $this->db->table('drive_album_file')->insert(array_merge($base, ['drive_file_id'=>'PrivatePhoto123456','nama_file'=>'Foto Privat.jpg','public_readable'=>0,'thumbnail_url'=>'https://lh3.googleusercontent.com/d/PrivatePhoto123456','web_view_url'=>'https://drive.google.com/file/d/PrivatePhoto123456/view']));
+            $this->db->table('drive_album_file')->insert(array_merge($base, ['drive_file_id'=>'OtherFolderPhoto123','folder_id'=>'9ZyXwVuTsRqPoNmLkJiHgFeDcBa','nama_file'=>'Foto Folder Lain.jpg','public_readable'=>1,'thumbnail_url'=>'https://lh3.googleusercontent.com/d/OtherFolderPhoto123','web_view_url'=>'https://drive.google.com/file/d/OtherFolderPhoto123/view']));
+            $this->driveSourceKeys[] = 'album_utama';
+            $response = $this->get('/album-public-' . $this->suffix);
+            $response->assertOK();
+            $body = $response->getBody();
+            $this->assertStringContainsString('Foto Publik.jpg', $body);
+            $this->assertStringContainsString('https://lh3.googleusercontent.com/d/PublicPhoto123456', $body);
+            $this->assertStringContainsString('Foto kegiatan', $body);
+            $this->assertStringNotContainsString('Foto Privat.jpg', $body);
+            $this->assertStringNotContainsString('Foto Folder Lain.jpg', $body);
+        } finally {
+            $settings->set('Ppid.drive_album_sources', $previous ?? '');
+        }
     }
 
     public function testApprovedEmbedSourceRendersResponsiveIframeAndScopedFramePolicy(): void
