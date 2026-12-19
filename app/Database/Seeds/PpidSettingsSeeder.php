@@ -51,6 +51,7 @@ class PpidSettingsSeeder extends Seeder
             'hero_tombol1_url' => '',
             'hero_tombol2_label' => 'Tata Cara Permohonan',
             'hero_tombol2_url' => '/tata-cara-permohonan',
+            'landing_slot_order' => "hero\nlayanan\nberita\nstatistik\nkontak",
             'cari_aktif' => true,
             'cari_per_halaman' => 10,
             'cari_cakupan_wp' => true,
