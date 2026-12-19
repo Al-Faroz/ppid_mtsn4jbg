@@ -13,6 +13,9 @@ final class PublicPageRenderingTest extends CIUnitTestCase
     private array $pageIds = [];
     private array $blockIds = [];
     private array $redirectPaths = [];
+    private array $itemIds = [];
+    private array $objectIds = [];
+    private array $typeIds = [];
 
     protected function setUp(): void
     {
@@ -24,7 +27,10 @@ final class PublicPageRenderingTest extends CIUnitTestCase
     protected function tearDown(): void
     {
         if ($this->blockIds !== []) $this->db->table('halaman_blok')->whereIn('id', $this->blockIds)->delete();
+        if ($this->itemIds !== []) $this->db->table('item_konten')->whereIn('id', $this->itemIds)->delete();
         if ($this->pageIds !== []) $this->db->table('halaman')->whereIn('id', $this->pageIds)->delete();
+        if ($this->objectIds !== []) $this->db->table('objek')->whereIn('id', $this->objectIds)->delete();
+        if ($this->typeIds !== []) $this->db->table('jenis_objek')->whereIn('id', $this->typeIds)->delete();
         if ($this->redirectPaths !== []) $this->db->table('redirect')->whereIn('dari_path', $this->redirectPaths)->delete();
         parent::tearDown();
     }
@@ -106,6 +112,55 @@ final class PublicPageRenderingTest extends CIUnitTestCase
         $response->assertDontSee('Blok nonaktif');
     }
 
+    public function testDatatableSearchAndPaginationRespectPublishedItemsAndPageSize(): void
+    {
+        $pageId = $this->createPage('datatable', 'publish');
+        $objectId = $this->createObjectBlock($pageId, 'datatable', [
+            'judul_tabel' => 'Daftar Dokumen',
+            'kolom' => [['field' => 'judul', 'label' => 'Judul']],
+            'search' => true,
+            'jumlah_baris' => 2,
+        ]);
+        $this->createItem($objectId, 'Dokumen Alpha ' . $this->suffix, 'publish');
+        $this->createItem($objectId, 'Dokumen Beta ' . $this->suffix, 'publish');
+        $this->createItem($objectId, 'Dokumen Gamma ' . $this->suffix, 'publish');
+        $this->createItem($objectId, 'Dokumen Draft ' . $this->suffix, 'draft');
+
+        $first = $this->get('/datatable-' . $this->suffix);
+        $first->assertOK();
+        $first->assertSee('Dokumen Alpha ' . $this->suffix);
+        $first->assertSee('Dokumen Beta ' . $this->suffix);
+        $first->assertDontSee('Dokumen Gamma ' . $this->suffix);
+        $first->assertDontSee('Dokumen Draft ' . $this->suffix);
+        $first->assertSee('Halaman 1 dari 2');
+
+        $second = $this->get('/datatable-' . $this->suffix . '?dt_' . $objectId . '_page=2');
+        $second->assertOK();
+        $second->assertSee('Dokumen Gamma ' . $this->suffix);
+        $second->assertDontSee('Dokumen Alpha ' . $this->suffix);
+
+        $search = $this->get('/datatable-' . $this->suffix . '?dt_' . $objectId . '_q=Gamma');
+        $search->assertOK();
+        $search->assertSee('Dokumen Gamma ' . $this->suffix);
+        $search->assertDontSee('Dokumen Alpha ' . $this->suffix);
+    }
+
+    public function testCalendarDisplaysMultiDayAgendaDateRange(): void
+    {
+        $pageId = $this->createPage('calendar', 'publish');
+        $objectId = $this->createObjectBlock($pageId, 'kalender', ['mode' => 'agenda']);
+        $this->createItem($objectId, 'Agenda lintas hari ' . $this->suffix, 'publish', [
+            'tanggal' => '2026-12-20',
+            'tanggal_selesai' => '2026-12-22',
+        ]);
+
+        $response = $this->get('/calendar-' . $this->suffix);
+        $response->assertOK();
+        $response->assertSee('20 Dec 2026');
+        $response->assertSee('22 Dec 2026');
+        $response->assertSee('Agenda lintas hari ' . $this->suffix);
+    }
+
     public function testRootUsesLandingPageOrSafeEmptyStateInsteadOfFrameworkWelcome(): void
     {
         $response = $this->get('/');
@@ -138,6 +193,50 @@ final class PublicPageRenderingTest extends CIUnitTestCase
             'created_at' => date('Y-m-d H:i:s'),
         ]);
         $this->redirectPaths[] = $from;
+    }
+
+    private function createObjectBlock(int $pageId, string $code, array $config): int
+    {
+        $this->db->table('jenis_objek')->insert([
+            'kode' => $code,
+            'nama' => ucfirst($code),
+            'template_render' => $code,
+            'aktif' => 1,
+        ]);
+        $typeId = (int) $this->db->insertID();
+        $this->typeIds[] = $typeId;
+        $this->db->table('objek')->insert([
+            'jenis_objek_id' => $typeId,
+            'nama' => 'Objek ' . $code,
+            'data' => '{}',
+            'konfigurasi' => json_encode($config),
+            'aktif' => 1,
+            'is_mockup' => 0,
+        ]);
+        $objectId = (int) $this->db->insertID();
+        $this->objectIds[] = $objectId;
+        $this->db->table('halaman_blok')->insert([
+            'halaman_id' => $pageId,
+            'jenis_blok' => 'objek',
+            'objek_id' => $objectId,
+            'urutan' => 1,
+            'aktif' => 1,
+        ]);
+        $this->blockIds[] = (int) $this->db->insertID();
+        return $objectId;
+    }
+
+    private function createItem(int $objectId, string $title, string $status, array $extra = []): void
+    {
+        $slug = 'item-' . strtolower(bin2hex(random_bytes(5)));
+        $this->db->table('item_konten')->insert(array_merge([
+            'objek_id' => $objectId,
+            'judul' => $title,
+            'slug' => $slug,
+            'status' => $status,
+            'urutan' => count($this->itemIds),
+        ], $extra));
+        $this->itemIds[] = (int) $this->db->insertID();
     }
 
     private function createTextBlock(int $pageId, string $html, int $order, int $active): void
