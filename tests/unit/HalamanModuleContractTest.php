@@ -70,7 +70,9 @@ final class HalamanModuleContractTest extends CIUnitTestCase
     {
         $controller = file_get_contents(APPPATH . 'Controllers/Manager/HalamanController.php');
         $this->assertStringContainsString("join('jenis_konten jk'", $controller);
-        $this->assertStringContainsString("new AuditLogger()", $controller);
+        $this->assertStringContainsString('new AuditLogger($db)', $controller);
+        $this->assertStringContainsString('$db->transBegin()', $controller);
+        $this->assertStringContainsString('$db->transCommit()', $controller);
         $this->assertStringContainsString("'halaman'", $controller);
     }
 
