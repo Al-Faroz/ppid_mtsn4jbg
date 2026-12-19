@@ -267,7 +267,7 @@ final class PublicPageRenderingTest extends CIUnitTestCase
     public function testStatisticRendererEscapesContentAndMarksMockupValues(): void
     {
         $pageId = $this->createPage('statistic', 'publish');
-        $this->createObjectBlock($pageId, 'statistik', [], [
+        $this->createObjectBlock($pageId, 'statistik', ['warna' => 'teal'], [
             'label' => '<script>alert(1)</script>Jumlah layanan ' . $this->suffix,
             'nilai' => 125,
             'satuan' => 'dokumen',
@@ -281,6 +281,7 @@ final class PublicPageRenderingTest extends CIUnitTestCase
         $body = $response->getBody();
         $this->assertStringContainsString('&lt;script&gt;', $body);
         $this->assertStringContainsString('125', $body);
+        $this->assertStringContainsString('style="color:#168c91"', $body);
         $this->assertStringContainsString('dokumen', $body);
         $this->assertStringContainsString('Data simulasi', $body);
         $this->assertStringNotContainsString('<script>alert(1)</script>', $body);
