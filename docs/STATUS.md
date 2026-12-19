@@ -22,6 +22,7 @@
 - Validasi server-side menu/submenu kini memeriksa keberadaan halaman yang belum dihapus, membatasi halaman submenu ke rezim dinamis, dan menolak menu induk yang sudah dihapus; validasi urutan/status juga dibatasi.
 - Perubahan allowlist Google Drive dan Embed Internal kini ditolak jika menghapus atau mengalihkan target yang masih direferensikan oleh instance Objek, termasuk instance yang soft-deleted. Label sumber boleh diperbarui tanpa mengubah target.
 - Embed Internal kini merender iframe hanya dari sumber HTTPS yang terdaftar dan path yang lolos allowlist; iframe memiliki sandbox, title aksesibilitas, lazy loading, tinggi terbatasi, tautan fallback, dan CSP frame-src yang hanya mengizinkan origin terkait.
+- Tabel cache metadata `drive_album_file` dan log `drive_album_sync_log` serta layanan snapshot Google Drive kini tersedia. Sinkronisasi membaca seluruh halaman dan izin sebelum transaksi DB, mempertahankan persetujuan publikasi pada file yang sama, tidak otomatis menyetujui file baru, dan menandai file yang hilang sebagai tidak tersedia. Kegagalan API mempertahankan snapshot terakhir. Media belum diunduh/dipublikasi.
 - Adapter read-only Google Drive API v3 kini tersedia dengan token provider yang diinjeksi, daftar metadata foto per folder, pagination, normalisasi metadata, dan pemeriksaan izin `anyone: reader`. Provider OAuth service account opsional menandatangani JWT RS256, mengambil token Bearer, menyimpan token hanya di memori proses, dan membaca file kredensial dari luar repository melalui `PPID_GOOGLE_DRIVE_SERVICE_ACCOUNT_FILE`. Belum ada kredensial aktual yang dikonfigurasi; adapter belum dihubungkan ke penyimpanan cache atau renderer publik. Sinkronisasi terjadwal, cache/proxy media, dan workflow persetujuan publikasi masih terbuka.
 
 ## Batas acceptance yang masih terbuka
@@ -30,7 +31,7 @@
 2. Uji Embed Internal dengan subdomain target sebenarnya: CSP frame-ancestors, X-Frame-Options, cookie/session lintas origin, login, dan otorisasi. Jangan embed data terbatas tanpa persetujuan.
 3. Uji sinkronisasi WordPress dan SAPA dari lingkungan lokal/hosting serta periksa hasil di halaman publik.
 4. Rancang integrasi Google Drive berdasarkan metode autentikasi, scope, hak publikasi, kuota, dan batasan hosting; jangan membuat kredensial atau sumber dummy seolah-olah nyata.
-5. Implementasi Google Drive API, cache metadata/foto, proxy media, dan jadwal sinkronisasi masih menunggu penetapan kredensial layanan serta pemeriksaan hosting.
+5. Proxy/cache media lokal, pemeriksaan isi file dan batas ukuran, UI persetujuan operator, route publik aman, serta penjadwalan sinkronisasi masih terbuka. Provider kredensial belum dikonfigurasi dan belum ada koneksi Drive nyata.
 6. Acceptance menyeluruh sebelum fase pengisian konten. Konten institusi resmi tetap menunggu data dari pemilik proyek.
 
 ## Perlindungan database dan lingkungan
