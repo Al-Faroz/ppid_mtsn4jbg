@@ -7,6 +7,8 @@
 
 ## Kondisi aktif
 
+**Renderer Datatable:** ditambahkan pengujian feature untuk status lampiran. Hanya file berstatus `ok` dan belum dihapus yang ditampilkan sebagai tersedia; file belum diverifikasi atau sudah dihapus ditampilkan tidak tersedia. URL dokumen tidak dirender ke publik sampai izin akses dipastikan. Menunggu verifikasi PHPUnit lokal.
+
 **Keamanan renderer CTA:** tujuan tautan kini divalidasi ulang saat render publik, bukan hanya saat penyimpanan. Skema selain HTTP/HTTPS dan rute internal root-relative yang tidak aman ditolak; tautan tab baru tetap memakai `noopener noreferrer`. Tes feature mencakup data tersimpan berisi `javascript:` serta atribut aksesibilitas dan keamanan tautan eksternal. Menunggu verifikasi PHPUnit lokal.
 
 **Pembaruan Tahap E:** Renderer Kalender mode bulanan kini menampilkan agenda multi-hari pada setiap tanggal yang dicakup, termasuk ketika rentang agenda melewati pergantian bulan. Pengujian feature ditambahkan untuk rentang 30 Desember 2026–2 Januari 2027. Perubahan ini belum dinyatakan diterima sampai PHPUnit lokal dijalankan.
