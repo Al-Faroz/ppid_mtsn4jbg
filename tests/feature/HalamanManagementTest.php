@@ -101,6 +101,25 @@ final class HalamanManagementTest extends CIUnitTestCase
         parent::tearDown();
     }
 
+    public function testOperatorCanPreviewDraftWithoutPublishingOrCachingIt(): void
+    {
+        $pageId = $this->createPage('preview-draft');
+        (new \\App\\Services\\PageBlockService($this->fixtureDb))->createRichText($pageId);
+
+        $preview = $this->get('/manager/halaman/' . $pageId . '/preview');
+        $preview->assertOK();
+        $preview->assertSee('Mode pratinjau');
+        $preview->assertSee('Halaman Uji ' . $this->suffix);
+        $preview->assertHeader('Cache-Control', 'private, no-store, no-cache, must-revalidate');
+        $preview->assertHeader('Pragma', 'no-cache');
+        $preview->assertHeader('Expires', '0');
+        $preview->assertHeader('X-Robots-Tag', 'noindex, nofollow');
+
+        $stored = $this->fixtureDb->table('halaman')->where('id', $pageId)->get()->getRowArray();
+        $this->assertSame('draft', $stored['status']);
+        $this->get('/preview-draft-' . $this->suffix)->assertNotFound();
+    }
+
     public function testIndexShowsTheFixturePage(): void
     {
         $pageId = $this->createPage('daftar');
