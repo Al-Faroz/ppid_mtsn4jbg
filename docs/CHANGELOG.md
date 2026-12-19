@@ -498,3 +498,13 @@ Master Dokumen asli (file 01–10).
 - Transport dan token provider dapat diinjeksi untuk pengujian tanpa kredensial atau koneksi Google sungguhan.
 - Belum ada token provider produksi, penyimpanan snapshot, proxy gambar, sinkronisasi terjadwal, atau renderer galeri. Placeholder publik tetap dipertahankan sampai seluruh kontrol tersebut tersedia.
 - CI #1034 lulus pada MySQL 5.7 dan MariaDB 10.4: masing-masing 175 tests / 892 assertions.
+
+
+## 19 Desember 2026 — Provider OAuth service account Google Drive
+
+- Menambahkan implementasi opsional `GoogleServiceAccountTokenProvider` di balik kontrak token provider.
+- Provider membuat JWT RS256 dengan scope read-only Drive, menukar assertion pada endpoint OAuth Google yang tetap, dan memakai token hanya di memori proses hingga mendekati kedaluwarsa.
+- File JSON kredensial dibaca dari `PPID_GOOGLE_DRIVE_SERVICE_ACCOUNT_FILE`, harus berada di luar repository, dibatasi ukurannya, dan tidak pernah disalin ke database atau log.
+- Pengujian menggunakan RSA key sementara dan transport palsu; tidak ada koneksi Google sungguhan atau secret yang digunakan dalam CI.
+- Provider belum diaktifkan pada aplikasi dan bukan keputusan final metode autentikasi produksi. Folder sharing, izin publikasi, cache/proxy, dan hosting tetap harus diverifikasi.
+- CI #1036 lulus pada MySQL 5.7 dan MariaDB 10.4: masing-masing 179 tests / 911 assertions.
