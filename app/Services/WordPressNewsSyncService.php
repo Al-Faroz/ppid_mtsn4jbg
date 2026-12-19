@@ -69,13 +69,29 @@ class WordPressNewsSyncService
                 $normalized[] = ['wp_id' => $id, 'judul' => substr($title, 0, 255), 'ringkasan' => substr($excerpt, 0, 5000), 'tautan' => (string) $post['link'], 'tanggal_terbit' => $date, 'gambar_url_asli' => $this->featuredImageUrl($post)];
             }
 
-            if ($normalized === []) {
-                throw new RuntimeException('WordPress tidak mengembalikan artikel publik yang valid; cache lama dipertahankan.');
+            if ($posts !== [] && $normalized === []) {
+                throw new RuntimeException('WordPress mengembalikan data, tetapi tidak ada artikel publik yang lolos validasi; cache lama dipertahankan.');
             }
 
             $now = date('Y-m-d H:i:s');
             $db->transBegin();
             $transactionStarted = true;
+
+            // Treat the cache as the latest successful public snapshot, not an
+            // append-only archive. Remove posts no longer returned (for example,
+            // unpublished/deleted posts) only after the response was validated
+            // and inside the same transaction as the upserts.
+            $currentIds = array_values(array_unique(array_map(
+                static fn (array $post): int => (int) $post['wp_id'],
+                $normalized
+            )));
+            $staleQuery = $db->table('wp_cache_post');
+            if ($currentIds === []) {
+                $staleQuery->delete();
+            } else {
+                $staleQuery->whereNotIn('wp_id', $currentIds)->delete();
+            }
+
             foreach ($normalized as $post) {
                 $existing = $db->table('wp_cache_post')->select('id')->where('wp_id', $post['wp_id'])->get()->getRowArray();
                 $values = $post + ['gambar_path_lokal' => null, 'diambil_pada' => $now];
