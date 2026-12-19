@@ -12,7 +12,7 @@ $registryDefaults = json_decode((string) ($selectedType['konfigurasi_default'] ?
 if (!is_array($registryDefaults)) $registryDefaults = [];
 $savedConfig = array_replace($registryDefaults, $savedConfig);
 $definition = $typeDefinitions[$selectedType['kode'] ?? ''] ?? ['data' => [], 'config' => []];
-$fieldLabels = ['legenda'=>'Keterangan seri (opsional)','url'=>'Tujuan tombol','teks_aksesibilitas'=>'Teks aksesibilitas (opsional)','judul_tabel'=>'Judul tabel (opsional)','pengantar'=>'Pengantar tabel (opsional)','label'=>($selectedType['kode'] ?? '') === 'statistik' ? 'Nama Statistik' : 'Teks Tombol','nilai'=>'Nilai Statistik','satuan'=>'Satuan (opsional)','keterangan'=>'Keterangan (opsional)'];
+$fieldLabels = ['legenda'=>'Keterangan seri (opsional)','url'=>'Tujuan tombol','teks_aksesibilitas'=>'Teks aksesibilitas','judul_tabel'=>'Judul tabel (opsional)','pengantar'=>'Pengantar tabel (opsional)','label'=>($selectedType['kode'] ?? '') === 'statistik' ? 'Nama Statistik' : 'Teks Tombol','nilai'=>'Nilai Statistik','satuan'=>'Satuan (opsional)','keterangan'=>'Keterangan (opsional)'];
 $typeLabels = ['tombol_cta'=>'Button CTA','datatable'=>'Datatable','grafik'=>'Grafik','statistik'=>'Statistik','kalender'=>'Kalender','album_foto_drive'=>'Album Foto Google Drive','embed_internal'=>'Embed Internal'];
 $returnPageId = $returnPageId ?? null;
 ?>
