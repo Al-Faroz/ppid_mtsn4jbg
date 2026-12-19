@@ -11,7 +11,7 @@ class HalamanController extends BaseController
     public function editor(int $id)
     {
         $db = db_connect();
-        $page = $db->table('halaman')->where('id', $id)->where('rezim', 'dinamis')->where('deleted_at', null)->get()->getRowArray();
+        $page = $db->table('halaman')->where('id', $id)->where('deleted_at', null)->get()->getRowArray();
         if (! $page) return $this->response->setStatusCode(404)->setBody('404 Not Found');
         $service = new \App\Services\PageBlockService($db);
         $blocks = $service->listForPage($id);
@@ -156,7 +156,6 @@ class HalamanController extends BaseController
     {
         $row = db_connect()->table('halaman')->where('id', $id)->where('deleted_at', null)->get()->getRowArray();
         if (! $row) return $this->response->setStatusCode(404)->setBody('404 Not Found');
-        if ($row['rezim'] === 'landing') return $this->response->setStatusCode(403)->setBody('Halaman Beranda dikelola melalui Pengaturan Beranda.');
 
         return view('manager/halaman/form', ['row' => $row]);
     }
@@ -166,7 +165,6 @@ class HalamanController extends BaseController
         $db = db_connect();
         $current = $db->table('halaman')->where('id', $id)->where('deleted_at', null)->get()->getRowArray();
         if (! $current) return $this->response->setStatusCode(404)->setBody('404 Not Found');
-        if ($current['rezim'] === 'landing') return $this->response->setStatusCode(403)->setBody('Halaman Beranda tidak dapat diubah melalui modul Halaman.');
 
         $data = $this->validatedPage();
         if ($data instanceof \CodeIgniter\HTTP\ResponseInterface) return $data;
