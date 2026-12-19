@@ -1,8 +1,8 @@
 # STATUS — PPID CMS MTsN 4 Jombang
 
 > **Diperbarui:** 19 Desember 2026  
-> **Acuan normatif:** `docs/MASTER-CMS-v3.0.md`  
-> **Plan:** `docs/PLAN-REFACTORING-v3.0.md` (disetujui)  
+> **Acuan normatif:** `docs/MASTER-CMS.md` v3.1  
+ > **Plan:** plan v3.0 dinyatakan tidak berlaku untuk implementasi; Plan Refactoring baru disusun setelah audit aktual sesuai Master v3.1.  
 > **Pola Git:** main-only; tidak membuat branch/PR paralel dan tidak melakukan force push.
 
 ### Pengelolaan Agenda Kalender melalui Item Konten
@@ -19,7 +19,7 @@
 - Belum mengubah skema atau database. Status acceptance menunggu CI terbaru dan uji browser lokal.
 
 ### Standar UX Library Objek v3.0
-- Dokumen `docs/STANDAR-UX-LIBRARY-OBJEK-v3.0.md` dibuat sebagai pedoman UX operator berdasarkan Master CMS v3.0.
+- Dokumen `docs/STANDAR-UX-LIBRARY-OBJEK-v3.0.md` dibuat sebagai pedoman UX operator berdasarkan Master CMS v3.1.
 - Prinsip: hanya field yang dibutuhkan, input data dinamis yang mudah, bahasa operator, pemisahan identitas/konten/tampilan, serta pengaturan lanjutan yang tidak mengganggu.
 - Menetapkan pola interaksi khusus untuk CTA, Datatable, Grafik, Statistik, Kalender, Album Foto Drive, dan Embed Internal.
 - Dokumentasi saja; belum mengubah kode, skema, seeder, atau database. Penerapan dilakukan sesuai urutan dan acceptance Plan Refactoring.
