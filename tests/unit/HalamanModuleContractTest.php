@@ -148,8 +148,8 @@ final class HalamanModuleContractTest extends CIUnitTestCase
     public function testBarAndLineChartsRenderNegativeValuesOnAZeroCenteredScale(): void
     {
         $chart = file_get_contents(APPPATH . 'Views/public/objects/grafik.php');
-        $this->assertStringContainsString('$minValue = min(0, ...$numericValues);', $chart);
-        $this->assertStringContainsString('$maxValue = max(0, ...$numericValues);', $chart);
+        $this->assertStringContainsString('$minValue = $numericValues === [] ? 0.0 : min(array_merge([0.0], $numericValues));', $chart);
+        $this->assertStringContainsString('$maxValue = $numericValues === [] ? 1.0 : max(array_merge([0.0], $numericValues));', $chart);
         $this->assertStringContainsString('$zeroY = 20 + ($maxValue / $valueRange * 180);', $chart);
         $this->assertStringContainsString('$barLeft = $barValue < 0 ? 50 - $barWidth : 50;', $chart);
         $this->assertStringContainsString('width:<?= esc((string) $barWidth', $chart);
@@ -177,7 +177,8 @@ final class HalamanModuleContractTest extends CIUnitTestCase
 
         $this->assertStringContainsString("f.status_link AS file_status", $renderer);
         $this->assertStringContainsString("f.deleted_at IS NULL", $renderer);
-        $this->assertStringContainsString("(\$item['file_status'] ?? '') === 'ok'", $view);
+        $this->assertStringContainsString("!empty(\$item['file_verified'])", $view);
+        $this->assertStringContainsString("(string) \$item['file_status'] === 'ok'", $view);
         $this->assertStringContainsString('Dokumen tidak tersedia', $view);
     }
 
