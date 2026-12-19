@@ -1,11 +1,11 @@
 <?php
 
-namespace App\\Commands;
+namespace App\Commands;
 
-use App\\Libraries\\TrustedSourceRegistry;
-use App\\Services\\GoogleDriveAlbumSyncService;
-use CodeIgniter\\CLI\\BaseCommand;
-use CodeIgniter\\CLI\\CLI;
+use App\Libraries\TrustedSourceRegistry;
+use App\Services\GoogleDriveAlbumSyncService;
+use CodeIgniter\CLI\BaseCommand;
+use CodeIgniter\CLI\CLI;
 
 /**
  * Scheduled synchronization for every configured trusted Drive album folder.
