@@ -170,6 +170,18 @@ final class HalamanModuleContractTest extends CIUnitTestCase
     }
 
 
+    public function testDatatableRendererChecksAttachmentLinkStatusBeforeShowingAvailability(): void
+    {
+        $renderer = file_get_contents(APPPATH . 'Services/PageRendererService.php');
+        $view = file_get_contents(APPPATH . 'Views/public/objects/datatable.php');
+
+        $this->assertStringContainsString("f.status_link AS file_status", $renderer);
+        $this->assertStringContainsString("f.deleted_at IS NULL", $renderer);
+        $this->assertStringContainsString("($item['file_status'] ?? '') === 'ok'", $view);
+        $this->assertStringContainsString('Dokumen tidak tersedia', $view);
+    }
+
+
     public function testDatatableAttachmentsAcceptOnlyPdfDocxAndXlsx(): void
     {
         $controller = file_get_contents(APPPATH . 'Controllers/Manager/ItemKontenController.php');
