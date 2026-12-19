@@ -5,6 +5,12 @@
 > **Plan:** `docs/PLAN-REFACTORING-v3.0.md` (disetujui)  
 > **Pola Git:** main-only; tidak membuat branch/PR paralel dan tidak melakukan force push.
 
+### Pengelolaan Agenda Kalender melalui Item Konten
+- Modul Item Konten kini menerima instance Datatable dan Kalender.
+- Kalender menggunakan item_konten sebagai sumber agenda; tanggal mulai wajib, tanggal selesai/lokasi/deskripsi opsional.
+- Daftar dan form menyesuaikan istilah operator: Tambah Agenda, Nama Kegiatan, Tanggal Mulai, Lokasi Kegiatan.
+- Tidak ada tabel atau kolom database baru. Uji CI terbaru menunggu; uji browser lokal belum dilakukan.
+
 ### Penerapan UX Library Objek — perbaikan form Statistik/Kalender
 - Statistik: menghapus pengaturan warna yang tidak dibutuhkan dari form utama; memperjelas label menjadi Nama Statistik, Nilai Statistik, Satuan opsional, dan Keterangan opsional.
 - Kalender: menyederhanakan konfigurasi menjadi Tampilan awal (Bulan/Agenda); menghilangkan bulan awal, kategori, dan tahun yang membingungkan serta tidak diperlukan untuk membuat kalender.
