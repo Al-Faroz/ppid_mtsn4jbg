@@ -25,6 +25,7 @@ class Home extends BaseController
 
         return $this->response->setBody(view('public/landing', [
             'page' => $landing,
+            'navigation' => $renderer->navigation(),
             'slots' => array_values(array_unique($slots)),
             'settings' => [
                 'nama_situs' => $get('nama_situs', 'PPID MTsN 4 Jombang'),
