@@ -226,8 +226,11 @@ class PpidPagesSeeder extends Seeder
                 ['Tata Cara Sengketa Informasi', 'SIMULASI — Informasi tahapan sengketa informasi.'],
                 ['SOP Layanan', 'SIMULASI — Dokumen SOP layanan menunggu berkas resmi.'],
                 ['Pengaduan dan Whistleblowing', 'SIMULASI — Prosedur pengaduan masyarakat.'],
-                ['Layanan Ramah Disabilitas', 'SIMULASI — Informasi layanan kelompok rentan.'],
-                ['Maklumat, Jadwal, Biaya, dan PPEM', 'SIMULASI — Rincian resmi menunggu verifikasi.'],
+                ['Layanan Ramah Disabilitas dan Kelompok Rentan', 'SIMULASI — Informasi layanan kelompok rentan.'],
+                ['Maklumat Pelayanan', 'SIMULASI — Contoh dokumen maklumat pelayanan; naskah resmi menunggu verifikasi.'],
+                ['Jadwal Pelayanan', 'SIMULASI — Jadwal resmi menunggu konfirmasi pengelola.'],
+                ['Biaya dan Tarif Layanan', 'SIMULASI — Rincian biaya/tarif resmi menunggu verifikasi.'],
+                ['Strategi dan Metode PPEM', 'SIMULASI — Penjelasan strategi dan metode PPEM menunggu materi resmi.'],
             ]],
             '5_A' => ['datatable', 'Informasi Berkala — Tabel Dokumen', [], ['judul_tabel' => 'Daftar Informasi Berkala', 'pengantar' => 'Seluruh baris bertanda SIMULASI dan bukan dokumen resmi.', 'kolom' => [['field' => 'judul', 'label' => 'Nama Dokumen'], ['field' => 'ringkasan', 'label' => 'Kategori / Keterangan'], ['field' => 'tanggal', 'label' => 'Tanggal']], 'search' => true, 'jumlah_baris' => 10], [
                 ['Program dan Kegiatan Madrasah', 'SIMULASI — Dokumen program dan kegiatan.'],
