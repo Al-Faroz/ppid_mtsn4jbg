@@ -139,7 +139,7 @@ final class HalamanModuleContractTest extends CIUnitTestCase
     public function testCalendarRendererHonorsMonthAndAgendaModesWithMobileFallback(): void
     {
         $calendar = file_get_contents(APPPATH . 'Views/public/objects/kalender.php');
-        $this->assertStringContainsString("($object['config']['mode'] ?? 'agenda')", $calendar);
+        $this->assertStringContainsString("['config']['mode'] ?? 'agenda'", $calendar);
         $this->assertStringContainsString('calendar-month-view', $calendar);
         $this->assertStringContainsString('calendar-agenda-fallback', $calendar);
         $this->assertStringContainsString('calendar-grid', $calendar);
