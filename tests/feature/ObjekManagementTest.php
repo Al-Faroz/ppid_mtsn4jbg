@@ -134,7 +134,7 @@ final class ObjekManagementTest extends CIUnitTestCase
             'is_mockup' => '0',
         ];
 
-        $this->postWithCsrf('/manager/objek', $payload)->assertRedirectTo('/manager/objek');
+        $this->postWithCsrf('/manager/objek', $payload)->assertRedirectTo('manager/objek');
         $row = $this->fixtureDb->table('objek')->where('nama', $payload['nama'])->get()->getRowArray();
         $this->assertIsArray($row);
         $this->objectIds[] = (int) $row['id'];
@@ -156,7 +156,7 @@ final class ObjekManagementTest extends CIUnitTestCase
             'is_mockup' => '0',
         ];
 
-        $this->postWithCsrf('/manager/objek', $payload)->assertRedirectTo('/manager/objek');
+        $this->postWithCsrf('/manager/objek', $payload)->assertRedirectTo('manager/objek');
         $row = $this->fixtureDb->table('objek')->where('nama', $payload['nama'])->get()->getRowArray();
         $this->assertIsArray($row);
         $this->objectIds[] = (int) $row['id'];
@@ -210,7 +210,7 @@ final class ObjekManagementTest extends CIUnitTestCase
             'aktif' => '1', 'is_mockup' => '1',
         ];
 
-        $this->postWithCsrf('/manager/objek', $payload)->assertRedirectTo('/manager/objek');
+        $this->postWithCsrf('/manager/objek', $payload)->assertRedirectTo('manager/objek');
         $row = $this->fixtureDb->table('objek')->where('nama', $payload['nama'])->get()->getRowArray();
         $this->assertIsArray($row);
         $this->objectIds[] = (int) $row['id'];
@@ -267,9 +267,9 @@ final class ObjekManagementTest extends CIUnitTestCase
     {
         $objectId = $this->createObject();
         $pageId = $this->createPage();
-        $this->fixtureDb->table('halaman_objek')->insert(['halaman_id' => $pageId, 'objek_id' => $objectId, 'urutan' => 1, 'aktif' => 1]);
+        $this->fixtureDb->table('halaman_blok')->insert(['halaman_id' => $pageId, 'objek_id' => $objectId, 'urutan' => 1, 'aktif' => 1]);
 
-        $this->postWithCsrf('/manager/objek/' . $objectId . '/delete')->assertRedirectTo('/manager/objek');
+        $this->postWithCsrf('/manager/objek/' . $objectId . '/delete')->assertRedirectTo('manager/objek');
 
         $this->assertNull($this->fixtureDb->table('objek')->where('id', $objectId)->get()->getRow('deleted_at'));
     }
@@ -283,7 +283,7 @@ final class ObjekManagementTest extends CIUnitTestCase
             'konten' => null, 'konfigurasi_override' => null, 'urutan' => 1, 'aktif' => 1,
             'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s'),
         ]);
-        $this->postWithCsrf('/manager/objek/' . $objectId . '/delete')->assertRedirectTo('/manager/objek');
+        $this->postWithCsrf('/manager/objek/' . $objectId . '/delete')->assertRedirectTo('manager/objek');
         $this->assertNull($this->fixtureDb->table('objek')->where('id', $objectId)->get()->getRow('deleted_at'));
     }
 
@@ -294,7 +294,7 @@ final class ObjekManagementTest extends CIUnitTestCase
             'objek_id' => $objectId, 'judul' => 'Item uji ' . $this->suffix,
             'slug' => 'item-uji-' . $this->suffix, 'status' => 'draft',
         ]);
-        $this->postWithCsrf('/manager/objek/' . $objectId . '/delete')->assertRedirectTo('/manager/objek');
+        $this->postWithCsrf('/manager/objek/' . $objectId . '/delete')->assertRedirectTo('manager/objek');
         $this->assertNull($this->fixtureDb->table('objek')->where('id', $objectId)->get()->getRow('deleted_at'));
         $this->fixtureDb->table('item_konten')->where('objek_id', $objectId)->delete();
     }
@@ -319,7 +319,7 @@ final class ObjekManagementTest extends CIUnitTestCase
         $form = $this->get('/manager/objek/new?halaman_id=' . $pageId);
         $form->assertOK();
         $this->assertStringContainsString('name="halaman_id"', (string) $form->response()->getBody());
-        $this->postWithCsrf('/manager/objek', $this->input() + ['halaman_id'=>$pageId])->assertRedirectTo('/manager/halaman/' . $pageId . '/editor');
+        $this->postWithCsrf('/manager/objek', $this->input() + ['halaman_id'=>$pageId])->assertRedirectTo('manager/halaman/' . $pageId . '/editor');
         $object = $this->fixtureDb->table('objek')->where('nama','Objek ' . $this->suffix)->get()->getRowArray();
         $this->assertIsArray($object);
         $this->objectIds[] = (int)$object['id'];
@@ -328,7 +328,7 @@ final class ObjekManagementTest extends CIUnitTestCase
 
     public function testInvalidReturnPageDoesNotRedirectToArbitraryEditor(): void
     {
-        $this->postWithCsrf('/manager/objek', $this->input() + ['halaman_id'=>999999])->assertRedirectTo('/manager/objek');
+        $this->postWithCsrf('/manager/objek', $this->input() + ['halaman_id'=>999999])->assertRedirectTo('manager/objek');
 
         // Objek tetap dibuat; halaman hanya menentukan tujuan kembali setelah penyimpanan.
         $object = $this->fixtureDb->table('objek')->where('nama', 'Objek ' . $this->suffix)->get()->getRowArray();
@@ -348,11 +348,11 @@ final class ObjekManagementTest extends CIUnitTestCase
     public function testUnreferencedObjectCanBeSoftDeletedAndRestored(): void
     {
         $objectId = $this->createObject();
-        $this->postWithCsrf('/manager/objek/' . $objectId . '/delete')->assertRedirectTo('/manager/objek');
+        $this->postWithCsrf('/manager/objek/' . $objectId . '/delete')->assertRedirectTo('manager/objek');
         $this->assertNotEmpty($this->fixtureDb->table('objek')->where('id', $objectId)->get()->getRow('deleted_at'));
         $this->assertSame(0, (int) $this->fixtureDb->table('objek')->where('id', $objectId)->get()->getRow('aktif'));
 
-        $this->postWithCsrf('/manager/objek/' . $objectId . '/restore', ['aktif' => '1'])->assertRedirectTo('/manager/objek?terhapus=1');
+        $this->postWithCsrf('/manager/objek/' . $objectId . '/restore', ['aktif' => '1'])->assertRedirectTo('manager/objek?terhapus=1');
         $row = $this->fixtureDb->table('objek')->where('id', $objectId)->get()->getRowArray();
         $this->assertNull($row['deleted_at']);
         $this->assertSame(1, (int) $row['aktif']);
