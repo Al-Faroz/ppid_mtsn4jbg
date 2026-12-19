@@ -62,7 +62,7 @@ document.querySelectorAll('.rich-form').forEach(function(form){
         const clipboard=event.clipboardData;
         event.preventDefault();
         if(!clipboard)return;
-        const plainText=clipboard.getData('text/plain').replace(/\\r\\n?/g,'\\n');
+        const plainText=clipboard.getData('text/plain').replace(/\r\n?/g,'\n');
         const range=currentRange();
         if(!range||plainText==='')return;
         range.deleteContents();
