@@ -113,12 +113,16 @@ class PpidPagesSeeder extends Seeder
 
                 if ($existing) {
                     $pageId = (int) $existing['id'];
-                    $db->table('halaman')->where('id', $pageId)->update([
+                    $reconcile = [
                         'kode' => $code,
                         'rezim' => $regime,
                         'template' => $regime === 'landing' ? 'landing' : 'default',
                         'updated_at' => $now,
-                    ]);
+                    ];
+                    if ((int) ($existing['is_mockup'] ?? 0) === 1) {
+                        $reconcile['status'] = ENVIRONMENT === 'production' ? 'draft' : 'publish';
+                    }
+                    $db->table('halaman')->where('id', $pageId)->update($reconcile);
                 } else {
                     $db->table('halaman')->insert([
                         'kode' => $code,
@@ -127,7 +131,7 @@ class PpidPagesSeeder extends Seeder
                         'rezim' => $regime,
                         'template' => $regime === 'landing' ? 'landing' : 'default',
                         'ringkasan' => $summary,
-                        'status' => 'publish',
+                        'status' => ENVIRONMENT === 'production' ? 'draft' : 'publish',
                         'is_mockup' => 1,
                         'meta_title' => $title . ' | PPID MTsN 4 Jombang',
                         'meta_description' => $summary,
@@ -278,10 +282,12 @@ class PpidPagesSeeder extends Seeder
                             'ringkasan' => $summary,
                             'isi' => $summary,
                             'urutan' => $index + 1,
-                            'status' => 'publish',
+                            'status' => ENVIRONMENT === 'production' ? 'draft' : 'publish',
                             'created_at' => $now,
                             'updated_at' => $now,
                         ]);
+                    } elseif (ENVIRONMENT === 'production' && $exists['status'] === 'publish') {
+                        $db->table('item_konten')->where('id', (int) $exists['id'])->update(['status' => 'draft', 'updated_at' => $now]);
                     }
                 }
             }
