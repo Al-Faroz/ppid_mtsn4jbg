@@ -1,3 +1,10 @@
+## 19 Desember 2026 — Perbaikan renderer Grafik Pie, Kalender, dan validasi Statistik
+- Grafik Pie kini menggunakan warna berbeda untuk tiap segmen dan legenda berpenanda warna agar proporsi kategori dapat dibaca.
+- Renderer Kalender kini menghormati konfigurasi mode: tampilan kalender bulanan pada layar lebar dan daftar agenda kronologis sebagai fallback mobile; mode agenda tetap menampilkan daftar.
+- Validasi nilai Statistik menolak angka non-finite (INF) sebelum serialisasi JSON.
+- Menambahkan tes kontrak renderer dan tes fitur untuk nilai Statistik non-finite.
+- Belum diuji PHPUnit lokal atau acceptance browser; menunggu verifikasi setelah pull.
+
 # CHANGELOG — Master Dokumen PPID MTsN 4 Jombang
 
 ## 19 Desember 2026 — Pengelolaan Agenda Kalender
