@@ -348,13 +348,91 @@ class MasterController extends BaseController
 
     private function validatedData(string $resource)
     {
-        $post=$this->request->getPost(); $now=date('Y-m-d H:i:s');
-        return match($resource) {
-            'tahun' => $this->validate(['tahun'=>'required|integer|greater_than[1990]|less_than[2200]']) ? ['tahun'=>(int)$post['tahun'],'aktif'=>(int)($post['aktif']??1)] : redirect()->back()->withInput()->with('error','Tahun tidak valid.'),
-            'menu' => $this->validate(['nama'=>'required|max_length[100]']) ? ['nama'=>trim($post['nama']),'halaman_id'=>($post['halaman_id']??'')===''?null:(int)$post['halaman_id'],'urutan'=>(int)($post['urutan']??0),'aktif'=>(int)($post['aktif']??1)] : redirect()->back()->withInput()->with('error','Nama menu wajib diisi.'),
-            'submenu' => $this->validate(['menu_id'=>'required|is_natural_no_zero','halaman_id'=>'required|is_natural_no_zero','nama'=>'required|max_length[150]']) ? ['menu_id'=>(int)$post['menu_id'],'halaman_id'=>(int)$post['halaman_id'],'nama'=>trim($post['nama']),'urutan'=>(int)($post['urutan']??0),'aktif'=>(int)($post['aktif']??1)] : redirect()->back()->withInput()->with('error','Data sub-menu tidak valid.'),
-            default => redirect()->back()->with('error','Resource tidak didukung.'),
-        };
+        $post = $this->request->getPost();
+
+        switch ($resource) {
+            case 'tahun':
+                return $this->validate([
+                    'tahun' => 'required|integer|greater_than[1990]|less_than[2200]',
+                    'aktif' => 'permit_empty|in_list[0,1]',
+                ])
+                    ? ['tahun' => (int) $post['tahun'], 'aktif' => (int) ($post['aktif'] ?? 1)]
+                    : redirect()->back()->withInput()->with('error', 'Tahun tidak valid.');
+
+            case 'menu':
+                if (! $this->validate([
+                    'nama' => 'required|max_length[100]',
+                    'urutan' => 'permit_empty|integer|greater_than_equal_to[0]',
+                    'aktif' => 'permit_empty|in_list[0,1]',
+                ])) {
+                    return redirect()->back()->withInput()->with('error', 'Nama atau urutan menu tidak valid.');
+                }
+
+                $rawPageId = trim((string) ($post['halaman_id'] ?? ''));
+                $pageId = null;
+                if ($rawPageId !== '') {
+                    $validatedPageId = filter_var($rawPageId, FILTER_VALIDATE_INT);
+                    if ($validatedPageId === false || $validatedPageId < 1
+                        || ! $this->pageReferenceExists((int) $validatedPageId, ['dinamis', 'landing'])) {
+                        return redirect()->back()->withInput()->with('error', 'Halaman menu harus merujuk halaman dinamis atau Landing Page yang masih tersimpan.');
+                    }
+                    $pageId = (int) $validatedPageId;
+                }
+
+                return [
+                    'nama' => trim((string) $post['nama']),
+                    'halaman_id' => $pageId,
+                    'urutan' => (int) ($post['urutan'] ?? 0),
+                    'aktif' => (int) ($post['aktif'] ?? 1),
+                ];
+
+            case 'submenu':
+                if (! $this->validate([
+                    'menu_id' => 'required|is_natural_no_zero',
+                    'halaman_id' => 'required|is_natural_no_zero',
+                    'nama' => 'required|max_length[150]',
+                    'urutan' => 'permit_empty|integer|greater_than_equal_to[0]',
+                    'aktif' => 'permit_empty|in_list[0,1]',
+                ])) {
+                    return redirect()->back()->withInput()->with('error', 'Data sub-menu tidak valid.');
+                }
+
+                $menuId = (int) $post['menu_id'];
+                $pageId = (int) $post['halaman_id'];
+                if (! $this->menuReferenceExists($menuId)) {
+                    return redirect()->back()->withInput()->with('error', 'Menu induk tidak ditemukan atau sudah dihapus.');
+                }
+                if (! $this->pageReferenceExists($pageId, ['dinamis'])) {
+                    return redirect()->back()->withInput()->with('error', 'Sub-menu hanya boleh merujuk halaman dinamis yang masih tersimpan.');
+                }
+
+                return [
+                    'menu_id' => $menuId,
+                    'halaman_id' => $pageId,
+                    'nama' => trim((string) $post['nama']),
+                    'urutan' => (int) ($post['urutan'] ?? 0),
+                    'aktif' => (int) ($post['aktif'] ?? 1),
+                ];
+        }
+
+        return redirect()->back()->withInput()->with('error', 'Resource tidak didukung.');
+    }
+
+    private function pageReferenceExists(int $pageId, array $allowedRegimes): bool
+    {
+        return db_connect()->table('halaman')
+            ->where('id', $pageId)
+            ->whereIn('rezim', $allowedRegimes)
+            ->where('deleted_at', null)
+            ->countAllResults() === 1;
+    }
+
+    private function menuReferenceExists(int $menuId): bool
+    {
+        return db_connect()->table('menu')
+            ->where('id', $menuId)
+            ->where('deleted_at', null)
+            ->countAllResults() === 1;
     }
 
     private function countSuperAdmins(): int
