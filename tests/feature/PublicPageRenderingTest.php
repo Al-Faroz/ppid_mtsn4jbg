@@ -175,7 +175,8 @@ final class PublicPageRenderingTest extends CIUnitTestCase
         $response->assertOK();
         $response->assertSee('Desember 2026');
         $response->assertSee('Januari 2027');
-        $this->assertSame(4, substr_count($response->getBody(), $title));
+        // Four calendar day-cells plus one agenda fallback entry for mobile.
+        $this->assertSame(5, substr_count($response->getBody(), $title));
     }
 
     public function testNestedPublicSlugRendersThroughThePageRouter(): void
