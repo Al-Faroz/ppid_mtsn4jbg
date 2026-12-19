@@ -37,10 +37,12 @@ Prinsip:
 ### 2.1 Pekerjaan CMS
 Termasuk autentikasi/role, dashboard, Page Editor, Library Objek, media, integrasi, navigasi, template frontend, Landing Page, preview, publikasi, pencarian, SEO, keamanan, dan pengujian.
 
-### 2.2 Rancangan isi website — tanggung jawab pemilik proyek
-Pemilik proyek menyusun sendiri dokumen terpisah berisi daftar halaman default, hierarki/navigasi, tujuan halaman, naskah lengkap, data/tabel/angka, tautan, dokumen, foto, serta objek yang digunakan pada setiap halaman.
+### 2.2 Rancangan isi website dan dokumen data
+Pemilik proyek telah memberikan struktur menu, submenu, inventaris halaman, bentuk konten, dan keterangan kebutuhan website. Struktur tersebut dicatat dalam dokumen turunan normatif [DATA-MENU-HALAMAN-SEED.md](DATA-MENU-HALAMAN-SEED.md).
 
-Master CMS hanya menentukan kemampuan sistem. AI tidak boleh mengambil alih atau mengarang isi final website. Dokumen struktur menu/halaman v2.4 adalah arsip historis. Tidak boleh digunakan sebagai konten, menu, halaman, atau seed aktif. Struktur website baru disusun terpisah oleh pemilik proyek.
+Dokumen data tersebut menjadi acuan aktif untuk navigasi, halaman default, slug, komposisi blok, contoh naskah sederhana, objek, dan seed konten. Contoh naskah hanya untuk pengembangan/pengujian dan wajib ditandai dummy; bukan fakta atau konten resmi untuk dipublikasikan.
+
+Master CMS tetap menentukan kemampuan sistem dan arsitektur. AI/implementer tidak boleh mengarang fakta resmi, angka, nama pejabat, dokumen legal, kontak, kredensial, atau isi final yang belum diberikan. Data resmi dan sumber eksternal yang belum tersedia dilengkapi pada fase pengisian website. Dokumen menu/halaman lama yang tidak secara eksplisit diadopsi dalam dokumen data baru tetap merupakan arsip historis.
 
 ## 3. Dua fase besar
 
