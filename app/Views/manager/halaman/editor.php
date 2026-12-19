@@ -54,7 +54,7 @@
         <div class="mb-3"><label class="form-label" for="inline-image-alt">Teks alternatif</label><input class="form-control" id="inline-image-alt" maxlength="255" required></div>
         <div class="mb-3"><label class="form-label" for="inline-image-caption">Caption <span class="text-muted">(opsional)</span></label><input class="form-control" id="inline-image-caption" maxlength="255"></div>
         <div class="mb-3"><label class="form-label" for="inline-image-alignment">Perataan gambar</label><select class="form-select" id="inline-image-alignment"><option value="left">Rata kiri</option><option value="center" selected>Tengah</option><option value="right">Rata kanan</option></select></div>
-        <div class="mb-3"><label class="form-label" for="inline-image-width">Lebar gambar</label><select class="form-select" id="inline-image-width"><option value="auto" selected>Otomatis (ukuran asli)</option><option value="320">Kecil — 320 px</option><option value="480">Sedang — 480 px</option><option value="640">Besar — 640 px</option><option value="custom">Isi lebar sendiri</option></select><input class="form-control mt-2 d-none" id="inline-image-width-custom" type="number" min="1" max="2400" step="1" placeholder="Lebar dalam piksel"></div>
+        <div class="mb-3"><label class="form-label" for="inline-image-width">Lebar gambar</label><select class="form-select" id="inline-image-width"><option value="auto" selected>Otomatis (ukuran asli)</option><option value="320">Kecil — 320 px</option><option value="480">Sedang — 480 px</option><option value="640">Besar — 640 px</option><option value="custom">Isi lebar sendiri</option></select><input class="form-control mt-2 d-none" id="inline-image-width-custom" type="number" min="1" max="1080" step="1" placeholder="Lebar dalam piksel"></div>
         <div class="mb-4"><label class="form-label" for="inline-image-flow">Alur teks</label><select class="form-select" id="inline-image-flow"><option value="normal" selected>Normal — teks di bawah gambar</option><option value="wrap-left">Teks mengalir di sisi kanan gambar</option><option value="wrap-right">Teks mengalir di sisi kiri gambar</option></select><div class="form-text">Alur teks menggunakan batas kotak gambar, bukan mengikuti kontur transparansi.</div></div>
         <div class="d-flex justify-content-end gap-2"><button type="button" class="btn btn-outline-secondary" id="inline-image-cancel-2">Batal</button><button type="submit" class="btn btn-primary">Sisipkan gambar</button></div>
     </form>
@@ -411,7 +411,7 @@ if(mediaPicker&&mediaSearch&&mediaMore){
             let width=null;
             if(widthSelect.value==='custom'){
                 width=Number.parseInt(customWidth.value,10);
-                if(!Number.isInteger(width)||width<1||width>2400){customWidth.focus();window.alert('Lebar harus antara 1 sampai 2400 piksel.');return;}
+                if(!Number.isInteger(width)||width<1||width>1080){customWidth.focus();window.alert('Lebar harus antara 1 sampai 1080 piksel.');return;}
             }else if(widthSelect.value!=='auto'){
                 width=Number.parseInt(widthSelect.value,10);
             }
