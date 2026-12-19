@@ -20,7 +20,9 @@ final class ObjekManagementTest extends CIUnitTestCase
     private ?int $ctaTypeId = null;
     private bool $createdCtaType = false;
     private ?int $grafikTypeId = null;
+    private ?int $datatableTypeId = null;
     private bool $createdGrafikType = false;
+    private bool $createdDatatableType = false;
     private array $objectIds = [];
     private array $pageIds = [];
 
@@ -56,6 +58,18 @@ final class ObjekManagementTest extends CIUnitTestCase
             ]);
             $this->grafikTypeId = (int) $this->fixtureDb->insertID();
             $this->createdGrafikType = true;
+        }
+
+        $datatableType = $this->fixtureDb->table('jenis_objek')->where('kode', 'datatable')->get()->getRowArray();
+        if ($datatableType) $this->datatableTypeId = (int) $datatableType['id'];
+        else {
+            $this->fixtureDb->table('jenis_objek')->insert([
+                'kode' => 'datatable', 'nama' => 'Datatable', 'template_render' => 'datatable',
+                'skema_field' => '{}', 'konfigurasi_default' => '{}', 'kontainer' => 0,
+                'aktif' => 1, 'created_at' => $now, 'updated_at' => $now,
+            ]);
+            $this->datatableTypeId = (int) $this->fixtureDb->insertID();
+            $this->createdDatatableType = true;
         }
 
         $type = $this->fixtureDb->table('jenis_objek')->where('kode', 'statistik')->get()->getRowArray();
@@ -98,12 +112,37 @@ final class ObjekManagementTest extends CIUnitTestCase
             if ($this->createdObjectType && $this->objectTypeId !== null) $this->fixtureDb->table('jenis_objek')->where('id', $this->objectTypeId)->delete();
             if ($this->createdCtaType && $this->ctaTypeId !== null) $this->fixtureDb->table('jenis_objek')->where('id', $this->ctaTypeId)->delete();
             if ($this->createdGrafikType && $this->grafikTypeId !== null) $this->fixtureDb->table('jenis_objek')->where('id', $this->grafikTypeId)->delete();
+            if ($this->createdDatatableType && $this->datatableTypeId !== null) $this->fixtureDb->table('jenis_objek')->where('id', $this->datatableTypeId)->delete();
             if ($this->operatorId !== null) {
                 foreach (['auth_groups_users', 'auth_identities', 'auth_logins', 'auth_remember_tokens', 'auth_token_logins'] as $table) $this->fixtureDb->table($table)->where('user_id', $this->operatorId)->delete();
                 $this->fixtureDb->table('users')->where('id', $this->operatorId)->delete();
             }
         }
         parent::tearDown();
+    }
+
+    public function testDatatableRejectsMoreThanEightSubmittedColumns(): void
+    {
+        $columns = [];
+        for ($index = 0; $index < 9; $index++) {
+            $columns[] = ['field' => 'judul', 'label' => 'Kolom ' . ($index + 1)];
+        }
+
+        $this->postWithCsrf('/manager/objek', [
+            'jenis_objek_id' => (string) $this->datatableTypeId,
+            'nama' => 'Datatable Uji ' . $this->suffix,
+            'konten' => [],
+            'opsi' => [
+                'profil_dokumen' => 'tanpa_dokumen',
+                'kolom' => $columns,
+                'search' => '1',
+                'jumlah_baris' => '10',
+            ],
+            'aktif' => '1',
+            'is_mockup' => '0',
+        ])->assertRedirect();
+
+        $this->assertSame(0, $this->fixtureDb->table('objek')->where('nama', 'Datatable Uji ' . $this->suffix)->countAllResults());
     }
 
     public function testOperatorCanCreateObjectWithTypedFieldsPaletteAndAuditLog(): void
