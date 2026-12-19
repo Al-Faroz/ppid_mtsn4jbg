@@ -87,6 +87,13 @@ final class MasterModuleConfigurationTest extends CIUnitTestCase
         $this->assertStringContainsString("type=" . '"number"', $view);
     }
 
+    public function testLandingSlotOrderUsesUnicodeLineBreakParsing(): void
+    {
+        $source = file_get_contents(APPPATH.'Controllers/Manager/MasterController.php');
+        $this->assertStringContainsString("preg_split('/\\\\R/u'", $source);
+        $this->assertSame(['hero', 'layanan', 'berita'], preg_split('/\\R/u', "hero\nlayanan\nberita"));
+    }
+
     public function testSuperAdminAccountCannotBeLockedOutBySelfService(): void
     {
         $source=file_get_contents(APPPATH.'Controllers/Manager/MasterController.php');
