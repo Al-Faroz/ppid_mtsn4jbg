@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Services\PageRendererService;
+use App\Services\SapaStatisticsSyncService;
 
 class Home extends BaseController
 {
