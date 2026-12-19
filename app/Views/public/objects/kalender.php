@@ -8,12 +8,28 @@ $mode = ($object['config']['mode'] ?? 'agenda') === 'bulan' ? 'bulan' : 'agenda'
 $monthNames = [1 => 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 $months = [];
 foreach ($items as $item) {
-    $dateValue = (string) ($item['tanggal'] ?? '');
-    $date = DateTimeImmutable::createFromFormat('!Y-m-d', $dateValue);
-    if (!$date || $date->format('Y-m-d') !== $dateValue) continue;
-    $monthKey = $date->format('Y-m');
-    $months[$monthKey]['date'] = $date->modify('first day of this month');
-    $months[$monthKey]['days'][$date->format('j')][] = $item;
+    $startValue = (string) ($item['tanggal'] ?? '');
+    $start = DateTimeImmutable::createFromFormat('!Y-m-d', $startValue);
+    if (!$start || $start->format('Y-m-d') !== $startValue) continue;
+
+    $endValue = (string) ($item['tanggal_selesai'] ?? '');
+    $end = $endValue !== '' ? DateTimeImmutable::createFromFormat('!Y-m-d', $endValue) : $start;
+    if (!$end || $end->format('Y-m-d') !== $endValue || $end < $start) $end = $start;
+
+    // Register the event in every month it overlaps. The day cells below
+    // decide whether the event is active on that exact date.
+    $month = $start->modify('first day of this month');
+    $lastMonth = $end->modify('first day of this month');
+    while ($month <= $lastMonth) {
+        $monthKey = $month->format('Y-m');
+        $months[$monthKey]['date'] = $month;
+        $months[$monthKey]['events'][] = [
+            'item' => $item,
+            'start' => $start->format('Y-m-d'),
+            'end' => $end->format('Y-m-d'),
+        ];
+        $month = $month->modify('+1 month');
+    }
 }
 ?>
 <section class="page-block object-card calendar-object calendar-mode-<?= esc($mode, 'attr') ?>">
@@ -37,9 +53,13 @@ foreach ($items as $item) {
                             <?php foreach (['Sen','Sel','Rab','Kam','Jum','Sab','Min'] as $weekday): ?><div class="calendar-weekday" role="columnheader"><?= esc($weekday) ?></div><?php endforeach ?>
                             <?php for ($blank = 0; $blank < $offset; $blank++): ?><div aria-hidden="true"></div><?php endfor ?>
                             <?php for ($day = 1; $day <= $daysInMonth; $day++): ?>
+                                <?php $cellDate = $first->setDate((int) $first->format('Y'), (int) $first->format('n'), $day)->format('Y-m-d'); ?>
                                 <div class="calendar-cell" role="cell"><strong><?= $day ?></strong>
-                                    <?php foreach (($month['days'][$day] ?? []) as $event): ?>
-                                        <span class="calendar-event"><?= esc($event['judul']) ?><?php if (!empty($event['waktu_mulai'])): ?> · <?= esc(substr($event['waktu_mulai'], 0, 5)) ?><?php endif ?></span>
+                                    <?php foreach (($month['events'] ?? []) as $calendarEvent): ?>
+                                        <?php if ($cellDate >= $calendarEvent['start'] && $cellDate <= $calendarEvent['end']): ?>
+                                            <?php $event = $calendarEvent['item']; ?>
+                                            <span class="calendar-event"><?= esc($event['judul']) ?><?php if (!empty($event['waktu_mulai']) && $cellDate === $calendarEvent['start']): ?> · <?= esc(substr($event['waktu_mulai'], 0, 5)) ?><?php endif ?></span>
+                                        <?php endif ?>
                                     <?php endforeach ?>
                                 </div>
                             <?php endfor ?>
