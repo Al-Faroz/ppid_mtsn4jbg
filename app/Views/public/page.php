@@ -1,5 +1,6 @@
 <?= $this->extend('public/layout') ?>
 <?= $this->section('content') ?>
+<?php if (!empty($page['is_mockup'])): ?><p class="notice">Konten simulasi untuk pengembangan dan pengujian — bukan informasi resmi untuk publikasi.</p><?php endif ?>
 <?php foreach ($blocks as $block): ?>
     <?php if ($block['jenis_blok'] === 'teks_kaya'): ?>
         <?php if (trim((string) $block['konten']) !== ''): ?><section class="page-block rich-content"><?= $block['konten'] ?></section><?php endif ?>
