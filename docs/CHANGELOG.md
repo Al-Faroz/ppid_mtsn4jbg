@@ -417,3 +417,8 @@ Master Dokumen asli (file 01–10).
 ## 19 Desember 2026 — Filter Library Objek lengkap
 - Navigasi filter Library Objek kini menampilkan label yang konsisten untuk seluruh tujuh tipe yang didukung: Button CTA, Datatable, Grafik, Statistik, Kalender, Album Foto Drive, dan Embed Internal.
 - Menambahkan tes kontrak agar tipe baru tidak hilang dari navigasi filter Library.
+
+### Perbaikan daftar item dan status lampiran
+- Daftar item Manager kini membedakan lampiran terverifikasi, tautan yang belum terverifikasi, file yang dihapus, dan format yang tidak didukung.
+- Informasi status berasal dari metadata file; URL file tidak ditampilkan dan tidak membuka akses publik.
+- Tes kontrak ditambahkan untuk menjaga konsistensi query dan tampilan status lampiran.
