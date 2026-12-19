@@ -326,15 +326,34 @@ class MediaController extends BaseController
             return $this->response->setStatusCode(404);
         }
 
+        // Revalidate the physical asset at delivery time. Database metadata is not
+        // sufficient because files may be replaced or altered after upload.
+        $size = filesize($path);
+        $imageInfo = @getimagesize($path);
+        if (
+            $size === false
+            || $size < 1
+            || $size > self::MAX_UPLOAD_BYTES
+            || ! is_array($imageInfo)
+            || ($imageInfo['mime'] ?? null) !== $row['mime_type']
+            || (int) ($imageInfo[0] ?? 0) < 1
+            || (int) ($imageInfo[1] ?? 0) < 1
+            || (int) ($imageInfo[0] ?? 0) > 6000
+            || (int) ($imageInfo[1] ?? 0) > 6000
+            || ((int) $imageInfo[0] * (int) $imageInfo[1]) > 20000000
+        ) {
+            return $this->response->setStatusCode(404);
+        }
+
         $body = file_get_contents($path);
-        if ($body === false) {
+        if ($body === false || strlen($body) !== $size) {
             return $this->response->setStatusCode(404);
         }
 
         return $this->response
             ->setStatusCode(200)
             ->setHeader('Content-Type', $row['mime_type'])
-            ->setHeader('Content-Length', (string) strlen($body))
+            ->setHeader('Content-Length', (string) $size)
             ->setHeader('Content-Disposition', 'inline; filename="media-' . $id . '.' . self::IMAGE_TYPES[$row['mime_type']] . '"')
             ->setHeader('X-Content-Type-Options', 'nosniff')
             ->setHeader('Cache-Control', 'public, max-age=3600')
