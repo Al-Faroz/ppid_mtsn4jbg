@@ -37,9 +37,10 @@ final class PublicPageRenderingTest extends CIUnitTestCase
         $response->assertOK();
         $response->assertSee('Halaman publish');
         $response->assertSee('Konten publik aman');
-        $response->assertDontSee('<script', false);
-        $response->assertDontSee('onerror', false);
-        $response->assertDontSee('javascript:', false);
+        $body = $response->getBody();
+        $this->assertStringNotContainsString('<script', $body);
+        $this->assertStringNotContainsString('onerror', $body);
+        $this->assertStringNotContainsString('javascript:', $body);
     }
 
     public function testDraftAndSoftDeletedPagesAreNotPublic(): void
