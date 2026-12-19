@@ -66,16 +66,54 @@ class PageRendererService
             if (is_array($override)) $object['config'] = array_replace($object['config'], $override);
             $block['object'] = $object;
 
-            if (in_array($object['kode'], ['datatable', 'kalender'], true)) {
-                $query = $this->db->table('item_konten')
+            if ($object['kode'] === 'kalender') {
+                $block['items'] = $this->db->table('item_konten')
                     ->where('objek_id', (int) $object['id'])
+                    ->where('status', 'publish')->where('deleted_at', null)
+                    ->orderBy('tanggal', 'ASC')->orderBy('waktu_mulai', 'ASC')
+                    ->get()->getResultArray();
+            } elseif ($object['kode'] === 'datatable') {
+                $objectId = (int) $object['id'];
+                $config = $object['config'];
+                $columns = $config['kolom'] ?? [['field' => 'judul', 'label' => 'Judul']];
+                $searchEnabled = ! empty($config['search']);
+                $request = service('request');
+                $queryKey = 'dt_' . $objectId . '_q';
+                $pageKey = 'dt_' . $objectId . '_page';
+                $search = $searchEnabled ? trim((string) $request->getGet($queryKey)) : '';
+                $search = mb_substr($search, 0, 100);
+                $pageSize = (int) ($config['jumlah_baris'] ?? 10);
+                $pageSize = max(1, min(100, $pageSize));
+                $base = $this->db->table('item_konten')
+                    ->where('objek_id', $objectId)
                     ->where('status', 'publish')->where('deleted_at', null);
-                if ($object['kode'] === 'kalender') {
-                    $query->orderBy('tanggal', 'ASC')->orderBy('waktu_mulai', 'ASC');
-                } else {
-                    $query->orderBy('urutan', 'ASC')->orderBy('id', 'DESC');
+                if ($search !== '') {
+                    $searchFields = array_values(array_intersect(
+                        array_column($columns, 'field'),
+                        ['judul', 'ringkasan', 'tanggal', 'tanggal_selesai', 'lokasi', 'isi']
+                    ));
+                    if ($searchFields === []) $searchFields = ['judul'];
+                    $base->groupStart();
+                    foreach ($searchFields as $index => $field) {
+                        if ($index === 0) $base->like($field, $search);
+                        else $base->orLike($field, $search);
+                    }
+                    $base->groupEnd();
                 }
-                $block['items'] = $query->get()->getResultArray();
+                $total = (clone $base)->countAllResults();
+                $pages = max(1, (int) ceil($total / $pageSize));
+                $page = max(1, min($pages, (int) $request->getGet($pageKey)));
+                $block['items'] = $base->orderBy('urutan', 'ASC')->orderBy('id', 'DESC')
+                    ->limit($pageSize, ($page - 1) * $pageSize)->get()->getResultArray();
+                $block['pagination'] = [
+                    'enabled' => $searchEnabled,
+                    'search' => $search,
+                    'page' => $page,
+                    'pages' => $pages,
+                    'total' => $total,
+                    'query_key' => $queryKey,
+                    'page_key' => $pageKey,
+                ];
             }
         }
         unset($block);
