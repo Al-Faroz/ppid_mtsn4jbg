@@ -1,3 +1,14 @@
+## 19 Desember 2026 — Tahap 4D.1 Button CTA
+
+- Menambahkan teks aksesibilitas pada data CTA.
+- Validasi tujuan membatasi tautan ke HTTP/HTTPS atau rute internal root-relative; skema berbahaya, URL protocol-relative, kredensial URL, karakter kontrol, backslash, dan path traversal ditolak.
+- Form CTA menampilkan petunjuk tujuan dan field aksesibilitas.
+- Menyelaraskan default registry CTA tanpa mengubah database atau menjalankan seeder.
+- Menambahkan partial renderer bersama dengan escaping output dan `noopener noreferrer` untuk tab baru.
+- Menambahkan feature tests validasi tujuan dan unit tests renderer.
+- CI run #550 pada commit `d9e54c3` sedang berjalan saat catatan ini dibuat; hasil belum diklaim.
+- Integrasi ke renderer publik/preview halaman tetap pada Tahap 4E; database aplikasi `ppid` tidak diubah.
+
 ## 19 Desember 2026 — Keputusan status Tahap 4C FIX dan pembukaan Tahap 4D
 
 - Atas instruksi eksplisit pemilik proyek, status Tahap 4C ditetapkan **FIX / DITERIMA** agar pekerjaan dapat berlanjut; pengujian browser yang sudah dilakukan sebelumnya tidak diminta untuk diulang.
