@@ -142,6 +142,8 @@ class SapaStatisticsSyncService
             || strtolower((string) ($parts['host'] ?? '')) !== 'script.google.com'
             || ! str_starts_with((string) ($parts['path'] ?? ''), '/macros/s/')
             || ! str_ends_with((string) ($parts['path'] ?? ''), '/exec')
+            || isset($parts['user']) || isset($parts['pass']) || isset($parts['port'])
+            || isset($parts['fragment'])
         ) {
             throw new RuntimeException('URL SAPA harus berupa endpoint HTTPS Google Apps Script yang diizinkan.');
         }
