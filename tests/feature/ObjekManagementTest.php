@@ -260,7 +260,8 @@ final class ObjekManagementTest extends CIUnitTestCase
         $list->assertSee('1 Halaman');
         $edit = $this->get('/manager/objek/' . $objectId . '/edit');
         $edit->assertOK();
-        $edit->assertSee('Objek ini dipakai di 1 Halaman');
+        $edit->assertSee('Objek ini digunakan aktif pada 1 halaman');
+        $edit->assertSee('masih memiliki referensi tersimpan pada 1 halaman');
     }
 
     public function testReferencedObjectCannotBeSoftDeleted(): void
