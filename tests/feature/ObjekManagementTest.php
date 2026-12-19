@@ -17,6 +17,8 @@ final class ObjekManagementTest extends CIUnitTestCase
     private ?int $operatorId = null;
     private ?int $objectTypeId = null;
     private bool $createdObjectType = false;
+    private ?int $ctaTypeId = null;
+    private bool $createdCtaType = false;
     private ?int $contentTypeId = null;
     private array $objectIds = [];
     private array $pageIds = [];
@@ -27,6 +29,20 @@ final class ObjekManagementTest extends CIUnitTestCase
         $this->fixtureDb = Database::connect('tests');
         $this->suffix = strtolower(bin2hex(random_bytes(5)));
         $now = date('Y-m-d H:i:s');
+
+        // CTA fixture mandiri: tes tidak boleh bergantung pada DatabaseSeeder lokal/CI.
+        $ctaType = $this->fixtureDb->table('jenis_objek')->where('kode', 'tombol_cta')->get()->getRowArray();
+        if ($ctaType) $this->ctaTypeId = (int) $ctaType['id'];
+        else {
+            $this->fixtureDb->table('jenis_objek')->insert([
+                'kode' => 'tombol_cta', 'nama' => 'Tombol CTA', 'template_render' => 'tombol_cta',
+                'skema_field' => json_encode(['fields' => ['label', 'url', 'teks_aksesibilitas']], JSON_THROW_ON_ERROR),
+                'konfigurasi_default' => json_encode(['gaya' => 'primary', 'buka_tab_baru' => false], JSON_THROW_ON_ERROR),
+                'kontainer' => 0, 'aktif' => 1, 'created_at' => $now, 'updated_at' => $now,
+            ]);
+            $this->ctaTypeId = (int) $this->fixtureDb->insertID();
+            $this->createdCtaType = true;
+        }
 
         $type = $this->fixtureDb->table('jenis_objek')->where('kode', 'statistik')->get()->getRowArray();
         if ($type) $this->objectTypeId = (int) $type['id'];
@@ -83,6 +99,7 @@ final class ObjekManagementTest extends CIUnitTestCase
             }
             if ($this->contentTypeId !== null) $this->fixtureDb->table('jenis_konten')->where('id', $this->contentTypeId)->delete();
             if ($this->createdObjectType && $this->objectTypeId !== null) $this->fixtureDb->table('jenis_objek')->where('id', $this->objectTypeId)->delete();
+            if ($this->createdCtaType && $this->ctaTypeId !== null) $this->fixtureDb->table('jenis_objek')->where('id', $this->ctaTypeId)->delete();
             if ($this->operatorId !== null) {
                 foreach (['auth_groups_users', 'auth_identities', 'auth_logins', 'auth_remember_tokens', 'auth_token_logins'] as $table) $this->fixtureDb->table($table)->where('user_id', $this->operatorId)->delete();
                 $this->fixtureDb->table('users')->where('id', $this->operatorId)->delete();
@@ -108,8 +125,8 @@ final class ObjekManagementTest extends CIUnitTestCase
 
     public function testCtaAcceptsSafeInternalRouteAndPersistsAccessibilityText(): void
     {
-        $type = $this->fixtureDb->table('jenis_objek')->where('kode', 'tombol_cta')->get()->getRowArray();
-        $this->assertIsArray($type, 'Registry CTA harus tersedia pada fixture CI.');
+        $type = ['id' => $this->ctaTypeId];
+        $this->assertNotNull($this->ctaTypeId);
         $payload = [
             'jenis_objek_id' => (string) $type['id'],
             'nama' => 'CTA internal ' . $this->suffix,
@@ -130,8 +147,8 @@ final class ObjekManagementTest extends CIUnitTestCase
 
     public function testCtaAcceptsOnlyHttpHttpsExternalUrls(): void
     {
-        $type = $this->fixtureDb->table('jenis_objek')->where('kode', 'tombol_cta')->get()->getRowArray();
-        $this->assertIsArray($type);
+        $type = ['id' => $this->ctaTypeId];
+        $this->assertNotNull($this->ctaTypeId);
         $payload = [
             'jenis_objek_id' => (string) $type['id'],
             'nama' => 'CTA eksternal ' . $this->suffix,
