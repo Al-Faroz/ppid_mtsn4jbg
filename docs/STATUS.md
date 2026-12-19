@@ -4,6 +4,7 @@
 
 ## Verifikasi CI terbaru
 
+- CI run #1034 pada commit `31ba62cc395994646f6de48049e7c6e58e3ed285`: **PASS** pada MySQL 5.7 dan MariaDB 10.4, masing-masing **175 tests / 892 assertions**; mencakup adapter read-only Google Drive API dan kebijakan pemeriksaan izin publik.
 - CI run #1031 pada commit `e580b09e7625a5bc88b7df3e23dd74f54330a5aa`: **PASS** pada MySQL 5.7 dan MariaDB 10.4, masing-masing **170 tests / 875 assertions**.
 - CI run #1023 pada commit `0179c2a4cd059f2c7dbd40ee8de0e4c0b17e7a4d`: **PASS** pada MySQL 5.7 dan MariaDB 10.4.
 - Masing-masing engine menjalankan PHP syntax check dan PHPUnit: **167 tests / 859 assertions**.
@@ -20,7 +21,7 @@
 - Validasi server-side menu/submenu kini memeriksa keberadaan halaman yang belum dihapus, membatasi halaman submenu ke rezim dinamis, dan menolak menu induk yang sudah dihapus; validasi urutan/status juga dibatasi.
 - Perubahan allowlist Google Drive dan Embed Internal kini ditolak jika menghapus atau mengalihkan target yang masih direferensikan oleh instance Objek, termasuk instance yang soft-deleted. Label sumber boleh diperbarui tanpa mengubah target.
 - Embed Internal kini merender iframe hanya dari sumber HTTPS yang terdaftar dan path yang lolos allowlist; iframe memiliki sandbox, title aksesibilitas, lazy loading, tinggi terbatasi, tautan fallback, dan CSP frame-src yang hanya mengizinkan origin terkait.
-- Album Foto Google Drive masih berupa placeholder aman. Integrasi Drive API, autentikasi, sinkronisasi metadata/foto, cache/proxy media, dan pemeriksaan izin publikasi belum boleh dianggap selesai.
+- Adapter read-only Google Drive API v3 kini tersedia dengan token provider yang diinjeksi, daftar metadata foto per folder, pagination, normalisasi metadata, dan pemeriksaan izin `anyone: reader`. Adapter belum dihubungkan ke penyimpanan cache atau renderer publik; autentikasi produksi, sinkronisasi terjadwal, cache/proxy media, dan workflow persetujuan publikasi masih terbuka.
 
 ## Batas acceptance yang masih terbuka
 

@@ -487,3 +487,14 @@ Master Dokumen asli (file 01–10).
 - Label sumber tetap boleh diperbarui karena tidak mengubah identitas target.
 - Menambahkan tes unit perubahan referensi registry dan kontrak controller.
 - CI #1031 lulus pada MySQL 5.7 dan MariaDB 10.4: masing-masing 170 tests / 875 assertions.
+
+
+## 19 Desember 2026 — Fondasi adapter read-only Google Drive API
+
+- Menambahkan kontrak `DriveAccessTokenProviderInterface` agar metode autentikasi dapat dipilih dan diuji terpisah dari adapter API.
+- Menambahkan `GoogleDriveApiClient` untuk membaca metadata gambar dari folder yang sudah lolos allowlist; mendukung pagination dan metadata terbatas.
+- Adapter menolak ID folder/file yang tidak valid, respons API malformed/non-2xx, dan redirect HTTP; endpoint API tetap host Google yang ditetapkan.
+- Pemeriksaan izin publik hanya meloloskan permission eksplisit `type=anyone, role=reader`. Akses domain atau commenter tidak dianggap izin publikasi.
+- Transport dan token provider dapat diinjeksi untuk pengujian tanpa kredensial atau koneksi Google sungguhan.
+- Belum ada token provider produksi, penyimpanan snapshot, proxy gambar, sinkronisasi terjadwal, atau renderer galeri. Placeholder publik tetap dipertahankan sampai seluruh kontrol tersebut tersedia.
+- CI #1034 lulus pada MySQL 5.7 dan MariaDB 10.4: masing-masing 175 tests / 892 assertions.
