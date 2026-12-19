@@ -40,9 +40,20 @@ php -m | Select-String -Pattern "intl|mbstring|curl|gd|mysqli|openssl|fileinfo|z
 ```
 
 ## Database dan PHPUnit
-- PHPUnit wajib menggunakan database tes terpisah (historis: `ppid_test`), bukan database aplikasi.
-- Jangan menjalankan reset pada database aplikasi kecuali rencana reset dan instruksi tahap secara eksplisit menyatakannya.
-- Perubahan schema diuji import, foreign key, seeder, dan kompatibilitas database yang ditetapkan dalam Plan Refactoring.
+- Database aplikasi lokal: `ppid`; database pengujian: `ppid_test`. PHPUnit tidak boleh menggunakan database aplikasi.
+- Upgrade database aplikasi v3.1 dilakukan hanya melalui script yang membuat backup lebih dahulu:
+  ```powershell
+  .\scripts\db-upgrade-v3.1.ps1 -DatabaseName ppid
+  ```
+- Reset dan seed database pengujian:
+  ```powershell
+  .\scripts\db-reset.ps1 -Test
+  .\scripts\db-seed-test.ps1
+  vendor\bin\phpunit
+  ```
+- `db-reset.ps1 -Test` hanya menargetkan `ppid_test`. Jangan menjalankan reset pada database aplikasi.
+- Patch SQL manual tidak boleh dijalankan tanpa backup terverifikasi. Script upgrade memeriksa target database dan memverifikasi jumlah akun/Settings sebelum dan sesudah migrasi.
+- Perubahan schema diuji import, foreign key, seeder idempotent, serta kompatibilitas MySQL 5.7 dan MariaDB 10.4.
 
 ## Setiap push wajib disertai
 Commit SHA; daftar file berubah; ringkasan; tes yang benar-benar dijalankan; perintah pull PowerShell; perintah PHPUnit/lint/browser; kriteria acceptance; dan permintaan hasil tes sebelum lanjut.
