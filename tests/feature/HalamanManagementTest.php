@@ -1,5 +1,6 @@
 <?php
 
+use App\Libraries\TrustedSourceRegistry;
 use CodeIgniter\Shield\Entities\User;
 use CodeIgniter\Shield\Test\AuthenticationTesting;
 use CodeIgniter\Test\CIUnitTestCase;
