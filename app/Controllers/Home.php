@@ -33,6 +33,12 @@ class Home extends BaseController
             'slots' => array_values(array_unique($slots)),
             'sapa_metrics' => $sapaMetrics,
             'sapa_last_synced' => $get('sapa_terakhir_sinkron'),
+            'seo' => [
+                'title' => $get('seo_judul_default', 'PPID MTsN 4 Jombang'),
+                'description' => $get('seo_deskripsi_default'),
+                'robots' => $get('seo_robots_default', 'index,follow'),
+                'image' => $get('seo_og_default'),
+            ],
             'settings' => [
                 'nama_situs' => $get('nama_situs', 'PPID MTsN 4 Jombang'),
                 'nama_madrasah' => $get('nama_madrasah', 'MTsN 4 Jombang'),
