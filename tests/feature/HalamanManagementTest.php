@@ -808,6 +808,10 @@ final class HalamanManagementTest extends CIUnitTestCase
                 ->where('dari_path', '/atomic-before-' . $this->suffix)->countAllResults());
         } finally {
             $this->fixtureDb->query("DROP TRIGGER IF EXISTS `{$trigger}`");
+            // A failed statement marks CI4's strict transaction status as failed.
+            // Reset it after the fault-injection case so later feature tests can
+            // start independent transactions on the shared test connection.
+            $this->fixtureDb->resetTransStatus();
         }
     }
 
@@ -831,6 +835,10 @@ final class HalamanManagementTest extends CIUnitTestCase
             $this->assertSame(0, $this->fixtureDb->table('kategori_data')->where('slug', $slug)->countAllResults());
         } finally {
             $this->fixtureDb->query("DROP TRIGGER IF EXISTS `{$trigger}`");
+            // A failed statement marks CI4's strict transaction status as failed.
+            // Reset it after the fault-injection case so later feature tests can
+            // start independent transactions on the shared test connection.
+            $this->fixtureDb->resetTransStatus();
         }
     }
 
