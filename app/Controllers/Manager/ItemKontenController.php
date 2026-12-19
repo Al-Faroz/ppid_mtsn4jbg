@@ -134,7 +134,7 @@ class ItemKontenController extends BaseController
     private function validatedItem(array $object,?int $ignoreId=null)
     {
         $post=$this->request->getPost();
-        $rules=['judul'=>'required|max_length[255]','slug'=>'permit_empty|alpha_dash|max_length[255]','ringkasan'=>'permit_empty|max_length[2000]','isi'=>'permit_empty|max_length[60000]','lokasi'=>'permit_empty|max_length[255]','tanggal'=>'permit_empty|valid_date[Y-m-d]','tanggal_selesai'=>'permit_empty|valid_date[Y-m-d]','status'=>'required|in_list[draft,publish]','urutan'=>'permit_empty|integer'];
+        $rules=['judul'=>'required|max_length[255]','slug'=>'permit_empty|alpha_dash|max_length[255]','ringkasan'=>'permit_empty|max_length[2000]','isi'=>'permit_empty|max_length[60000]','lokasi'=>'permit_empty|max_length[255]','tanggal'=>'permit_empty|valid_date[Y-m-d]','tanggal_selesai'=>'permit_empty|valid_date[Y-m-d]','waktu_mulai'=>'permit_empty|regex_match[/^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/]','waktu_selesai'=>'permit_empty|regex_match[/^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/]','status'=>'required|in_list[draft,publish]','urutan'=>'permit_empty|integer'];
         $objectType = db_connect()->table('jenis_objek')->select('kode')->where('id',$object['jenis_objek_id'])->get()->getRowArray()['kode'] ?? 'datatable';
         if ($objectType === 'kalender') $rules['tanggal'] = 'required|valid_date[Y-m-d]';
         if (!$this->validate($rules)) return redirect()->back()->withInput()->with('error',implode(' ',$this->validator->getErrors()));
@@ -145,14 +145,16 @@ class ItemKontenController extends BaseController
         if ($ignoreId!==null) $duplicate->where('id !=',$ignoreId);
         if ($duplicate->countAllResults()>0) return redirect()->back()->withInput()->with('error','Slug item sudah digunakan.');
         $start=trim((string)($post['tanggal']??'')); $end=trim((string)($post['tanggal_selesai']??''));
+        $timeStart=trim((string)($post['waktu_mulai']??'')); $timeEnd=trim((string)($post['waktu_selesai']??''));
         if ($start!=='' && $end!=='' && $end<$start) return redirect()->back()->withInput()->with('error','Tanggal selesai tidak boleh lebih awal dari tanggal mulai.');
+        if ($start!=='' && $end!=='' && $start===$end && $timeStart!=='' && $timeEnd!=='' && $timeEnd<$timeStart) return redirect()->back()->withInput()->with('error','Waktu selesai tidak boleh lebih awal dari waktu mulai pada tanggal yang sama.');
         $config=json_decode((string)($object['konfigurasi']??'{}'),true) ?: [];
         $withDocument=($config['profil_dokumen']??'tanpa_dokumen')==='dengan_dokumen';
         $fileId=trim((string)($post['file_id']??''));
         if (!$withDocument && $fileId!=='') return redirect()->back()->withInput()->with('error','Datatable tanpa dokumen tidak menerima lampiran.');
         if ($withDocument && $post['status']==='publish' && $fileId==='') return redirect()->back()->withInput()->with('error','Lampiran wajib dipilih sebelum item diterbitkan pada tabel profil dokumen.');
         if ($fileId!=='' && (!ctype_digit($fileId) || !$this->documentFileExists((int)$fileId))) return redirect()->back()->withInput()->with('error','Lampiran tidak ditemukan atau sudah dihapus.');
-        return ['judul'=>$title,'slug'=>$slug,'ringkasan'=>trim((string)($post['ringkasan']??'')) ?: null,'isi'=>trim((string)($post['isi']??'')) ?: null,'tanggal'=>$start!==''?$start:null,'tanggal_selesai'=>$end!==''?$end:null,'lokasi'=>trim((string)($post['lokasi']??'')) ?: null,'file_id'=>$fileId!==''?(int)$fileId:null,'urutan'=>(int)($post['urutan']??0),'status'=>(string)$post['status']];
+        return ['judul'=>$title,'slug'=>$slug,'ringkasan'=>trim((string)($post['ringkasan']??'')) ?: null,'isi'=>trim((string)($post['isi']??'')) ?: null,'tanggal'=>$start!==''?$start:null,'waktu_mulai'=>$timeStart!==''?$timeStart:null,'tanggal_selesai'=>$end!==''?$end:null,'waktu_selesai'=>$timeEnd!==''?$timeEnd:null,'lokasi'=>trim((string)($post['lokasi']??'')) ?: null,'file_id'=>$fileId!==''?(int)$fileId:null,'urutan'=>(int)($post['urutan']??0),'status'=>(string)$post['status']];
     }
 
     private function documentFiles(): array
