@@ -146,27 +146,41 @@ document.querySelectorAll('.rich-form').forEach(function(form){
     function makeList(tag){
         const range=currentRange();
         if(!range||range.collapsed)return;
-        // A selection may span several paragraphs; extractContents() preserves
-        // each selected block as a child so it can become its own list item.
         const fragment=range.extractContents();
+        const fallback=fragment.cloneNode(true);
         const list=document.createElement(tag);
         const blockTags=['P','H2','H3','H4','BLOCKQUOTE','LI'];
+        let lineNodes=[];
+        function flushLine(){
+            const item=document.createElement('li');
+            lineNodes.forEach(function(node){item.appendChild(node);});
+            lineNodes=[];
+            if(item.textContent.trim()||item.querySelector('img,hr'))list.appendChild(item);
+        }
         Array.from(fragment.childNodes).forEach(function(node){
             if(node.nodeType===Node.ELEMENT_NODE&&blockTags.includes(node.tagName)){
+                flushLine();
                 const item=document.createElement('li');
                 while(node.firstChild)item.appendChild(node.firstChild);
-                if(item.textContent.trim()||item.querySelector('img'))list.appendChild(item);
+                if(item.textContent.trim()||item.querySelector('img,hr'))list.appendChild(item);
+            }else if(node.nodeType===Node.ELEMENT_NODE&&node.tagName==='BR'){
+                // A BR created by multiline plain-text paste is a line boundary,
+                // not a standalone list item.
+                flushLine();
             }else if(node.nodeType===Node.TEXT_NODE){
-                node.textContent.split(/\r?\n/).map(function(line){return line.trim();}).filter(Boolean).forEach(function(line){
-                    const item=document.createElement('li');item.textContent=line;list.appendChild(item);
+                const parts=node.textContent.split(/\r\n|\r|\n/);
+                parts.forEach(function(part,index){
+                    if(part!=='')lineNodes.push(document.createTextNode(part));
+                    if(index<parts.length-1)flushLine();
                 });
-            }else if(node.nodeType===Node.ELEMENT_NODE){
-                const item=document.createElement('li');item.appendChild(node);list.appendChild(item);
+            }else{
+                lineNodes.push(node);
             }
         });
+        flushLine();
         if(!list.childNodes.length){
-            // Never discard selected content if it cannot be converted to list items.
-            range.insertNode(fragment);
+            // Preserve the original selection if it contains no listable content.
+            range.insertNode(fallback);
             return;
         }
         range.insertNode(list);
