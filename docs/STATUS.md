@@ -187,3 +187,10 @@ Riwayat implementasi terperinci dan keputusan sebelumnya dipertahankan dalam `do
 - **Status verifikasi otomatis:** selesai. CI run #557 pada commit `d330c12b577ea0d3f03935ad2d5809cd6e8f0934` sukses pada MySQL 5.7 dan MariaDB 10.4; masing-masing menjalankan PHP syntax check dan PHPUnit (112 tes, 468 assertion, tanpa kegagalan).
 - **Batas tahap:** partial renderer CTA tersedia sebagai kontrak komponen; integrasi ke preview editor dan renderer halaman publik dilakukan terpadu pada Tahap 4E agar keduanya memakai renderer yang sama. Penerimaan visual/browser CTA menunggu integrasi 4E dan uji browser.
 - Database aplikasi `ppid` tidak diubah.
+
+
+### Kalender — waktu agenda opsional
+- Form agenda mendukung waktu mulai dan waktu selesai secara opsional.
+- Validasi menolak waktu selesai yang lebih awal pada agenda satu hari.
+- Skema `item_konten` diperluas dengan `waktu_mulai` dan `waktu_selesai` (TIME NULL); patch `database/patches/002_item_konten_calendar_times.sql` disediakan untuk database yang sudah ada.
+- Perubahan tidak dijalankan otomatis pada database aplikasi. CI memvalidasi kode dan skema fresh; patch lokal harus diterapkan setelah backup.
