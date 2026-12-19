@@ -158,6 +158,21 @@ final class HalamanModuleContractTest extends CIUnitTestCase
     }
 
 
+
+    public function testObjectEditImpactIncludesInactiveRetainedPageBlockReferences(): void
+    {
+        $controller = file_get_contents(APPPATH . 'Controllers/Manager/ObjekController.php');
+        $view = file_get_contents(APPPATH . 'Views/manager/objek/form.php');
+
+        $this->assertStringContainsString("'referenceCount' => \$this->pageReferenceCount(\$id)", $controller);
+        $this->assertStringContainsString("->select('halaman_id, aktif')", $controller);
+        $this->assertStringContainsString("'blok_nonaktif' =>", $controller);
+        $this->assertStringContainsString("where('deleted_at', null)", $controller);
+        $this->assertStringContainsString('$referenceCount > 0', $view);
+        $this->assertStringContainsString('blok nonaktif', $view);
+        $this->assertStringContainsString('Perubahan isi/konfigurasi akan memengaruhi seluruh referensi', $view);
+    }
+
     public function testObjectDeletionProtectsInactiveButRetainedPageBlockReferences(): void
     {
         $controller = file_get_contents(APPPATH . 'Controllers/Manager/ObjekController.php');
