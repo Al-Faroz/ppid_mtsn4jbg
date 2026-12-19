@@ -21,7 +21,7 @@
 <?php elseif ($slot === 'statistik'): ?>
 <section class="section"><h2>Statistik Layanan</h2><p class="notice">Slot statistik siap digunakan. Data belum ditampilkan sebelum sumber SAPA dan periode datanya diverifikasi.</p></section>
 <?php elseif ($slot === 'kontak'): ?>
-<section class="section"><h2>Kontak PPID</h2><div class="card"><?php if ($settings['alamat'] !== ''): ?><p><?= esc($settings['alamat']) ?></p><?php endif ?><?php if ($settings['email'] !== ''): ?><p>Email: <a href="mailto:<?= esc($settings['email'], 'attr') ?>"><?= esc($settings['email']) ?></a></p><?php endif ?><?php if ($settings['telepon'] !== ''): ?><p>Telepon: <?= esc($settings['telepon']) ?></p><?php endif ?><p><?php foreach (['instagram'=>'Instagram','youtube'=>'YouTube','facebook'=>'Facebook','x'=>'X','whatsapp'=>'WhatsApp'] as $key=>$label): if ($settings[$key] !== ''): ?><a href="<?= esc($settings[$key], 'attr') ?>"><?= esc($label) ?></a> · <?php endif; endforeach ?></p></div></section>
+<section class="section"><h2>Kontak PPID</h2><div class="card"><?php if ($settings['alamat'] !== ''): ?><p><?= esc($settings['alamat']) ?></p><?php endif ?><?php if ($settings['email'] !== ''): ?><p>Email: <a href="mailto:<?= esc($settings['email'], 'attr') ?>"><?= esc($settings['email']) ?></a></p><?php endif ?><?php if ($settings['telepon'] !== ''): ?><p>Telepon: <?= esc($settings['telepon']) ?></p><?php endif ?><p><?php foreach (['instagram'=>'Instagram','youtube'=>'YouTube','facebook'=>'Facebook','x'=>'X','whatsapp'=>'WhatsApp'] as $key=>$label): if ($settings[$key] !== ''): ?><span><?= esc($label) ?>: <?= esc($settings[$key]) ?></span> · <?php endif; endforeach ?></p></div></section>
 <?php endif ?>
 <?php endforeach ?>
 </main>
