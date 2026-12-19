@@ -1,3 +1,9 @@
+# ARSIP HISTORIS — BUKAN ACUAN IMPLEMENTASI
+
+Dokumen ini adalah Master CMS v3.0 tanggal 18 Desember 2026 dan telah **digantikan sepenuhnya** oleh [MASTER-CMS.md](../MASTER-CMS.md) v3.1 tanggal 19 Desember 2026. Simpan hanya untuk riwayat/rekonsiliasi. Jangan gunakan untuk mengambil keputusan, menyusun schema, membuat seeder, atau mengimplementasikan fitur.
+
+---
+
 # MASTER DOKUMEN CMS PPID MTsN 4 Jombang
 ## Spesifikasi Sistem v3.0 — 18 Desember 2026
 
