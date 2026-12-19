@@ -1,13 +1,13 @@
 # OPEN-QUESTIONS — Data dan Keputusan Menunggu (v3.0)
 
-Acuan normatif: [MASTER-CMS-v3.0.md](MASTER-CMS-v3.0.md).
+Acuan normatif tunggal: [MASTER-CMS.md](MASTER-CMS.md) v3.1. Pertanyaan di dokumen ini hanya data eksternal yang belum tersedia; keputusan arsitektur bukan pertanyaan terbuka.
 
-## A. Diselesaikan setelah audit dan Plan Refactoring
+## A. Data eksternal yang diminta saat fitur terkait dikerjakan
 | ID | Pertanyaan | Waktu |
 |---|---|---|
-| V3-OQ-01 | Model penyimpanan blok, Teks Kaya, gambar inline, urutan, dan referensi objek reusable | Setelah audit kode/SQL |
+| V3-OQ-01 | Tidak ada — kontrak blok ditetapkan di Master v3.1 dan desain data turunannya | Selesai |
 | V3-OQ-02 | Tabel/record apa yang direset, dipertahankan, atau dibuat ulang | Setelah audit dump SQL, sebelum reset |
-| V3-OQ-03 | Komponen lama yang dipertahankan, diperbaiki, dibangun ulang, atau dihapus | Setelah audit |
+| V3-OQ-03 | Penentuan komponen legacy adalah tanggung jawab implementer berdasarkan Master | Bukan pertanyaan pemilik proyek |
 | V3-OQ-04 | Metode autentikasi Google Drive, scope, cache/proxy foto, sinkronisasi incremental dan jadwal | Sebelum Album Foto |
 | V3-OQ-05 | Folder Drive tepercaya dan aturan foto yang boleh dipublikasikan | Saat Album Foto |
 | V3-OQ-06 | Daftar origin/subdomain Embed Internal, path yang diizinkan, perilaku login/session | Sebelum Embed Internal |
