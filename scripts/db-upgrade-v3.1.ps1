@@ -70,14 +70,23 @@ if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $backupPath) -or (Get-I
     throw "Backup gagal atau file backup tidak valid. Migrasi dibatalkan."
 }
 
-$before = & $mysql @mysqlArgs --batch --skip-column-names $DatabaseName -e "SELECT CONCAT((SELECT COUNT(*) FROM users),':',(SELECT COUNT(*) FROM settings));"
+$beforeUsers = [int](& $mysql @mysqlArgs --batch --skip-column-names $DatabaseName -e "SELECT COUNT(*) FROM users;")
+$beforeSettings = [int](& $mysql @mysqlArgs --batch --skip-column-names $DatabaseName -e "SELECT COUNT(*) FROM settings;")
 if ($LASTEXITCODE -ne 0) { throw "Gagal membaca jumlah akun dan pengaturan sebelum migrasi." }
 
+$legacyTables = [int](& $mysql @mysqlArgs --batch --skip-column-names $DatabaseName -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='$DatabaseName' AND table_name IN ('halaman_objek','jenis_konten','kategori_data');")
+$legacyColumns = [int](& $mysql @mysqlArgs --batch --skip-column-names $DatabaseName -e "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema='$DatabaseName' AND ((table_name='halaman' AND column_name='jenis_konten_id') OR (table_name='item_konten' AND column_name='kategori_id'));")
 $migrationPath = (Resolve-Path -LiteralPath $migration).Path.Replace("\", "/")
-Write-Host "Menerapkan migrasi skema v3.1..." -ForegroundColor Yellow
-& $mysql @mysqlArgs $DatabaseName -e "source $migrationPath"
-if ($LASTEXITCODE -ne 0) {
-    throw "Migrasi SQL gagal. Database tidak di-reset. Gunakan backup $backupPath untuk pemulihan bila diperlukan."
+if ($legacyTables -eq 3 -and $legacyColumns -eq 2) {
+    Write-Host "Menerapkan migrasi skema v3.1..." -ForegroundColor Yellow
+    & $mysql @mysqlArgs $DatabaseName -e "source $migrationPath"
+    if ($LASTEXITCODE -ne 0) {
+        throw "Migrasi SQL gagal. Gunakan backup $backupPath untuk pemulihan bila diperlukan."
+    }
+} elseif ($legacyTables -eq 0 -and $legacyColumns -eq 0) {
+    Write-Host "Skema v3.1 sudah diterapkan; melewati patch satu kali." -ForegroundColor DarkYellow
+} else {
+    throw "Skema legacy terdeteksi dalam kondisi parsial (tabel=$legacyTables, kolom=$legacyColumns). Jangan lanjutkan; pulihkan backup atau audit manual."
 }
 
 Write-Host "Menjalankan seeder halaman, navigasi, objek, dan konten simulasi..." -ForegroundColor Yellow
@@ -88,14 +97,16 @@ if ($LASTEXITCODE -ne 0) {
 
 $after = & $mysql @mysqlArgs --batch --skip-column-names $DatabaseName -e "SELECT CONCAT((SELECT COUNT(*) FROM users),':',(SELECT COUNT(*) FROM settings));"
 if ($LASTEXITCODE -ne 0) { throw "Gagal memverifikasi akun dan pengaturan setelah migrasi." }
-if ("$before".Trim() -ne "$after".Trim()) {
-    throw "Jumlah users/settings berubah dari [$before] menjadi [$after]. Hentikan penggunaan dan audit backup."
+$afterUsers = [int](& $mysql @mysqlArgs --batch --skip-column-names $DatabaseName -e "SELECT COUNT(*) FROM users;")
+$afterSettings = [int](& $mysql @mysqlArgs --batch --skip-column-names $DatabaseName -e "SELECT COUNT(*) FROM settings;")
+if ($afterUsers -lt $beforeUsers -or $afterSettings -ne $beforeSettings) {
+    throw "Akun atau pengaturan berkurang/berubah (users $beforeUsers->$afterUsers, settings $beforeSettings->$afterSettings). Hentikan penggunaan dan audit backup."
 }
 
 $report = & $mysql @mysqlArgs --batch --skip-column-names $DatabaseName -e "SELECT CONCAT('pages=',(SELECT COUNT(*) FROM halaman WHERE kode IN ('1','2_A','2_B','2_C','2_D','2_E','3','3_A','3_B','3_C','3_D','3_E','3_F','4','4_A','4_B','4_C','4_D','5','5_A','5_B','5_C','5_D','5_E','5_F','5_G','6','6_A','6_B','6_C','6_D','6_E','7','7_A','7_B')), ';menus=',(SELECT COUNT(*) FROM menu WHERE aktif=1), ';submenus=',(SELECT COUNT(*) FROM sub_menu WHERE aktif=1), ';seed_objects=',(SELECT COUNT(*) FROM objek WHERE nama LIKE 'SEED:%' AND deleted_at IS NULL), ';seed_items=',(SELECT COUNT(*) FROM item_konten WHERE slug LIKE 'seed-%' AND deleted_at IS NULL));"
 if ($LASTEXITCODE -ne 0) { throw "Verifikasi seed gagal." }
 
 Write-Host "Upgrade CMS v3.1 selesai." -ForegroundColor Green
-Write-Host "Akun/settings sebelum: $before | sesudah: $after"
+Write-Host "Akun: $beforeUsers -> $afterUsers | Settings: $beforeSettings -> $afterSettings"
 Write-Host $report
 Write-Host "Backup: $backupPath"
