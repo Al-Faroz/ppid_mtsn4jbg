@@ -122,11 +122,63 @@ class PageRendererService
         return $blocks;
     }
 
+    /**
+     * Return the published public navigation tree in configured order.
+     * Menu groups without a landing page remain visible as labels.
+     */
+    public function navigation(): array
+    {
+        $menus = $this->db->table('menu m')
+            ->select('m.id,m.nama,m.halaman_id,h.slug,h.rezim,h.status,h.deleted_at')
+            ->join('halaman h', 'h.id=m.halaman_id', 'left')
+            ->where('m.aktif', 1)->where('m.deleted_at', null)
+            ->orderBy('m.urutan', 'ASC')->orderBy('m.id', 'ASC')
+            ->get()->getResultArray();
+
+        $navigation = [];
+        foreach ($menus as $menu) {
+            if (!empty($menu['halaman_id']) && ($menu['status'] !== 'publish' || $menu['deleted_at'] !== null)) {
+                continue;
+            }
+
+            $url = null;
+            if (!empty($menu['halaman_id'])) {
+                $url = ($menu['rezim'] ?? '') === 'landing'
+                    ? site_url('/')
+                    : site_url((string) $menu['slug']);
+            }
+
+            $children = $this->db->table('sub_menu sm')
+                ->select('sm.nama,h.slug')
+                ->join('halaman h', 'h.id=sm.halaman_id')
+                ->where('sm.menu_id', (int) $menu['id'])
+                ->where('sm.aktif', 1)->where('sm.deleted_at', null)
+                ->where('h.status', 'publish')->where('h.deleted_at', null)
+                ->orderBy('sm.urutan', 'ASC')->orderBy('sm.id', 'ASC')
+                ->get()->getResultArray();
+
+            $navigation[] = [
+                'nama' => $menu['nama'],
+                'url' => $url,
+                'children' => array_map(
+                    static fn (array $child): array => [
+                        'nama' => $child['nama'],
+                        'url' => site_url((string) $child['slug']),
+                    ],
+                    $children
+                ),
+            ];
+        }
+
+        return $navigation;
+    }
+
     public function renderPage(array $page, bool $preview = false): string
     {
         return view('public/page', [
             'page' => $page,
             'blocks' => $this->blocksForPage((int) $page['id']),
+            'navigation' => $this->navigation(),
             'preview' => $preview,
         ]);
     }
