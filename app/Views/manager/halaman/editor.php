@@ -208,6 +208,7 @@ const mediaMore=document.getElementById('media-picker-more');
 let mediaPage=1;
 let mediaHasMore=false;
 let mediaLoading=false;
+let mediaRefreshPending=false;
 let mediaQuery='';
 let mediaSearchTimer=null;
 let lastRichEditor=null;
@@ -263,9 +264,13 @@ function renderMediaPickerItems(items,append){
     });
 }
 async function loadMediaPicker(reset){
-    if(mediaLoading)return;
+    if(mediaLoading){
+        if(reset)mediaRefreshPending=true;
+        return;
+    }
     if(reset){mediaPage=1;mediaHasMore=false;}
     mediaLoading=true;
+    const requestedQuery=mediaQuery;
     mediaMore.disabled=true;
     mediaMore.classList.add('d-none');
     if(reset){
@@ -277,11 +282,15 @@ async function loadMediaPicker(reset){
     }
     try{
         const url=new URL(mediaPicker.dataset.searchUrl,window.location.href);
-        url.searchParams.set('q',mediaQuery);
+        url.searchParams.set('q',requestedQuery);
         url.searchParams.set('page',String(mediaPage));
         const response=await fetch(url.toString(),{headers:{'Accept':'application/json'}});
         if(!response.ok)throw new Error('Permintaan gambar gagal.');
         const payload=await response.json();
+        if(requestedQuery!==mediaQuery){
+            mediaRefreshPending=true;
+            return;
+        }
         renderMediaPickerItems(payload.items||[],!reset);
         mediaHasMore=Boolean(payload.has_more);
         mediaMore.classList.toggle('d-none',!mediaHasMore);
@@ -295,6 +304,10 @@ async function loadMediaPicker(reset){
     }finally{
         mediaLoading=false;
         mediaMore.disabled=false;
+        if(mediaRefreshPending){
+            mediaRefreshPending=false;
+            loadMediaPicker(true);
+        }
     }
 }
 if(mediaPicker&&mediaSearch&&mediaMore){

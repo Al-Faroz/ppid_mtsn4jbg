@@ -46,7 +46,7 @@ final class HalamanModuleContractTest extends CIUnitTestCase
 
         $this->assertStringContainsString('public function search(): ResponseInterface', $controller);
         $this->assertStringContainsString("'has_more' => $hasMore", $controller);
-        $this->assertStringContainsString("->limit($perPage + 1", $controller);
+        $this->assertStringContainsString('->limit($perPage + 1', $controller);
         $this->assertStringNotContainsString("->limit(60)", $editorController);
         $this->assertStringContainsString('media-picker-search', $editor);
         $this->assertStringContainsString('loadMediaPicker', $editor);
