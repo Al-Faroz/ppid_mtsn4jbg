@@ -426,3 +426,9 @@ Master Dokumen asli (file 01–10).
 ### Penguatan keamanan pratinjau halaman
 - Respons preview halaman menambahkan `Pragma: no-cache`, `Expires: 0`, dan `X-Robots-Tag: noindex, nofollow` selain `Cache-Control` privat tanpa penyimpanan.
 - Tes fitur memastikan Operator dapat melihat halaman Draft melalui preview, status tetap Draft, dan URL publik tetap 404.
+
+
+## 19 Desember 2026 — Uji publikasi ulang halaman setelah pemulihan
+- Memperluas tes siklus hapus/pulihkan halaman: URL publik harus 404 saat halaman dihapus dan kembali menampilkan halaman setelah dipulihkan dengan status Publish.
+- Memastikan status database, akses publik, dan audit log hapus/pulihkan konsisten dalam satu alur fitur.
+- Perubahan hanya pada cakupan tes; tidak mengubah data atau perilaku database aplikasi.
