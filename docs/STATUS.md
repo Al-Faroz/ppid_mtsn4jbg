@@ -1,4 +1,13 @@
 # STATUS — PPID CMS MTsN 4 Jombang
+## Verifikasi terbaru — 19 Desember 2026 (setelah commit 677fa54)
+
+- Pemilik proyek menjalankan `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\\scripts\\db-seed-test.ps1`; seeder `ppid_test` berhasil dua kali dan idempotensi terverifikasi.
+- Jumlah data tes setelah seeding: 35 halaman, 7 menu, 29 submenu, 34 objek, dan 21 item.
+- PHPUnit lokal pada commit `677fa5450f8d944495a72cffd793f8687026faf6`: **151 tes, 769 assertions, 0 failure, 0 error**. Satu runner warning Xdebug hanya terkait konfigurasi coverage.
+- GitHub Actions run #919 untuk commit yang sama: **PASS**, termasuk matriks MySQL 5.7 dan MariaDB 10.4.
+- Dengan bukti ini, pemeriksaan otomatis kontrak registry tujuh Objek dan fallback renderer Album Foto Drive/Embed Internal lulus. Acceptance browser desktop/mobile, alur editor/operator, dan security review tetap belum dilakukan; jangan menyatakan Tahap D–E diterima penuh sebelum pemeriksaan tersebut.
+- Database aplikasi `ppid` tidak disentuh dalam proses ini; seeding hanya menargetkan `ppid_test`.
+
 ## Diperbarui 19 Desember 2026
 
 **Acuan sistem:** [MASTER-CMS.md](MASTER-CMS.md) v3.1.  
@@ -7,7 +16,7 @@
 
 ## Kondisi aktif
 
-**Tahap D–E — penguatan kontrak dan fallback renderer:** ditambahkan tes kontrak yang memeriksa tujuh tipe Objek aktif, validitas JSON `skema_field` dan `konfigurasi_default`, kesesuaian `template_render`, serta keberadaan berkas renderer. Ditambahkan tes publik untuk memastikan Album Foto Drive dan Embed Internal tetap menampilkan placeholder Tahap F tanpa iframe atau URL/path eksternal yang belum diverifikasi. Perubahan menunggu PHPUnit lokal dan CI; belum dinyatakan lulus.
+**Tahap D–E — penguatan kontrak dan fallback renderer:** tes kontrak tujuh tipe Objek dan tes fallback Album Foto Drive/Embed Internal telah lulus pada PHPUnit lokal (151 tes/769 assertions) dan CI MySQL 5.7/MariaDB 10.4. Pemeriksaan browser desktop/mobile dan acceptance fungsional masih menunggu.
 
 
 **Tahap C — unggah media langsung dari Page Editor:** panel Media Library pada editor kini menyediakan form unggah gambar (JPG/PNG/GIF/WebP, batas dan validasi mengikuti Media Library). Endpoint unggah yang sama mengembalikan metadata gambar dalam format JSON untuk permintaan editor, lalu gambar dimasukkan ke alur penyisipan inline. Teks alternatif wajib diisi. Tes feature ditambahkan untuk memastikan kontrol unggah dan pencarian tersedia. Perubahan ini menunggu PHPUnit lokal dan pemeriksaan browser; belum dinyatakan lulus.
