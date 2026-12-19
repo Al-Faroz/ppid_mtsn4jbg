@@ -113,9 +113,12 @@ class PpidPagesSeeder extends Seeder
 
                 if ($existing) {
                     $pageId = (int) $existing['id'];
-                    if (empty($existing['kode'])) {
-                        $db->table('halaman')->where('id', $pageId)->update(['kode' => $code, 'updated_at' => $now]);
-                    }
+                    $db->table('halaman')->where('id', $pageId)->update([
+                        'kode' => $code,
+                        'rezim' => $regime,
+                        'template' => $regime === 'landing' ? 'landing' : 'default',
+                        'updated_at' => $now,
+                    ]);
                 } else {
                     $db->table('halaman')->insert([
                         'kode' => $code,
