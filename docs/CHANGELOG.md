@@ -422,3 +422,7 @@ Master Dokumen asli (file 01–10).
 - Daftar item Manager kini membedakan lampiran terverifikasi, tautan yang belum terverifikasi, file yang dihapus, dan format yang tidak didukung.
 - Informasi status berasal dari metadata file; URL file tidak ditampilkan dan tidak membuka akses publik.
 - Tes kontrak ditambahkan untuk menjaga konsistensi query dan tampilan status lampiran.
+
+### Penguatan keamanan pratinjau halaman
+- Respons preview halaman menambahkan `Pragma: no-cache`, `Expires: 0`, dan `X-Robots-Tag: noindex, nofollow` selain `Cache-Control` privat tanpa penyimpanan.
+- Tes fitur memastikan Operator dapat melihat halaman Draft melalui preview, status tetap Draft, dan URL publik tetap 404.
