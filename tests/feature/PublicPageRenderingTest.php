@@ -428,6 +428,29 @@ final class PublicPageRenderingTest extends CIUnitTestCase
         $response->assertSee('Kanal Layanan');
     }
 
+    public function testLandingPageUsesCuratedPresentationVariantAndSharedOrderedBlocks(): void
+    {
+        $this->db->table('halaman')->insert([
+            'judul' => 'Beranda Uji ' . $this->suffix,
+            'slug' => 'landing-test-' . $this->suffix,
+            'rezim' => 'landing',
+            'template' => 'default',
+            'status' => 'publish',
+            'is_mockup' => 0,
+        ]);
+        $pageId = (int) $this->db->insertID();
+        $this->pageIds[] = $pageId;
+        $this->createTextBlock($pageId, '<p>Blok Landing dari halaman_blok</p>', 1, 1);
+        $page = $this->db->table('halaman')->where('id', $pageId)->get()->getRowArray();
+
+        $html = (new \\App\\Services\\PageRendererService($this->db))->renderPage($page);
+
+        $this->assertStringContainsString('class="layout-landing"', $html);
+        $this->assertStringContainsString('Blok Landing dari halaman_blok', $html);
+        $this->assertStringNotContainsString('landing_slot_order', $html);
+        $this->assertStringNotContainsString('hero_judul', $html);
+    }
+
     public function testRootUsesLandingPageOrSafeEmptyStateInsteadOfFrameworkWelcome(): void
     {
         $response = $this->get('/');
