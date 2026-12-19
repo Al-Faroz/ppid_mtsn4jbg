@@ -1,5 +1,13 @@
 # CHANGELOG — Master Dokumen PPID MTsN 4 Jombang
 
+## 19 Desember 2026 — Penerapan UX Library Objek
+- Form Grafik memakai input pasangan Label/Nilai per baris dengan tambah/hapus baris; validasi server menerima pasangan terstruktur dan membatasi maksimal 30 baris.
+- Form Datatable menyediakan tambah/hapus kolom secara dinamis hingga delapan kolom.
+- Form Statistik disederhanakan menjadi nama statistik, nilai, satuan opsional, dan keterangan opsional; pilihan warna dihilangkan dari pengaturan utama.
+- Form Kalender hanya menampilkan pilihan tampilan awal Bulan/Agenda; pengaturan bulan awal, kategori, dan tahun yang tidak diperlukan dihilangkan.
+- Label nama internal diberi penjelasan, dan tes feature ditambah untuk kontrak form Statistik.
+- Tidak ada perubahan skema atau database. Penerimaan akhir menunggu CI dan uji browser lokal.
+
 ## 19 Desember 2026 — Standar UX Library Objek v3.0
 - Menambahkan `docs/STANDAR-UX-LIBRARY-OBJEK-v3.0.md` sebagai pedoman UX operator untuk tujuh jenis Objek.
 - Menetapkan prinsip field minimal yang benar-benar dibutuhkan, pengisian data dinamis, istilah nonteknis, pemisahan konten dan tampilan, serta pengaturan lanjutan.
