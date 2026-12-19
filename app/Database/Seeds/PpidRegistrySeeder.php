@@ -46,13 +46,13 @@ class PpidRegistrySeeder extends Seeder
                 'Statistik',
                 false,
                 ['label', 'nilai', 'satuan', 'keterangan'],
-                ['warna' => 'forest'],
+                [],
             ],
             'kalender' => [
                 'Kalender',
                 true,
                 [],
-                ['mode' => 'kalender', 'bulan_awal' => 'current', 'kategori_id' => null],
+                ['mode' => 'bulan'],
             ],
             'album_foto_drive' => [
                 'Album Foto Google Drive',
