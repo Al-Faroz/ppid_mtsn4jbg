@@ -32,7 +32,7 @@ class PageRendererService
     public function findPreviewPage(int $id): ?array
     {
         return $this->db->table('halaman')
-            ->where('id', $id)->where('rezim', 'dinamis')->where('deleted_at', null)
+            ->where('id', $id)->where('deleted_at', null)
             ->get()->getRowArray() ?: null;
     }
 
