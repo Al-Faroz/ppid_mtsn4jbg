@@ -290,23 +290,34 @@ class MasterController extends BaseController
         if ($user && $user->inGroup('superadmin') && $group !== 'superadmin' && $this->countSuperAdmins() <= 1) {
             return redirect()->back()->withInput()->with('error','Super Admin terakhir tidak boleh diturunkan hak aksesnya.');
         }
-        if ($user) {
-            $user->username = $username;
-            $user->setEmail($email);
-            if ($password !== '') $user->setPassword($password);
-            $model->save($user);
-        } else {
-            $user = new \CodeIgniter\Shield\Entities\User([
-                'username' => $username,
-                'email' => $email,
-                'password' => $password,
-            ]);
-            $model->save($user);
-            $user = $model->findById($model->getInsertID());
-            $user->activate();
+        $db = db_connect();
+        $db->transBegin();
+        try {
+            if ($user) {
+                $user->username = $username;
+                $user->setEmail($email);
+                if ($password !== '') $user->setPassword($password);
+                $model->save($user);
+            } else {
+                $user = new \CodeIgniter\Shield\Entities\User([
+                    'username' => $username,
+                    'email' => $email,
+                    'password' => $password,
+                ]);
+                $model->save($user);
+                $user = $model->findById($model->getInsertID());
+                if (! $user) throw new \RuntimeException('Akun baru tidak dapat dimuat kembali.');
+                $user->activate();
+            }
+            $user->syncGroups($group);
+            (new AuditLogger($db))->record($id?'ubah':'buat','user',(int)$user->id,'Memperbarui akun pengguna');
+            if ($db->transStatus() === false) throw new \RuntimeException('Transaksi penyimpanan akun gagal.');
+            $db->transCommit();
+        } catch (\Throwable $exception) {
+            $db->transRollback();
+            log_message('error', 'Penyimpanan akun gagal: {message}', ['message' => $exception->getMessage()]);
+            return redirect()->back()->withInput()->with('error','Pengguna gagal disimpan.');
         }
-        $user->syncGroups($group);
-        (new AuditLogger())->record($id?'ubah':'buat','user',(int)$user->id,'Memperbarui akun pengguna');
         return redirect()->to(site_url('manager/master/users'))->with('message','Pengguna berhasil disimpan.');
     }
 
