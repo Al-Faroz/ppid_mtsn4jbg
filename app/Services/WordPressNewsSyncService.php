@@ -18,6 +18,7 @@ class WordPressNewsSyncService
         $timeout = max(1, min(60, (int) ($settings->get('Ppid.wp_timeout') ?? 10)));
         $limit = max(1, min(24, (int) ($settings->get('Ppid.wp_jumlah_beranda') ?? 3)));
 
+        $transactionStarted = false;
         try {
             $this->assertBaseUrl($baseUrl);
             $url = $baseUrl . '/wp-json/wp/v2/posts?per_page=' . $limit . '&_embed=wp%3Afeaturedmedia&_fields=id,date,title,excerpt,link';
@@ -73,6 +74,7 @@ class WordPressNewsSyncService
 
             $now = date('Y-m-d H:i:s');
             $db->transBegin();
+            $transactionStarted = true;
             foreach ($normalized as $post) {
                 $existing = $db->table('wp_cache_post')->select('id')->where('wp_id', $post['wp_id'])->get()->getRowArray();
                 $values = $post + ['gambar_url_asli' => null, 'gambar_path_lokal' => null, 'diambil_pada' => $now];
@@ -94,9 +96,13 @@ class WordPressNewsSyncService
                 throw new RuntimeException('Penyimpanan cache WordPress gagal.');
             }
             $db->transCommit();
+            $transactionStarted = false;
 
             return ['success' => true, 'count' => count($normalized), 'synced_at' => $now];
         } catch (Throwable $exception) {
+            if ($transactionStarted) {
+                $db->transRollback();
+            }
             $message = substr($exception->getMessage(), 0, 240);
             try {
                 $db->table('wp_log_sinkron')->insert([
