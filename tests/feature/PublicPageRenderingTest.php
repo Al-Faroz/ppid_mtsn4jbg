@@ -435,6 +435,34 @@ final class PublicPageRenderingTest extends CIUnitTestCase
         $response->assertDontSee('Welcome to CodeIgniter');
     }
 
+    public function testAlbumAndEmbedRenderSafePlaceholdersWhenIntegrationsAreUnavailable(): void
+    {
+        $albumPage = $this->createPage('album-placeholder', 'publish');
+        $this->createObjectBlock($albumPage, 'album_foto_drive', [], [
+            'judul' => 'Album Uji ' . $this->suffix,
+            'deskripsi' => 'Deskripsi album uji',
+            'sumber_kode' => 'source-not-configured',
+        ]);
+
+        $embedPage = $this->createPage('embed-placeholder', 'publish');
+        $this->createObjectBlock($embedPage, 'embed_internal', [], [
+            'judul' => 'Embed Uji ' . $this->suffix,
+            'sumber_kode' => 'source-not-configured',
+            'path' => '/private/path',
+        ]);
+
+        $album = $this->get('/album-placeholder-' . $this->suffix);
+        $album->assertOK();
+        $this->assertStringContainsString('Album foto akan ditampilkan setelah integrasi Google Drive pada Tahap F tersedia.', $album->getBody());
+        $this->assertStringNotContainsString('<iframe', strtolower($album->getBody()));
+
+        $embed = $this->get('/embed-placeholder-' . $this->suffix);
+        $embed->assertOK();
+        $this->assertStringContainsString('Konten Embed Internal akan tersedia setelah integrasi dan pengujian keamanan pada Tahap F.', $embed->getBody());
+        $this->assertStringNotContainsString('<iframe', strtolower($embed->getBody()));
+        $this->assertStringNotContainsString('private/path', $embed->getBody());
+    }
+
     private function createPage(string $slug, string $status): int
     {
         $actualSlug = $slug . '-' . $this->suffix;

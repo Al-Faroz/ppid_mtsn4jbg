@@ -7,6 +7,9 @@
 
 ## Kondisi aktif
 
+**Tahap D–E — penguatan kontrak dan fallback renderer:** ditambahkan tes kontrak yang memeriksa tujuh tipe Objek aktif, validitas JSON `skema_field` dan `konfigurasi_default`, kesesuaian `template_render`, serta keberadaan berkas renderer. Ditambahkan tes publik untuk memastikan Album Foto Drive dan Embed Internal tetap menampilkan placeholder Tahap F tanpa iframe atau URL/path eksternal yang belum diverifikasi. Perubahan menunggu PHPUnit lokal dan CI; belum dinyatakan lulus.
+
+
 **Tahap C — unggah media langsung dari Page Editor:** panel Media Library pada editor kini menyediakan form unggah gambar (JPG/PNG/GIF/WebP, batas dan validasi mengikuti Media Library). Endpoint unggah yang sama mengembalikan metadata gambar dalam format JSON untuk permintaan editor, lalu gambar dimasukkan ke alur penyisipan inline. Teks alternatif wajib diisi. Tes feature ditambahkan untuk memastikan kontrol unggah dan pencarian tersedia. Perubahan ini menunggu PHPUnit lokal dan pemeriksaan browser; belum dinyatakan lulus.
 
 **Tahap C — penyempurnaan alur pembuatan halaman:** halaman dinamis sudah dibuat bersama blok Teks Kaya awal secara atomik. Alur setelah penyimpanan kini diarahkan langsung ke Page Editor agar operator dapat segera mulai menulis, menyisipkan gambar, dan menambahkan Objek. Verifikasi browser tetap dijadwalkan bersama pemilik proyek; belum dinyatakan lulus.
@@ -73,9 +76,9 @@ Akun, autentikasi Shield, Settings, konfigurasi, secret, dan audit log diperlaku
 
 ## Langkah berikutnya
 
-1. Tarik main pada komputer lokal dan jalankan PHPUnit terhadap database ppid_test.
+1. Tarik main dan jalankan PHPUnit terhadap database ppid_test; pastikan tes kontrak registry dan fallback renderer lulus.
 2. Lakukan pemeriksaan browser untuk Library Objek, Page Editor, preview draft, seluruh renderer, empty/error state, dan tampilan mobile.
-3. Lanjutkan Tahap D–E; Tahap F tetap menunggu sumber/izin integrasi eksternal, lalu Tahap G acceptance dan security.
+3. Tahap D–E baru dapat diterima setelah tes dan browser diverifikasi. Tahap F tetap menunggu sumber/izin integrasi eksternal; setelah itu Tahap G acceptance dan security.
 
 ## Aturan
 
