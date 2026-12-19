@@ -120,13 +120,15 @@ final class HalamanModuleContractTest extends CIUnitTestCase
         $this->assertStringNotContainsString("where('id', \$id)->where('rezim', 'dinamis')", $renderer);
     }
 
-    public function testLandingPageLoadsAndRendersNativePageBlocks(): void
+    public function testLandingPageUsesSharedPublicRendererWithoutDirectIntegrationCalls(): void
     {
         $home = file_get_contents(APPPATH . 'Controllers/Home.php');
-        $view = file_get_contents(APPPATH . 'Views/public/landing.php');
 
-        $this->assertStringContainsString("'blocks' => $renderer->blocksForPage((int) \$landing['id'])", $home);
-        $this->assertStringContainsString("view('public/page', ['blocks' => $blocks])", $view);
+        $this->assertStringContainsString('$renderer->renderPage($landing)', $home);
+        $this->assertStringContainsString('findLandingPage()', $home);
+        $this->assertStringNotContainsString('SapaStatisticsSyncService', $home);
+        $this->assertStringNotContainsString('WordPressNewsSyncService', $home);
+        $this->assertStringNotContainsString('landing_slot_order', $home);
     }
 
     public function testPageModuleDoesNotImplementObjectOrItemCrud(): void
