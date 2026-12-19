@@ -26,7 +26,13 @@ class WordPressNewsSyncService
                 'headers' => ['Accept' => 'application/json'],
                 'timeout' => $timeout,
                 'http_errors' => false,
-                'allow_redirects' => ['max' => 3, 'strict' => true],
+                'allow_redirects' => [
+                    'max' => 3,
+                    'strict' => true,
+                    'on_redirect' => function ($request, $response, $uri): void {
+                        $this->assertRedirectUrl((string) $uri);
+                    },
+                ],
             ]);
             if ($response->getStatusCode() < 200 || $response->getStatusCode() >= 300) {
                 throw new RuntimeException('WordPress mengembalikan HTTP ' . $response->getStatusCode() . '.');
@@ -169,6 +175,19 @@ class WordPressNewsSyncService
         }
 
         return substr($url, 0, 500);
+    }
+
+    private function assertRedirectUrl(string $url): void
+    {
+        $parts = parse_url($url);
+        if (! is_array($parts)
+            || strtolower((string) ($parts['scheme'] ?? '')) !== 'https'
+            || strtolower((string) ($parts['host'] ?? '')) !== 'matsafour.mtsn4jombang.sch.id'
+            || isset($parts['user']) || isset($parts['pass']) || isset($parts['port'])
+            || isset($parts['fragment'])
+        ) {
+            throw new RuntimeException('Redirect WordPress berada di luar host HTTPS yang diizinkan.');
+        }
     }
 
     private function assertBaseUrl(string $baseUrl): void
