@@ -9,7 +9,6 @@ final class PublicPageRenderingTest extends CIUnitTestCase
 {
     use FeatureTestTrait;
 
-    private $db;
     private string $suffix;
     private array $pageIds = [];
     private array $blockIds = [];
@@ -42,7 +41,7 @@ final class PublicPageRenderingTest extends CIUnitTestCase
 
     public function testDraftAndSoftDeletedPagesAreNotPublic(): void
     {
-        $draftId = $this->createPage('draft', 'draft');
+        $this->createPage('draft', 'draft');
         $deletedId = $this->createPage('deleted', 'publish');
         $this->db->table('halaman')->where('id', $deletedId)->update(['deleted_at' => date('Y-m-d H:i:s')]);
 
