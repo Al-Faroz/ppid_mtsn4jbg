@@ -511,6 +511,10 @@ final class PublicPageRenderingTest extends CIUnitTestCase
             $this->assertStringContainsString('Foto Publik.jpg', $body);
             $this->assertStringContainsString('https://lh3.googleusercontent.com/d/PublicPhoto123456', $body);
             $this->assertStringContainsString('Foto kegiatan', $body);
+            $this->assertStringContainsString('<dialog', $body);
+            $this->assertStringContainsString('data-album-photo', $body);
+            $this->assertStringContainsString('showModal()', $body);
+            $this->assertStringContainsString('Lihat file di Google Drive', $body);
             $this->assertStringNotContainsString('Foto Privat.jpg', $body);
             $this->assertStringNotContainsString('Foto Folder Lain.jpg', $body);
         } finally {

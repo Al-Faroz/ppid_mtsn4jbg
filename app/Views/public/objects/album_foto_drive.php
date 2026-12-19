@@ -1,4 +1,8 @@
-<?php $data = $object['data']; $photos = $object['album_photos'] ?? []; ?>
+<?php
+$data = $object['data'] ?? [];
+$photos = $object['album_photos'] ?? [];
+$dialogId = 'album-dialog-' . bin2hex(random_bytes(6));
+?>
 <section class="page-block object-card album-foto-drive">
  <h2><?= esc($data['judul'] ?? $object['nama']) ?></h2>
  <?php if (!empty($data['deskripsi'])): ?><p><?= esc($data['deskripsi']) ?></p><?php endif ?>
@@ -8,13 +12,53 @@
   <?php $imageUrl = $photo['thumbnail_url'] ?? ''; $openUrl = $photo['web_view_url'] ?? ''; ?>
   <?php if ($imageUrl !== '' && $openUrl !== ''): ?>
   <div class="col-6 col-md-4 col-lg-3">
-   <a href="<?= esc($openUrl) ?>" target="_blank" rel="noopener noreferrer" class="d-block">
-    <img src="<?= esc($imageUrl) ?>" alt="<?= esc($photo['nama_file']) ?>" loading="lazy" class="img-fluid rounded w-100" style="aspect-ratio:4/3;object-fit:cover">
-   </a>
+   <button
+    type="button"
+    class="d-block w-100 border-0 bg-transparent p-0 text-start"
+    data-album-photo
+    data-photo-src="<?= esc($imageUrl, 'attr') ?>"
+    data-photo-alt="<?= esc($photo['nama_file'] ?? 'Foto album', 'attr') ?>"
+    aria-label="Perbesar foto: <?= esc($photo['nama_file'] ?? 'Foto album', 'attr') ?>"
+    aria-haspopup="dialog"
+    aria-controls="<?= esc($dialogId, 'attr') ?>"
+   >
+    <img src="<?= esc($imageUrl, 'attr') ?>" alt="<?= esc($photo['nama_file'] ?? 'Foto album') ?>" loading="lazy" class="img-fluid rounded w-100" style="aspect-ratio:4/3;object-fit:cover">
+   </button>
    <?php if (!empty($object['config']['tampilkan_caption']) && !empty($photo['deskripsi'])): ?><p class="small mt-1 mb-0"><?= esc($photo['deskripsi']) ?></p><?php endif ?>
+   <p class="small mt-1 mb-0"><a href="<?= esc($openUrl, 'attr') ?>" target="_blank" rel="noopener noreferrer">Lihat file di Google Drive</a></p>
   </div>
   <?php endif ?>
  <?php endforeach ?>
  </div>
+ <dialog id="<?= esc($dialogId, 'attr') ?>" class="album-lightbox" aria-label="Pratinjau foto album" style="width:min(96vw,1100px);max-width:96vw;max-height:94vh;padding:1rem;border:0;border-radius:.75rem">
+  <div class="d-flex justify-content-between align-items-center gap-3 mb-2">
+   <p class="mb-0 small" data-album-photo-title>Pratinjau foto</p>
+   <button type="button" class="btn btn-outline-secondary btn-sm" data-album-close aria-label="Tutup pratinjau">Tutup</button>
+  </div>
+  <img data-album-preview alt="" style="display:block;max-width:100%;max-height:78vh;width:auto;height:auto;margin:auto">
+ </dialog>
+ <script>
+ (() => {
+   const section = document.currentScript.closest('.album-foto-drive');
+   if (!section) return;
+   const dialog = section.querySelector('dialog.album-lightbox');
+   const preview = dialog?.querySelector('[data-album-preview]');
+   const title = dialog?.querySelector('[data-album-photo-title]');
+   if (!dialog || !preview || !title) return;
+   section.querySelectorAll('[data-album-photo]').forEach((button) => {
+     button.addEventListener('click', () => {
+       preview.src = button.dataset.photoSrc || '';
+       preview.alt = button.dataset.photoAlt || 'Foto album';
+       title.textContent = preview.alt;
+       if (typeof dialog.showModal === 'function') dialog.showModal();
+       else window.open(button.dataset.photoSrc, '_blank', 'noopener');
+     });
+   });
+   dialog.querySelector('[data-album-close]')?.addEventListener('click', () => dialog.close());
+   dialog.addEventListener('click', (event) => {
+     if (event.target === dialog) dialog.close();
+   });
+ })();
+ </script>
  <?php else: ?><p class="muted">Belum ada foto publik pada folder album ini.</p><?php endif ?>
 </section>
