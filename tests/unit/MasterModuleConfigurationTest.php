@@ -21,6 +21,15 @@ final class MasterModuleConfigurationTest extends CIUnitTestCase
         }
     }
 
+    public function testMasterCrudAndAuditMutationsShareTransactions(): void
+    {
+        $source = file_get_contents(APPPATH.'Controllers/Manager/MasterController.php');
+        $this->assertStringContainsString('new AuditLogger($db)', $source);
+        $this->assertStringContainsString('$db->transBegin()', $source);
+        $this->assertStringContainsString('$db->transCommit()', $source);
+        $this->assertStringContainsString('$db->transRollback()', $source);
+    }
+
     public function testAuditLoggerDoesNotAcceptOldOrNewValues(): void
     {
         $source=file_get_contents(APPPATH.'Libraries/AuditLogger.php');
