@@ -16,11 +16,14 @@ $destination = trim((string) ($data['url'] ?? ''));
 $accessibleText = trim((string) ($data['teks_aksesibilitas'] ?? ''));
 $styleClass = ($config['gaya'] ?? 'primary') === 'outline' ? 'btn-outline-primary' : 'btn-primary';
 $newTab = ($config['buka_tab_baru'] ?? false) === true;
+$href = str_starts_with($destination, '/') && ! str_starts_with($destination, '//')
+    ? site_url(ltrim($destination, '/'))
+    : $destination;
 ?>
 <?php if ($label !== '' && $destination !== ''): ?>
 <a
     class="btn <?= esc($styleClass, 'attr') ?>"
-    href="<?= esc($destination, 'attr') ?>"
+    href="<?= esc($href, 'attr') ?>"
     <?= $accessibleText !== '' ? 'aria-label="' . esc($accessibleText, 'attr') . '"' : '' ?>
     <?= $newTab ? 'target="_blank" rel="noopener noreferrer"' : '' ?>
 ><?= esc($label) ?></a>
