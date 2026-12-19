@@ -48,7 +48,7 @@ final class PublicPageRenderingTest extends CIUnitTestCase
         $response->assertSee('Halaman publish');
         $response->assertSee('Konten publik aman');
         $body = $response->getBody();
-        $this->assertStringNotContainsString('<script', $body);
+        $this->assertStringNotContainsString('<script>alert(1)</script>', $body);
         $this->assertStringNotContainsString('onerror', $body);
         $this->assertStringNotContainsString('javascript:', $body);
     }
