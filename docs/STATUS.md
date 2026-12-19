@@ -1,3 +1,11 @@
+## Update integrasi eksternal — 19 Desember 2026
+- WordPress Matsafour: konektor REST API publik, cache berita, log sinkronisasi, dan command `wordpress:sync` telah ditambahkan. Endpoint situs belum berhasil diverifikasi dari lingkungan ini; uji koneksi lokal diperlukan.
+- SAPA: konektor action `ulasanPublik`, penyimpanan agregat saja (jumlah, rata-rata, sebaran bintang 1–5), log sinkronisasi, dan command `sapa:sync` telah ditambahkan. Array ulasan individual sengaja tidak disimpan.
+- Landing Page membaca cache lokal untuk slot berita dan statistik. Kegagalan API mempertahankan cache sebelumnya.
+- Penjadwalan disediakan melalui CLI setiap 30 menit; pengaturan SAPA harus diaktifkan. Panduan: [INTEGRASI-SAPA.md](INTEGRASI-SAPA.md) dan [INTEGRASI-WORDPRESS.md](INTEGRASI-WORDPRESS.md).
+- Perubahan SEO sebelumnya juga diperbaiki untuk mempertahankan kontrak noindex mockup.
+- **Belum acceptance:** jangan anggap integrasi aktif sebelum CI lulus, perintah sinkronisasi diuji di lokal, dan hasil Landing Page diperiksa di browser. Belum ada perubahan skema database.
+
 # STATUS — PPID CMS MTsN 4 Jombang
 ## Verifikasi terbaru — 19 Desember 2026 (setelah commit 677fa54)
 
