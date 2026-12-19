@@ -432,10 +432,11 @@ class ObjekController extends BaseController
      */
     private function pageReferenceCount(int $id): int
     {
+        // Keep every retained reference, including soft-deleted blocks. Otherwise
+        // an instance could be deleted while a page block still needs it for restore.
         $rows = db_connect()->table('halaman_blok')
             ->select('halaman_id')
             ->where('objek_id', $id)
-            ->where('deleted_at', null)
             ->get()->getResultArray();
 
         $pageIds = array_unique(array_map('intval', array_column($rows, 'halaman_id')));
@@ -452,17 +453,18 @@ class ObjekController extends BaseController
         $db = db_connect();
         $pageUsage = [];
         $rows = $db->table('halaman_blok')
-            ->select('halaman_id, aktif')
+            ->select('halaman_id, aktif, deleted_at')
             ->where('objek_id', $id)
-            ->where('deleted_at', null)
             ->get()->getResultArray();
 
         foreach ($rows as $row) {
             $pageId = (int) $row['halaman_id'];
             if (! isset($pageUsage[$pageId])) {
-                $pageUsage[$pageId] = ['aktif' => 0, 'nonaktif' => 0];
+                $pageUsage[$pageId] = ['aktif' => 0, 'nonaktif' => 0, 'terhapus' => 0];
             }
-            if ((int) $row['aktif'] === 1) {
+            if ($row['deleted_at'] !== null) {
+                $pageUsage[$pageId]['terhapus']++;
+            } elseif ((int) $row['aktif'] === 1) {
                 $pageUsage[$pageId]['aktif']++;
             } else {
                 $pageUsage[$pageId]['nonaktif']++;
@@ -478,9 +480,10 @@ class ObjekController extends BaseController
             ->get()->getResultArray();
 
         foreach ($pages as &$page) {
-            $usage = $pageUsage[(int) $page['id']] ?? ['aktif' => 0, 'nonaktif' => 0];
+            $usage = $pageUsage[(int) $page['id']] ?? ['aktif' => 0, 'nonaktif' => 0, 'terhapus' => 0];
             $page['blok_aktif'] = $usage['aktif'];
             $page['blok_nonaktif'] = $usage['nonaktif'];
+            $page['blok_terhapus'] = $usage['terhapus'];
         }
         unset($page);
 
