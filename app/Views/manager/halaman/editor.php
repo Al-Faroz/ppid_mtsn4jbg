@@ -55,7 +55,7 @@
         <div class="mb-3"><label class="form-label" for="inline-image-caption">Caption <span class="text-muted">(opsional)</span></label><input class="form-control" id="inline-image-caption" maxlength="255"></div>
         <div class="mb-3"><label class="form-label" for="inline-image-alignment">Perataan gambar</label><select class="form-select" id="inline-image-alignment"><option value="left">Rata kiri</option><option value="center" selected>Tengah</option><option value="right">Rata kanan</option></select></div>
         <div class="mb-3"><label class="form-label" for="inline-image-width">Lebar gambar</label><select class="form-select" id="inline-image-width"><option value="auto" selected>Otomatis (ukuran asli)</option><option value="320">Kecil — 320 px</option><option value="480">Sedang — 480 px</option><option value="640">Besar — 640 px</option><option value="custom">Isi lebar sendiri</option></select><input class="form-control mt-2 d-none" id="inline-image-width-custom" type="number" min="1" max="1080" step="1" placeholder="Lebar dalam piksel"></div>
-        <div class="mb-4"><label class="form-label" for="inline-image-flow">Alur teks</label><select class="form-select" id="inline-image-flow"><option value="normal" selected>Normal — teks di bawah gambar</option><option value="wrap-left">Teks mengalir di sisi kanan gambar</option><option value="wrap-right">Teks mengalir di sisi kiri gambar</option></select><div class="form-text">Alur teks menggunakan batas kotak gambar, bukan mengikuti kontur transparansi.</div></div>
+        <div class="mb-4"><label class="form-label" for="inline-image-flow">Alur teks</label><select class="form-select" id="inline-image-flow"><option value="normal" selected>Normal — teks di bawah gambar</option><option value="wrap-left">Teks mengalir di sisi kanan gambar</option><option value="wrap-right">Teks mengalir di sisi kiri gambar</option><option value="shape-left">Mengikuti kontur — gambar di kiri</option><option value="shape-right">Mengikuti kontur — gambar di kanan</option></select><div class="form-text">Mode kontur membutuhkan PNG/WebP transparan. Untuk gambar tanpa transparansi, gunakan mode mengikuti kotak.</div></div>
         <div class="d-flex justify-content-end gap-2"><button type="button" class="btn btn-outline-secondary" id="inline-image-cancel-2">Batal</button><button type="submit" class="btn btn-primary">Sisipkan gambar</button></div>
     </form>
 </dialog>
@@ -65,6 +65,10 @@
 .ppid-rich figure.wrap-right{float:right;max-width:48%;margin:.25rem 0 .8rem 1.25rem;text-align:right}
 .ppid-rich figure.wrap-left img,.ppid-rich figure.wrap-right img{max-width:100%;height:auto}
 .ppid-rich figure.wrap-left+*,.ppid-rich figure.wrap-right+*{margin-top:.25rem}
+.ppid-rich figure.shape-left,.ppid-rich figure.shape-right{max-width:48%;margin:.25rem 1.25rem .8rem 0;shape-margin:12px}
+.ppid-rich figure.shape-left{float:left}.ppid-rich figure.shape-right{float:right;margin:.25rem 0 .8rem 1.25rem}
+.ppid-rich figure.shape-left img,.ppid-rich figure.shape-right img{max-width:100%;height:auto}
+@media(max-width:640px){.ppid-rich figure.shape-left,.ppid-rich figure.shape-right{float:none;max-width:100%;margin:1rem auto;text-align:center;shape-outside:none!important}}
 @media(max-width:640px){.ppid-rich figure.wrap-left,.ppid-rich figure.wrap-right{float:none;max-width:100%;margin:1rem auto;text-align:center}}
 </style>
 <script>
@@ -424,6 +428,10 @@ if(mediaPicker&&mediaSearch&&mediaMore){
             image.dataset.mediaId=button.dataset.mediaId;
             if(width!==null)image.width=width;
             figure.appendChild(image);
+            if(flow==='shape-left'||flow==='shape-right'){
+                const applyShape=function(){if(image.naturalWidth>0)figure.style.shapeOutside='url("'+image.currentSrc.replace(/["\\]/g,'')+'")';};
+                if(image.complete)applyShape();else image.addEventListener('load',applyShape,{once:true});
+            }
             if(captionField.value.trim()){
                 const figcaption=document.createElement('figcaption');
                 figcaption.textContent=captionField.value.trim().slice(0,255);
