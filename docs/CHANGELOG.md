@@ -358,3 +358,10 @@ Master Dokumen asli (file 01–10).
 - File gambar atau MIME lain tidak lagi dapat dipasang sebagai lampiran dokumen melalui manipulasi request.
 - Menambahkan assertion kontrak untuk daftar MIME yang diizinkan.
 - Belum diuji PHPUnit lokal dan belum melalui acceptance browser.
+
+## 19 Desember 2026 — Perlindungan referensi blok nonaktif saat penghapusan Objek
+- Memisahkan hitungan pemakaian halaman aktif dari pemeriksaan referensi untuk keamanan penghapusan.
+- Penghapusan Objek kini ditolak jika masih ada blok halaman yang belum dihapus, termasuk blok nonaktif yang dapat dipulihkan.
+- Referensi item konten tetap menjadi penghalang penghapusan, termasuk item yang diarsipkan agar relasi pemulihan tidak rusak.
+- Menambahkan tes kontrak untuk memastikan blok nonaktif tetap melindungi instance reusable.
+- PHPUnit lokal dan acceptance browser belum dijalankan pada perubahan ini.
