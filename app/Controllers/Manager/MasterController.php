@@ -16,7 +16,8 @@ class MasterController extends BaseController
         'wp' => ['wp_base_url','wp_ttl','wp_timeout','wp_jumlah_beranda','wp_atribusi_teks','wp_atribusi_url'],
         'sapa' => ['sapa_url_sumber','sapa_timeout','sapa_ttl','sapa_jadwal_aktif'],
         'seo' => ['seo_judul_default','seo_deskripsi_default','seo_og_default','seo_robots_default'],
-        'integrasi' => ['drive_album_sources','embed_internal_sources'],
+        'integrasi' => ['drive_album_sources'],
+        'embed' => ['embed_internal_sources'],
     ];
 
     public function index(string $resource = 'tahun')
@@ -227,7 +228,7 @@ class MasterController extends BaseController
                 : redirect()->to(site_url('manager/halaman'))->with('error', 'Landing Page belum tersedia. Buat atau pulihkan halaman Beranda terlebih dahulu.');
         }
         if (! isset(self::SETTINGS[$group])) return $this->response->setStatusCode(404);
-        if ($group !== 'beranda' && ! $this->isSuperAdmin()) return $this->forbidden();
+        if (! in_array($group, ['beranda', 'integrasi'], true) && ! $this->isSuperAdmin()) return $this->forbidden();
         $values=[]; foreach(self::SETTINGS[$group] as $key) $values[$key]=service('settings')->get('Ppid.'.$key);
         return view('manager/master/settings',['group'=>$group,'keys'=>self::SETTINGS[$group],'values'=>$values]);
     }
