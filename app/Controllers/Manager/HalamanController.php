@@ -235,15 +235,11 @@ class HalamanController extends BaseController
         $row = $db->table('halaman')->where('id', $id)->where('deleted_at IS NOT NULL', null, false)->get()->getRowArray();
         if (! $row || $row['rezim'] === 'landing') return $this->response->setStatusCode(404)->setBody('404 Not Found');
 
-        if (! $this->validate(['status' => 'required|in_list[draft,publish]'])) {
-            return redirect()->back()->withInput()->with('error', 'Pilih status Draft atau Publish untuk memulihkan Halaman.');
-        }
-
         $db->transBegin();
         try {
             $db->table('halaman')->where('id', $id)->update([
                 'deleted_at' => null,
-                'status' => $this->request->getPost('status'),
+                'status' => 'draft',
                 'updated_at' => date('Y-m-d H:i:s'),
             ]);
             (new AuditLogger($db))->record('pulihkan', 'halaman', $id, 'Memulihkan Halaman');
