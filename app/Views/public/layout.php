@@ -4,6 +4,13 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <?php
+        $frameOrigins = array_values(array_filter($page['embed_frame_origins'] ?? [], static fn ($origin) => is_string($origin) && preg_match('~^https://[A-Za-z0-9.-]+(?::[0-9]{1,5})?$~D', $origin)));
+        if ($frameOrigins !== []):
+            $framePolicy = "frame-src 'self' " . implode(' ', array_map(static fn ($origin) => esc($origin, 'attr'), $frameOrigins));
+    ?>
+    <meta http-equiv="Content-Security-Policy" content="<?= esc($framePolicy, 'attr') ?>">
+    <?php endif ?>
+    <?php
         $seoSettings = service('settings');
         $seoDefaultTitle = trim((string) ($seoSettings->get('Ppid.seo_judul_default') ?? ''));
         $seoDefaultDescription = trim((string) ($seoSettings->get('Ppid.seo_deskripsi_default') ?? ''));
@@ -52,7 +59,7 @@
         h1{font-size:clamp(1.8rem,4vw,2.6rem);line-height:1.2;margin:.25rem 0 1rem}h2,h3{line-height:1.3}
         .page-summary{color:#52616b;font-size:1.08rem;margin-bottom:2rem}.page-block{margin:1.5rem 0}
         .rich-content img{max-width:100%;height:auto}.rich-content figure{margin:1rem 0}.rich-content figcaption{color:#65727d;font-size:.9rem}
-        .object-card{border:1px solid #e4e9ed;border-radius:.8rem;padding:1rem;margin:1rem 0}.object-card h2{margin-top:0}
+        .object-card{border:1px solid #e4e9ed;border-radius:.8rem;padding:1rem;margin:1rem 0}.object-card h2{margin-top:0}.embed-frame{width:100%;overflow:hidden;border:1px solid #e4e9ed;border-radius:.5rem;background:#fff}.embed-frame iframe{display:block;max-width:100%}
         .stat-value{font-size:2rem;font-weight:750;color:#145b49}.muted{color:#65727d}.responsive-table{overflow-x:auto}
         table{border-collapse:collapse;width:100%;min-width:480px}th,td{text-align:left;padding:.7rem;border-bottom:1px solid #e5e9ed;vertical-align:top}
         .agenda-item{padding:.8rem 0;border-bottom:1px solid #e5e9ed}.agenda-date{font-weight:700;color:#145b49}

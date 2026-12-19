@@ -33,6 +33,8 @@ final class TrustedSourceRegistryTest extends CIUnitTestCase
         $this->assertNull(TrustedSourceRegistry::resolveEmbedUrl('dashboard', 'https://evil.example/ppid-view', $sources));
         $this->assertNull(TrustedSourceRegistry::resolveEmbedUrl('dashboard', '/ppid-view/%2e%2e/admin', $sources));
         $this->assertNull(TrustedSourceRegistry::resolveEmbedUrl('dashboard', '/ppid-view/page?next=https://evil.example', $sources));
+        $this->assertNull(TrustedSourceRegistry::resolveEmbedUrl('dashboard', '/ppid-view/%252e%252e/admin', $sources));
+        $this->assertNull(TrustedSourceRegistry::resolveEmbedUrl('unknown', '/ppid-view/rekap', $sources));
     }
 
     public function testEmbedRegistryRejectsNonHttpsOriginsAndPathTraversal(): void

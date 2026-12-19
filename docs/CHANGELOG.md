@@ -448,3 +448,14 @@ Master Dokumen asli (file 01–10).
 - Form daftar Terhapus menampilkan aksi “Pulihkan sebagai Draft”; pemulihan tidak lagi menawarkan pilihan Publish.
 - Publikasi ulang dilakukan secara terpisah melalui pengaturan halaman setelah halaman dipulihkan dan diperiksa.
 - Tes feature diperbarui untuk memastikan halaman tetap tidak tersedia secara publik setelah pemulihan, lalu kembali tersedia hanya setelah tindakan publikasi terpisah.
+
+
+## 19 Desember 2026 — Implementasi renderer Embed Internal
+
+- Mengaktifkan renderer iframe responsif untuk Embed Internal hanya ketika kode sumber terdaftar pada allowlist Super Admin dan path lolos validasi registry.
+- Menambahkan title aksesibilitas, lazy loading, referrer policy no-referrer, sandbox terbatas, tinggi yang dibatasi 320–1200 px, serta tautan fallback “Buka di tab baru”.
+- Halaman publik menambahkan kebijakan CSP frame-src yang dibatasi pada origin HTTPS yang benar-benar dipakai oleh blok Embed Internal pada halaman tersebut.
+- Sumber tidak terdaftar atau path di luar prefix tetap menghasilkan empty state tanpa membocorkan path tersimpan.
+- Menambahkan tes fitur renderer aktif, kebijakan frame-src, dan validasi registry.
+- Kompatibilitas frame-ancestors, X-Frame-Options, cookie/session lintas origin, dan otorisasi aplikasi tujuan tetap memerlukan pengujian pada subdomain target sebelum objek digunakan untuk data terbatas atau dipublikasikan.
+- CI akan dijalankan pada commit implementasi ini; acceptance browser belum dilakukan.

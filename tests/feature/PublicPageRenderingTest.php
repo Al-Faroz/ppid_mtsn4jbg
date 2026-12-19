@@ -486,6 +486,33 @@ final class PublicPageRenderingTest extends CIUnitTestCase
         $this->assertStringNotContainsString('private/path', $embed->getBody());
     }
 
+    public function testApprovedEmbedSourceRendersResponsiveIframeAndScopedFramePolicy(): void
+    {
+        $settings = service('settings');
+        $previous = $settings->get('Ppid.embed_internal_sources');
+        $settings->set('Ppid.embed_internal_sources', "dashboard|Dashboard Madrasah|https://dashboard.madrasah.example|/ppid-view");
+
+        try {
+            $pageId = $this->createPage('embed-approved', 'publish');
+            $this->createObjectBlock($pageId, 'embed_internal', ['tinggi' => 760], [
+                'judul' => 'Dashboard Publik ' . $this->suffix,
+                'sumber_kode' => 'dashboard',
+                'path' => '/ppid-view/rekap',
+            ]);
+
+            $response = $this->get('/embed-approved-' . $this->suffix);
+            $response->assertOK();
+            $body = $response->getBody();
+            $this->assertStringContainsString('src="https://dashboard.madrasah.example/ppid-view/rekap"', $body);
+            $this->assertStringContainsString('height: 760px', $body);
+            $this->assertStringContainsString('sandbox="allow-forms allow-scripts allow-same-origin"', $body);
+            $this->assertStringContainsString('Buka di tab baru', $body);
+            $this->assertStringContainsString("frame-src &#039;self&#039; https://dashboard.madrasah.example", $body);
+        } finally {
+            $settings->set('Ppid.embed_internal_sources', $previous ?? '');
+        }
+    }
+
     private function createPage(string $slug, string $status): int
     {
         $actualSlug = $slug . '-' . $this->suffix;

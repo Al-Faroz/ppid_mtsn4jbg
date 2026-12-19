@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Libraries\TrustedSourceRegistry;
 use CodeIgniter\Database\BaseConnection;
 
 class PageRendererService
@@ -65,6 +66,20 @@ class PageRendererService
             $override = json_decode((string) ($block['konfigurasi_override'] ?? 'null'), true);
             if (is_array($override)) $object['config'] = array_replace($object['config'], $override);
             $block['object'] = $object;
+
+            if ($object['kode'] === 'embed_internal') {
+                $embedUrl = TrustedSourceRegistry::resolveEmbedUrl(
+                    (string) ($object['data']['sumber_kode'] ?? ''),
+                    (string) ($object['data']['path'] ?? '')
+                );
+                $object['embed_url'] = $embedUrl;
+                $object['embed_height'] = max(320, min(1200, (int) ($object['config']['tinggi'] ?? 640)));
+                if ($embedUrl !== null) {
+                    $origin = parse_url($embedUrl, PHP_URL_SCHEME) . '://' . parse_url($embedUrl, PHP_URL_HOST);
+                    if (is_string($origin) && $origin !== '://') $block['embed_origin'] = $origin;
+                }
+                $block['object'] = $object;
+            }
 
             if ($object['kode'] === 'kalender') {
                 $block['items'] = $this->db->table('item_konten')
@@ -193,13 +208,13 @@ class PageRendererService
     {
         $blocks = $this->blocksForPage((int) $page['id']);
         $hasMockupObject = false;
+        $embedOrigins = [];
         foreach ($blocks as $block) {
-            if (! empty($block['object']['is_mockup'])) {
-                $hasMockupObject = true;
-                break;
-            }
+            if (! empty($block['object']['is_mockup'])) $hasMockupObject = true;
+            if (! empty($block['embed_origin'])) $embedOrigins[] = $block['embed_origin'];
         }
         $page['has_mockup_content'] = $hasMockupObject;
+        $page['embed_frame_origins'] = array_values(array_unique($embedOrigins));
 
         $content = view('public/page', [
             'page' => $page,

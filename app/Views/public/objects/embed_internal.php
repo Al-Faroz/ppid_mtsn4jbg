@@ -1,1 +1,24 @@
-<?php $data = $object['data']; ?><section class="page-block object-card"><h2><?= esc($data['judul'] ?? $object['nama']) ?></h2><p class="muted">Konten Embed Internal akan tersedia setelah integrasi dan pengujian keamanan pada Tahap F.</p></section>
+<?php
+$data = $object['data'] ?? [];
+$embedUrl = $object['embed_url'] ?? null;
+$height = max(320, min(1200, (int) ($object['embed_height'] ?? 640)));
+$title = trim((string) ($data['judul'] ?? '')) ?: (string) ($object['nama'] ?? 'Konten internal');
+?>
+<section class="page-block object-card embed-internal">
+    <h2><?= esc($title) ?></h2>
+    <?php if (is_string($embedUrl) && $embedUrl !== ''): ?>
+        <div class="embed-frame" style="height: <?= $height ?>px">
+            <iframe
+                src="<?= esc($embedUrl, 'attr') ?>"
+                title="<?= esc($title . ' — Embed Internal', 'attr') ?>"
+                loading="lazy"
+                referrerpolicy="no-referrer"
+                sandbox="allow-forms allow-scripts allow-same-origin"
+                style="width:100%;height:100%;border:0"
+            ></iframe>
+        </div>
+        <p class="muted"><a href="<?= esc($embedUrl, 'attr') ?>" target="_blank" rel="noopener noreferrer">Buka di tab baru</a></p>
+    <?php else: ?>
+        <p class="muted">Konten internal belum dapat ditampilkan. Sumber belum disetujui atau path tidak termasuk jalur yang diizinkan.</p>
+    <?php endif ?>
+</section>
