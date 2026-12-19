@@ -91,7 +91,15 @@ class ObjekController extends BaseController
         $row = db_connect()->table('objek')->where('id', $id)->where('deleted_at', null)->get()->getRowArray();
         if (! $row) return $this->response->setStatusCode(404)->setBody('404 Not Found');
 
+        $albumStatus = null;
+        $typeCode = (string) db_connect()->table('jenis_objek')->select('kode')->where('id', (int) $row['jenis_objek_id'])->get()->getRow('kode');
+        if ($typeCode === 'album_foto_drive') {
+            $albumData = json_decode((string) $row['data'], true) ?: [];
+            $albumStatus = $this->albumStatus((string) ($albumData['sumber_kode'] ?? ''));
+        }
+
         return view('manager/objek/form', [
+            'albumStatus' => $albumStatus,
             'row' => $row,
             'types' => $this->objectTypes((int) $row['jenis_objek_id']),
             'usageCount' => $this->pageUsageCount($id),
@@ -136,6 +144,31 @@ class ObjekController extends BaseController
         return redirect()->to(site_url('manager/objek'))->with('message', 'Objek berhasil diperbarui.');
     }
 
+    /** Operators refresh the selected trusted Drive folder on demand. */
+    public function syncAlbum(int $id)
+    {
+        $db = db_connect();
+        $row = $db->table('objek o')->select('o.id,o.data,jo.kode AS jenis_kode')
+            ->join('jenis_objek jo', 'jo.id = o.jenis_objek_id')
+            ->where('o.id', $id)->where('o.deleted_at', null)->get()->getRowArray();
+        if (! $row || $row['jenis_kode'] !== 'album_foto_drive') return $this->response->setStatusCode(404)->setBody('404 Not Found');
+        $data = json_decode((string) $row['data'], true) ?: [];
+        $sourceKey = (string) ($data['sumber_kode'] ?? '');
+        $source = TrustedSourceRegistry::driveSources()[$sourceKey] ?? null;
+        if (! $source) return redirect()->to(site_url('manager/objek/' . $id . '/edit'))->with('error', 'Sumber folder album tidak ditemukan pada Pengaturan Integrasi.');
+        $result = (new \App\Services\GoogleDriveAlbumSyncService())->sync($sourceKey, $source['folder_id'], 'manual');
+        if (! ($result['success'] ?? false)) return redirect()->to(site_url('manager/objek/' . $id . '/edit'))->with('error', 'Sinkronisasi album gagal: ' . (string) ($result['message'] ?? 'Kesalahan tidak diketahui.'));
+        (new AuditLogger($db))->record('sinkronisasi', 'objek', $id, 'Sinkronisasi album Google Drive: ' . (int) ($result['count'] ?? 0) . ' foto');
+        return redirect()->to(site_url('manager/objek/' . $id . '/edit'))->with('message', 'Sinkronisasi berhasil. ' . (int) ($result['count'] ?? 0) . ' foto ditemukan.');
+    }
+
+    private function albumStatus(string $sourceKey): array
+    {
+        $db = db_connect();
+        $last = $sourceKey !== '' ? $db->table('drive_album_sync_log')->where('source_key', $sourceKey)->orderBy('id', 'DESC')->get(1)->getRowArray() : null;
+        $count = $sourceKey !== '' ? $db->table('drive_album_file')->where('source_key', $sourceKey)->where('available', 1)->where('public_readable', 1)->countAllResults() : 0;
+        return ['last_sync' => $last, 'photo_count' => (int) $count];
+    }
     public function delete(int $id)
     {
         $db = db_connect();
