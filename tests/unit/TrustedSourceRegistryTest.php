@@ -18,6 +18,46 @@ final class TrustedSourceRegistryTest extends CIUnitTestCase
         $this->assertSame('1AbCdEfGhIjKlMnOpQrStUvWxYz', $sources['album_utama']['folder_id']);
     }
 
+    public function testReferencedDriveAndEmbedSourcesCannotBeRemovedOrRepointed(): void
+    {
+        $references = [
+            'album_utama' => ['Album Dokumentasi'],
+            'dashboard' => ['Dashboard Publik'],
+        ];
+        $current = [
+            'album_utama' => ['folder_id' => '1AbCdEfGhIjKlMnOpQrStUvWxYz', 'label' => 'Album Utama'],
+            'dashboard' => ['origin' => 'https://dashboard.madrasah.example', 'path_prefix' => '/ppid-view', 'label' => 'Dashboard'],
+        ];
+        $proposed = [
+            'album_utama' => ['folder_id' => '1AbCdEfGhIjKlMnOpQrStUvWxYz', 'label' => 'Dokumentasi Madrasah'],
+            'dashboard' => ['origin' => 'https://new-dashboard.madrasah.example', 'path_prefix' => '/ppid-view', 'label' => 'Dashboard'],
+        ];
+
+        $changed = TrustedSourceRegistry::findReferencedSourceChanges(
+            $references,
+            $current,
+            $proposed,
+            ['folder_id']
+        );
+        $this->assertSame([], $changed, 'The Drive check must compare only the folder identity.');
+
+        $changed = TrustedSourceRegistry::findReferencedSourceChanges(
+            $references,
+            $current,
+            $proposed,
+            ['origin', 'path_prefix']
+        );
+        $this->assertSame(['dashboard' => ['Dashboard Publik']], $changed);
+
+        $changed = TrustedSourceRegistry::findReferencedSourceChanges(
+            $references,
+            $current,
+            [],
+            ['folder_id']
+        );
+        $this->assertSame(['album_utama' => ['Album Dokumentasi']], $changed);
+    }
+
     public function testEmbedUrlMustStayInsideApprovedHttpsOriginAndPathPrefix(): void
     {
         $sources = TrustedSourceRegistry::embedSources(

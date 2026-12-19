@@ -30,6 +30,18 @@ final class MasterModuleConfigurationTest extends CIUnitTestCase
         $this->assertStringContainsString('$db->transRollback()', $source);
     }
 
+    public function testIntegrationAllowlistUpdatesProtectReferencedTargetsIncludingArchivedObjects(): void
+    {
+        $source = file_get_contents(APPPATH . 'Controllers/Manager/MasterController.php');
+        $this->assertStringContainsString("referencedIntegrationSourceChanges('drive_album_sources'", $source);
+        $this->assertStringContainsString("referencedIntegrationSourceChanges('embed_internal_sources'", $source);
+        $this->assertStringContainsString("->where('jo.kode', $objectCode)", $source);
+        $this->assertStringContainsString("TrustedSourceRegistry::findReferencedSourceChanges", $source);
+        $this->assertStringContainsString('Soft-deleted objects are included', $source);
+        $this->assertStringContainsString('Folder Drive tidak dapat dihapus atau dialihkan', $source);
+        $this->assertStringContainsString('Sumber Embed Internal tidak dapat dihapus atau dialihkan', $source);
+    }
+
     public function testMenuAndSubmenuReferencesAreValidatedAgainstStoredPageRegime(): void
     {
         $source = file_get_contents(APPPATH . 'Controllers/Manager/MasterController.php');

@@ -271,11 +271,19 @@ class MasterController extends BaseController
                 if (count(TrustedSourceRegistry::driveSources((string) $value)) !== count($lines)) {
                     return redirect()->back()->withInput()->with('error', 'Daftar folder Drive tidak valid. Gunakan format kode|nama|folder_id, satu sumber per baris.');
                 }
+                $changed = $this->referencedIntegrationSourceChanges('drive_album_sources', (string) $value);
+                if ($changed !== []) {
+                    return redirect()->back()->withInput()->with('error', 'Folder Drive tidak dapat dihapus atau dialihkan karena masih dipakai Objek: ' . $this->formatSourceImpact($changed));
+                }
             }
             if ($key === 'embed_internal_sources') {
                 $lines = array_values(array_filter(array_map('trim', preg_split('/\R/u', (string) $value) ?: []), static fn ($line) => $line !== '' && ! str_starts_with($line, '#')));
                 if (count(TrustedSourceRegistry::embedSources((string) $value)) !== count($lines)) {
                     return redirect()->back()->withInput()->with('error', 'Daftar Embed Internal tidak valid. Gunakan format kode|nama|https://origin|/path-prefix, satu sumber per baris.');
+                }
+                $changed = $this->referencedIntegrationSourceChanges('embed_internal_sources', (string) $value);
+                if ($changed !== []) {
+                    return redirect()->back()->withInput()->with('error', 'Sumber Embed Internal tidak dapat dihapus atau dialihkan karena masih dipakai Objek: ' . $this->formatSourceImpact($changed));
                 }
             }
             $limits = [
@@ -297,6 +305,61 @@ class MasterController extends BaseController
         foreach ($validated as $key => $value) $settings->set('Ppid.'.$key, $value);
         (new AuditLogger())->record('ubah','setting',null,'Memperbarui pengaturan '.$group);
         return redirect()->back()->with('message','Pengaturan berhasil disimpan.');
+    }
+
+    /**
+     * Protect trusted integration targets while any retained object references them.
+     * Soft-deleted objects are included so restoring them cannot silently point
+     * at a different folder or application.
+     */
+    private function referencedIntegrationSourceChanges(string $settingKey, string $proposedRaw): array
+    {
+        $definition = match ($settingKey) {
+            'drive_album_sources' => ['album_foto_drive', ['folder_id']],
+            'embed_internal_sources' => ['embed_internal', ['origin', 'path_prefix']],
+            default => null,
+        };
+        if ($definition === null) return [];
+
+        [$objectCode, $identityFields] = $definition;
+        $settings = service('settings');
+        $currentRaw = (string) ($settings->get('Ppid.' . $settingKey) ?? '');
+        $current = $settingKey === 'drive_album_sources'
+            ? TrustedSourceRegistry::driveSources($currentRaw)
+            : TrustedSourceRegistry::embedSources($currentRaw);
+        $proposed = $settingKey === 'drive_album_sources'
+            ? TrustedSourceRegistry::driveSources($proposedRaw)
+            : TrustedSourceRegistry::embedSources($proposedRaw);
+
+        $references = [];
+        $rows = db_connect()->table('objek o')
+            ->select('o.nama,o.data')
+            ->join('jenis_objek jo', 'jo.id = o.jenis_objek_id')
+            ->where('jo.kode', $objectCode)
+            ->get()->getResultArray();
+
+        foreach ($rows as $row) {
+            $data = json_decode((string) ($row['data'] ?? ''), true);
+            $key = is_array($data) ? trim((string) ($data['sumber_kode'] ?? '')) : '';
+            if ($key === '') continue;
+            $references[$key][] = (string) $row['nama'];
+        }
+
+        return TrustedSourceRegistry::findReferencedSourceChanges(
+            $references,
+            $current,
+            $proposed,
+            $identityFields
+        );
+    }
+
+    private function formatSourceImpact(array $changed): string
+    {
+        $parts = [];
+        foreach ($changed as $key => $names) {
+            $parts[] = $key . ' (' . implode(', ', array_slice($names, 0, 5)) . (count($names) > 5 ? ', …' : '') . ')';
+        }
+        return implode('; ', $parts);
     }
 
     private function saveUser(?int $id=null)

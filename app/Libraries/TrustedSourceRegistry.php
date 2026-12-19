@@ -63,6 +63,38 @@ class TrustedSourceRegistry
         return $sources;
     }
 
+    /**
+     * Return referenced source keys that would be removed or repointed by a
+     * proposed allowlist update. Display labels may change without changing
+     * the underlying trusted destination.
+     *
+     * @param array<string, list<string>> $references Source key => object names
+     * @param list<string> $identityFields Fields that define the trusted target
+     * @return array<string, list<string>>
+     */
+    public static function findReferencedSourceChanges(
+        array $references,
+        array $current,
+        array $proposed,
+        array $identityFields
+    ): array {
+        $changed = [];
+        foreach ($references as $key => $objectNames) {
+            if (! isset($current[$key])) continue;
+            if (! isset($proposed[$key])) {
+                $changed[$key] = array_values($objectNames);
+                continue;
+            }
+            foreach ($identityFields as $field) {
+                if (($current[$key][$field] ?? null) !== ($proposed[$key][$field] ?? null)) {
+                    $changed[$key] = array_values($objectNames);
+                    break;
+                }
+            }
+        }
+        return $changed;
+    }
+
     public static function resolveEmbedUrl(string $sourceKey, string $path, ?array $sources = null): ?string
     {
         $sources ??= self::embedSources();
