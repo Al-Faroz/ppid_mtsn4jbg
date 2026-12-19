@@ -52,6 +52,10 @@ $RECYCLE.BIN/
 /phpunit.xml
 
 #-------------------------
+# Local database backups (never commit)
+/backups/
+
+#-------------------------
 # Temporary Files
 #-------------------------
 /writable/cache/*
