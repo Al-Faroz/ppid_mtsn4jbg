@@ -161,6 +161,36 @@ final class PublicPageRenderingTest extends CIUnitTestCase
         $response->assertSee('Agenda lintas hari ' . $this->suffix);
     }
 
+    public function testNestedPublicSlugRendersThroughThePageRouter(): void
+    {
+        $slug = 'ppid/profil-' . $this->suffix;
+        $this->db->table('halaman')->insert([
+            'judul' => 'Profil PPID Bertingkat',
+            'slug' => $slug,
+            'rezim' => 'dinamis',
+            'template' => 'default',
+            'status' => 'publish',
+            'is_mockup' => 0,
+        ]);
+        $pageId = (int) $this->db->insertID();
+        $this->pageIds[] = $pageId;
+        $this->createTextBlock($pageId, '<p>Konten halaman bertingkat</p>', 1, 1);
+
+        $response = $this->get('/' . $slug);
+        $response->assertOK();
+        $response->assertSee('Profil PPID Bertingkat');
+        $response->assertSee('Konten halaman bertingkat');
+    }
+
+    public function testPublicNavigationReadsSeededMenuHierarchy(): void
+    {
+        $response = $this->get('/');
+        $response->assertOK();
+        $response->assertSee('Tentang Kami');
+        $response->assertSee('PPID');
+        $response->assertSee('Kanal Layanan');
+    }
+
     public function testRootUsesLandingPageOrSafeEmptyStateInsteadOfFrameworkWelcome(): void
     {
         $response = $this->get('/');
