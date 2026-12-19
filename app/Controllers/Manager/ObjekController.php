@@ -46,7 +46,7 @@ class ObjekController extends BaseController
         foreach ($types as $type) if ($type['kode'] === $selected) $initial = $type;
         $returnPageId = filter_var($this->request->getGet('halaman_id'), FILTER_VALIDATE_INT);
         $returnPage = $returnPageId !== false && $returnPageId > 0 ? db_connect()->table('halaman')->where('id', (int) $returnPageId)->where('rezim', 'dinamis')->where('deleted_at', null)->get()->getRowArray() : null;
-        return view('manager/objek/form', ['row' => $initial ? ['jenis_objek_id' => $initial['id']] : [], 'types' => $types, 'usageCount' => 0, 'itemUsageCount' => 0, 'returnPageId' => $returnPage ? (int) $returnPage['id'] : null, 'categories' => $this->activeCategories(), 'years' => $this->activeYears(), 'images' => $this->availableImages(), 'driveSources' => TrustedSourceRegistry::driveSources(), 'embedSources' => TrustedSourceRegistry::embedSources(), 'typeDefinitions' => $this->typeDefinitions()]);
+        return view('manager/objek/form', ['row' => $initial ? ['jenis_objek_id' => $initial['id']] : [], 'types' => $types, 'usageCount' => 0, 'itemUsageCount' => 0, 'returnPageId' => $returnPage ? (int) $returnPage['id'] : null, 'years' => $this->activeYears(), 'images' => $this->availableImages(), 'driveSources' => TrustedSourceRegistry::driveSources(), 'embedSources' => TrustedSourceRegistry::embedSources(), 'typeDefinitions' => $this->typeDefinitions()]);
     }
 
     public function store()
@@ -97,7 +97,6 @@ class ObjekController extends BaseController
             'usageCount' => $this->pageUsageCount($id),
             'itemUsageCount' => $this->itemUsageCount($id),
             'affectedPages' => $this->pageUsageDetails($id),
-            'categories' => $this->activeCategories(),
             'years' => $this->activeYears(),
             'images' => $this->availableImages(),
             'driveSources' => TrustedSourceRegistry::driveSources(),
@@ -354,8 +353,8 @@ class ObjekController extends BaseController
                 [$min, $max] = $bounds[$key];
                 if ((int) $value < $min || (int) $value > $max) return redirect()->back()->withInput()->with('error', 'Nilai '.$key.' harus antara '.$min.' dan '.$max.'.');
             }
-            if (in_array($kind, ['category','year'], true) && $value !== '') {
-                if (! ctype_digit($value) || ! $this->taxonomyValueExists($kind, (int) $value)) return redirect()->back()->withInput()->with('error', 'Kategori Data atau Tahun yang dipilih tidak aktif.');
+            if ($kind === 'year' && $value !== '') {
+                if (! ctype_digit($value) || ! $this->taxonomyValueExists((int) $value)) return redirect()->back()->withInput()->with('error', 'Tahun yang dipilih tidak aktif.');
                 $config[$key] = (int) $value;
                 continue;
             }
@@ -366,15 +365,9 @@ class ObjekController extends BaseController
         return $config;
     }
 
-    private function taxonomyValueExists(string $kind, int $id): bool
+    private function taxonomyValueExists(int $id): bool
     {
-        $table = $kind === 'category' ? 'kategori_data' : 'tahun';
-        return db_connect()->table($table)->where('id',$id)->where('aktif',1)->where('deleted_at',null)->countAllResults() === 1;
-    }
-
-    private function activeCategories(): array
-    {
-        return db_connect()->table('kategori_data')->select('id,nama')->where('aktif',1)->where('deleted_at',null)->orderBy('urutan')->get()->getResultArray();
+        return db_connect()->table('tahun')->where('id', $id)->where('aktif', 1)->where('deleted_at', null)->countAllResults() === 1;
     }
 
     private function activeYears(): array
@@ -406,10 +399,8 @@ class ObjekController extends BaseController
     {
         $db = db_connect();
         $pageIds = [];
-        foreach (['halaman_blok', 'halaman_objek'] as $table) {
-            $rows = $db->table($table)->select('halaman_id')->where('objek_id', $id)->get()->getResultArray();
-            foreach ($rows as $row) $pageIds[(int) $row['halaman_id']] = true;
-        }
+        $rows = $db->table('halaman_blok')->select('halaman_id')->where('objek_id', $id)->where('deleted_at', null)->get()->getResultArray();
+        foreach ($rows as $row) $pageIds[(int) $row['halaman_id']] = true;
         return count($pageIds);
     }
 
@@ -422,8 +413,8 @@ class ObjekController extends BaseController
     {
         $db = db_connect();
         $pageIds = [];
-        foreach (['halaman_blok', 'halaman_objek'] as $table) {
-            foreach ($db->table($table)->select('halaman_id')->where('objek_id', $id)->get()->getResultArray() as $row) $pageIds[(int) $row['halaman_id']] = true;
+        foreach ($db->table('halaman_blok')->select('halaman_id')->where('objek_id', $id)->where('deleted_at', null)->get()->getResultArray() as $row) {
+            $pageIds[(int) $row['halaman_id']] = true;
         }
         if ($pageIds === []) return [];
         return $db->table('halaman')->select('id, judul, slug, status, deleted_at')->whereIn('id', array_keys($pageIds))->orderBy('judul')->get()->getResultArray();
