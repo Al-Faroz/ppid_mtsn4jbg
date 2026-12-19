@@ -213,6 +213,9 @@ class ObjekController extends BaseController
         if ($data instanceof ResponseInterface) return $data;
         $config = $this->validatedTypedConfig($code, $post);
         if ($config instanceof ResponseInterface) return $config;
+        $registryDefaults = json_decode((string) ($type['konfigurasi_default'] ?? '{}'), true);
+        if (! is_array($registryDefaults)) $registryDefaults = [];
+        $config = array_replace($registryDefaults, $config);
 
         return [
             'jenis_objek_id' => $typeId,
