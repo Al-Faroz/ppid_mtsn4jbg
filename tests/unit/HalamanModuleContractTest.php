@@ -176,7 +176,7 @@ final class HalamanModuleContractTest extends CIUnitTestCase
     }
 
 
-    public function testObjectUsageCountsOnlyActiveNonDeletedPageBlocks(): void
+    public function testObjectUsageSeparatesActiveUsageFromAllRetainedReferences(): void
     {
         $controller = file_get_contents(APPPATH . 'Controllers/Manager/ObjekController.php');
         $this->assertStringContainsString("->where('objek_id', \$id)->where('aktif', 1)->where('deleted_at', null)", $controller);
@@ -185,7 +185,7 @@ final class HalamanModuleContractTest extends CIUnitTestCase
         preg_match('/private function pageReferenceCount\\(int \\$id\\): int\\s*\\{(.*?)\\n    \\}/s', $controller, $referenceMethod);
         $this->assertNotEmpty($referenceMethod, 'Deletion reference counter must remain a separate method.');
         $this->assertStringContainsString("->where('objek_id', \$id)", $referenceMethod[1]);
-        $this->assertStringContainsString("->where('deleted_at', null)", $referenceMethod[1]);
+        $this->assertStringNotContainsString("->where('deleted_at', null)", $referenceMethod[1]);
         $this->assertStringNotContainsString("->where('aktif', 1)", $referenceMethod[1]);
     }
 
@@ -226,6 +226,7 @@ final class HalamanModuleContractTest extends CIUnitTestCase
         $this->assertStringContainsString("where('deleted_at', null)", $controller);
         $this->assertStringContainsString('$referenceCount > 0', $view);
         $this->assertStringContainsString('blok nonaktif', $view);
+        $this->assertStringContainsString('blok terhapus', $view);
         $this->assertStringContainsString('Perubahan isi/konfigurasi akan memengaruhi seluruh referensi', $view);
     }
 
@@ -237,7 +238,7 @@ final class HalamanModuleContractTest extends CIUnitTestCase
         $matched = preg_match('/private function pageReferenceCount\\(int \\$id\\): int\\s*\\{(.*?)\\n    \\}/s', $controller, $method);
         $this->assertSame(1, $matched, 'Metode pageReferenceCount harus tersedia.');
         $this->assertStringContainsString("->where('objek_id', \$id)", $method[1]);
-        $this->assertStringContainsString("->where('deleted_at', null)", $method[1]);
+        $this->assertStringNotContainsString("->where('deleted_at', null)", $method[1]);
         $this->assertStringNotContainsString("->where('aktif', 1)", $method[1]);
     }
 
