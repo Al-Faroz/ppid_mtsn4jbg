@@ -332,9 +332,10 @@ class ObjekController extends BaseController
             if ($kind === 'columns') {
                 $rawColumns = $input[$key] ?? [];
                 if (! is_array($rawColumns)) return redirect()->back()->withInput()->with('error', 'Definisi kolom Datatable tidak valid.');
+                if (count($rawColumns) > 8) return redirect()->back()->withInput()->with('error', 'Datatable maksimal memiliki 8 kolom.');
                 $allowed = ['judul', 'ringkasan', 'tanggal', 'tanggal_selesai', 'lokasi', 'isi', 'file_id'];
                 $columns = []; $seen = [];
-                foreach (array_slice($rawColumns, 0, 8) as $column) {
+                foreach ($rawColumns as $column) {
                     if (! is_array($column)) continue;
                     $field = trim((string) ($column['field'] ?? ''));
                     $label = trim((string) ($column['label'] ?? ''));
