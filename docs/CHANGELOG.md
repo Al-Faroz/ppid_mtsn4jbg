@@ -459,3 +459,12 @@ Master Dokumen asli (file 01–10).
 - Menambahkan tes fitur renderer aktif, kebijakan frame-src, dan validasi registry.
 - Kompatibilitas frame-ancestors, X-Frame-Options, cookie/session lintas origin, dan otorisasi aplikasi tujuan tetap memerlukan pengujian pada subdomain target sebelum objek digunakan untuk data terbatas atau dipublikasikan.
 - CI akan dijalankan pada commit implementasi ini; acceptance browser belum dilakukan.
+
+
+## 19 Desember 2026 — Perbaikan preservasi cache lokal WordPress
+
+- Sinkronisasi metadata artikel kini mempertahankan override gambar lokal (gambar yang dikelola CMS) saat metadata WordPress diperbarui; artikel baru tetap memulai tanpa override lokal.
+- Snapshot WordPress nonkosong yang hanya lolos validasi sebagian kini ditolak dan cache terakhir dipertahankan. Ini mencegah satu respons parsial/malformed menghapus artikel lain dari cache.
+- Validasi tetap membedakan snapshot kosong yang sah dari respons tidak valid.
+- Menambahkan tes unit preservasi gambar lokal dan kontrak penolakan snapshot parsial.
+- CI #1022 lulus pada MySQL 5.7 dan MariaDB 10.4: masing-masing 166 tests / 853 assertions.

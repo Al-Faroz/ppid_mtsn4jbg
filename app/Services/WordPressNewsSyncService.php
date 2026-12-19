@@ -78,6 +78,9 @@ class WordPressNewsSyncService
             if ($posts !== [] && $normalized === []) {
                 throw new RuntimeException('WordPress mengembalikan data, tetapi tidak ada artikel publik yang lolos validasi; cache lama dipertahankan.');
             }
+            if ($posts !== [] && count($normalized) !== count($posts)) {
+                throw new RuntimeException('Snapshot WordPress berisi artikel yang tidak valid; cache lama dipertahankan untuk mencegah penghapusan data parsial.');
+            }
 
             $now = date('Y-m-d H:i:s');
             $db->transBegin();
@@ -99,8 +102,8 @@ class WordPressNewsSyncService
             }
 
             foreach ($normalized as $post) {
-                $existing = $db->table('wp_cache_post')->select('id')->where('wp_id', $post['wp_id'])->get()->getRowArray();
-                $values = $post + ['gambar_path_lokal' => null, 'diambil_pada' => $now];
+                $existing = $db->table('wp_cache_post')->select('id,gambar_path_lokal')->where('wp_id', $post['wp_id'])->get()->getRowArray();
+                $values = $this->cacheValues($post, $existing, $now);
                 if ($existing) {
                     $db->table('wp_cache_post')->where('id', (int) $existing['id'])->update($values);
                 } else {
@@ -142,6 +145,17 @@ class WordPressNewsSyncService
             log_message('warning', 'Sinkronisasi WordPress gagal: {message}', ['message' => $message]);
             return ['success' => false, 'message' => $message];
         }
+    }
+
+    /**
+     * Preserve locally managed image overrides when refreshing remote post metadata.
+     */
+    private function cacheValues(array $post, ?array $existing, string $now): array
+    {
+        return $post + [
+            'gambar_path_lokal' => $existing['gambar_path_lokal'] ?? null,
+            'diambil_pada' => $now,
+        ];
     }
 
     public function cachedPosts(int $limit = 3): array
