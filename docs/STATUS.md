@@ -7,6 +7,8 @@
 
 ## Kondisi aktif
 
+**Tahap C — unggah media langsung dari Page Editor:** panel Media Library pada editor kini menyediakan form unggah gambar (JPG/PNG/GIF/WebP, batas dan validasi mengikuti Media Library). Endpoint unggah yang sama mengembalikan metadata gambar dalam format JSON untuk permintaan editor, lalu gambar dimasukkan ke alur penyisipan inline. Teks alternatif wajib diisi. Tes feature ditambahkan untuk memastikan kontrol unggah dan pencarian tersedia. Perubahan ini menunggu PHPUnit lokal dan pemeriksaan browser; belum dinyatakan lulus.
+
 **Tahap C — penyempurnaan alur pembuatan halaman:** halaman dinamis sudah dibuat bersama blok Teks Kaya awal secara atomik. Alur setelah penyimpanan kini diarahkan langsung ke Page Editor agar operator dapat segera mulai menulis, menyisipkan gambar, dan menambahkan Objek. Verifikasi browser tetap dijadwalkan bersama pemilik proyek; belum dinyatakan lulus.
 
 **Verifikasi PHPUnit lokal terakhir yang dilaporkan pemilik proyek:** commit `bfea62b6b316f8432fa0f21af854ec9ff34fc4b7`, 148 tes dan 706 assertions lulus; satu warning Xdebug hanya terkait konfigurasi coverage. Perubahan setelah commit tersebut harus diuji ulang.
