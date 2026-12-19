@@ -33,6 +33,7 @@ class Home extends BaseController
         return $this->response->setBody(view('public/landing', [
             'page' => $landing,
             'navigation' => $renderer->navigation(),
+            'blocks' => $renderer->blocksForPage((int) $landing['id']),
             'slots' => array_values(array_unique($slots)),
             'sapa_metrics' => $sapaMetrics,
             'sapa_last_synced' => $get('sapa_terakhir_sinkron'),
