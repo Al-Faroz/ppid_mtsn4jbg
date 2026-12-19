@@ -28,6 +28,7 @@
 </head>
 <body>
 <header><a href="<?= site_url('/') ?>">PPID MTsN 4 Jombang</a></header>
+<?= view('public/navigation', ['navigation' => $navigation ?? []]) ?>
 <main>
     <?php if (!empty($preview)): ?><div class="preview-banner">Mode pratinjau — konten ini belum tentu tampil untuk pengunjung publik.</div><?php endif ?>
     <article>
