@@ -61,6 +61,13 @@ class PpidNavigationSeeder extends Seeder
         $db->transBegin();
 
         try {
+            $activeMenuCodes = array_keys($this->menus);
+            $activeSubmenuCodes = array_keys($this->childLabels);
+            $db->table('menu')->whereNotIn('kode', $activeMenuCodes)->update(['aktif' => 0, 'updated_at' => $now]);
+            $db->table('menu')->where('kode', null)->update(['aktif' => 0, 'updated_at' => $now]);
+            $db->table('sub_menu')->whereNotIn('kode', $activeSubmenuCodes)->update(['aktif' => 0, 'updated_at' => $now]);
+            $db->table('sub_menu')->where('kode', null)->update(['aktif' => 0, 'updated_at' => $now]);
+
             foreach ($this->menus as $code => [$label, $pageCode, $order, $children]) {
                 $pageId = $pageCode !== null ? $this->pageId($db, $pageCode) : null;
                 $menu = $db->table('menu')->where('kode', $code)->where('deleted_at', null)->get()->getRowArray();
@@ -86,8 +93,8 @@ class PpidNavigationSeeder extends Seeder
                 foreach ($children as $index => $childCode) {
                     $childPageId = $this->pageId($db, $childCode);
                     $child = $db->table('sub_menu')
-                        ->where('menu_id', $menuId)->where('kode', $childCode)
-                        ->where('deleted_at', null)->get()->getRowArray();
+                        ->where('kode', $childCode)->where('deleted_at', null)
+                        ->orderBy('id', 'ASC')->get()->getRowArray();
                     $childData = [
                         'menu_id' => $menuId,
                         'kode' => $childCode,
