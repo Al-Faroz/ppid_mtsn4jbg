@@ -507,7 +507,7 @@ final class PublicPageRenderingTest extends CIUnitTestCase
             $this->assertStringContainsString('height: 760px', $body);
             $this->assertStringContainsString('sandbox="allow-forms allow-scripts allow-same-origin"', $body);
             $this->assertStringContainsString('Buka di tab baru', $body);
-            $this->assertStringContainsString("frame-src &#039;self&#039; https://dashboard.madrasah.example", $body);
+            $this->assertStringContainsString("frame-src 'self' https://dashboard.madrasah.example", $body);
         } finally {
             $settings->set('Ppid.embed_internal_sources', $previous ?? '');
         }
