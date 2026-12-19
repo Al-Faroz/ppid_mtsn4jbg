@@ -45,6 +45,7 @@ $currentPath = trim(service('uri')->getPath(), '/');
                 <li class="menu-item"><a href="<?= site_url('manager/master/kategori') ?>" class="menu-link"><i class="menu-icon tf-icons">▧</i><div>Kategori Data</div></a></li>
                 <li class="menu-item"><a href="<?= site_url('manager/master/tahun') ?>" class="menu-link"><i class="menu-icon tf-icons">▦</i><div>Tahun</div></a></li>
                 <li class="menu-item"><a href="<?= site_url('manager/master/setting/beranda') ?>" class="menu-link"><i class="menu-icon tf-icons">⌂</i><div>Pengaturan Beranda</div></a></li>
+                <li class="menu-item <?= str_starts_with($currentPath, 'manager/master/setting/integrasi') ? 'active' : '' ?>"><a href="<?= site_url('manager/master/setting/integrasi') ?>" class="menu-link"><i class="menu-icon tf-icons">☁</i><div>Sumber Folder Drive</div></a></li>
                 <?php if ($isSuperAdmin) : ?>
                     <li class="menu-header small text-uppercase"><span class="menu-header-text">Administrasi Sistem</span></li>
                     <li class="menu-item"><a href="<?= site_url('manager/master/menu') ?>" class="menu-link"><i class="menu-icon tf-icons">☷</i><div>Menu &amp; Sub-menu</div></a></li>
@@ -54,7 +55,7 @@ $currentPath = trim(service('uri')->getPath(), '/');
                     <li class="menu-item"><a href="<?= site_url('manager/master/users') ?>" class="menu-link"><i class="menu-icon tf-icons">♙</i><div>Pengguna</div></a></li>
                     <li class="menu-item"><a href="<?= site_url('manager/master/activity') ?>" class="menu-link"><i class="menu-icon tf-icons">☷</i><div>Activity Log</div></a></li>
                     <li class="menu-header small text-uppercase"><span class="menu-header-text">Pengaturan</span></li>
-                    <?php foreach (['umum'=>'Umum','sosial'=>'Sosial Media','link'=>'Link Eksternal','wp'=>'WordPress','sapa'=>'SAPA','seo'=>'SEO'] as $key=>$label): ?>
+                    <?php foreach (['umum'=>'Umum','sosial'=>'Sosial Media','link'=>'Link Eksternal','wp'=>'WordPress','sapa'=>'SAPA','seo'=>'SEO','embed'=>'Embed Internal'] as $key=>$label): ?>
                     <li class="menu-item"><a href="<?= site_url('manager/master/setting/'.$key) ?>" class="menu-link"><i class="menu-icon tf-icons">⚙</i><div><?= esc($label) ?></div></a></li>
                     <?php endforeach ?>
                 <?php endif ?>

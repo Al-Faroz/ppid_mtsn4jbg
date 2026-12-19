@@ -4,6 +4,8 @@
 
 ## Verifikasi CI terbaru
 
+- Pengaturan sumber folder Drive (`integrasi`) kini dapat diakses dan disimpan oleh Super Admin maupun Operator. Embed Internal dipisahkan ke grup pengaturan `embed` dan tetap khusus Super Admin. Sinkronisasi manual Album Foto tetap tersedia bagi kedua peran.
+
 - CI run #1040 pada commit `d1b0da5c9cee56d739a4233442f8c7e18961bafa`: **FAIL** sebelum PHPUnit dijalankan karena indeks publik Drive masih merujuk kolom `publication_approved` yang telah dihapus. Indeks diperbaiki pada commit `5d6a985`; CI ulang sedang berjalan.
 
 - CI run #1036 pada commit `b8f2ee2373eaa981dc964503f232de05c24a2507`: **PASS** pada MySQL 5.7 dan MariaDB 10.4, masing-masing **179 tests / 911 assertions**; mencakup adapter Drive API dan provider OAuth service account berbasis file rahasia eksternal.
