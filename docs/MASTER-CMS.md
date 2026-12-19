@@ -1,5 +1,5 @@
 # MASTER DOKUMEN CMS PPID MTsN 4 Jombang
-## Spesifikasi Sistem v3.1 — 19 Desember 2026
+## Spesifikasi Sistem v3.2 — 19 Desember 2026
 
 > **DOKUMEN NORMATIF TUNGGAL.** Dokumen ini menggantikan menyeluruh spesifikasi CMS sebelumnya. Dokumen v2.4/v3.0, keputusan rapat, catatan status, dan rancangan teknis lama hanya bahan rekonsiliasi historis. Ketentuan lama yang tidak disalin secara eksplisit ke dokumen ini tidak berlaku sebagai requirement aktif.
 
@@ -169,10 +169,25 @@ Pisahkan kebutuhan dokumen PPID dari Album Foto:
 Jangan menganggap kontrak link dokumen lama memenuhi album. Kredensial Drive tidak boleh masuk Git.
 
 ### 7.3 WordPress dan SAPA
-Kontrak aktual endpoint, autentikasi, format respons, dan batasan akses harus diverifikasi. Integrasi eksternal tidak boleh merusak website ketika gagal; gunakan cache/empty state. SAPA boleh mengisi slot statistik Landing Page bila dikonfirmasi; Grafik/Statistik manual pada halaman tidak otomatis terhubung ke SAPA.
+Kontrak aktual endpoint, autentikasi, format respons, dan batasan akses harus diverifikasi. Integrasi eksternal tidak boleh merusak website ketika gagal; gunakan cache/empty state. SAPA dapat menjadi sumber dataset metrik. WordPress menjadi sumber dataset artikel dan media. Keduanya bukan jenis Objek presentasi dan tidak boleh ditanam sebagai jalur khusus di controller Landing Page.
+
+### 7.4 Lapisan integrasi, dataset, dan cache
+1. **Pemisahan tanggung jawab:** koneksi/API, autentikasi, sinkronisasi, normalisasi, cache, dan status sumber berada pada lapisan Integrasi. Objek Library adalah komponen presentasi yang mengonsumsi data lokal atau dataset integrasi. Koneksi API bukan Objek presentasi.
+2. **Dataset reusable:** satu sumber integrasi dapat menghasilkan satu atau lebih dataset yang dapat digunakan oleh beberapa blok/Objek. Kontrak dataset menentukan skema field, tipe data, validasi, pemetaan, dan batas akses. Objek presentasi tidak boleh mengakses endpoint eksternal secara langsung.
+3. **SAPA:** adapter mengambil dan memvalidasi metrik, menyimpan snapshot terakhir yang berhasil, waktu sinkronisasi, status, dan log. Dataset SAPA dapat dipetakan ke Statistik, Grafik, atau Datatable melalui konfigurasi sumber yang tervalidasi. Objek manual tetap terpisah dan tidak otomatis berubah menjadi data SAPA.
+4. **WordPress:** adapter mengambil artikel publik beserta media unggulan yang valid, menormalisasi judul/ringkasan/tautan/tanggal/gambar, lalu menyimpan snapshot. Dataset artikel dapat dipakai pada blok berita/komponen presentasi tanpa controller khusus Landing Page.
+5. **Google Drive:** adapter menyinkronkan identitas file dan metadata folder/foto yang diizinkan. Cache/proxy media mengikuti strategi keamanan, hak publikasi, kuota, dan batasan hosting.
+6. **Cache:** cache berada pada batas sumber/dataset eksternal, bukan pada semua jenis Objek. Setiap dataset menetapkan TTL/masa berlaku, last-success, last-attempt, status, invalidasi, dan kebijakan stale-if-error. Kegagalan sinkronisasi mempertahankan snapshot sukses terakhir dan dicatat; tampilan harus menandai atau menangani data kedaluwarsa secara tepat.
+7. **Objek lokal:** CTA, Grafik manual, Statistik manual, Datatable lokal, dan Kalender lokal tidak membutuhkan cache integrasi secara default. Cache performa hanya ditambahkan setelah ada bukti beban/biaya query dan harus memiliki invalidasi.
+8. **Embed Internal:** bukan dataset API dan bukan cache HTML. Browser memuat iframe dari origin allowlist; CMS menyimpan konfigurasi sumber/path/atribut aman serta fallback. Cache HTML iframe tidak menjadi tanggung jawab CMS.
+9. **Kegagalan sumber:** website publik tidak boleh menunggu endpoint eksternal pada setiap request halaman. Rendering membaca snapshot/cache lokal; sinkronisasi berjalan melalui aksi terkontrol atau scheduler yang tersedia. Jika belum ada snapshot, tampilkan empty state yang aman.
+10. **Keamanan:** rahasia koneksi tidak disimpan pada konfigurasi objek atau data halaman. Endpoint, redirect, host, skema, timeout, ukuran respons, dan format payload divalidasi oleh adapter. Kredensial tidak masuk Git atau log.
+11. **Keputusan schema:** implementer memilih tabel generik atau tabel adapter khusus berdasarkan audit kebutuhan dan integritas data. Hindari duplikasi metadata/cache, tetapi jangan memaksakan satu tabel generik yang membuat payload dan query tidak tervalidasi. Keputusan harus konsisten dengan schema kanonik, dump, dan test.
 
 ## 8. Landing Page
-Landing Page dibangun pada Fase 1 dan diuji menggunakan data dummy. Template harus responsif; data yang dapat dikelola tidak di-hardcode; dummy diberi penanda; empty/error state ditangani. Saat data nyata diperlukan, AI meminta data kepada pemilik proyek (teks hero, CTA/URL, identitas, statistik/sumber/tanggal, logo/foto, sosial media, berita, kontak/footer). Pemilik proyek menentukan isi dan data resmi, AI mengimplementasikan sistem dan tampilannya. Rancangan visual Opsi B pada v2.4 adalah referensi historis untuk dievaluasi, bukan spesifikasi yang tidak boleh diubah.
+Landing Page adalah halaman khusus secara fungsi/URL, bukan aplikasi mini dengan penyimpanan konten, slot, controller, atau renderer yang terpisah. Landing Page menggunakan model halaman, Page Editor, `halaman_blok`, Library Objek, preview, publikasi, dan renderer yang sama dengan halaman lain. Perbedaan tampilan ditangani melalui template/varian presentasi yang terkurasi, bukan jalur penyimpanan konten kedua.
+
+Landing Page dibangun pada Fase 1 dan diuji menggunakan data dummy. Komposisi hero, CTA, berita, statistik, layanan, dan kontak disusun sebagai blok/Objek sesuai kebutuhan; urutan ditentukan oleh `halaman_blok`, bukan slot hardcode. Dataset SAPA/WordPress dapat dipakai melalui lapisan Integrasi dan dikonsumsi komponen presentasi. Template harus responsif; data yang dapat dikelola tidak di-hardcode; dummy diberi penanda; empty/error state ditangani. Saat data nyata diperlukan, AI meminta data kepada pemilik proyek (teks hero, CTA/URL, identitas, statistik/sumber/tanggal, logo/foto, sosial media, berita, kontak/footer). Pemilik proyek menentukan isi dan data resmi, AI mengimplementasikan sistem dan tampilannya. Rancangan visual Opsi B pada v2.4 adalah referensi historis untuk dievaluasi, bukan spesifikasi yang tidak boleh diubah.
 
 ## 9. Navigasi, publikasi, dan governance
 Navigasi berasal dari CMS, bukan hardcode. Halaman memiliki judul, slug, status, dan metadata. Draft tidak tampil publik. Publikasi mengikuti hak akses. Perubahan slug harus memiliki redirect tanpa loop. Soft delete/pulihkan harus aman; hapus permanen dibatasi Super Admin. Audit log mencatat siapa/kapan/aksi/entitas tanpa password, token, atau isi sensitif. Konten yang masih direferensikan tidak boleh hilang diam-diam. Preview harus sedekat mungkin dengan renderer publik.
@@ -198,11 +213,13 @@ Database harus kompatibel MySQL 5.7 dan MariaDB 10.4: InnoDB, utf8mb4, LONGTEXT 
 Setiap reset/rebuild wajib memiliki backup yang dapat dibaca; verifikasi host dan nama database; inventaris akun/config yang dilindungi; schema target; skrip reset/import yang dapat ditinjau; seed registry dan admin; tes import, FK, seeder idempotensi, serta alur aplikasi; dan prosedur restore. Jangan mengklaim berhasil sebelum hasil perintah/tes tersedia.
 
 ## 12. Urutan kerja wajib
-1. **Tahap 1 — Master Dokumen:** finalisasi spesifikasi sistem, pemisahan dokumen isi website, editor/media/integrasi, tahapan, dan acceptance. Tidak ada perubahan kode/database.
-2. **Tahap 2 — Audit:** setelah Tahap 1 disetujui, baca repository aktual (`app/`, `public/`, `tests/`, konfigurasi, seeder, database) dan dump SQL dari pemilik proyek. Catat kondisi, gap, dependensi, dan dampak reset. Tidak refactor/reset.
-3. **Tahap 3 — Plan Refactoring:** susun urutan linier, komponen yang dipertahankan/diperbaiki/dibangun ulang/dihapus, strategi reset, schema, migrasi/seed, tes, dan acceptance. Implementasi belum dimulai sebelum plan disetujui.
-4. **Tahap 4 — Implementasi CMS:** satu tahap pada satu waktu melalui main-only: AI edit `main` → commit/push → pemilik proyek pull → test → evaluasi/perbaikan → acceptance → tahap berikutnya.
-5. **Tahap 5 — Pengisian konten:** gunakan rancangan isi pemilik proyek, masukkan melalui CMS, atur navigasi, dan periksa publikasi.
+1. **Audit dan rekonsiliasi:** baca repository aktual per file, dump SQL terakhir, schema kanonik, patch/fixture, dokumen normatif, dan seluruh test. Inventaris dependensi, perilaku, data, gap, serta dampak refactoring. Audit dilakukan bertahap dan hasilnya langsung menjadi dasar keputusan; tidak boleh menjadi alasan menunda perbaikan yang sudah terbukti.
+2. **Master dan desain target:** revisi Master dan schema target berdasarkan bukti audit. Dokumen turunan diselaraskan; tidak boleh ada spesifikasi paralel yang bertentangan.
+3. **Implementasi langsung:** pemilik proyek dapat memberi mandat eksplisit untuk memulai refactoring tanpa menunggu persetujuan plan terpisah. Implementer wajib bekerja pada `main` secara terarah, dalam perubahan yang konsisten, dan memperbarui Master/desain saat keputusan teknis final terbukti.
+4. **Database:** reset/rebuild boleh dilakukan setelah backup, verifikasi target, inventaris data yang dipertahankan, schema final, skrip eksplisit, seed idempoten, tes, dan prosedur restore tersedia. Jangan menghapus auth/Settings/secret secara tidak sengaja.
+5. **Verifikasi:** jalankan PHPUnit, lint, route/config checks, tes schema/FK, seeder idempotensi, dan uji browser/alur sesuai dampak. Catat hasil aktual; jangan mengklaim tes yang belum dijalankan.
+6. **Pengiriman:** main-only: AI edit `main` → commit/push → pemilik proyek pull → test → evaluasi/perbaikan. Selesaikan dan terima satu irisan perubahan sebelum melanjutkan perubahan berisiko berikutnya.
+7. **Pengisian konten:** setelah fondasi CMS diterima, gunakan rancangan isi pemilik proyek, masukkan melalui CMS, atur navigasi, dan periksa publikasi.
 
 ## 13. Pola Git — main-only
 Pola standar: langsung bekerja pada branch `main`, tanpa branch/PR per tahap.
@@ -225,7 +242,10 @@ Hanya informasi yang berada di luar kendali implementer yang diminta saat fitur 
 
 ## Riwayat versi
 
-### v3.1 — 19 Desember 2026
+### v3.2 — 19 Desember 2026
+Memisahkan lapisan Integrasi/Dataset dari Objek presentasi; menetapkan cache pada batas sumber eksternal; menghilangkan ketergantungan Landing Page pada slot/controller/renderer khusus; dan memberi mandat implementasi refactoring langsung berdasarkan audit bertahap tanpa gerbang persetujuan plan yang menghambat mandat pemilik proyek.
+
+### v3.1 — 19 Desember 2026 (arsip historis)
 Penggantian menyeluruh Master v3.0. Menetapkan satu sumber normatif; mengunci `halaman_blok` sebagai satu-satunya mekanisme penempatan; menghapus `halaman_objek` dan registry `jenis_konten` sebagai arsitektur aktif; menghapus klasifikasi kategori PPID lama; memberi mandat refactoring/rebuild database terkontrol; dan mewajibkan implementasi nyata tanpa pertanyaan berulang atas keputusan yang sudah ditetapkan.
 
 ### v3.0 — 18 Desember 2026 (arsip historis)
