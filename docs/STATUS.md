@@ -204,3 +204,12 @@ Riwayat implementasi terperinci dan keputusan sebelumnya dipertahankan dalam `do
 - Nilai sosial ditampilkan sebagai teks sampai URL profil terverifikasi, bukan dijadikan tautan yang berpotensi salah/berbahaya.
 - Seeder menambahkan default urutan slot secara idempoten; tidak menimpa setting yang sudah ada.
 - CI untuk HEAD terbaru masih berjalan; acceptance browser belum dilakukan. Database aplikasi tidak diubah.
+
+
+## 19 Desember 2026 — Tahap 4E: redirect slug dan hardening rute publik
+
+- Memperbaiki `PublicPageController::show()` agar slug lama yang tersimpan pada tabel `redirect` diarahkan ke slug halaman dinamis yang saat ini berstatus terbit.
+- Resolusi redirect dibatasi satu hop; tujuan harus berupa path lokal slug sederhana dan halaman terbit. Target eksternal/protocol-relative, self-loop, status HTTP di luar 301/302/307/308, serta tujuan draft/terhapus menghasilkan 404.
+- Menambahkan tes regresi untuk redirect langsung, tujuan draft/terhapus, target invalid, dan self-loop.
+- CI run #560 pada commit `45cf131674ddd56fd6daadf45817eb10f89e506c` **PASS** pada MySQL 5.7 dan MariaDB 10.4; masing-masing menjalankan PHP syntax check dan PHPUnit: **129 tests / 541 assertions PASS**.
+- Perubahan ini tidak mengubah skema maupun database aplikasi `ppid`. Acceptance browser Tahap 4E masih diperlukan; Tahap 4E belum dinyatakan selesai.
