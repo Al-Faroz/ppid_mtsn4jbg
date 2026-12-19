@@ -1,3 +1,26 @@
+# STATUS TERKINI — 19 Desember 2026, 22:12 WIB
+
+**Acuan normatif tunggal: Master CMS v3.2** (`docs/MASTER-CMS.md`).
+
+## Hasil validasi dan perubahan
+- CI run #1003 **PASS pada MySQL 5.7 dan MariaDB 10.4**.
+- Kedua matriks menjalankan PHP Syntax Check dan PHPUnit: **162 tests, 829 assertions, OK** pada masing-masing engine.
+- Kesalahan namespace pada `app/Controllers/Home.php` telah diperbaiki pada commit `7a62d17`.
+- Landing Page sekarang tetap memakai `PageRendererService`, `halaman_blok`, renderer objek, navigasi, dan public layout bersama.
+- Ditambahkan varian presentasi terkurasi `landing` pada public layout; pemilihan varian berdasarkan rezim halaman, bukan jalur penyimpanan/render konten kedua.
+- Ditambahkan feature test untuk memastikan Landing Page memakai varian `layout-landing` dan konten berasal dari `halaman_blok`.
+- CI run #1006 dipicu untuk menguji perubahan varian dan feature test baru. Status saat catatan ini dibuat: berjalan/menunggu; belum boleh dinyatakan PASS.
+- Audit renderer tujuh jenis Objek: CTA, Datatable, Grafik, Statistik, Kalender, Album Foto Drive, Embed Internal. Lima jenis pertama memiliki renderer aktif; Album dan Embed masih menampilkan placeholder aman sampai integrasi Tahap F. Ini sesuai empty-state sementara, bukan klaim fitur integrasi selesai.
+- Database aplikasi `ppid` tidak diubah. Pengujian CI menggunakan database terisolasi; database lokal pengguna tetap dilindungi.
+
+## Batas pekerjaan berikutnya
+1. Tunggu CI #1006 pada kedua engine.
+2. Audit kontrak pemilihan template di Page Editor dan field `halaman.template`; jangan menambah opsi template yang belum memiliki renderer terkurasi.
+3. Lanjutkan audit navigasi, preview, metadata SEO, dan konsistensi renderer.
+4. Jangan memulai fase pengisian konten atau reset database sebelum fondasi CMS melalui acceptance.
+
+---
+
 # STATUS TERKINI — 19 Desember 2026, 22:07 WIB
 
 **Acuan normatif aktif: Master CMS v3.2** (`docs/MASTER-CMS.md`). Catatan status dan plan v3.1 di bawah merupakan riwayat/baseline yang harus dibaca tunduk pada Master v3.2.
