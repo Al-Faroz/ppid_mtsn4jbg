@@ -325,6 +325,65 @@ final class HalamanManagementTest extends CIUnitTestCase
             ->where('entitas', 'file')->where('entitas_id', $fileId)->where('aksi', 'pulihkan')->countAllResults());
     }
 
+    public function testPublicMediaEndpointRejectsPhysicalMimeMismatch(): void
+    {
+        $directory = WRITEPATH . 'uploads/media';
+        if (! is_dir($directory)) mkdir($directory, 0750, true);
+        $filename = 'mime-mismatch-' . $this->suffix . '.gif';
+        $path = $directory . '/' . $filename;
+        $image = imagecreatetruecolor(1, 1);
+        ob_start();
+        imagegif($image);
+        $bytes = (string) ob_get_clean();
+        imagedestroy($image);
+        file_put_contents($path, $bytes);
+        $this->ownedMediaPaths[] = $path;
+
+        $this->fixtureDb->table('file')->insert([
+            'jenis' => 'lokal',
+            'judul' => 'MIME tidak cocok ' . $this->suffix,
+            'mime_type' => 'image/png',
+            'path_lokal' => 'uploads/media/' . $filename,
+            'lebar' => 1,
+            'tinggi' => 1,
+            'ukuran_byte' => strlen($bytes),
+        ]);
+        $fileId = (int) $this->fixtureDb->insertID();
+        $this->ownedFileIds[] = $fileId;
+
+        $this->get('/media/' . $fileId)->assertStatus(404);
+    }
+
+    public function testPublicMediaEndpointRejectsPhysicalFileLargerThanUploadLimit(): void
+    {
+        $directory = WRITEPATH . 'uploads/media';
+        if (! is_dir($directory)) mkdir($directory, 0750, true);
+        $filename = 'oversized-delivery-' . $this->suffix . '.png';
+        $path = $directory . '/' . $filename;
+        $image = imagecreatetruecolor(1, 1);
+        ob_start();
+        imagepng($image);
+        $bytes = (string) ob_get_clean();
+        imagedestroy($image);
+        $bytes .= str_repeat('x', 5242880);
+        file_put_contents($path, $bytes);
+        $this->ownedMediaPaths[] = $path;
+
+        $this->fixtureDb->table('file')->insert([
+            'jenis' => 'lokal',
+            'judul' => 'Berkas fisik terlalu besar ' . $this->suffix,
+            'mime_type' => 'image/png',
+            'path_lokal' => 'uploads/media/' . $filename,
+            'lebar' => 1,
+            'tinggi' => 1,
+            'ukuran_byte' => strlen($bytes),
+        ]);
+        $fileId = (int) $this->fixtureDb->insertID();
+        $this->ownedFileIds[] = $fileId;
+
+        $this->get('/media/' . $fileId)->assertStatus(404);
+    }
+
     public function testPublicMediaEndpointRejectsPathTraversalMetadata(): void
     {
         $this->fixtureDb->table('file')->insert([
@@ -410,6 +469,32 @@ final class HalamanManagementTest extends CIUnitTestCase
         $byAlt->assertOK();
         $altPayload = json_decode($byAlt->response()->getBody(), true);
         $this->assertCount(1, $altPayload['items']);
+    }
+
+    public function testOperatorIsForbiddenFromSuperAdminOnlyManagerRoutes(): void
+    {
+        $this->get('/manager/system')->assertStatus(403);
+        $this->get('/manager/master/setting/integrasi')->assertStatus(403);
+        $this->get('/manager/master/users')->assertStatus(403);
+        $this->get('/manager/master/menu/new')->assertStatus(403);
+    }
+
+    public function testSuperAdminCanAccessSuperAdminOnlyManagerRoutes(): void
+    {
+        $user = new User([
+            'id' => $this->operatorId,
+            'username' => 'page-' . $this->suffix,
+            'active' => 1,
+        ]);
+        $user->setGroupsCache(['superadmin']);
+        $user->setIdentities([]);
+        $this->actingAs($user);
+        $this->withSession($_SESSION);
+
+        $this->get('/manager/system')->assertOK();
+        $this->get('/manager/master/setting/integrasi')->assertOK();
+        $this->get('/manager/master/users')->assertOK();
+        $this->get('/manager/master/menu/new')->assertOK();
     }
 
     public function testOperatorCanOpenTheMediaLibrary(): void
