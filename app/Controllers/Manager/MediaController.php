@@ -261,13 +261,25 @@ class MediaController extends BaseController
         $mediaRoot = realpath(WRITEPATH . 'uploads/media');
         $imagePath = realpath(WRITEPATH . $relativePath);
         $imageInfo = $imagePath !== false && is_file($imagePath) ? @getimagesize($imagePath) : false;
+        $imageSize = $imagePath !== false && is_file($imagePath) ? filesize($imagePath) : false;
+        $imageWidth = is_array($imageInfo) ? (int) ($imageInfo[0] ?? 0) : 0;
+        $imageHeight = is_array($imageInfo) ? (int) ($imageInfo[1] ?? 0) : 0;
         if (
             $mediaRoot === false
             || $imagePath === false
             || ! str_starts_with($imagePath, $mediaRoot . DIRECTORY_SEPARATOR)
             || ! is_file($imagePath)
             || $imageInfo === false
+            || ! isset(self::IMAGE_TYPES[$row['mime_type'] ?? ''])
             || ($imageInfo['mime'] ?? null) !== ($row['mime_type'] ?? null)
+            || $imageSize === false
+            || $imageSize < 1
+            || $imageSize > self::MAX_UPLOAD_BYTES
+            || $imageWidth < 1
+            || $imageHeight < 1
+            || $imageWidth > 6000
+            || $imageHeight > 6000
+            || ($imageWidth * $imageHeight) > 20000000
         ) {
             return redirect()->to(site_url('manager/media'))->with('error', 'Berkas gambar arsip tidak ditemukan atau tidak valid; gambar tidak dipulihkan.');
         }
