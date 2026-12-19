@@ -90,8 +90,8 @@ final class MasterModuleConfigurationTest extends CIUnitTestCase
     public function testLegacyHomepageSettingsRedirectToSharedPageEditor(): void
     {
         $source = file_get_contents(APPPATH.'Controllers/Manager/MasterController.php');
-        $this->assertStringContainsString("if ($group === 'beranda')", $source);
-        $this->assertStringContainsString("manager/halaman/' . $landing['id'] . '/editor", $source);
+        $this->assertStringContainsString('if ($group === \'beranda\')', $source);
+        $this->assertStringContainsString("manager/halaman/' . \$landing['id'] . '/editor", $source);
         $this->assertStringNotContainsString("'beranda' => ['hero_judul'", $source);
         $this->assertStringNotContainsString("landing_slot_order", $source);
     }
