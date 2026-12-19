@@ -113,11 +113,11 @@ final class HalamanModuleContractTest extends CIUnitTestCase
 
         $this->assertStringContainsString('public function editor(int $id)', $controller);
         $this->assertStringContainsString('public function saveEditor(int $id)', $controller);
-        $this->assertStringNotContainsString("where('id', $id)->where('rezim', 'dinamis')", $controller);
+        $this->assertStringNotContainsString("where('id', \$id)->where('rezim', 'dinamis')", $controller);
         $this->assertStringContainsString("Halaman Beranda tidak dapat dihapus", $controller);
-        $this->assertStringContainsString("private function assertEditablePage(int $pageId): void", $service);
+        $this->assertStringContainsString("private function assertEditablePage(int \$pageId): void", $service);
         $this->assertStringNotContainsString("where('rezim', 'dinamis')", $service);
-        $this->assertStringNotContainsString("where('id', $id)->where('rezim', 'dinamis')", $renderer);
+        $this->assertStringNotContainsString("where('id', \$id)->where('rezim', 'dinamis')", $renderer);
     }
 
     public function testLandingPageLoadsAndRendersNativePageBlocks(): void
@@ -125,7 +125,7 @@ final class HalamanModuleContractTest extends CIUnitTestCase
         $home = file_get_contents(APPPATH . 'Controllers/Home.php');
         $view = file_get_contents(APPPATH . 'Views/public/landing.php');
 
-        $this->assertStringContainsString("'blocks' => $renderer->blocksForPage((int) $landing['id'])", $home);
+        $this->assertStringContainsString("'blocks' => $renderer->blocksForPage((int) \$landing['id'])", $home);
         $this->assertStringContainsString("view('public/page', ['blocks' => $blocks])", $view);
     }
 
