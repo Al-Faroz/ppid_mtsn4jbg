@@ -1,1 +1,1 @@
-<?php $data = $object['data']; ?><section class="page-block object-card"><h2><?= esc($data['judul'] ?? $object['nama']) ?></h2><p class="muted">Konten Embed Internal akan tersedia setelah integrasi dan pengujian keamanan pada Tahap 4G.</p></section>
+<?php $data = $object['data']; ?><section class="page-block object-card"><h2><?= esc($data['judul'] ?? $object['nama']) ?></h2><p class="muted">Konten Embed Internal akan tersedia setelah integrasi dan pengujian keamanan pada Tahap F.</p></section>
