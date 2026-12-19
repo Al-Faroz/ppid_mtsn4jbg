@@ -21,7 +21,6 @@ final class ObjekManagementTest extends CIUnitTestCase
     private bool $createdCtaType = false;
     private ?int $grafikTypeId = null;
     private bool $createdGrafikType = false;
-    private ?int $contentTypeId = null;
     private array $objectIds = [];
     private array $pageIds = [];
 
@@ -66,21 +65,6 @@ final class ObjekManagementTest extends CIUnitTestCase
             $this->objectTypeId = (int) $this->fixtureDb->insertID();
             $this->createdObjectType = true;
         }
-        $this->fixtureDb->table('jenis_konten')->insert([
-            'kode' => 'konten_' . $this->suffix,
-            'nama' => 'Jenis Konten Uji ' . $this->suffix,
-            'template_render' => 'default',
-            'objek_diizinkan' => json_encode(['objek_' . $this->suffix], JSON_THROW_ON_ERROR),
-            'butuh_file' => 0,
-            'butuh_kategori' => 0,
-            'butuh_tahun' => 0,
-            'sumber_data' => 'internal',
-            'aktif' => 1,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-        $this->contentTypeId = (int) $this->fixtureDb->insertID();
-
         $this->fixtureDb->table('users')->insert(['username' => 'objek-' . $this->suffix, 'active' => 1, 'created_at' => $now, 'updated_at' => $now]);
         $this->operatorId = (int) $this->fixtureDb->insertID();
         $this->fixtureDb->table('auth_groups_users')->insert(['user_id' => $this->operatorId, 'group' => 'operator', 'created_at' => $now]);
@@ -104,7 +88,6 @@ final class ObjekManagementTest extends CIUnitTestCase
                     $this->fixtureDb->table('log_audit')->where('entitas', 'halaman_blok')->whereIn('entitas_id', array_merge($blockIds, $this->pageIds))->delete();
                     $this->fixtureDb->table('halaman_blok')->whereIn('id', $blockIds)->delete();
                 }
-                $this->fixtureDb->table('halaman_objek')->whereIn('halaman_id', $this->pageIds)->delete();
                 $this->fixtureDb->table('halaman')->whereIn('id', $this->pageIds)->delete();
             }
             if ($this->objectIds !== []) {
@@ -112,7 +95,6 @@ final class ObjekManagementTest extends CIUnitTestCase
                 $this->fixtureDb->table('log_audit')->where('entitas', 'objek')->whereIn('entitas_id', $this->objectIds)->delete();
                 $this->fixtureDb->table('objek')->whereIn('id', $this->objectIds)->delete();
             }
-            if ($this->contentTypeId !== null) $this->fixtureDb->table('jenis_konten')->where('id', $this->contentTypeId)->delete();
             if ($this->createdObjectType && $this->objectTypeId !== null) $this->fixtureDb->table('jenis_objek')->where('id', $this->objectTypeId)->delete();
             if ($this->createdCtaType && $this->ctaTypeId !== null) $this->fixtureDb->table('jenis_objek')->where('id', $this->ctaTypeId)->delete();
             if ($this->createdGrafikType && $this->grafikTypeId !== null) $this->fixtureDb->table('jenis_objek')->where('id', $this->grafikTypeId)->delete();
@@ -126,7 +108,7 @@ final class ObjekManagementTest extends CIUnitTestCase
 
     public function testOperatorCanCreateObjectWithTypedFieldsPaletteAndAuditLog(): void
     {
-        $this->postWithCsrf('/manager/objek', $this->input())->assertRedirectTo('/manager/objek');
+        $this->postWithCsrf('/manager/objek', $this->input())->assertRedirectTo('manager/objek');
         $row = $this->fixtureDb->table('objek')->where('nama', 'Objek ' . $this->suffix)->get()->getRowArray();
         $this->assertIsArray($row);
         $this->objectIds[] = (int) $row['id'];
@@ -269,7 +251,7 @@ final class ObjekManagementTest extends CIUnitTestCase
     {
         $objectId = $this->createObject();
         $pageId = $this->createPage();
-        $this->fixtureDb->table('halaman_objek')->insert(['halaman_id' => $pageId, 'objek_id' => $objectId, 'urutan' => 1, 'aktif' => 1]);
+        $this->fixtureDb->table('halaman_blok')->insert(['halaman_id' => $pageId, 'jenis_blok' => 'objek', 'objek_id' => $objectId, 'urutan' => 1, 'aktif' => 1]);
 
         $list = $this->get('/manager/objek');
         $list->assertOK();
@@ -317,33 +299,7 @@ final class ObjekManagementTest extends CIUnitTestCase
         $this->fixtureDb->table('item_konten')->where('objek_id', $objectId)->delete();
     }
 
-    public function testLibraryUpdateDoesNotMutateLegacyPageReferences(): void
-    {
-        $objectId = $this->createObject();
-        $pageId = $this->createPage();
-        $this->fixtureDb->table('halaman_objek')->insert(['halaman_id'=>$pageId,'objek_id'=>$objectId,'urutan'=>7,'aktif'=>1,'konfigurasi_override'=>json_encode(['label'=>'Judul Bagian'], JSON_THROW_ON_ERROR)]);
-        $this->postWithCsrf('/manager/objek/' . $objectId, $this->input())->assertRedirectTo('/manager/objek');
-        $legacy = $this->fixtureDb->table('halaman_objek')->where('halaman_id',$pageId)->where('objek_id',$objectId)->get()->getRowArray();
-        $this->assertIsArray($legacy);
-        $this->assertSame(7, (int)$legacy['urutan']);
-        $this->assertSame(['label'=>'Judul Bagian'], json_decode($legacy['konfigurasi_override'], true));
-    }
 
-    public function testLegacyReferenceIsPreservedButNotEditableInLibrary(): void
-    {
-        $objectId = $this->createObject();
-        $pageId = $this->createPage();
-        $this->fixtureDb->table('halaman_objek')->insert(['halaman_id'=>$pageId,'objek_id'=>$objectId,'urutan'=>2,'aktif'=>1,'konfigurasi_override'=>json_encode(['label'=>'Bagian lama'], JSON_THROW_ON_ERROR)]);
-        $this->fixtureDb->table('halaman')->where('id',$pageId)->update(['deleted_at'=>date('Y-m-d H:i:s')]);
-        $edit = $this->get('/manager/objek/' . $objectId . '/edit');
-        $edit->assertOK();
-        $edit->assertSee('Objek ini dipakai di 1 Halaman');
-        $edit->assertDontSee('Referensi Halaman');
-        $this->postWithCsrf('/manager/objek/' . $objectId, $this->input())->assertRedirectTo('/manager/objek');
-        $legacy = $this->fixtureDb->table('halaman_objek')->where('halaman_id',$pageId)->where('objek_id',$objectId)->get()->getRowArray();
-        $this->assertIsArray($legacy);
-        $this->assertSame(['label'=>'Bagian lama'], json_decode($legacy['konfigurasi_override'], true));
-    }
 
     public function testPageEditorAttachesReusableObjectThroughPageBlocks(): void
     {
@@ -351,11 +307,10 @@ final class ObjekManagementTest extends CIUnitTestCase
         $pageId = $this->createPage();
         $this->get('/manager/halaman/' . $pageId . '/editor')->assertOK();
         $this->postWithCsrf('/manager/halaman/' . $pageId . '/editor', ['action'=>'attach_object','objek_id'=>(string)$objectId])
-            ->assertRedirectTo('/manager/halaman/' . $pageId . '/editor');
+            ->assertRedirectTo('manager/halaman/' . $pageId . '/editor');
         $block = $this->fixtureDb->table('halaman_blok')->where('halaman_id',$pageId)->where('jenis_blok','objek')->where('objek_id',$objectId)->get()->getRowArray();
         $this->assertIsArray($block);
         $this->assertNull($block['konten']);
-        $this->assertSame(0, $this->fixtureDb->table('halaman_objek')->where('halaman_id',$pageId)->where('objek_id',$objectId)->countAllResults());
     }
 
     public function testCreatingObjectFromEditorReturnsToEditorWithoutCreatingPlacement(): void
@@ -368,7 +323,6 @@ final class ObjekManagementTest extends CIUnitTestCase
         $object = $this->fixtureDb->table('objek')->where('nama','Objek ' . $this->suffix)->get()->getRowArray();
         $this->assertIsArray($object);
         $this->objectIds[] = (int)$object['id'];
-        $this->assertSame(0, $this->fixtureDb->table('halaman_objek')->where('halaman_id',$pageId)->where('objek_id',$object['id'])->countAllResults());
         $this->assertSame(0, $this->fixtureDb->table('halaman_blok')->where('halaman_id',$pageId)->where('objek_id',$object['id'])->countAllResults());
     }
 
@@ -427,7 +381,6 @@ final class ObjekManagementTest extends CIUnitTestCase
         $this->fixtureDb->table('halaman')->insert([
             'judul' => 'Halaman Objek ' . $this->suffix,
             'slug' => 'objek-' . $this->suffix,
-            'jenis_konten_id' => $this->contentTypeId,
             'rezim' => 'dinamis',
             'template' => 'default',
             'status' => 'draft',
