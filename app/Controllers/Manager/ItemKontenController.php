@@ -30,7 +30,7 @@ class ItemKontenController extends BaseController
         $page = max(1,(int)$this->request->getGet('page'));
         $config = json_decode((string)($object['konfigurasi'] ?? '{}'),true) ?: [];
         $perPage = max(1,min(100,(int)($config['jumlah_baris'] ?? 10)));
-        $builder = $db->table('item_konten i')->select('i.*,f.judul AS file_judul')->join('file f','f.id=i.file_id','left')->where('i.objek_id',$objekId);
+        $builder = $db->table('item_konten i')->select('i.*,f.judul AS file_judul,f.status_link AS file_status,f.deleted_at AS file_deleted_at,f.mime_type AS file_mime_type')->join('file f','f.id=i.file_id','left')->where('i.objek_id',$objekId);
         if ($deleted) $builder->where('i.deleted_at IS NOT NULL',null,false); else $builder->where('i.deleted_at',null);
         if ($query !== '') $builder->groupStart()->like('i.judul',$query)->orLike('i.ringkasan',$query)->orLike('i.isi',$query)->groupEnd();
         $total = (clone $builder)->countAllResults();
