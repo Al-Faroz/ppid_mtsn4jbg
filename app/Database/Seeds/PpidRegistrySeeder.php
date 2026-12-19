@@ -31,6 +31,8 @@ class PpidRegistrySeeder extends Seeder
                     'pengantar' => '',
                     'search' => true,
                     'jumlah_baris' => 10,
+                    'urutkan_berdasarkan' => 'urutan',
+                    'arah_urutan' => 'asc',
                     'mode_aksi' => 'detail',
                     'sumber' => 'sendiri',
                 ],
