@@ -220,4 +220,20 @@ final class HalamanModuleContractTest extends CIUnitTestCase
         $this->assertStringNotContainsString("->where('aktif', 1)", $method[1]);
     }
 
+    public function testObjectLibraryExposesFiltersForAllSevenSupportedTypes(): void
+    {
+        $view = file_get_contents(APPPATH . 'Views/manager/objek/index.php');
+        foreach ([
+            'tombol_cta' => 'Button CTA',
+            'datatable' => 'Datatable',
+            'grafik' => 'Grafik',
+            'statistik' => 'Statistik',
+            'kalender' => 'Kalender',
+            'album_foto_drive' => 'Album Foto Drive',
+            'embed_internal' => 'Embed Internal',
+        ] as $code => $label) {
+            $this->assertStringContainsString("'" . $code . "'=>'" . $label . "'", $view);
+        }
+    }
+
 }
