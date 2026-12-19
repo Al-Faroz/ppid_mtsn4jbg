@@ -157,4 +157,14 @@ final class HalamanModuleContractTest extends CIUnitTestCase
         $this->assertStringNotContainsString("where('mime_type !=','')", $controller);
     }
 
+
+    public function testObjectDeletionProtectsInactiveButRetainedPageBlockReferences(): void
+    {
+        $controller = file_get_contents(APPPATH . 'Controllers/Manager/ObjekController.php');
+        $this->assertStringContainsString('$referenceCount = $this->pageReferenceCount($id);', $controller);
+        $this->assertStringContainsString('if ($referenceCount > 0 || $itemUsageCount > 0)', $controller);
+        $this->assertStringContainsString("->where('objek_id', \$id)->where('deleted_at', null)", $controller);
+        $this->assertStringNotContainsString("->where('objek_id', \$id)->where('aktif', 1)->where('deleted_at', null)->get()->getResultArray();", $controller);
+    }
+
 }
