@@ -2,16 +2,16 @@
 $config = $object['config'];
 $columns = $config['kolom'] ?? [['field' => 'judul', 'label' => 'Judul']];
 $pagination = $pagination ?? [];
-$searchEnabled = ! empty($pagination['enabled']);
+$searchEnabled = ! empty($pagination['search_enabled']);
 $baseUrl = site_url(uri_string());
-$searchUrl = $baseUrl . '?' . http_build_query(array_merge($_GET ?? [], [$pagination['query_key'] ?? '' => $pagination['search'] ?? '', $pagination['page_key'] ?? '' => 1]));
+$searchUrl = $baseUrl . '?' . http_build_query(array_merge(service('request')->getGet() ?? [], [$pagination['query_key'] ?? '' => $pagination['search'] ?? '', $pagination['page_key'] ?? '' => 1]));
 ?>
 <section class="page-block object-card">
     <h2><?= esc($config['judul_tabel'] ?? $object['nama']) ?></h2>
     <?php if (!empty($config['pengantar'])): ?><p><?= esc($config['pengantar']) ?></p><?php endif ?>
     <?php if ($searchEnabled): ?>
         <form method="get" action="<?= esc($baseUrl, 'attr') ?>" class="datatable-search">
-            <?php foreach (($_GET ?? []) as $key => $value): if (!in_array($key, [$pagination['query_key'], $pagination['page_key']], true) && is_scalar($value)): ?>
+            <?php foreach ((service('request')->getGet() ?? []) as $key => $value): if (!in_array($key, [$pagination['query_key'], $pagination['page_key']], true) && is_scalar($value)): ?>
                 <input type="hidden" name="<?= esc($key, 'attr') ?>" value="<?= esc((string) $value, 'attr') ?>">
             <?php endif; endforeach ?>
             <label for="datatable-search-<?= (int) $object['id'] ?>">Cari data</label>
@@ -24,7 +24,7 @@ $searchUrl = $baseUrl . '?' . http_build_query(array_merge($_GET ?? [], [$pagina
         <div class="responsive-table"><table><thead><tr><?php foreach ($columns as $column): ?><th><?= esc($column['label'] ?? '') ?></th><?php endforeach ?></tr></thead><tbody>
         <?php foreach ($items as $item): ?><tr><?php foreach ($columns as $column): $field = $column['field'] ?? 'judul'; ?><td><?php if ($field === 'file_id' && !empty($item['file_id'])): ?>Dokumen tersedia<?php elseif ($field === 'isi'): ?><?= esc(strip_tags((string)($item[$field] ?? ''))) ?><?php else: ?><?= esc((string)($item[$field] ?? '')) ?><?php endif ?></td><?php endforeach ?></tr><?php endforeach ?>
         </tbody></table></div>
-        <?php if (!empty($pagination['enabled']) && $pagination['pages'] > 1): ?>
+        <?php if ($pagination['pages'] > 1): ?>
             <nav class="datatable-pagination" aria-label="Paginasi tabel">
                 <span>Halaman <?= (int) $pagination['page'] ?> dari <?= (int) $pagination['pages'] ?> · <?= (int) $pagination['total'] ?> data</span>
                 <?php for ($page = 1; $page <= $pagination['pages']; $page++): ?>
