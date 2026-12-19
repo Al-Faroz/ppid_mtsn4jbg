@@ -25,8 +25,8 @@
 ## Urutan wajib
 1. Penyusunan ulang Master Dokumen.
 2. Audit repository aktual (`app/`, `public/`, `tests/`, konfigurasi, database, seeder) dan dump SQL.
-3. Plan Refactoring.
-4. Implementasi CMS bertahap.
-5. Pengisian konten website berdasarkan rancangan pemilik proyek.
+3. Finalisasi Plan Refactoring v3.1 berdasarkan audit source dan dump aktual.
+4. Implementasi CMS dan seed data v3.1 (sedang berjalan).
+5. Pengisian konten resmi setelah CMS diterima.
 
-**Master v3.1 sudah menggantikan Master v3.0. Langkah berikutnya adalah audit aktual repository dan dump SQL yang telah diberikan; setelah itu Plan Refactoring ditulis ulang.**
+**Master v3.1 dan dokumen DATA-MENU-HALAMAN-SEED.md sudah aktif. Implementasi awal schema, seed website, dan navigasi sudah masuk main. Tahap sekarang: menyelesaikan CI, memvalidasi upgrade database lokal secara aman, dan melanjutkan audit/refactoring yang tersisa.**
