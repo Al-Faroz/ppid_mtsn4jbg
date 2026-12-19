@@ -1,0 +1,61 @@
+# REFACTORING 2 — Program Refactoring CMS PPID
+
+Tanggal mulai: 19 Desember 2026  
+Branch kerja: `main`  
+Baseline repository saat pembukaan: `7cc0132e6da9d90b7fbdd1c9c71fec33f5dbed1c`  
+Dump database acuan: `ppid (7).sql` (ekspor 19 Desember 2026 15:35, MariaDB 10.4.32).
+
+## Mandat
+
+Melaksanakan refactoring nyata terhadap Master Dokumen, kode aplikasi, schema, seed, SQL patch, dan test. Perubahan boleh menyentuh seluruh komponen selama hasilnya konsisten dengan Master CMS yang berlaku, data penting terlindungi, dan dapat diuji.
+
+Dokumen ini adalah catatan program dan pelaksanaan. Ketentuan produk/arsitektur yang mengikat tetap berada di `docs/MASTER-CMS.md`.
+
+## Sasaran arsitektur
+
+1. Satu model halaman dan satu alur Page Editor untuk Landing Page maupun halaman dinamis.
+2. `halaman_blok` menjadi satu-satunya urutan konten halaman.
+3. Teks Kaya dan gambar inline merupakan kemampuan native editor, bukan objek Library.
+4. Tujuh objek presentasi tetap: Tombol CTA, Datatable, Grafik, Statistik, Kalender, Album Foto Google Drive, Embed Internal.
+5. Integrasi eksternal (SAPA, WordPress, Google Drive, dan sumber lain yang disetujui) dipisahkan dari objek presentasi. Koneksi/API bukan jenis objek presentasi.
+6. Satu sumber/dataset integrasi dapat dipakai oleh beberapa objek presentasi melalui kontrak data yang tervalidasi.
+7. Cache diterapkan pada batas integrasi/sumber eksternal dengan TTL, last-success, status, invalidasi, dan fallback yang eksplisit. Data lokal manual tidak diberi cache eksternal tanpa alasan performa yang terukur.
+8. Landing Page dirender melalui mekanisme blok/objek yang sama; tidak ada slot konten hardcode yang menjadi jalur kedua.
+9. Schema kanonik, seed, service, controller, route, view, dan test harus menggambarkan model yang sama. Tidak boleh ada implementasi paralel yang sudah dipensiunkan.
+
+## Prinsip integrasi dan cache
+
+- SAPA: adapter sumber API → normalisasi dataset metrik → cache snapshot dan metadata sinkronisasi → objek Statistik/Grafik/Datatable dapat mengonsumsi dataset sesuai kontrak.
+- WordPress: adapter REST → normalisasi daftar artikel dan media unggulan → cache post/media → blok/objek presentasi berita mengonsumsi dataset.
+- Google Drive: adapter Drive → sinkronisasi metadata file/foto dan strategi penyajian media → objek Album Foto mengonsumsi dataset album.
+- Embed Internal: bukan API dataset dan bukan HTML cache. Browser memuat iframe dari origin yang diizinkan; CMS menyimpan konfigurasi sumber/path/atribut aman dan menyediakan fallback.
+- CTA, Grafik manual, Statistik manual, Datatable lokal, dan Kalender lokal tidak memerlukan cache integrasi secara default.
+
+Detail implementasi autentikasi, tabel generik atau tabel adapter khusus, format dataset, TTL, dan strategi invalidasi diputuskan setelah audit pemanggil, skema, dump, batasan hosting, dan test. Jangan menambahkan abstraksi generik tanpa kebutuhan nyata; jangan pula mempertahankan tabel khusus jika terbukti duplikasi yang menghambat.
+
+## Urutan eksekusi
+
+1. Inventaris dan pembacaan seluruh file program aktif satu per satu, termasuk konfigurasi, routes, controllers, services, libraries, filters, seeds, views, scripts, SQL, dan tests.
+2. Rekonsiliasi Master, dokumen turunan, schema kanonik, semua SQL patch/fixture, serta dump database terakhir. Catat perbedaan struktur dan data.
+3. Finalisasi Master revisi dan desain schema target.
+4. Terapkan refactoring dalam irisan yang konsisten: fondasi data/integrasi, halaman/editor, objek/renderer, integrasi/cache, frontend, keamanan, dan test.
+5. Jalankan PHPUnit, PHP lint, pemeriksaan route, pemeriksaan SQL/FK, seed idempotensi, dan uji alur yang relevan. Jangan menyatakan lulus jika belum dijalankan.
+6. Perbarui STATUS, CHANGELOG, dan dokumen turunan agar tidak ada instruksi yang saling bertentangan.
+7. Push langsung ke `main` secara fast-forward. Tidak force push dan tidak menghapus histori.
+
+## Aturan keselamatan database
+
+- Dump `ppid (7).sql` adalah bukti keadaan database pada saat ekspor, bukan alasan untuk mempertahankan schema yang salah.
+- Sebelum reset, tentukan tabel/data yang dibuang, dipertahankan, dipindah, atau dibangun ulang. Akun/auth, Settings, konfigurasi, secret, dan audit yang masih diperlukan harus dilindungi.
+- Siapkan schema final, skrip reset/upgrade eksplisit, backup/restore, seed idempoten, serta tes import dan relasi.
+- Jangan menjalankan perintah terhadap database lokal pengguna dari jarak jauh. Berikan skrip yang dapat ditinjau dan perintah lokal yang presisi saat diperlukan.
+- Jangan pernah menaruh kredensial atau nilai rahasia dari dump ke dokumen, log, atau Git.
+
+## Log pekerjaan
+
+### Pembukaan
+- Repository `main` diinventaris: 321 file, termasuk 133 file di `app/`, 32 file di `tests/`, dan 37 file di `docs/`.
+- Pemeriksaan awal membuktikan adanya pemisahan Landing Page melalui `Home.php`, `rezim=landing`, dan view khusus; editor blok menolak halaman Landing Page.
+- Tujuh jenis objek presentasi aktif tercatat di `PpidRegistrySeeder`.
+- SAPA dan WordPress saat ini memakai service/tabel cache khusus; WordPress meminta `_embed=wp:featuredmedia` tetapi gambar unggulan belum disimpan.
+- Temuan tersebut adalah awal audit, belum hasil pembacaan menyeluruh.
