@@ -130,16 +130,16 @@ Agenda dengan judul, tanggal mulai/selesai, deskripsi, dan lokasi bila diperluka
 
 ### 6.6 Album Foto Google Drive
 Tujuan: menampilkan dokumentasi foto dari folder Google Drive internal madrasah yang ditetapkan sebagai sumber tepercaya.
-1. Super Admin menyetujui/menetapkan folder sumber tepercaya.
-2. Operator hanya dapat memilih sumber yang sudah diizinkan.
-3. CMS membaca daftar foto dari folder melalui integrasi Google Drive yang aman.
-4. Foto dan metadata disinkronkan otomatis melalui mekanisme sesuai batasan hosting.
-5. Album menampilkan grid/gallery dan tampilan foto besar (lightbox/detail).
-6. Penambahan, perubahan, penghapusan, atau pemindahan foto tercermin setelah sinkronisasi.
+1. Super Admin dan Operator dapat menambah, mengubah, dan mengelola daftar folder Google Drive tepercaya melalui pengaturan khusus sumber Drive.
+2. Kedua peran dapat memilih sumber yang terdaftar ketika membuat atau mengubah Objek Album Foto, serta menjalankan sinkronisasi manual.
+3. Setiap sumber disimpan dengan kode unik, label, dan folder ID yang tervalidasi. Penghapusan atau pengalihan folder yang masih direferensikan oleh Objek aktif maupun terhapus ditolak.
+4. Foto dalam folder sumber yang memiliki izin berbagi publik `anyone: reader` otomatis memenuhi syarat tampil setelah sinkronisasi. Tidak ada persetujuan foto satu per satu atau persetujuan berlapis dari Admin.
+5. Foto dan metadata disinkronkan melalui integrasi Google Drive yang aman; penambahan, perubahan, penghapusan, pemindahan, atau pencabutan izin publik tercermin setelah sinkronisasi.
+6. Album menampilkan grid/gallery dan tampilan foto besar (lightbox/detail).
 7. Simpan identitas file Drive dan metadata agar tidak mengunduh ulang seluruh foto tanpa kebutuhan.
 8. Jika Drive gagal, gunakan hasil/cache terakhir atau empty/error state yang ramah.
 9. Kredensial disimpan sebagai rahasia di luar repository.
-10. Hak akses sumber dan izin publikasi wajib diperiksa. Akses akun integrasi tidak otomatis berarti foto boleh ditampilkan publik.
+10. Embed Internal dan pengaturan integrasi sistem lain tetap mengikuti batas kewenangan Super Admin; hak kelola sumber Drive tidak memperluas hak Operator pada pengaturan sistem lainnya.
 
 Metode autentikasi, scope, cache/proxy gambar, sinkronisasi incremental, jadwal/web-cron, dan kuota ditetapkan setelah audit dan pemeriksaan hosting. Kontrak lama yang hanya menerima URL file publik tanpa Drive API tidak memenuhi kebutuhan album.
 
