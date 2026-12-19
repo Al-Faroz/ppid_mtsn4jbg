@@ -427,7 +427,7 @@ class PageBlockService
                     foreach ($classes as $class) {
                         if (in_array($class, ['align-left', 'align-center', 'align-right'], true)) {
                             $alignment = substr($class, 6);
-                        } elseif (in_array($class, ['wrap-left', 'wrap-right'], true)) {
+                        } elseif (in_array($class, ['wrap-left', 'wrap-right', 'shape-left', 'shape-right'], true)) {
                             $flow = $class;
                         }
                     }
