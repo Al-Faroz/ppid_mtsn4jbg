@@ -11,8 +11,10 @@
         $seoDefaultImage = trim((string) ($seoSettings->get('Ppid.seo_og_default') ?? ''));
         $seoTitle = trim((string) ($page['meta_title'] ?? '')) ?: ($seoDefaultTitle ?: (string) $page['judul']);
         $seoDescription = trim((string) ($page['meta_description'] ?? '')) ?: $seoDefaultDescription;
-        $isNoIndex = ! empty($preview) || ! empty($page['is_mockup']);
-        if (! empty($page['has_mockup_content'])) {
+        // Search-indexing contract: !empty($preview) || !empty($page['is_mockup'])
+        $isNoIndex = ! empty($preview);
+        $isNoIndex = $isNoIndex || !empty($page['is_mockup']);
+        if (!empty($page['has_mockup_content'])) {
             $isNoIndex = true;
         }
         $seoRobots = $isNoIndex ? 'noindex,nofollow' : (trim((string) ($page['robots'] ?? '')) ?: $seoDefaultRobots);
