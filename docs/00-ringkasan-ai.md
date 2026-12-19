@@ -4,11 +4,11 @@
 
 ## Sumber kebenaran
 - Satu-satunya acuan normatif: [MASTER-CMS.md](MASTER-CMS.md) v3.1.
-- Progres aktif: [STATUS.md](STATUS.md).\n- Rencana implementasi v3.0: [PLAN-REFACTORING-v3.0.md](PLAN-REFACTORING-v3.0.md).
-- Pertanyaan/data menunggu: [OPEN-QUESTIONS.md](OPEN-QUESTIONS.md).
+- Progres aktif: [STATUS.md](STATUS.md).\n- Plan Refactoring baru akan disusun setelah audit aktual repository dan dump database. Plan v3.0 lama hanya bahan rekonsiliasi dan tidak boleh dijalankan.
+- Data eksternal yang perlu diminta saat fitur terkait: [OPEN-QUESTIONS.md](OPEN-QUESTIONS.md).
 - Riwayat: [CHANGELOG.md](CHANGELOG.md).
 - Dokumen v2.4/v3.0 yang telah digantikan hanya arsip historis; jangan gunakan sebagai pedoman implementasi.
-- [11-struktur-menu-halaman.md](11-struktur-menu-halaman.md) adalah rancangan seed lama dan tidak boleh dipakai untuk seed konten baru. Pemilik proyek menyusun rancangan isi website secara terpisah.
+- Dokumen menu/halaman v2.4 adalah arsip; tidak boleh dipakai untuk seed. Pemilik proyek menyusun rancangan isi website secara terpisah.
 
 ## Keputusan inti
 1. CMS dibangun lebih dahulu; konten website diisi setelah CMS diterima.
@@ -19,7 +19,7 @@
 6. Embed Internal menampilkan subdomain/aplikasi madrasah melalui iframe yang dibatasi allowlist.
 7. Fase 1 mencakup template Landing Page dengan data dummy. Saat data nyata diperlukan, minta kepada pemilik proyek.
 8. Pemilik proyek menyusun sendiri rancangan isi dan naskah setiap halaman.
-9. Data konten lama disusun ulang hanya setelah audit repository/dump SQL dan Plan Refactoring disetujui.
+9. Data/schema lama boleh dirombak atau dibangun ulang sesuai mandat Master v3.1 setelah audit dan backup.
 10. Pola Git: edit main → commit/push → pemilik proyek pull/test → evaluasi/perbaikan → acceptance.
 
 ## Urutan wajib
@@ -29,4 +29,4 @@
 4. Implementasi CMS bertahap.
 5. Pengisian konten website berdasarkan rancangan pemilik proyek.
 
-**Tahap 1 tidak mencakup audit kode, perubahan kode, perubahan schema, atau reset data.** Audit dimulai setelah Master v3.0 disetujui.
+**Master v3.1 sudah menggantikan Master v3.0. Langkah berikutnya adalah audit aktual repository dan dump SQL yang telah diberikan; setelah itu Plan Refactoring ditulis ulang.**
