@@ -135,14 +135,16 @@ final class PublicPageRenderingTest extends CIUnitTestCase
 
         $unsafe = $this->get('/cta-unsafe-' . $this->suffix);
         $unsafe->assertOK();
-        $unsafe->assertDontSee('Tombol tidak aman');
-        $this->assertStringNotContainsString('javascript:', $unsafe->getBody());
+        $unsafeBody = $unsafe->getBody();
+        $this->assertStringNotContainsString('Tombol tidak aman', $unsafeBody);
+        $this->assertStringNotContainsString('javascript:', $unsafeBody);
 
         $safe = $this->get('/cta-safe-' . $this->suffix);
         $safe->assertOK();
-        $safe->assertSee('href="https://example.com/layanan"', false);
-        $safe->assertSee('target="_blank" rel="noopener noreferrer"', false);
-        $safe->assertSee('aria-label="Buka situs layanan resmi"', false);
+        $safeBody = $safe->getBody();
+        $this->assertStringContainsString('href="https://example.com/layanan"', $safeBody);
+        $this->assertStringContainsString('target="_blank" rel="noopener noreferrer"', $safeBody);
+        $this->assertStringContainsString('aria-label="Buka situs layanan resmi"', $safeBody);
     }
 
     public function testDatatableSearchAndPaginationRespectPublishedItemsAndPageSize(): void
