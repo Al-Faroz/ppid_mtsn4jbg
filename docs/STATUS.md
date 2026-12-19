@@ -12,8 +12,8 @@ Dokumen `docs/START-POINT-PPID-CMS-v3.0.md` adalah catatan operasional titik awa
 ## Kondisi repository
 
 - Branch: `main`.
-- Head `main` setelah remediasi regresi: `5898687f310eb337e9fc6742389595b77fb9ee61`.
-- CI run #532 pada MySQL 5.7 dan MariaDB 10.4 **PASS**: masing-masing **107 tests / 435 assertions**. PHP syntax check, Composer locked dependencies, schema test database, dan seeder idempotency juga lulus.
+- Head `main` terbaru: `5e2faf1fef2654e873aa6ee4f9fb4c88e879fd50`.
+- CI run #535 pada head dokumentasi `5e2faf1` **PASS** pada MySQL 5.7 dan MariaDB 10.4: masing-masing **107 tests / 435 assertions**. PHP syntax check, Composer validation/install, schema test database, dan seeder idempotency juga lulus. Bukti run #532 pada commit kode `5898687` juga tetap PASS.
 - CI #508 sebelumnya PASS: 99 tests / 408 assertions per DB.
 - CI run #500 sebelumnya **PASS** pada kedua DB: 96 tests / 383 assertions.
 - Hasil PHPUnit lokal terakhir yang dilaporkan pemilik proyek sebelum rangkaian perubahan ini: 87 tests / 324 assertions PASS.
@@ -38,6 +38,13 @@ Dump `ppid (4).sql` berisi 30 tabel. Sembilan tabel berisi record:
 Tabel konten utama pada dump tersebut kosong, termasuk `halaman`, `halaman_blok`, `halaman_blok_media`, `halaman_objek`, `objek`, `item_konten`, `file`, `menu`, `sub_menu`, `kategori_data`, `tahun`, `struktur_organisasi`, `redirect`, dan `indeks_pencarian`.
 
 Implikasi: **tidak ada konten lama pada dump terakhir yang perlu dihapus ulang**. Jangan mengulang reset konten hanya untuk mengejar baseline lama. Record `jenis_konten` berjumlah 13 adalah metadata legacy; pertahankan sampai dependensi kode/skema ditinjau. Akun, tabel Shield, Settings, dan `log_audit` adalah data terlindungi.
+
+## Verifikasi operasional tambahan — 19 Desember 2026
+
+- Head `main` diverifikasi langsung dari GitHub: `5e2faf1fef2654e873aa6ee4f9fb4c88e879fd50`.
+- CI run #535 pada head tersebut selesai sukses untuk kedua engine. Masing-masing menjalankan 107 tes dan 435 assertion; reset skema hanya pada `ppid_test`, seeder idempotency, PHP syntax check, Composer validation/install, dan PHPUnit.
+- `scripts/db-reset.ps1` diperiksa statis. Guard `-Test` dan target literal `ppid_test` aktif; tidak ada eksekusi script atau perubahan database aplikasi selama pemeriksaan ini.
+- Penerimaan browser Tahap 4C tetap belum dilakukan dan tidak berubah statusnya. Tahap 4D tetap diblokir.
 
 ## Kondisi implementasi yang sudah tersedia
 
@@ -88,7 +95,7 @@ CI #532 pada commit `5898687` **PASS** pada MySQL 5.7 dan MariaDB 10.4: masing-m
 ## Keamanan database dan reset
 
 - Database aplikasi `ppid` tidak diubah selama audit dan penyusunan titik awal ini.
-- Script reset lama berisiko menghapus semua tabel, termasuk autentikasi, Settings, dan audit log. Script tersebut sedang diamankan agar hanya dapat menargetkan `ppid_test`, tanpa menjalankan seeder aplikasi.
+- `scripts/db-reset.ps1` telah diaudit pada head ini: wajib memakai switch `-Test`, nama target dikunci literal ke `ppid_test`, hanya menghapus/membangun ulang tabel pada database tersebut, mengimpor `vendor-shield.sql` dan `schema.sql`, serta tidak menjalankan seeder aplikasi. Tidak ada jalur input nama database aplikasi sebagai target. Script tidak dijalankan terhadap database lokal dalam audit ini.
 - Tidak ada reset database aplikasi yang diizinkan oleh dokumen ini.
 - Setiap operasi database aplikasi di masa depan wajib melalui inventaris terbaru, backup terverifikasi, simulasi, daftar dampak, dan persetujuan eksplisit.
 
