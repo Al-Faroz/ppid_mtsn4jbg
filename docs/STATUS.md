@@ -5,6 +5,13 @@
 > **Plan:** `docs/PLAN-REFACTORING-v3.0.md` (disetujui)  
 > **Pola Git:** main-only; tidak membuat branch/PR paralel dan tidak melakukan force push.
 
+### Penerapan UX Library Objek — perbaikan form Statistik/Kalender
+- Statistik: menghapus pengaturan warna yang tidak dibutuhkan dari form utama; memperjelas label menjadi Nama Statistik, Nilai Statistik, Satuan opsional, dan Keterangan opsional.
+- Kalender: menyederhanakan konfigurasi menjadi Tampilan awal (Bulan/Agenda); menghilangkan bulan awal, kategori, dan tahun yang membingungkan serta tidak diperlukan untuk membuat kalender.
+- Form umum: nama internal diberi penjelasan bahwa nama hanya untuk identifikasi Library, bukan judul publik.
+- Grafik dan Datatable: input pasangan data serta daftar kolom dinamis telah diterapkan pada view; validasi server Grafik dan payload tes diselaraskan.
+- Belum mengubah skema atau database. Status acceptance menunggu CI terbaru dan uji browser lokal.
+
 ### Standar UX Library Objek v3.0
 - Dokumen `docs/STANDAR-UX-LIBRARY-OBJEK-v3.0.md` dibuat sebagai pedoman UX operator berdasarkan Master CMS v3.0.
 - Prinsip: hanya field yang dibutuhkan, input data dinamis yang mudah, bahasa operator, pemisahan identitas/konten/tampilan, serta pengaturan lanjutan yang tidak mengganggu.
