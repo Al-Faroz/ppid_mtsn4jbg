@@ -36,6 +36,24 @@ final class HalamanModuleContractTest extends CIUnitTestCase
         $this->assertStringContainsString('halaman_blok_media', $controller);
     }
 
+    public function testMediaLibraryAndEditorPickerProvideSearchAndPagination(): void
+    {
+        $controller = file_get_contents(APPPATH . 'Controllers/Manager/MediaController.php');
+        $editorController = file_get_contents(APPPATH . 'Controllers/Manager/HalamanController.php');
+        $editor = file_get_contents(APPPATH . 'Views/manager/halaman/editor.php');
+        $mediaView = file_get_contents(APPPATH . 'Views/manager/media/index.php');
+        $routes = file_get_contents(APPPATH . 'Config/Routes.php');
+
+        $this->assertStringContainsString('public function search(): ResponseInterface', $controller);
+        $this->assertStringContainsString("'has_more' => $hasMore", $controller);
+        $this->assertStringContainsString("->limit($perPage + 1", $controller);
+        $this->assertStringNotContainsString("->limit(60)", $editorController);
+        $this->assertStringContainsString('media-picker-search', $editor);
+        $this->assertStringContainsString('loadMediaPicker', $editor);
+        $this->assertStringContainsString('name="q"', $mediaView);
+        $this->assertStringContainsString("'Manager\\\\MediaController::search'", $routes);
+    }
+
     public function testPageRoutesAreRestrictedToAuthenticatedAdminRoles(): void
     {
         $routes = file_get_contents(APPPATH . 'Config/Routes.php');

@@ -43,10 +43,10 @@
 </main>
 <aside class="ppid-side"><div class="card mb-3"><div class="card-header"><strong>Tambah blok</strong></div><div class="card-body"><form method="post" action="<?= site_url('manager/halaman/'.$page['id'].'/editor') ?>"><?= csrf_field() ?><input type="hidden" name="action" value="add_text"><button class="btn btn-primary w-100">＋ Teks Kaya</button></form><hr><form method="post" action="<?= site_url('manager/halaman/'.$page['id'].'/editor') ?>"><?= csrf_field() ?><input type="hidden" name="action" value="attach_object"><label class="form-label" for="objek_id">Objek dari Library</label><select class="form-select mb-2" name="objek_id" id="objek_id" required><option value="">Pilih objek...</option><?php foreach($objects as $object): ?><option value="<?= (int)$object['id'] ?>"><?= esc($object['nama']) ?> — <?= esc($object['jenis_nama']) ?></option><?php endforeach ?></select><button class="btn btn-outline-primary w-100" <?= !$objects?'disabled':'' ?>>Tambahkan Objek</button></form><a class="btn btn-sm btn-outline-primary w-100 mt-2" href="<?= site_url('manager/objek/new?halaman_id='.(int)$page['id']) ?>">Buat instance Objek baru</a><?php if(!$objects): ?><p class="small text-muted mt-2 mb-0">Belum ada instance objek khusus aktif di Library.</p><?php endif ?></div></div>
 <div class="card mb-3"><div class="card-header d-flex justify-content-between align-items-center"><strong>Media Library</strong><a class="small" href="<?= site_url('manager/media') ?>" target="_blank" rel="noopener">Kelola</a></div><div class="card-body">
-<?php if (empty($mediaFiles)): ?><p class="small text-muted mb-0">Belum ada gambar. Unggah melalui Media Library untuk menyisipkannya ke Teks Kaya.</p><?php else: ?>
-<p class="small text-muted">Pilih gambar untuk menyisipkannya pada posisi kursor di blok Teks Kaya.</p>
-<div class="d-grid gap-2"><?php foreach ($mediaFiles as $media): ?><button type="button" class="btn btn-outline-secondary text-start d-flex align-items-center gap-2 insert-media" data-media-id="<?= (int) $media['id'] ?>" data-media-src="<?= esc(site_url('media/' . (int) $media['id']), 'attr') ?>" data-media-alt="<?= esc($media['teks_alt'] ?? $media['judul'], 'attr') ?>"><img src="<?= site_url('media/' . (int) $media['id']) ?>" alt="" style="width:46px;height:40px;object-fit:cover;border-radius:.25rem"><span class="small text-truncate"><?= esc($media['judul']) ?></span></button><?php endforeach ?></div>
-<?php endif ?>
+<p class="small text-muted">Cari gambar berdasarkan nama atau teks alternatif, lalu pilih untuk menyisipkan pada posisi kursor.</p>
+<input type="search" class="form-control form-control-sm mb-2" id="media-picker-search" placeholder="Cari gambar..." autocomplete="off" aria-label="Cari gambar Media Library">
+<div class="d-grid gap-2" id="media-picker-results" data-search-url="<?= esc($mediaSearchUrl, 'attr') ?>" aria-live="polite"><p class="small text-muted mb-0">Memuat gambar...</p></div>
+<button type="button" class="btn btn-sm btn-outline-secondary w-100 mt-2 d-none" id="media-picker-more">Muat gambar berikutnya</button>
 </div></div><div class="card"><div class="card-header"><strong>Pengaturan halaman</strong></div><div class="card-body small"><div class="mb-2"><span class="text-muted">Slug</span><div>/<?= esc($page['slug']) ?></div></div><div class="mb-2"><span class="text-muted">Status</span><div><?= esc(ucfirst($page['status'])) ?></div></div><div><span class="text-muted">Jenis</span><div>Halaman dinamis</div></div><a class="btn btn-sm btn-outline-secondary mt-3 w-100" href="<?= site_url('manager/halaman/'.$page['id'].'/edit') ?>">Edit metadata</a></div></div></aside></div>
 <script>
 document.querySelectorAll('.rich-form').forEach(function(form){
@@ -202,12 +202,115 @@ document.querySelectorAll('.rich-form').forEach(function(form){
     });
     form.addEventListener('submit',function(){output.value=editor.innerHTML;});
 });
-document.querySelectorAll('.insert-media').forEach(function(button){
-    button.addEventListener('mousedown',function(event){event.preventDefault();});
-    button.addEventListener('click',function(){
-        const editor=document.querySelector('.rich-form:focus-within [contenteditable=true]')||document.querySelector('.rich-form [contenteditable=true]');
+const mediaPicker=document.getElementById('media-picker-results');
+const mediaSearch=document.getElementById('media-picker-search');
+const mediaMore=document.getElementById('media-picker-more');
+let mediaPage=1;
+let mediaHasMore=false;
+let mediaLoading=false;
+let mediaQuery='';
+let mediaSearchTimer=null;
+let lastRichEditor=null;
+let lastRichRange=null;
+
+function rememberRichSelection(editor){
+    const selection=window.getSelection();
+    if(!selection||selection.rangeCount===0)return;
+    const range=selection.getRangeAt(0);
+    if(editor.contains(range.commonAncestorContainer)){
+        lastRichEditor=editor;
+        lastRichRange=range.cloneRange();
+    }
+}
+document.querySelectorAll('.rich-form [contenteditable=true]').forEach(function(editor){
+    ['focus','keyup','mouseup','input'].forEach(function(eventName){
+        editor.addEventListener(eventName,function(){rememberRichSelection(editor);});
+    });
+});
+document.addEventListener('selectionchange',function(){
+    document.querySelectorAll('.rich-form [contenteditable=true]').forEach(function(editor){
+        rememberRichSelection(editor);
+    });
+});
+
+function renderMediaPickerItems(items,append){
+    if(!append)mediaPicker.replaceChildren();
+    if(!items.length&&!append){
+        const empty=document.createElement('p');
+        empty.className='small text-muted mb-0';
+        empty.textContent=mediaQuery?'Tidak ada gambar yang cocok.':'Belum ada gambar. Unggah melalui Media Library.';
+        mediaPicker.appendChild(empty);
+        return;
+    }
+    items.forEach(function(item){
+        const button=document.createElement('button');
+        button.type='button';
+        button.className='btn btn-outline-secondary text-start d-flex align-items-center gap-2 insert-media';
+        button.dataset.mediaId=String(item.id);
+        button.dataset.mediaSrc=item.url;
+        button.dataset.mediaAlt=item.alt||'';
+        button.addEventListener('mousedown',function(event){event.preventDefault();});
+        const image=document.createElement('img');
+        image.src=item.url;
+        image.alt='';
+        image.loading='lazy';
+        image.style.cssText='width:46px;height:40px;object-fit:cover;border-radius:.25rem';
+        const title=document.createElement('span');
+        title.className='small text-truncate';
+        title.textContent=item.title;
+        button.append(image,title);
+        mediaPicker.appendChild(button);
+    });
+}
+async function loadMediaPicker(reset){
+    if(mediaLoading)return;
+    if(reset){mediaPage=1;mediaHasMore=false;}
+    mediaLoading=true;
+    mediaMore.disabled=true;
+    mediaMore.classList.add('d-none');
+    if(reset){
+        mediaPicker.replaceChildren();
+        const loading=document.createElement('p');
+        loading.className='small text-muted mb-0';
+        loading.textContent='Memuat gambar...';
+        mediaPicker.appendChild(loading);
+    }
+    try{
+        const url=new URL(mediaPicker.dataset.searchUrl,window.location.href);
+        url.searchParams.set('q',mediaQuery);
+        url.searchParams.set('page',String(mediaPage));
+        const response=await fetch(url.toString(),{headers:{'Accept':'application/json'}});
+        if(!response.ok)throw new Error('Permintaan gambar gagal.');
+        const payload=await response.json();
+        renderMediaPickerItems(payload.items||[],!reset);
+        mediaHasMore=Boolean(payload.has_more);
+        mediaMore.classList.toggle('d-none',!mediaHasMore);
+        mediaPage=(payload.page||mediaPage)+1;
+    }catch(error){
+        mediaPicker.replaceChildren();
+        const message=document.createElement('p');
+        message.className='small text-danger mb-0';
+        message.textContent='Daftar gambar gagal dimuat. Periksa koneksi lalu coba lagi.';
+        mediaPicker.appendChild(message);
+    }finally{
+        mediaLoading=false;
+        mediaMore.disabled=false;
+    }
+}
+if(mediaPicker&&mediaSearch&&mediaMore){
+    mediaSearch.addEventListener('input',function(){
+        mediaQuery=mediaSearch.value.trim();
+        clearTimeout(mediaSearchTimer);
+        mediaSearchTimer=setTimeout(function(){loadMediaPicker(true);},250);
+    });
+    mediaMore.addEventListener('click',function(){loadMediaPicker(false);});
+    mediaPicker.addEventListener('click',function(event){
+        const button=event.target.closest('.insert-media');
+        if(!button)return;
+        const editor=lastRichEditor||document.querySelector('.rich-form [contenteditable=true]');
         if(!editor){window.alert('Buka blok Teks Kaya terlebih dahulu.');return;}
         editor.focus();
+        const range=lastRichRange&&editor.contains(lastRichRange.commonAncestorContainer)?lastRichRange.cloneRange():null;
         const caption=window.prompt('Caption gambar (opsional):','');
         if(caption===null)return;
         const alignmentInput=window.prompt('Perataan gambar: left, center, atau right','center');
@@ -229,20 +332,23 @@ document.querySelectorAll('.insert-media').forEach(function(button){
             figcaption.textContent=caption.trim();
             figure.appendChild(figcaption);
         }
-        const selection=window.getSelection();
-        const range=selection&&selection.rangeCount?selection.getRangeAt(0):null;
-        if(range&&editor.contains(range.commonAncestorContainer)){
+        if(range){
             range.deleteContents();
             range.insertNode(figure);
             range.setStartAfter(figure);
             range.collapse(true);
+            const selection=window.getSelection();
             selection.removeAllRanges();
             selection.addRange(range);
+            lastRichRange=range.cloneRange();
         }else{
             editor.appendChild(figure);
+            lastRichRange=null;
         }
+        lastRichEditor=editor;
         editor.dispatchEvent(new Event('input',{bubbles:true}));
     });
-});
+    loadMediaPicker(true);
+}
 </script>
 <?= $this->endSection() ?>

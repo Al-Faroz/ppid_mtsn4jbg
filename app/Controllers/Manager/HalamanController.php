@@ -22,10 +22,13 @@ class HalamanController extends BaseController
             ->join('jenis_objek jo','jo.id=o.jenis_objek_id')->where('o.deleted_at',null)->where('o.aktif',1)
             ->whereIn('jo.kode',['tombol_cta','datatable','grafik','statistik','kalender','album_foto_drive','embed_internal'])
             ->orderBy('jo.nama')->orderBy('o.nama')->get()->getResultArray();
-        $mediaFiles = $db->table('file')->where('jenis','lokal')->where('deleted_at',null)
-            ->whereIn('mime_type',['image/jpeg','image/png','image/gif','image/webp'])
-            ->orderBy('created_at','DESC')->limit(60)->get()->getResultArray();
-        return view('manager/halaman/editor',['page'=>$page,'blocks'=>$blocks,'deletedBlocks'=>$deletedBlocks,'objects'=>$objects,'mediaFiles'=>$mediaFiles]);
+        return view('manager/halaman/editor', [
+            'page' => $page,
+            'blocks' => $blocks,
+            'deletedBlocks' => $deletedBlocks,
+            'objects' => $objects,
+            'mediaSearchUrl' => site_url('manager/media/search'),
+        ]);
     }
 
     public function saveEditor(int $id)

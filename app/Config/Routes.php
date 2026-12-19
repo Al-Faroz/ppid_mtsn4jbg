@@ -37,6 +37,7 @@ $routes->get('manager/system', 'Manager\\DashboardController::system', [
 
 $routes->group('manager/media', ['filter' => ['session', 'ppidSession', 'group:superadmin,operator']], static function ($routes) {
     $routes->get('/', 'Manager\\MediaController::index');
+    $routes->get('search', 'Manager\\MediaController::search');
     $routes->post('upload', 'Manager\\MediaController::upload');
     $routes->post('(:num)', 'Manager\\MediaController::update/$1');
     $routes->post('(:num)/delete', 'Manager\\MediaController::delete/$1');

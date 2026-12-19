@@ -307,6 +307,41 @@ final class HalamanManagementTest extends CIUnitTestCase
         $this->get('/media/' . $fileId)->assertStatus(404);
     }
 
+    public function testMediaSearchEndpointFindsImagesByTitleOrAltAndPaginates(): void
+    {
+        for ($index = 1; $index <= 25; $index++) {
+            $this->fixtureDb->table('file')->insert([
+                'jenis' => 'lokal',
+                'judul' => 'Picker Media ' . $this->suffix . ' ' . $index,
+                'teks_alt' => $index === 25 ? 'KataKunciAlternatif ' . $this->suffix : 'Foto uji',
+                'mime_type' => 'image/png',
+                'path_lokal' => 'uploads/media/picker-' . $this->suffix . '-' . $index . '.png',
+                'lebar' => 1,
+                'tinggi' => 1,
+                'ukuran_byte' => 68,
+            ]);
+            $this->ownedFileIds[] = (int) $this->fixtureDb->insertID();
+        }
+
+        $first = $this->get('/manager/media/search?q=Picker+Media+' . $this->suffix . '&page=1');
+        $first->assertOK();
+        $firstPayload = json_decode($first->response()->getBody(), true);
+        $this->assertIsArray($firstPayload);
+        $this->assertCount(24, $firstPayload['items']);
+        $this->assertTrue($firstPayload['has_more']);
+
+        $second = $this->get('/manager/media/search?q=Picker+Media+' . $this->suffix . '&page=2');
+        $second->assertOK();
+        $secondPayload = json_decode($second->response()->getBody(), true);
+        $this->assertCount(1, $secondPayload['items']);
+        $this->assertFalse($secondPayload['has_more']);
+
+        $byAlt = $this->get('/manager/media/search?q=KataKunciAlternatif+' . $this->suffix);
+        $byAlt->assertOK();
+        $altPayload = json_decode($byAlt->response()->getBody(), true);
+        $this->assertCount(1, $altPayload['items']);
+    }
+
     public function testOperatorCanOpenTheMediaLibrary(): void
     {
         $response = $this->get('/manager/media');

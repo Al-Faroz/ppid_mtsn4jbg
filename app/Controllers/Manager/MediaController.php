@@ -20,12 +20,77 @@ class MediaController extends BaseController
     public function index()
     {
         $db = db_connect();
-        $rows = $db->table('file')->where('jenis', 'lokal')->where('deleted_at', null)
-            ->orderBy('created_at', 'DESC')->get()->getResultArray();
-        $deletedRows = $db->table('file')->where('jenis', 'lokal')->where('deleted_at IS NOT NULL', null, false)
-            ->orderBy('deleted_at', 'DESC')->get()->getResultArray();
+        $query = trim((string) $this->request->getGet('q'));
+        $query = mb_substr($query, 0, 100);
+        $page = max(1, (int) $this->request->getGet('page'));
+        $perPage = 25;
 
-        return view('manager/media/index', ['rows' => $rows, 'deletedRows' => $deletedRows]);
+        $builder = $db->table('file')->where('jenis', 'lokal')->where('deleted_at', null);
+        if ($query !== '') {
+            $builder->groupStart()->like('judul', $query)->orLike('teks_alt', $query)->groupEnd();
+        }
+        $totalRows = (clone $builder)->countAllResults();
+        $rows = $builder->orderBy('created_at', 'DESC')->orderBy('id', 'DESC')
+            ->limit($perPage, ($page - 1) * $perPage)->get()->getResultArray();
+
+        $deletedRows = $db->table('file')->where('jenis', 'lokal')->where('deleted_at IS NOT NULL', null, false)
+            ->orderBy('deleted_at', 'DESC')->orderBy('id', 'DESC')->limit(50)->get()->getResultArray();
+
+        return view('manager/media/index', [
+            'rows' => $rows,
+            'deletedRows' => $deletedRows,
+            'query' => $query,
+            'page' => $page,
+            'perPage' => $perPage,
+            'totalRows' => $totalRows,
+            'totalPages' => max(1, (int) ceil($totalRows / $perPage)),
+        ]);
+    }
+
+    /**
+     * Search active local images for the Page Editor picker.
+     * The endpoint is read-only and remains behind the manager role filter.
+     */
+    public function search(): ResponseInterface
+    {
+        $query = trim((string) $this->request->getGet('q'));
+        $query = mb_substr($query, 0, 100);
+        $page = max(1, (int) $this->request->getGet('page'));
+        $perPage = 24;
+
+        $builder = db_connect()->table('file')
+            ->select('id, judul, teks_alt, mime_type, lebar, tinggi')
+            ->where('jenis', 'lokal')
+            ->where('deleted_at', null)
+            ->whereIn('mime_type', array_keys(self::IMAGE_TYPES));
+
+        if ($query !== '') {
+            $builder->groupStart()->like('judul', $query)->orLike('teks_alt', $query)->groupEnd();
+        }
+
+        $rows = $builder->orderBy('created_at', 'DESC')->orderBy('id', 'DESC')
+            ->limit($perPage + 1, ($page - 1) * $perPage)->get()->getResultArray();
+        $hasMore = count($rows) > $perPage;
+        if ($hasMore) {
+            array_pop($rows);
+        }
+
+        $items = array_map(static function (array $row): array {
+            return [
+                'id' => (int) $row['id'],
+                'title' => (string) $row['judul'],
+                'alt' => (string) ($row['teks_alt'] ?? $row['judul']),
+                'url' => site_url('media/' . (int) $row['id']),
+                'width' => (int) $row['lebar'],
+                'height' => (int) $row['tinggi'],
+            ];
+        }, $rows);
+
+        return $this->response->setJSON([
+            'items' => $items,
+            'has_more' => $hasMore,
+            'page' => $page,
+        ]);
     }
 
     public function upload()
