@@ -224,7 +224,7 @@ class ObjekController extends BaseController
     private function typeDefinitions(): array
     {
         return [
-            'tombol_cta' => ['data' => ['label' => 'text', 'url' => 'url'], 'config' => ['gaya' => 'select:primary,outline', 'buka_tab_baru' => 'check']],
+            'tombol_cta' => ['data' => ['label' => 'text', 'url' => 'destination', 'teks_aksesibilitas' => 'text'], 'config' => ['gaya' => 'select:primary,outline', 'buka_tab_baru' => 'check']],
             'datatable' => ['data' => [], 'config' => ['profil_dokumen' => 'select:dengan_dokumen,tanpa_dokumen', 'mode_aksi' => 'select:detail,file', 'sumber' => 'select:sendiri,semua', 'kategori_id' => 'category', 'tahun_id' => 'year', 'filter_tahun' => 'check', 'filter_kategori' => 'check', 'search' => 'check', 'jumlah_baris' => 'number']],
             'grafik' => ['data' => ['judul' => 'text', 'jenis' => 'select:bar,line,pie', 'label' => 'lines', 'nilai' => 'numbers'], 'config' => ['warna' => 'palette', 'tinggi' => 'number']],
             'statistik' => ['data' => ['label' => 'text', 'nilai' => 'number', 'satuan' => 'text', 'keterangan' => 'text'], 'config' => ['warna' => 'palette']],
@@ -251,12 +251,9 @@ class ObjekController extends BaseController
             if ($kind === 'image_file' && $value !== '' && (! ctype_digit($value) || ! $this->imageFileExists((int) $value))) return redirect()->back()->withInput()->with('error', 'Pilih gambar lokal yang tersedia.');
             if ($kind === 'number' && $value !== '' && ! is_numeric($value)) return redirect()->back()->withInput()->with('error', 'Nilai angka tidak valid.');
             if ($kind === 'number' && $key === 'nilai' && $value === '') return redirect()->back()->withInput()->with('error', 'Nilai kartu wajib diisi.');
-            if ($kind === 'url' && $value !== '') {
-                $parts = parse_url($value);
-                if (! filter_var($value, FILTER_VALIDATE_URL) || ! is_array($parts) || ! isset($parts['scheme']) || ! in_array(strtolower($parts['scheme']), ['http','https'], true)) return redirect()->back()->withInput()->with('error', 'URL tombol hanya boleh menggunakan HTTP atau HTTPS.');
-            }
+            if ($kind === 'destination' && ! $this->isAllowedCtaDestination($value)) return redirect()->back()->withInput()->with('error', 'Tujuan Button CTA harus berupa URL HTTP/HTTPS yang valid atau rute internal yang diawali satu garis miring.');
             if ($kind === 'select:bar,line,pie' && ! in_array($value, ['bar','line','pie'], true)) return redirect()->back()->withInput()->with('error', 'Jenis grafik harus batang, garis, atau pie.');
-            if (in_array($kind, ['text','rich','url','drive_source','embed_source','path'], true) && $value === '' && in_array($key, ['judul','isi','label','url','sumber_kode','path'], true)) return redirect()->back()->withInput()->with('error', 'Field '.$key.' wajib diisi.');
+            if (in_array($kind, ['text','rich','url','destination','drive_source','embed_source','path'], true) && $value === '' && in_array($key, ['judul','isi','label','url','sumber_kode','path'], true)) return redirect()->back()->withInput()->with('error', 'Field '.$key.' wajib diisi.');
             if ($kind === 'lines' || $kind === 'numbers') {
                 $values = array_map('trim', preg_split('/\\R/u', $value) ?: []);
                 if ($values === [''] || ($kind === 'numbers' && array_filter($values, static fn ($v) => $v === '' || ! is_numeric($v))) || ($kind === 'lines' && array_filter($values, static fn ($v) => $v === ''))) return redirect()->back()->withInput()->with('error', 'Data grafik harus berisi label dan angka yang valid, satu per baris.');
@@ -265,6 +262,30 @@ class ObjekController extends BaseController
         }
         if ($code === 'grafik' && count($data['label'] ?? []) !== count($data['nilai'] ?? [])) return redirect()->back()->withInput()->with('error', 'Jumlah label dan nilai Grafik harus sama.');
         return $data;
+    }
+
+
+    /** CTA destinations may be absolute HTTP(S) URLs or root-relative internal paths. */
+    private function isAllowedCtaDestination(string $destination): bool
+    {
+        if ($destination === '' || preg_match('/[\x00-\x20\x7f]/', $destination) || str_contains($destination, '\\')) {
+            return false;
+        }
+
+        if (str_starts_with($destination, '/')) {
+            $path = rawurldecode((string) (parse_url($destination, PHP_URL_PATH) ?? ''));
+            return ! str_starts_with($destination, '//')
+                && ! preg_match('~%(?:2f|5c|0[0-9a-f]|1[0-9a-f])~i', $destination)
+                && ! preg_match('~(?:^|/)\.\.(?:/|$)~', $path);
+        }
+
+        $parts = parse_url($destination);
+        return filter_var($destination, FILTER_VALIDATE_URL) !== false
+            && is_array($parts)
+            && isset($parts['scheme'], $parts['host'])
+            && in_array(strtolower($parts['scheme']), ['http', 'https'], true)
+            && ! isset($parts['user'])
+            && ! isset($parts['pass']);
     }
 
     private function validatedTypedConfig(string $code, array $post)
