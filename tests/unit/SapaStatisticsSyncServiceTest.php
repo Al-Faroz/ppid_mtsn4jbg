@@ -40,6 +40,21 @@ final class SapaStatisticsSyncServiceTest extends CIUnitTestCase
         ]);
     }
 
+    public function testSapaScheduledSyncHonorsConfiguredCacheTtlAndForceBypassesIt(): void
+    {
+        $command = file_get_contents(APPPATH . 'Commands/SapaSync.php');
+        $settings = file_get_contents(APPPATH . 'Database/Seeds/PpidSettingsSeeder.php');
+        $manager = file_get_contents(APPPATH . 'Controllers/Manager/MasterController.php');
+        $view = file_get_contents(APPPATH . 'Views/manager/master/settings.php');
+
+        $this->assertStringContainsString("get('Ppid.sapa_ttl') ?? 1800", $command);
+        $this->assertStringContainsString("where('status', 'sukses')", $command);
+        $this->assertStringContainsString("if (! $force && $ttl > 0)", $command);
+        $this->assertStringContainsString("'sapa_ttl' => 1800", $settings);
+        $this->assertStringContainsString("'sapa_ttl'", $manager);
+        $this->assertStringContainsString("'sapa_ttl'", $view);
+    }
+
     public function testSyncServiceUsesOnlyPublicAggregateActionAndPersistsCacheAndLogs(): void
     {
         $source = file_get_contents(APPPATH . 'Services/SapaStatisticsSyncService.php');
