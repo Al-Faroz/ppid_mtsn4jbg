@@ -7,9 +7,9 @@
 
 ## Kondisi aktif
 
-**Pembaruan Tahap D–E:** validasi angka Statistik menolak nilai non-finite; Grafik Pie memiliki warna segmen dan legenda yang berbeda; Kalender mengikuti mode bulanan/agenda dengan fallback agenda pada layar mobile. Lampiran Datatable hanya menerima PDF/DOCX/XLSX dengan status tautan terverifikasi (`ok`); renderer memeriksa ulang status dan penghapusan file sebelum menampilkan ketersediaannya. Validasi konfigurasi Datatable juga menolak lebih dari 8 kolom yang dikirim melalui request. URL/akses dokumen publik belum diaktifkan sebelum izin akses dipastikan. Album Foto Drive dan Embed Internal tetap menunggu sumber dan izin Tahap F.
+**Pembaruan Tahap D–E:** validasi angka Statistik menolak nilai non-finite; Grafik Pie memiliki warna segmen dan legenda yang berbeda; Kalender mengikuti mode bulanan/agenda dengan fallback agenda pada layar mobile. Lampiran Datatable hanya menerima PDF/DOCX/XLSX dengan status tautan terverifikasi (`ok`); renderer memeriksa ulang status dan penghapusan file sebelum menampilkan ketersediaannya. Validasi konfigurasi Datatable juga menolak lebih dari 8 kolom yang dikirim melalui request. Filter Library Objek kini mencakup seluruh tujuh tipe objek. URL/akses dokumen publik belum diaktifkan sebelum izin akses dipastikan. Album Foto Drive dan Embed Internal tetap menunggu sumber dan izin Tahap F.
 
-Pengerjaan sedang berada pada tahap rekonsiliasi fondasi CMS v3.1 berdasarkan Master baru, dokumen data menu/halaman yang baru diberikan, source repository, dan dump database terbaru.
+Pengerjaan berada pada penyelesaian audit fungsional Tahap D–E berdasarkan Master v3.1 dan source repository.
 
 ### Sudah diterapkan pada repository
 
@@ -43,7 +43,7 @@ Pengerjaan sedang berada pada tahap rekonsiliasi fondasi CMS v3.1 berdasarkan Ma
 
 ### Database lokal
 
-**Belum ada perubahan langsung pada database lokal ppid.** Perubahan skema dan seed sudah disiapkan di repository; penerapannya dilakukan melalui script upgrade setelah pemilik proyek menarik perubahan. Script reset yang tersedia untuk pengujian hanya menargetkan ppid_test.
+**Database lokal ppid telah ditingkatkan ke skema CMS v3.1 dan seed awal telah diterapkan.** Jangan menjalankan reset atau upgrade ulang pada ppid tanpa temuan audit baru dan rencana backup/restore khusus. Database ppid_test tetap terisolasi untuk PHPUnit dan reset pengujian.
 
 Akun, autentikasi Shield, Settings, konfigurasi, secret, dan audit log diperlakukan sebagai data terlindungi. Script migrasi tidak menghapusnya dan memverifikasi jumlah akun/Settings sebelum dan sesudah.
 
@@ -56,11 +56,9 @@ Akun, autentikasi Shield, Settings, konfigurasi, secret, dan audit log diperlaku
 
 ## Langkah berikutnya
 
-1. Tarik main pada komputer lokal.
-2. Jalankan scripts/db-upgrade-v3.1.ps1 -DatabaseName ppid untuk backup, migrasi, dan seed database aplikasi.
-3. Jalankan scripts/db-reset.ps1 -Test, lalu scripts/db-seed-test.ps1, kemudian PHPUnit.
-4. Periksa hasil tampilan CMS, menu publik, halaman, Datatable, CTA, Embed placeholder, dan konten simulasi pada browser lokal.
-5. Lanjutkan Tahap C–G sesuai PLAN-REFACTORING-v3.1.md.
+1. Tarik main pada komputer lokal dan jalankan PHPUnit terhadap database ppid_test.
+2. Lakukan pemeriksaan browser untuk Library Objek, Page Editor, preview draft, seluruh renderer, empty/error state, dan tampilan mobile.
+3. Lanjutkan Tahap D–E; Tahap F tetap menunggu sumber/izin integrasi eksternal, lalu Tahap G acceptance dan security.
 
 ## Aturan
 
