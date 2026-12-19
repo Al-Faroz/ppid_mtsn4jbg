@@ -325,6 +325,29 @@ final class ObjekManagementTest extends CIUnitTestCase
 
     }
 
+    public function testObjectTypeCannotBeChangedAfterCreation(): void
+    {
+        $objectId = $this->createObject();
+        $before = $this->fixtureDb->table('objek')->where('id', $objectId)->get()->getRowArray();
+
+        $this->postWithCsrf('/manager/objek/' . $objectId, [
+            'jenis_objek_id' => (string) $this->ctaTypeId,
+            'nama' => 'Percobaan ganti tipe ' . $this->suffix,
+            'konten' => [
+                'label' => 'Tombol',
+                'url' => '/layanan',
+                'teks_aksesibilitas' => 'Buka layanan',
+            ],
+            'opsi' => ['gaya' => 'primary', 'buka_tab_baru' => '0'],
+            'aktif' => '1',
+            'is_mockup' => '0',
+        ])->assertRedirect();
+
+        $after = $this->fixtureDb->table('objek')->where('id', $objectId)->get()->getRowArray();
+        $this->assertSame((string) $before['jenis_objek_id'], (string) $after['jenis_objek_id']);
+        $this->assertSame($before['data'], $after['data']);
+    }
+
     public function testObjectListDisplaysRegistryAndPageUsageWarningOnEdit(): void
     {
         $objectId = $this->createObject();
