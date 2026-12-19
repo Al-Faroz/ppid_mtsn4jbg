@@ -1,0 +1,74 @@
+<?php
+use CodeIgniter\Shield\Entities\User;
+use CodeIgniter\Shield\Test\AuthenticationTesting;
+use CodeIgniter\Test\CIUnitTestCase;
+use CodeIgniter\Test\FeatureTestTrait;
+use Config\Database;
+
+/** @internal */
+final class ItemKontenManagementTest extends CIUnitTestCase
+{
+    use AuthenticationTesting, FeatureTestTrait;
+    private $db; private string $suffix; private int $userId; private int $typeId; private int $objectId; private array $items=[];
+    protected function setUp(): void
+    {
+        parent::setUp(); $this->db=Database::connect('tests'); $this->suffix=strtolower(bin2hex(random_bytes(5))); $now=date('Y-m-d H:i:s');
+        $type=$this->db->table('jenis_objek')->where('kode','datatable')->get()->getRowArray();
+        if (!$type) { $this->db->table('jenis_objek')->insert(['kode'=>'datatable','nama'=>'Datatable','template_render'=>'datatable','skema_field'=>'{}','konfigurasi_default'=>'{}','kontainer'=>1,'aktif'=>1]); $type=['id'=>$this->db->insertID()]; }
+        $this->typeId=(int)$type['id'];
+        $this->db->table('objek')->insert(['jenis_objek_id'=>$this->typeId,'nama'=>'Datatable '.$this->suffix,'data'=>'{}','konfigurasi'=>json_encode(['profil_dokumen'=>'tanpa_dokumen','jumlah_baris'=>10]),'aktif'=>1]);
+        $this->objectId=(int)$this->db->insertID();
+        $this->db->table('users')->insert(['username'=>'item-'.$this->suffix,'active'=>1,'created_at'=>$now,'updated_at'=>$now]); $this->userId=(int)$this->db->insertID();
+        $this->db->table('auth_groups_users')->insert(['user_id'=>$this->userId,'group'=>'operator','created_at'=>$now]);
+        $user=new User(['id'=>$this->userId,'username'=>'item-'.$this->suffix,'active'=>1]); $user->setGroupsCache(['operator']); $user->setIdentities([]);
+        $this->actingAs($user); $this->withSession($_SESSION);
+    }
+    protected function tearDown(): void
+    {
+        if (auth()->loggedIn()) auth()->logout(); $_SESSION=[]; $this->withSession([]);
+        if ($this->items) { $this->db->table('log_audit')->where('entitas','item_konten')->whereIn('entitas_id',$this->items)->delete(); $this->db->table('item_konten')->whereIn('id',$this->items)->delete(); }
+        $this->db->table('objek')->where('id',$this->objectId)->delete();
+        $this->db->table('auth_groups_users')->where('user_id',$this->userId)->delete(); $this->db->table('users')->where('id',$this->userId)->delete();
+        parent::tearDown();
+    }
+    public function testOperatorCanCreateUpdateAndScopeItemsToOneObject(): void
+    {
+        $input=$this->payload(); $this->postWithCsrf('/manager/item-konten/'.$this->objectId,$input)->assertRedirectTo('/manager/item-konten/'.$this->objectId);
+        $row=$this->db->table('item_konten')->where('objek_id',$this->objectId)->where('slug','baris-'.$this->suffix)->get()->getRowArray();
+        $this->assertIsArray($row); $this->items[]=(int)$row['id']; $this->assertSame('draft',$row['status']);
+        $this->postWithCsrf('/manager/item-konten/'.$this->objectId.'/'.$row['id'],array_merge($input,['judul'=>'Judul Baru','slug'=>'judul-baru-'.$this->suffix]))->assertRedirectTo('/manager/item-konten/'.$this->objectId);
+        $this->assertSame('Judul Baru',$this->db->table('item_konten')->where('id',$row['id'])->get()->getRow('judul'));
+        $this->get('/manager/item-konten/999999/'.$row['id'].'/edit')->assertNotFound();
+    }
+    public function testDocumentProfileRequiresAttachmentOnlyForPublishedRows(): void
+    {
+        $this->db->table('objek')->where('id',$this->objectId)->update(['konfigurasi'=>json_encode(['profil_dokumen'=>'dengan_dokumen'])]);
+        $this->postWithCsrf('/manager/item-konten/'.$this->objectId,$this->payload())->assertRedirectTo('/manager/item-konten/'.$this->objectId);
+        $row=$this->db->table('item_konten')->where('objek_id',$this->objectId)->get()->getRowArray(); $this->items[]=(int)$row['id'];
+        $this->postWithCsrf('/manager/item-konten/'.$this->objectId,array_merge($this->payload(),['status'=>'publish','slug'=>'publish-'.$this->suffix]))->assertRedirect();
+        $this->assertSame(1,$this->db->table('item_konten')->where('objek_id',$this->objectId)->countAllResults());
+    }
+    public function testNonDocumentProfileRejectsAttachmentsAndInvalidDateRanges(): void
+    {
+        $this->postWithCsrf('/manager/item-konten/'.$this->objectId,array_merge($this->payload(),['file_id'=>'1']))->assertRedirect();
+        $this->postWithCsrf('/manager/item-konten/'.$this->objectId,array_merge($this->payload(),['tanggal'=>'2026-12-20','tanggal_selesai'=>'2026-12-19']))->assertRedirect();
+        $this->assertSame(0,$this->db->table('item_konten')->where('objek_id',$this->objectId)->countAllResults());
+    }
+    public function testSoftDeleteAndRestoreAreScoped(): void
+    {
+        $this->postWithCsrf('/manager/item-konten/'.$this->objectId,$this->payload())->assertRedirectTo('/manager/item-konten/'.$this->objectId);
+        $row=$this->db->table('item_konten')->where('objek_id',$this->objectId)->get()->getRowArray(); $this->items[]=(int)$row['id'];
+        $this->postWithCsrf('/manager/item-konten/'.$this->objectId.'/'.$row['id'].'/delete')->assertRedirectTo('/manager/item-konten/'.$this->objectId);
+        $this->assertNotEmpty($this->db->table('item_konten')->where('id',$row['id'])->get()->getRow('deleted_at'));
+        $this->postWithCsrf('/manager/item-konten/'.$this->objectId.'/'.$row['id'].'/restore')->assertRedirectTo('/manager/item-konten/'.$this->objectId.'?terhapus=1');
+        $this->assertNull($this->db->table('item_konten')->where('id',$row['id'])->get()->getRow('deleted_at'));
+    }
+    private function payload(): array
+    {
+        return ['judul'=>'Baris '.$this->suffix,'slug'=>'baris-'.$this->suffix,'ringkasan'=>'Ringkasan','isi'=>'Deskripsi','tanggal'=>'','tanggal_selesai'=>'','lokasi'=>'','urutan'=>'1','status'=>'draft'];
+    }
+    private function postWithCsrf(string $path,array $params=[]): \CodeIgniter\Test\TestResponse
+    {
+        $params[csrf_token()]=csrf_hash(); $response=$this->post($path,$params); $this->withSession($_SESSION); return $response;
+    }
+}

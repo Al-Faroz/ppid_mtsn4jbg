@@ -1,0 +1,172 @@
+<?php
+namespace App\Controllers\Manager;
+
+use App\Controllers\BaseController;
+use App\Libraries\AuditLogger;
+use CodeIgniter\HTTP\ResponseInterface;
+
+class ItemKontenController extends BaseController
+{
+    public function index(?int $objekId = null)
+    {
+        $db = db_connect();
+        if ($objekId === null) {
+            $objects = $db->table('objek o')->select('o.id,o.nama,o.aktif,o.is_mockup')
+                ->join('jenis_objek jo','jo.id=o.jenis_objek_id')->where('jo.kode','datatable')
+                ->where('o.deleted_at',null)->orderBy('o.nama')->get()->getResultArray();
+            foreach ($objects as &$object) $object['jumlah_item'] = $db->table('item_konten')->where('objek_id',$object['id'])->where('deleted_at',null)->countAllResults();
+            unset($object);
+            return view('manager/item_konten/objects',['objects'=>$objects]);
+        }
+        $object = $this->findDatatable($objekId);
+        if (!$object) return $this->response->setStatusCode(404)->setBody('404 Not Found');
+        $query = mb_substr(trim((string)$this->request->getGet('q')),0,100);
+        $deleted = $this->request->getGet('terhapus') === '1';
+        $page = max(1,(int)$this->request->getGet('page'));
+        $config = json_decode((string)($object['konfigurasi'] ?? '{}'),true) ?: [];
+        $perPage = max(1,min(100,(int)($config['jumlah_baris'] ?? 10)));
+        $builder = $db->table('item_konten i')->select('i.*,f.judul AS file_judul')->join('file f','f.id=i.file_id','left')->where('i.objek_id',$objekId);
+        if ($deleted) $builder->where('i.deleted_at IS NOT NULL',null,false); else $builder->where('i.deleted_at',null);
+        if ($query !== '') $builder->groupStart()->like('i.judul',$query)->orLike('i.ringkasan',$query)->orLike('i.isi',$query)->groupEnd();
+        $total = (clone $builder)->countAllResults();
+        $rows = $builder->orderBy('i.urutan','ASC')->orderBy('i.id','DESC')->limit($perPage,($page-1)*$perPage)->get()->getResultArray();
+        return view('manager/item_konten/index',['object'=>$object,'rows'=>$rows,'query'=>$query,'showDeleted'=>$deleted,'page'=>$page,'perPage'=>$perPage,'total'=>$total,'totalPages'=>max(1,(int)ceil($total/$perPage))]);
+    }
+
+    public function create(int $objekId)
+    {
+        $object=$this->findDatatable($objekId);
+        if (!$object) return $this->response->setStatusCode(404)->setBody('404 Not Found');
+        return view('manager/item_konten/form',['object'=>$object,'row'=>[],'files'=>$this->documentFiles()]);
+    }
+
+    public function store(int $objekId)
+    {
+        $object=$this->findDatatable($objekId);
+        if (!$object) return $this->response->setStatusCode(404)->setBody('404 Not Found');
+        $data=$this->validatedItem($object);
+        if ($data instanceof ResponseInterface) return $data;
+        $now=date('Y-m-d H:i:s'); $userId=(int)auth()->user()->id;
+        $data += ['objek_id'=>$objekId,'dibuat_oleh'=>$userId,'diubah_oleh'=>$userId,'created_at'=>$now,'updated_at'=>$now];
+        $db=db_connect(); $db->transBegin();
+        try {
+            $db->table('item_konten')->insert($data); $id=(int)$db->insertID();
+            if ($id<1) throw new \RuntimeException('Item tidak berhasil dibuat.');
+            (new AuditLogger($db))->record('buat','item_konten',$id,'Membuat item Datatable');
+            if ($db->transStatus()===false) throw new \RuntimeException('Transaksi item gagal.');
+            $db->transCommit();
+        } catch (\Throwable $e) {
+            $db->transRollback(); log_message('error','Gagal membuat item Datatable: {message}',['message'=>$e->getMessage()]);
+            return redirect()->back()->withInput()->with('error','Item gagal disimpan. Tidak ada perubahan yang disimpan.');
+        }
+        return redirect()->to(site_url('manager/item-konten/'.$objekId))->with('message','Item berhasil ditambahkan.');
+    }
+
+    public function edit(int $objekId,int $id)
+    {
+        $object=$this->findDatatable($objekId);
+        $row=db_connect()->table('item_konten')->where('id',$id)->where('objek_id',$objekId)->where('deleted_at',null)->get()->getRowArray();
+        if (!$object || !$row) return $this->response->setStatusCode(404)->setBody('404 Not Found');
+        return view('manager/item_konten/form',['object'=>$object,'row'=>$row,'files'=>$this->documentFiles()]);
+    }
+
+    public function update(int $objekId,int $id)
+    {
+        $db=db_connect(); $object=$this->findDatatable($objekId);
+        $current=$db->table('item_konten')->where('id',$id)->where('objek_id',$objekId)->where('deleted_at',null)->get()->getRowArray();
+        if (!$object || !$current) return $this->response->setStatusCode(404)->setBody('404 Not Found');
+        $data=$this->validatedItem($object,$id);
+        if ($data instanceof ResponseInterface) return $data;
+        $data['diubah_oleh']=(int)auth()->user()->id; $data['updated_at']=date('Y-m-d H:i:s');
+        $db->transBegin();
+        try {
+            $db->table('item_konten')->where('id',$id)->where('objek_id',$objekId)->update($data);
+            (new AuditLogger($db))->record('ubah','item_konten',$id,'Memperbarui item Datatable');
+            if ($db->transStatus()===false) throw new \RuntimeException('Transaksi perubahan item gagal.');
+            $db->transCommit();
+        } catch (\Throwable $e) {
+            $db->transRollback(); log_message('error','Gagal memperbarui item Datatable: {message}',['message'=>$e->getMessage()]);
+            return redirect()->back()->withInput()->with('error','Perubahan item gagal disimpan.');
+        }
+        return redirect()->to(site_url('manager/item-konten/'.$objekId))->with('message','Item berhasil diperbarui.');
+    }
+
+    public function delete(int $objekId,int $id)
+    {
+        $db=db_connect(); $row=$db->table('item_konten')->where('id',$id)->where('objek_id',$objekId)->where('deleted_at',null)->get()->getRowArray();
+        if (!$row || !$this->findDatatable($objekId)) return $this->response->setStatusCode(404)->setBody('404 Not Found');
+        $db->transBegin();
+        try {
+            $now=date('Y-m-d H:i:s'); $db->table('item_konten')->where('id',$id)->where('objek_id',$objekId)->update(['deleted_at'=>$now,'updated_at'=>$now]);
+            (new AuditLogger($db))->record('hapus','item_konten',$id,'Menghapus item Datatable (soft delete)');
+            if ($db->transStatus()===false) throw new \RuntimeException('Transaksi penghapusan item gagal.');
+            $db->transCommit();
+        } catch (\Throwable $e) {
+            $db->transRollback(); log_message('error','Gagal menghapus item Datatable: {message}',['message'=>$e->getMessage()]);
+            return redirect()->to(site_url('manager/item-konten/'.$objekId))->with('error','Item gagal dihapus.');
+        }
+        return redirect()->to(site_url('manager/item-konten/'.$objekId))->with('message','Item dipindahkan ke daftar terhapus.');
+    }
+
+    public function restore(int $objekId,int $id)
+    {
+        $db=db_connect(); $row=$db->table('item_konten')->where('id',$id)->where('objek_id',$objekId)->where('deleted_at IS NOT NULL',null,false)->get()->getRowArray();
+        if (!$row || !$this->findDatatable($objekId)) return $this->response->setStatusCode(404)->setBody('404 Not Found');
+        $db->transBegin();
+        try {
+            $db->table('item_konten')->where('id',$id)->where('objek_id',$objekId)->update(['deleted_at'=>null,'updated_at'=>date('Y-m-d H:i:s'),'diubah_oleh'=>(int)auth()->user()->id]);
+            (new AuditLogger($db))->record('pulihkan','item_konten',$id,'Memulihkan item Datatable');
+            if ($db->transStatus()===false) throw new \RuntimeException('Transaksi pemulihan item gagal.');
+            $db->transCommit();
+        } catch (\Throwable $e) {
+            $db->transRollback(); log_message('error','Gagal memulihkan item Datatable: {message}',['message'=>$e->getMessage()]);
+            return redirect()->to(site_url('manager/item-konten/'.$objekId.'?terhapus=1'))->with('error','Item gagal dipulihkan.');
+        }
+        return redirect()->to(site_url('manager/item-konten/'.$objekId.'?terhapus=1'))->with('message','Item berhasil dipulihkan.');
+    }
+
+    private function findDatatable(int $id): ?array
+    {
+        return db_connect()->table('objek o')->select('o.*')->join('jenis_objek jo','jo.id=o.jenis_objek_id')
+            ->where('o.id',$id)->where('jo.kode','datatable')->where('o.aktif',1)->where('o.deleted_at',null)->get()->getRowArray() ?: null;
+    }
+
+    private function validatedItem(array $object,?int $ignoreId=null)
+    {
+        $post=$this->request->getPost();
+        $rules=['judul'=>'required|max_length[255]','slug'=>'permit_empty|alpha_dash|max_length[255]','ringkasan'=>'permit_empty|max_length[2000]','isi'=>'permit_empty|max_length[60000]','lokasi'=>'permit_empty|max_length[255]','tanggal'=>'permit_empty|valid_date[Y-m-d]','tanggal_selesai'=>'permit_empty|valid_date[Y-m-d]','status'=>'required|in_list[draft,publish]','urutan'=>'permit_empty|integer'];
+        if (!$this->validate($rules)) return redirect()->back()->withInput()->with('error',implode(' ',$this->validator->getErrors()));
+        $title=trim((string)$post['judul']); $slug=trim((string)($post['slug']??''));
+        if ($slug==='') $slug=$this->slugify($title);
+        if ($slug==='') return redirect()->back()->withInput()->with('error','Slug tidak dapat dibentuk dari judul; isi slug secara manual.');
+        $duplicate=db_connect()->table('item_konten')->where('slug',$slug);
+        if ($ignoreId!==null) $duplicate->where('id !=',$ignoreId);
+        if ($duplicate->countAllResults()>0) return redirect()->back()->withInput()->with('error','Slug item sudah digunakan.');
+        $start=trim((string)($post['tanggal']??'')); $end=trim((string)($post['tanggal_selesai']??''));
+        if ($start!=='' && $end!=='' && $end<$start) return redirect()->back()->withInput()->with('error','Tanggal selesai tidak boleh lebih awal dari tanggal mulai.');
+        $config=json_decode((string)($object['konfigurasi']??'{}'),true) ?: [];
+        $withDocument=($config['profil_dokumen']??'tanpa_dokumen')==='dengan_dokumen';
+        $fileId=trim((string)($post['file_id']??''));
+        if (!$withDocument && $fileId!=='') return redirect()->back()->withInput()->with('error','Datatable tanpa dokumen tidak menerima lampiran.');
+        if ($withDocument && $post['status']==='publish' && $fileId==='') return redirect()->back()->withInput()->with('error','Lampiran wajib dipilih sebelum item diterbitkan pada tabel profil dokumen.');
+        if ($fileId!=='' && (!ctype_digit($fileId) || !$this->documentFileExists((int)$fileId))) return redirect()->back()->withInput()->with('error','Lampiran tidak ditemukan atau sudah dihapus.');
+        return ['judul'=>$title,'slug'=>$slug,'ringkasan'=>trim((string)($post['ringkasan']??'')) ?: null,'isi'=>trim((string)($post['isi']??'')) ?: null,'tanggal'=>$start!==''?$start:null,'tanggal_selesai'=>$end!==''?$end:null,'lokasi'=>trim((string)($post['lokasi']??'')) ?: null,'file_id'=>$fileId!==''?(int)$fileId:null,'urutan'=>(int)($post['urutan']??0),'status'=>(string)$post['status']];
+    }
+
+    private function documentFiles(): array
+    {
+        return db_connect()->table('file')->select('id,judul,mime_type,jenis')->where('deleted_at',null)->where('mime_type !=','')->orderBy('judul')->get()->getResultArray();
+    }
+
+    private function documentFileExists(int $id): bool
+    {
+        return db_connect()->table('file')->where('id',$id)->where('deleted_at',null)->where('mime_type !=','')->countAllResults()===1;
+    }
+
+    private function slugify(string $value): string
+    {
+        $value=mb_strtolower(trim($value)); $ascii=iconv('UTF-8','ASCII//TRANSLIT//IGNORE',$value);
+        $value=$ascii!==false?$ascii:$value; $value=preg_replace('/[^a-z0-9]+/','-',$value) ?? '';
+        return trim($value,'-');
+    }
+}

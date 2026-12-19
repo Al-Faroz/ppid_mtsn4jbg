@@ -66,6 +66,17 @@ $routes->group('manager/objek', ['filter' => ['session', 'ppidSession', 'group:s
     $routes->post('(:num)/restore', 'Manager\\ObjekController::restore/$1');
 });
 
+$routes->group('manager/item-konten', ['filter' => ['session', 'ppidSession', 'group:superadmin,operator']], static function ($routes) {
+    $routes->get('/', 'Manager\\ItemKontenController::index');
+    $routes->get('(:num)', 'Manager\\ItemKontenController::index/$1');
+    $routes->get('(:num)/new', 'Manager\\ItemKontenController::create/$1');
+    $routes->post('(:num)', 'Manager\\ItemKontenController::store/$1');
+    $routes->get('(:num)/(:num)/edit', 'Manager\\ItemKontenController::edit/$1/$2');
+    $routes->post('(:num)/(:num)', 'Manager\\ItemKontenController::update/$1/$2');
+    $routes->post('(:num)/(:num)/delete', 'Manager\\ItemKontenController::delete/$1/$2');
+    $routes->post('(:num)/(:num)/restore', 'Manager\\ItemKontenController::restore/$1/$2');
+});
+
 $routes->group('manager/master', ['filter' => ['session', 'ppidSession', 'group:superadmin,operator']], static function ($routes) {
     $routes->post('activity/purge', 'Manager\\MasterController::purgeActivity');
     $routes->get('(:segment)', 'Manager\\MasterController::index/$1');

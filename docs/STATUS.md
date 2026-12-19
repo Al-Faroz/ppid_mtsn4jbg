@@ -5,6 +5,13 @@
 > **Plan:** `docs/PLAN-REFACTORING-v3.0.md` (disetujui)  
 > **Pola Git:** main-only; tidak membuat branch/PR paralel dan tidak melakukan force push.
 
+### Tahap 4D.2 — Datatable (implementasi)
+- Ditambahkan modul Item Konten untuk memilih instance Datatable dan mengelola baris `item_konten` melalui form terstruktur.
+- Konfigurasi Datatable mencakup judul/pengantar, kolom terkurasi, profil lampiran, pencarian, dan jumlah baris; filter kategori/tahun statis tidak digunakan.
+- Lampiran hanya tersedia pada profil `dengan_dokumen` dan wajib ketika item diterbitkan; profil tanpa dokumen menolak lampiran.
+- CRUD item dibatasi pada instance Datatable pemilik, memakai validasi, transaksi, audit log, soft delete/pulihkan, dan paginasi.
+- Renderer preview/publik, filter lanjutan, dan pengujian browser tetap bagian 4E/acceptance tahap berikutnya.
+
 ## Titik awal resmi pengerjaan
 
 Dokumen `docs/START-POINT-PPID-CMS-v3.0.md` adalah catatan operasional titik awal setelah audit repository dan dump SQL. Jika ada catatan historis di bawah atau pada dokumen lama yang bertentangan dengan baseline ini, gunakan baseline titik awal tersebut dan Master v3.0 sebagai acuan.

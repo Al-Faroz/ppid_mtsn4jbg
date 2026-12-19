@@ -225,7 +225,7 @@ class ObjekController extends BaseController
     {
         return [
             'tombol_cta' => ['data' => ['label' => 'text', 'url' => 'destination', 'teks_aksesibilitas' => 'text'], 'config' => ['gaya' => 'select:primary,outline', 'buka_tab_baru' => 'check']],
-            'datatable' => ['data' => [], 'config' => ['profil_dokumen' => 'select:dengan_dokumen,tanpa_dokumen', 'mode_aksi' => 'select:detail,file', 'sumber' => 'select:sendiri,semua', 'kategori_id' => 'category', 'tahun_id' => 'year', 'filter_tahun' => 'check', 'filter_kategori' => 'check', 'search' => 'check', 'jumlah_baris' => 'number']],
+            'datatable' => ['data' => [], 'config' => ['judul_tabel' => 'text', 'pengantar' => 'text', 'profil_dokumen' => 'select:dengan_dokumen,tanpa_dokumen', 'kolom' => 'columns', 'search' => 'check', 'jumlah_baris' => 'number']],
             'grafik' => ['data' => ['judul' => 'text', 'jenis' => 'select:bar,line,pie', 'label' => 'lines', 'nilai' => 'numbers'], 'config' => ['warna' => 'palette', 'tinggi' => 'number']],
             'statistik' => ['data' => ['label' => 'text', 'nilai' => 'number', 'satuan' => 'text', 'keterangan' => 'text'], 'config' => ['warna' => 'palette']],
             'kalender' => ['data' => [], 'config' => ['mode' => 'select:bulan,agenda', 'bulan_awal' => 'text', 'kategori_id' => 'category', 'tahun_id' => 'year']],
@@ -297,6 +297,23 @@ class ObjekController extends BaseController
         if (! is_array($input)) return redirect()->back()->withInput()->with('error', 'Konfigurasi Objek tidak valid.');
         $config = [];
         foreach ($fields as $key => $kind) {
+            if ($kind === 'columns') {
+                $rawColumns = $input[$key] ?? [];
+                if (! is_array($rawColumns)) return redirect()->back()->withInput()->with('error', 'Definisi kolom Datatable tidak valid.');
+                $allowed = ['judul', 'ringkasan', 'tanggal', 'tanggal_selesai', 'lokasi', 'isi', 'file_id'];
+                $columns = []; $seen = [];
+                foreach (array_slice($rawColumns, 0, 8) as $column) {
+                    if (! is_array($column)) continue;
+                    $field = trim((string) ($column['field'] ?? ''));
+                    $label = trim((string) ($column['label'] ?? ''));
+                    if ($field === '' && $label === '') continue;
+                    if (! in_array($field, $allowed, true) || $label === '' || mb_strlen($label) > 60 || isset($seen[$field])) return redirect()->back()->withInput()->with('error', 'Kolom Datatable harus memiliki label dan field valid yang tidak berulang.');
+                    $seen[$field] = true; $columns[] = ['field' => $field, 'label' => $label];
+                }
+                if ($columns === []) $columns = [['field' => 'judul', 'label' => 'Judul']];
+                $config[$key] = $columns;
+                continue;
+            }
             $value = trim((string) ($input[$key] ?? ''));
             if ($kind === 'palette' && $value !== '' && ! in_array($value, self::PALETTES, true)) return redirect()->back()->withInput()->with('error', 'Warna harus dipilih dari palet yang tersedia.');
             if (str_starts_with($kind, 'select:') && $value !== '' && ! in_array($value, explode(',', substr($kind, 7)), true)) return redirect()->back()->withInput()->with('error', 'Pilihan konfigurasi tidak valid.');

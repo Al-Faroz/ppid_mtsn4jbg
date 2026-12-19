@@ -257,3 +257,10 @@ Master Dokumen asli (file 01–10).
 - CI #532 pada commit `5898687f310eb337e9fc6742389595b77fb9ee61` lulus pada MySQL 5.7 dan MariaDB 10.4: masing-masing 107 tests / 435 assertions.
 - AUD-01 sampai AUD-05 lulus CI. Acceptance browser Tahap 4C tetap menunggu; Tahap 4D belum boleh dimulai.
 - Database aplikasi `ppid` tidak diubah.
+
+
+## 19 Desember 2026 — Tahap 4D.2 Datatable
+- Menambahkan CRUD Item Konten untuk instance Datatable dengan isolasi `objek_id`, pencarian, paginasi, urutan, status draft/publish, soft delete/pulihkan, dan audit log.
+- Menambahkan kontrak konfigurasi judul/pengantar, kolom terkurasi, profil lampiran, dan ukuran halaman. Tidak membuat kategori/tahun seed atau filter statis.
+- Profil dokumen mewajibkan lampiran saat publish; profil tanpa dokumen menolak lampiran.
+- Renderer bersama dan preview publik tetap dikerjakan pada Tahap 4E.

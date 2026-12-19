@@ -26,9 +26,9 @@ class PpidRegistrySeeder extends Seeder
                 [],
                 [
                     'profil_dokumen' => 'tanpa_dokumen',
-                    'kolom' => [],
-                    'filter_tahun' => true,
-                    'filter_kategori' => true,
+                    'kolom' => [['field' => 'judul', 'label' => 'Judul']],
+                    'judul_tabel' => '',
+                    'pengantar' => '',
                     'search' => true,
                     'jumlah_baris' => 10,
                     'mode_aksi' => 'detail',
