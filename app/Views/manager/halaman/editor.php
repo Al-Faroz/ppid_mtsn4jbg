@@ -58,6 +58,31 @@ document.querySelectorAll('.rich-form').forEach(function(form){
         const range=selection.getRangeAt(0);
         return editor.contains(range.commonAncestorContainer)?range:null;
     }
+    editor.addEventListener('paste',function(event){
+        const clipboard=event.clipboardData;
+        event.preventDefault();
+        if(!clipboard)return;
+        const plainText=clipboard.getData('text/plain').replace(/\\r\\n?/g,'\\n');
+        const range=currentRange();
+        if(!range||plainText==='')return;
+        range.deleteContents();
+        const fragment=document.createDocumentFragment();
+        const lines=plainText.split('\\n');
+        let lastNode=null;
+        lines.forEach(function(line,index){
+            if(index>0)fragment.appendChild(document.createElement('br'));
+            lastNode=document.createTextNode(line);
+            fragment.appendChild(lastNode);
+        });
+        if(!lastNode)return;
+        range.insertNode(fragment);
+        range.setStartAfter(lastNode);
+        range.collapse(true);
+        const selection=window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        editor.dispatchEvent(new Event('input',{bubbles:true}));
+    });
     function selectNodeContents(node){
         const range=document.createRange();
         range.selectNodeContents(node);
