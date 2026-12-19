@@ -95,8 +95,9 @@ class Database extends Config
         $this->tests['DBDriver'] = env('database.tests.DBDriver', $this->tests['DBDriver']);
         $this->tests['port'] = (int) env('database.tests.port', $this->tests['port']);
 
-        // PHPUnit always uses the isolated ppid_test connection.
-        if (ENVIRONMENT === 'testing') {
+        // Explicit test-seed target takes precedence for isolated maintenance scripts.
+        // This prevents Spark seeders that call db_connect() from writing to ppid.
+        if (getenv('PPID_DB_GROUP') === 'tests' || ENVIRONMENT === 'testing') {
             $this->defaultGroup = 'tests';
         }
     }
