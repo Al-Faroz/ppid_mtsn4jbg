@@ -235,7 +235,7 @@ final class ObjekManagementTest extends CIUnitTestCase
     {
         $type = $this->fixtureDb->table('jenis_objek')->where('kode', 'tombol_cta')->get()->getRowArray();
         $this->assertIsArray($type);
-        foreach (['javascript:alert(1)', 'data:text/html,test', 'vbscript:msgbox(1)', '//evil.example/path', '/../admin'] as $index => $destination) {
+        foreach (['javascript:alert(1)', 'data:text/html,test', 'vbscript:msgbox(1)', '//evil.example/path', '/../admin', '/%252fevil.example/path', '/foo/%252e%252e/admin', '/foo/%255cadmin'] as $index => $destination) {
             $payload = [
                 'jenis_objek_id' => (string) $type['id'],
                 'nama' => 'CTA invalid ' . $index . ' ' . $this->suffix,
