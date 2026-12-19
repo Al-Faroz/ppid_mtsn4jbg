@@ -1,6 +1,6 @@
 # 10 — Panduan Tahap dan Acceptance
 
-> Versi 3.0. Acuan normatif: [MASTER-CMS-v3.0.md](MASTER-CMS-v3.0.md).
+> Versi 3.1. Seluruh pekerjaan wajib mengikuti [MASTER-CMS.md](MASTER-CMS.md); dokumen ini hanya prosedur kerja dan acceptance turunan.
 
 | Tahap | Pekerjaan | Output | Batas |
 |---|---|---|---|
@@ -10,7 +10,7 @@
 | 4 | Implementasi CMS | CMS sesuai v3.0 | Tidak mengisi konten final website |
 | 5 | Pengisian website | Konten berdasarkan rancangan pemilik proyek | Tidak mengarang data resmi |
 
-Fase 1 mencakup pembangunan template Landing Page dengan data dummy. Ketika data nyata diperlukan, AI meminta data kepada pemilik proyek. Rancangan isi semua halaman disusun pemilik proyek secara terpisah.
+Fase 1 mencakup pembangunan template Landing Page dengan data dummy. Mandat refactoring dan rebuild database mengikuti Master v3.1; tidak perlu meminta persetujuan ulang untuk keputusan teknis yang sudah dicakup mandat tersebut. Ketika data nyata diperlukan, AI meminta data kepada pemilik proyek. Rancangan isi semua halaman disusun pemilik proyek secara terpisah.
 
 ## Siklus implementasi
 1. Periksa head `main` terbaru.
