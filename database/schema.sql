@@ -21,37 +21,6 @@ CREATE TABLE IF NOT EXISTS jenis_objek (
     UNIQUE KEY uq_jenis_objek_kode (kode)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS jenis_konten (
-    id INT UNSIGNED NOT NULL AUTO_INCREMENT,
-    kode VARCHAR(30) NOT NULL,
-    nama VARCHAR(100) NOT NULL,
-    template_render VARCHAR(100) NOT NULL,
-    objek_diizinkan LONGTEXT NOT NULL,
-    butuh_file TINYINT(1) NOT NULL DEFAULT 0,
-    butuh_kategori TINYINT(1) NOT NULL DEFAULT 0,
-    butuh_tahun TINYINT(1) NOT NULL DEFAULT 0,
-    sumber_data VARCHAR(30) NOT NULL DEFAULT 'internal',
-    aktif TINYINT(1) NOT NULL DEFAULT 1,
-    created_at DATETIME NULL,
-    updated_at DATETIME NULL,
-    PRIMARY KEY (id),
-    UNIQUE KEY uq_jenis_konten_kode (kode)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE IF NOT EXISTS kategori_data (
-    id INT UNSIGNED NOT NULL AUTO_INCREMENT,
-    nama VARCHAR(100) NOT NULL,
-    slug VARCHAR(100) NOT NULL,
-    urutan INT NOT NULL DEFAULT 0,
-    aktif TINYINT(1) NOT NULL DEFAULT 1,
-    created_at DATETIME NULL,
-    updated_at DATETIME NULL,
-    deleted_at DATETIME NULL,
-    PRIMARY KEY (id),
-    UNIQUE KEY uq_kategori_data_slug (slug),
-    KEY idx_kategori_data_aktif (aktif, deleted_at, urutan)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
 CREATE TABLE IF NOT EXISTS tahun (
     id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     tahun SMALLINT UNSIGNED NOT NULL,
@@ -95,7 +64,6 @@ CREATE TABLE IF NOT EXISTS halaman (
     kode VARCHAR(10) NULL,
     judul VARCHAR(200) NOT NULL,
     slug VARCHAR(200) NOT NULL,
-    jenis_konten_id INT UNSIGNED NULL,
     rezim ENUM('landing','dinamis') NOT NULL DEFAULT 'dinamis',
     template VARCHAR(50) NOT NULL DEFAULT 'default',
     ringkasan TEXT NULL,
@@ -115,8 +83,6 @@ CREATE TABLE IF NOT EXISTS halaman (
     PRIMARY KEY (id),
     UNIQUE KEY uq_halaman_slug (slug),
     KEY idx_halaman_status_deleted (status, deleted_at),
-    KEY idx_halaman_jenis_konten (jenis_konten_id),
-    CONSTRAINT fk_halaman_jenis_konten FOREIGN KEY (jenis_konten_id) REFERENCES jenis_konten (id) ON DELETE RESTRICT,
     CONSTRAINT fk_halaman_og_file FOREIGN KEY (og_file_id) REFERENCES file (id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -139,26 +105,9 @@ CREATE TABLE IF NOT EXISTS objek (
     CONSTRAINT fk_objek_jenis_objek FOREIGN KEY (jenis_objek_id) REFERENCES jenis_objek (id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS halaman_objek (
-    id INT UNSIGNED NOT NULL AUTO_INCREMENT,
-    halaman_id INT UNSIGNED NOT NULL,
-    objek_id INT UNSIGNED NOT NULL,
-    urutan SMALLINT UNSIGNED NOT NULL DEFAULT 0,
-    aktif TINYINT(1) NOT NULL DEFAULT 1,
-    konfigurasi_override LONGTEXT NULL,
-    created_at DATETIME NULL,
-    updated_at DATETIME NULL,
-    PRIMARY KEY (id),
-    UNIQUE KEY uq_halaman_objek (halaman_id, objek_id),
-    KEY idx_halaman_objek_urutan (halaman_id, urutan),
-    CONSTRAINT fk_halaman_objek_halaman FOREIGN KEY (halaman_id) REFERENCES halaman (id) ON DELETE RESTRICT,
-    CONSTRAINT fk_halaman_objek_objek FOREIGN KEY (objek_id) REFERENCES objek (id) ON DELETE RESTRICT
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
 CREATE TABLE IF NOT EXISTS item_konten (
     id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     objek_id INT UNSIGNED NOT NULL,
-    kategori_id INT UNSIGNED NULL,
     tahun_id INT UNSIGNED NULL,
     judul VARCHAR(255) NOT NULL,
     slug VARCHAR(255) NOT NULL,
@@ -181,12 +130,10 @@ CREATE TABLE IF NOT EXISTS item_konten (
     PRIMARY KEY (id),
     UNIQUE KEY uq_item_konten_slug (slug),
     KEY idx_item_objek_status_deleted (objek_id, status, deleted_at),
-    KEY idx_item_kategori (kategori_id),
     KEY idx_item_tahun (tahun_id),
     KEY idx_item_judul (judul),
     KEY idx_item_tanggal (tanggal),
     CONSTRAINT fk_item_objek FOREIGN KEY (objek_id) REFERENCES objek (id) ON DELETE RESTRICT,
-    CONSTRAINT fk_item_kategori FOREIGN KEY (kategori_id) REFERENCES kategori_data (id) ON DELETE RESTRICT,
     CONSTRAINT fk_item_tahun FOREIGN KEY (tahun_id) REFERENCES tahun (id) ON DELETE RESTRICT,
     CONSTRAINT fk_item_file FOREIGN KEY (file_id) REFERENCES file (id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
