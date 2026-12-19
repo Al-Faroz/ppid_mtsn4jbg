@@ -352,3 +352,9 @@ Master Dokumen asli (file 01–10).
 - Blok nonaktif atau terhapus tidak lagi membuat Library melaporkan pemakaian aktif.
 - Menambahkan assertion kontrak untuk kedua query pemakaian.
 - Perubahan belum diuji PHPUnit lokal dan belum melalui acceptance browser.
+
+## 19 Desember 2026 — Pembatasan format lampiran Datatable
+- Pemilih dan validasi lampiran Datatable kini hanya menerima PDF, DOCX, dan XLSX sesuai kontrak dokumen PPID.
+- File gambar atau MIME lain tidak lagi dapat dipasang sebagai lampiran dokumen melalui manipulasi request.
+- Menambahkan assertion kontrak untuk daftar MIME yang diizinkan.
+- Belum diuji PHPUnit lokal dan belum melalui acceptance browser.
