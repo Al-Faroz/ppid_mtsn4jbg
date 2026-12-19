@@ -107,9 +107,9 @@ final class MasterModuleConfigurationTest extends CIUnitTestCase
         $settings = file_get_contents(APPPATH . 'Views/manager/master/settings.php');
         $this->assertStringContainsString("'integrasi' => ['drive_album_sources']", $controller);
         $this->assertStringContainsString("'embed' => ['embed_internal_sources']", $controller);
-        $this->assertSame(2, substr_count($controller, "! in_array($group, ['beranda', 'integrasi'], true)"));
+        $this->assertSame(2, substr_count($controller, "! in_array(\$group, ['beranda', 'integrasi'], true)"));
         $this->assertStringContainsString('manager/master/setting/integrasi', $layout);
-        $this->assertStringContainsString("'embed'=>'Embed Internal'", str_replace(' ', '', $layout));
+        $this->assertStringContainsString("'embed'=>'Embed Internal'", $layout);
         $this->assertStringContainsString('anyone: reader', $settings);
     }
 
