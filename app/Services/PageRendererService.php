@@ -110,6 +110,10 @@ class PageRendererService
                 $sortKey = (string) ($config['urutkan_berdasarkan'] ?? 'urutan');
                 $sortColumn = $sortFields[$sortKey] ?? 'i.urutan';
                 $sortDirection = strtolower((string) ($config['arah_urutan'] ?? 'asc')) === 'desc' ? 'DESC' : 'ASC';
+                if (in_array($sortKey, ['tanggal', 'tanggal_selesai'], true)) {
+                    // Keep rows without dates after dated rows in either direction.
+                    $base->orderBy("CASE WHEN {$sortColumn} IS NULL OR {$sortColumn} = '' THEN 1 ELSE 0 END", 'ASC', false);
+                }
                 $block['items'] = $base->orderBy($sortColumn, $sortDirection)->orderBy('i.urutan', 'ASC')->orderBy('i.id', 'DESC')
                     ->limit($pageSize, ($page - 1) * $pageSize)->get()->getResultArray();
                 $block['pagination'] = [
