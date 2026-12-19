@@ -21,6 +21,8 @@ final class ObjekManagementTest extends CIUnitTestCase
     private bool $createdCtaType = false;
     private ?int $grafikTypeId = null;
     private ?int $datatableTypeId = null;
+    private ?int $albumTypeId = null;
+    private bool $createdAlbumType = false;
     private bool $createdGrafikType = false;
     private bool $createdDatatableType = false;
     private array $objectIds = [];
@@ -72,6 +74,14 @@ final class ObjekManagementTest extends CIUnitTestCase
             $this->createdDatatableType = true;
         }
 
+        $albumType = $this->fixtureDb->table('jenis_objek')->where('kode', 'album_foto_drive')->get()->getRowArray();
+        if ($albumType) $this->albumTypeId = (int) $albumType['id'];
+        else {
+            $this->fixtureDb->table('jenis_objek')->insert(['kode'=>'album_foto_drive','nama'=>'Album Foto Google Drive','template_render'=>'album_foto_drive','skema_field'=>'{}','konfigurasi_default'=>'{}','kontainer'=>0,'aktif'=>1,'created_at'=>$now,'updated_at'=>$now]);
+            $this->albumTypeId = (int) $this->fixtureDb->insertID();
+            $this->createdAlbumType = true;
+        }
+
         $type = $this->fixtureDb->table('jenis_objek')->where('kode', 'statistik')->get()->getRowArray();
         if ($type) $this->objectTypeId = (int) $type['id'];
         else {
@@ -113,6 +123,7 @@ final class ObjekManagementTest extends CIUnitTestCase
             if ($this->createdCtaType && $this->ctaTypeId !== null) $this->fixtureDb->table('jenis_objek')->where('id', $this->ctaTypeId)->delete();
             if ($this->createdGrafikType && $this->grafikTypeId !== null) $this->fixtureDb->table('jenis_objek')->where('id', $this->grafikTypeId)->delete();
             if ($this->createdDatatableType && $this->datatableTypeId !== null) $this->fixtureDb->table('jenis_objek')->where('id', $this->datatableTypeId)->delete();
+            if ($this->createdAlbumType && $this->albumTypeId !== null) $this->fixtureDb->table('jenis_objek')->where('id', $this->albumTypeId)->delete();
             if ($this->operatorId !== null) {
                 foreach (['auth_groups_users', 'auth_identities', 'auth_logins', 'auth_remember_tokens', 'auth_token_logins'] as $table) $this->fixtureDb->table($table)->where('user_id', $this->operatorId)->delete();
                 $this->fixtureDb->table('users')->where('id', $this->operatorId)->delete();
@@ -525,6 +536,39 @@ final class ObjekManagementTest extends CIUnitTestCase
         $this->assertSame(1, (int) $row['aktif']);
         $this->assertSame(1, $this->fixtureDb->table('log_audit')->where('entitas_id', $objectId)->where('aksi', 'hapus')->countAllResults());
         $this->assertSame(1, $this->fixtureDb->table('log_audit')->where('entitas_id', $objectId)->where('aksi', 'pulihkan')->countAllResults());
+    }
+
+    public function testOperatorSeesManualSyncPanelAndLatestAlbumStatus(): void
+    {
+        $this->assertNotNull($this->albumTypeId);
+        $key = 'album-' . $this->suffix;
+        $this->fixtureDb->table('objek')->insert(['jenis_objek_id'=>$this->albumTypeId,'nama'=>'Album '.$this->suffix,'data'=>json_encode(['judul'=>'Album Uji','sumber_kode'=>$key]),'konfigurasi'=>'{}','aktif'=>1,'created_at'=>date('Y-m-d H:i:s'),'updated_at'=>date('Y-m-d H:i:s')]);
+        $id = (int) $this->fixtureDb->insertID();
+        $this->objectIds[] = $id;
+        $this->fixtureDb->table('drive_album_file')->insert(['source_key'=>$key,'folder_id'=>'1AbCdEfGhIjKlMnOpQrStUvWx','drive_file_id'=>'AbCdEfGhIjKlMnOpQrStUvWx','nama_file'=>'Foto.jpg','mime_type'=>'image/jpeg','public_readable'=>1,'available'=>1,'synced_at'=>date('Y-m-d H:i:s')]);
+        $this->fixtureDb->table('drive_album_sync_log')->insert(['source_key'=>$key,'pemicu'=>'manual','status'=>'sukses','jumlah_file'=>1,'pesan'=>'OK','durasi_ms'=>5,'created_at'=>'2026-12-19 10:00:00']);
+        $response = $this->get('/manager/objek/' . $id . '/edit');
+        $response->assertOK();
+        $response->assertSee('Sinkronkan Sekarang');
+        $response->assertSee('Foto tersedia:');
+        $response->assertSee('2026-12-19 10:00:00');
+        $response->assertSee('tanpa persetujuan foto satu per satu');
+    }
+
+    public function testAlbumSyncEndpointRejectsNonAlbumObjects(): void
+    {
+        $id = $this->createObject();
+        $this->postWithCsrf('/manager/objek/' . $id . '/sync-album')->assertNotFound();
+    }
+
+    public function testAlbumSyncRejectsSourceKeyOutsideTrustedRegistry(): void
+    {
+        $this->assertNotNull($this->albumTypeId);
+        $this->fixtureDb->table('objek')->insert(['jenis_objek_id'=>$this->albumTypeId,'nama'=>'Album invalid '.$this->suffix,'data'=>json_encode(['judul'=>'Album','sumber_kode'=>'not-allowlisted']),'konfigurasi'=>'{}','aktif'=>1,'created_at'=>date('Y-m-d H:i:s'),'updated_at'=>date('Y-m-d H:i:s')]);
+        $id = (int) $this->fixtureDb->insertID();
+        $this->objectIds[] = $id;
+        $this->postWithCsrf('/manager/objek/' . $id . '/sync-album')->assertRedirectTo('manager/objek/' . $id . '/edit');
+        $this->assertSame(0, $this->fixtureDb->table('drive_album_sync_log')->where('source_key','not-allowlisted')->countAllResults());
     }
 
     private function createObject(): int
