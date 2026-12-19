@@ -194,3 +194,13 @@ Riwayat implementasi terperinci dan keputusan sebelumnya dipertahankan dalam `do
 - Validasi menolak waktu selesai yang lebih awal pada agenda satu hari.
 - Skema `item_konten` diperluas dengan `waktu_mulai` dan `waktu_selesai` (TIME NULL); patch `database/patches/002_item_konten_calendar_times.sql` disediakan untuk database yang sudah ada.
 - Perubahan tidak dijalankan otomatis pada database aplikasi. CI memvalidasi kode dan skema fresh; patch lokal harus diterapkan setelah backup.
+
+
+## 19 Desember 2026 — Tahap 4E: Landing Page berbasis slot konfigurabel
+- Entry point Beranda kini membaca pengaturan CMS dan merender slot Landing Page berdasarkan urutan yang disimpan pada setting `Ppid.landing_slot_order`.
+- Slot awal: Hero, Akses Layanan, Informasi/Berita, Statistik Layanan, dan Kontak. Urutan dan visibilitas dapat diatur melalui Pengaturan Beranda; hero diwajibkan tetap ada di posisi pertama.
+- Validasi server membatasi kode slot pada allowlist, menolak duplikasi, dan menolak konfigurasi tanpa hero. Tidak ada tabel/kolom database baru.
+- Berita dan Statistik menampilkan keterangan integrasi belum aktif; tidak menampilkan angka atau berita rekaan. Integrasi WordPress/SAPA tetap pada Tahap 4I.
+- Nilai sosial ditampilkan sebagai teks sampai URL profil terverifikasi, bukan dijadikan tautan yang berpotensi salah/berbahaya.
+- Seeder menambahkan default urutan slot secara idempoten; tidak menimpa setting yang sudah ada.
+- CI untuk HEAD terbaru masih berjalan; acceptance browser belum dilakukan. Database aplikasi tidak diubah.
