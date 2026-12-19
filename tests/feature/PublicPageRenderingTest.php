@@ -290,6 +290,28 @@ final class PublicPageRenderingTest extends CIUnitTestCase
         $this->assertStringContainsString('<main>', $body);
     }
 
+    public function testDatatableAppliesConfiguredSortDirectionToPublishedRows(): void
+    {
+        $pageId = $this->createPage('datatable-sort', 'publish');
+        $objectId = $this->createObjectBlock($pageId, 'datatable', [
+            'judul_tabel' => 'Tabel Urut',
+            'kolom' => [['field' => 'judul', 'label' => 'Judul']],
+            'search' => false,
+            'jumlah_baris' => 10,
+            'urutkan_berdasarkan' => 'judul',
+            'arah_urutan' => 'desc',
+        ]);
+        $this->createItem($objectId, 'Alpha ' . $this->suffix, 'publish', ['urutan' => 1]);
+        $this->createItem($objectId, 'Charlie ' . $this->suffix, 'publish', ['urutan' => 2]);
+        $this->createItem($objectId, 'Bravo ' . $this->suffix, 'publish', ['urutan' => 3]);
+
+        $response = $this->get('/datatable-sort-' . $this->suffix);
+        $response->assertOK();
+        $body = $response->getBody();
+        $this->assertLessThan(strpos($body, 'Bravo ' . $this->suffix), strpos($body, 'Charlie ' . $this->suffix));
+        $this->assertLessThan(strpos($body, 'Alpha ' . $this->suffix), strpos($body, 'Bravo ' . $this->suffix));
+    }
+
     public function testDatatableShowsAttachmentAvailabilityOnlyForVerifiedNonDeletedFiles(): void
     {
         $pageId = $this->createPage('datatable-files', 'publish');
