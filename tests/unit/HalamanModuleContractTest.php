@@ -120,6 +120,15 @@ final class HalamanModuleContractTest extends CIUnitTestCase
         $this->assertStringNotContainsString("where('id', $id)->where('rezim', 'dinamis')", $renderer);
     }
 
+    public function testLandingPageLoadsAndRendersNativePageBlocks(): void
+    {
+        $home = file_get_contents(APPPATH . 'Controllers/Home.php');
+        $view = file_get_contents(APPPATH . 'Views/public/landing.php');
+
+        $this->assertStringContainsString("'blocks' => $renderer->blocksForPage((int) $landing['id'])", $home);
+        $this->assertStringContainsString("view('public/page', ['blocks' => $blocks])", $view);
+    }
+
     public function testPageModuleDoesNotImplementObjectOrItemCrud(): void
     {
         $controller = file_get_contents(APPPATH . 'Controllers/Manager/HalamanController.php');
