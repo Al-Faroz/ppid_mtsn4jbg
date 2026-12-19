@@ -251,9 +251,11 @@ class ObjekController extends BaseController
             if ($kind === 'image_file' && $value !== '' && (! ctype_digit($value) || ! $this->imageFileExists((int) $value))) return redirect()->back()->withInput()->with('error', 'Pilih gambar lokal yang tersedia.');
             if ($kind === 'number' && $value !== '' && ! is_numeric($value)) return redirect()->back()->withInput()->with('error', 'Nilai angka tidak valid.');
             if ($kind === 'number' && $key === 'nilai' && $value === '') return redirect()->back()->withInput()->with('error', 'Nilai kartu wajib diisi.');
+            if ($kind === 'text' && $key === 'label' && mb_strlen($value) > 120) return redirect()->back()->withInput()->with('error', 'Label Button CTA maksimal 120 karakter.');
+            if ($kind === 'text' && $key === 'teks_aksesibilitas' && mb_strlen($value) > 160) return redirect()->back()->withInput()->with('error', 'Teks aksesibilitas Button CTA maksimal 160 karakter.');
             if ($kind === 'destination' && ! $this->isAllowedCtaDestination($value)) return redirect()->back()->withInput()->with('error', 'Tujuan Button CTA harus berupa URL HTTP/HTTPS yang valid atau rute internal yang diawali satu garis miring.');
             if ($kind === 'select:bar,line,pie' && ! in_array($value, ['bar','line','pie'], true)) return redirect()->back()->withInput()->with('error', 'Jenis grafik harus batang, garis, atau pie.');
-            if (in_array($kind, ['text','rich','url','destination','drive_source','embed_source','path'], true) && $value === '' && in_array($key, ['judul','isi','label','url','sumber_kode','path'], true)) return redirect()->back()->withInput()->with('error', 'Field '.$key.' wajib diisi.');
+            if (in_array($kind, ['text','rich','url','destination','drive_source','embed_source','path'], true) && $value === '' && in_array($key, ['judul','isi','label','url','teks_aksesibilitas','sumber_kode','path'], true)) return redirect()->back()->withInput()->with('error', 'Field '.$key.' wajib diisi.');
             if ($kind === 'lines' || $kind === 'numbers') {
                 $values = array_map('trim', preg_split('/\\R/u', $value) ?: []);
                 if ($values === [''] || ($kind === 'numbers' && array_filter($values, static fn ($v) => $v === '' || ! is_numeric($v))) || ($kind === 'lines' && array_filter($values, static fn ($v) => $v === ''))) return redirect()->back()->withInput()->with('error', 'Data grafik harus berisi label dan angka yang valid, satu per baris.');
@@ -273,7 +275,7 @@ class ObjekController extends BaseController
         }
 
         if (str_starts_with($destination, '/')) {
-            $path = rawurldecode((string) (parse_url($destination, PHP_URL_PATH) ?? ''));
+            $path = rawurldecode(rawurldecode((string) (parse_url($destination, PHP_URL_PATH) ?? '')));
             return ! str_starts_with($destination, '//')
                 && ! preg_match('~%(?:2f|5c|0[0-9a-f]|1[0-9a-f])~i', $destination)
                 && ! preg_match('~(?:^|/)\.\.(?:/|$)~', $path);
