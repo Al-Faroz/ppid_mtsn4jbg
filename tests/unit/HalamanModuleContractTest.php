@@ -105,11 +105,19 @@ final class HalamanModuleContractTest extends CIUnitTestCase
         $this->assertStringContainsString("where('dari_path', \$newPath)->delete", $controller);
     }
 
-    public function testLandingPageCannotBeEditedOrDeletedInPageModule(): void
+    public function testLandingPageUsesSharedEditorButRemainsProtectedFromDeletion(): void
     {
         $controller = file_get_contents(APPPATH . 'Controllers/Manager/HalamanController.php');
-        $this->assertStringContainsString("Halaman Beranda tidak dapat diubah", $controller);
+        $service = file_get_contents(APPPATH . 'Services/PageBlockService.php');
+        $renderer = file_get_contents(APPPATH . 'Services/PageRendererService.php');
+
+        $this->assertStringContainsString("public function editor(int $id)", $controller);
+        $this->assertStringContainsString("public function saveEditor(int $id)", $controller);
+        $this->assertStringNotContainsString("where('id', $id)->where('rezim', 'dinamis')", $controller);
         $this->assertStringContainsString("Halaman Beranda tidak dapat dihapus", $controller);
+        $this->assertStringContainsString("private function assertEditablePage(int $pageId): void", $service);
+        $this->assertStringNotContainsString("where('rezim', 'dinamis')", $service);
+        $this->assertStringNotContainsString("where('id', $id)->where('rezim', 'dinamis')", $renderer);
     }
 
     public function testPageModuleDoesNotImplementObjectOrItemCrud(): void
