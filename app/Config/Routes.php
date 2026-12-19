@@ -93,3 +93,4 @@ $routes->group('manager/master', ['filter' => ['session', 'ppidSession', 'group:
 
 // Public CMS pages: keep this catch-all after all fixed application routes.
 $routes->get('(:segment)', 'PublicPageController::show/$1');
+$routes->get('(:any)', 'PublicPageController::show/$1');
