@@ -17,6 +17,7 @@ final class PublicPageRenderingTest extends CIUnitTestCase
     private array $fileIds = [];
     private array $objectIds = [];
     private array $typeIds = [];
+    private array $driveAlbumFileIds = [];
 
     protected function setUp(): void
     {
@@ -30,6 +31,7 @@ final class PublicPageRenderingTest extends CIUnitTestCase
         if ($this->blockIds !== []) $this->db->table('halaman_blok')->whereIn('id', $this->blockIds)->delete();
         if ($this->itemIds !== []) $this->db->table('item_konten')->whereIn('id', $this->itemIds)->delete();
         if ($this->fileIds !== []) $this->db->table('file')->whereIn('id', $this->fileIds)->delete();
+        if ($this->driveAlbumFileIds !== []) $this->db->table('drive_album_file')->whereIn('id', $this->driveAlbumFileIds)->delete();
         if ($this->pageIds !== []) $this->db->table('halaman')->whereIn('id', $this->pageIds)->delete();
         if ($this->objectIds !== []) $this->db->table('objek')->whereIn('id', $this->objectIds)->delete();
         if ($this->typeIds !== []) $this->db->table('jenis_objek')->whereIn('id', $this->typeIds)->delete();
@@ -498,9 +500,11 @@ final class PublicPageRenderingTest extends CIUnitTestCase
             ]);
             $base = ['source_key'=>'album_utama','folder_id'=>'1AbCdEfGhIjKlMnOpQrStUvWx','mime_type'=>'image/jpeg','available'=>1,'synced_at'=>date('Y-m-d H:i:s')];
             $this->db->table('drive_album_file')->insert(array_merge($base, ['drive_file_id'=>'PublicPhoto123456','nama_file'=>'Foto Publik.jpg','deskripsi'=>'Foto kegiatan','public_readable'=>1,'thumbnail_url'=>'https://lh3.googleusercontent.com/d/PublicPhoto123456','web_view_url'=>'https://drive.google.com/file/d/PublicPhoto123456/view']));
+            $this->driveAlbumFileIds[] = (int) $this->db->insertID();
             $this->db->table('drive_album_file')->insert(array_merge($base, ['drive_file_id'=>'PrivatePhoto123456','nama_file'=>'Foto Privat.jpg','public_readable'=>0,'thumbnail_url'=>'https://lh3.googleusercontent.com/d/PrivatePhoto123456','web_view_url'=>'https://drive.google.com/file/d/PrivatePhoto123456/view']));
+            $this->driveAlbumFileIds[] = (int) $this->db->insertID();
             $this->db->table('drive_album_file')->insert(array_merge($base, ['drive_file_id'=>'OtherFolderPhoto123','folder_id'=>'9ZyXwVuTsRqPoNmLkJiHgFeDcBa','nama_file'=>'Foto Folder Lain.jpg','public_readable'=>1,'thumbnail_url'=>'https://lh3.googleusercontent.com/d/OtherFolderPhoto123','web_view_url'=>'https://drive.google.com/file/d/OtherFolderPhoto123/view']));
-            $this->driveSourceKeys[] = 'album_utama';
+            $this->driveAlbumFileIds[] = (int) $this->db->insertID();
             $response = $this->get('/album-public-' . $this->suffix);
             $response->assertOK();
             $body = $response->getBody();
