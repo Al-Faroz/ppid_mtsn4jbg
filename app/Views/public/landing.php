@@ -10,7 +10,9 @@
 </head>
 <body>
 <header class="site-header"><div class="container header-inner"><a class="brand" href="<?= site_url('/') ?>"><?= esc($settings['nama_situs']) ?></a><span><?= esc($settings['nama_madrasah']) ?></span></div></header>
+<?= view('public/navigation', ['navigation' => $navigation ?? []]) ?>
 <main class="container">
+<?php if (!empty($page['is_mockup'])): ?><p class="notice">Konten simulasi untuk pengembangan dan pengujian — bukan informasi resmi untuk publikasi.</p><?php endif ?>
 <?php foreach ($slots as $slot): ?>
 <?php if ($slot === 'hero'): ?>
 <section class="hero"><h1><?= esc($settings['hero_judul'] ?: $page['judul']) ?></h1><?php if ($settings['hero_teks'] !== ''): ?><p><?= esc($settings['hero_teks']) ?></p><?php endif ?><div class="actions"><?php foreach ([1,2] as $n): $label=$settings['hero_tombol'.$n.'_label']; $url=$settings['hero_tombol'.$n.'_url']; if ($label !== '' && $url !== ''): ?><a class="button <?= $n===2?'secondary':'' ?>" href="<?= esc($url, 'attr') ?>"><?= esc($label) ?></a><?php endif; endforeach ?></div></section>
