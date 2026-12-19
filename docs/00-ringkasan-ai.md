@@ -8,7 +8,7 @@
 - Data eksternal yang perlu diminta saat fitur terkait: [OPEN-QUESTIONS.md](OPEN-QUESTIONS.md).
 - Riwayat: [CHANGELOG.md](CHANGELOG.md).
 - Dokumen v2.4/v3.0 yang telah digantikan hanya arsip historis; jangan gunakan sebagai pedoman implementasi.
-- Dokumen menu/halaman v2.4 adalah arsip; tidak boleh dipakai untuk seed. Pemilik proyek menyusun rancangan isi website secara terpisah.
+- Struktur menu, halaman, contoh naskah, dan rancangan seed aktif: [DATA-MENU-HALAMAN-SEED.md](DATA-MENU-HALAMAN-SEED.md). Naskah di dalamnya adalah contoh dummy, bukan konten resmi untuk publikasi.
 
 ## Keputusan inti
 1. CMS dibangun lebih dahulu; konten website diisi setelah CMS diterima.
@@ -18,7 +18,7 @@
 5. Album Foto memakai folder Drive internal tepercaya dan sinkronisasi otomatis.
 6. Embed Internal menampilkan subdomain/aplikasi madrasah melalui iframe yang dibatasi allowlist.
 7. Fase 1 mencakup template Landing Page dengan data dummy. Saat data nyata diperlukan, minta kepada pemilik proyek.
-8. Pemilik proyek menyusun sendiri rancangan isi dan naskah setiap halaman.
+8. Struktur menu dan rancangan seed mengikuti DATA-MENU-HALAMAN-SEED.md; data resmi yang belum tersedia dilengkapi saat fase pengisian website.
 9. Data/schema lama boleh dirombak atau dibangun ulang sesuai mandat Master v3.1 setelah audit dan backup.
 10. Pola Git: edit main → commit/push → pemilik proyek pull/test → evaluasi/perbaikan → acceptance.
 
