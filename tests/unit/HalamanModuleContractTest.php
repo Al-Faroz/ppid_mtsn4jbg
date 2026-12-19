@@ -128,6 +128,23 @@ final class HalamanModuleContractTest extends CIUnitTestCase
         $this->assertStringContainsString("whereIn('jo.kode'", $controller);
     }
 
+    public function testPieChartUsesDistinctColorsForEachDataSegment(): void
+    {
+        $chart = file_get_contents(APPPATH . 'Views/public/objects/grafik.php');
+        $this->assertStringContainsString('$pieColors =', $chart);
+        $this->assertStringContainsString('$pieColors[$index % count($pieColors)]', $chart);
+        $this->assertStringContainsString('class="chart-legend"', $chart);
+    }
+
+    public function testCalendarRendererHonorsMonthAndAgendaModesWithMobileFallback(): void
+    {
+        $calendar = file_get_contents(APPPATH . 'Views/public/objects/kalender.php');
+        $this->assertStringContainsString("($object['config']['mode'] ?? 'agenda')", $calendar);
+        $this->assertStringContainsString('calendar-month-view', $calendar);
+        $this->assertStringContainsString('calendar-agenda-fallback', $calendar);
+        $this->assertStringContainsString('calendar-grid', $calendar);
+    }
+
     public function testBarAndLineChartsRenderNegativeValuesOnAZeroCenteredScale(): void
     {
         $chart = file_get_contents(APPPATH . 'Views/public/objects/grafik.php');
