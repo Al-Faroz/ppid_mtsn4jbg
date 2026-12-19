@@ -50,6 +50,7 @@ $mysqlUser = Get-EnvValue "database.default.username" "root"
 $mysqlPassword = Get-EnvValue "database.default.password"
 $mysqlHost = Get-EnvValue "database.default.hostname" "127.0.0.1"
 $mysqlPort = Get-EnvValue "database.default.port" "3306"
+$previousMysqlPwd = $env:MYSQL_PWD
 $env:MYSQL_PWD = $mysqlPassword
 $mysqlArgs = @("--host=$mysqlHost", "--port=$mysqlPort", "--user=$mysqlUser", "--default-character-set=utf8mb4")
 
@@ -63,6 +64,7 @@ New-Item -ItemType Directory -Force -Path $backupDirectory | Out-Null
 $stamp = Get-Date -Format "yyyyMMdd-HHmmss"
 $backupPath = Join-Path $backupDirectory "ppid-before-cms-v3.1-$stamp.sql"
 
+try {
 Write-Host "TARGET DATABASE: $DatabaseName" -ForegroundColor Yellow
 Write-Host "Membuat backup penuh sebelum migrasi: $backupPath" -ForegroundColor Yellow
 $dumpArgs = @($mysqlArgs) + @("--single-transaction", "--routines", "--triggers", "--events", $DatabaseName)
@@ -112,3 +114,6 @@ Write-Host "Upgrade CMS v3.1 selesai." -ForegroundColor Green
 Write-Host "Akun: $beforeUsers -> $afterUsers | Settings: $beforeSettings -> $afterSettings"
 Write-Host $report
 Write-Host "Backup: $backupPath"
+} finally {
+    $env:MYSQL_PWD = $previousMysqlPwd
+}
