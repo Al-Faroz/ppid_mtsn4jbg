@@ -1,6 +1,6 @@
 # STATUS — PPID CMS MTsN 4 Jombang
 
-> **Diperbarui:** 18 Desember 2026, 16:35 WIB  
+> **Diperbarui:** 19 Desember 2026  
 > **Acuan normatif:** `docs/MASTER-CMS-v3.0.md`  
 > **Plan:** `docs/PLAN-REFACTORING-v3.0.md` (disetujui)  
 > **Pola Git:** main-only; tidak membuat branch/PR paralel dan tidak melakukan force push.
@@ -12,11 +12,11 @@ Dokumen `docs/START-POINT-PPID-CMS-v3.0.md` adalah catatan operasional titik awa
 ## Kondisi repository
 
 - Branch: `main`.
-- HEAD saat audit: `4ad8bdb3adf94d536bec51d12366240e1c15ffb3`.
-- Tree repository berisi 272 file terlacak pada saat audit.
-- CI terbaru setelah Media Library archive/restore: run #491, MySQL 5.7 dan MariaDB 10.4 **PASS** (95 tests / 371 assertions pada masing-masing DB). Baseline audit awal run #428 juga PASS.
-- Hasil PHPUnit lokal terakhir yang dilaporkan pemilik proyek: **87 tests / 324 assertions PASS**.
-- Penerimaan browser Super Admin/Operator telah dilakukan pemilik proyek sebelumnya. Tidak diminta mengulang pengujian browser; hasil detail yang tidak tercatat di repository tidak boleh diasumsikan atau direkayasa.
+- Commit implementasi 4C terbaru sebelum pembaruan dokumen: `3e28585fd24db70f497197456d4f031ca7a6aa97`.
+- CI run #508 pada MySQL 5.7 dan MariaDB 10.4 **PASS**: masing-masing **99 tests / 408 assertions**. PHP syntax check, Composer locked dependencies, schema test database, dan seeder idempotency juga lulus.
+- CI run #500 sebelumnya **PASS** pada kedua DB: 96 tests / 383 assertions.
+- Hasil PHPUnit lokal terakhir yang dilaporkan pemilik proyek sebelum rangkaian perubahan ini: 87 tests / 324 assertions PASS.
+- Penerimaan browser 4C belum dilakukan. Jangan menyamakan hasil CI dengan acceptance browser.
 
 ## Kondisi dump database terakhir yang diperiksa
 
@@ -46,20 +46,29 @@ Implikasi: **tidak ada konten lama pada dump terakhir yang perlu dihapus ulang**
 - Library memiliki tujuh jenis Objek khusus v3.0.
 - Operasi blok dasar mencakup edit Rich Text, attach reusable object, reorder, aktif/nonaktif, soft-delete, dan restore.
 
-## Status implementasi Tahap 4C — sedang dikerjakan
+## Status implementasi Tahap 4C — implementasi kode siap untuk acceptance browser
 
-- Toolbar Rich Text telah dipindahkan dari `document.execCommand` ke operasi DOM Range untuk format inline, heading, daftar, tautan, kutipan, perataan paragraf, dan garis pemisah.
-- Media Library lokal memiliki layar pengelolaan, upload JPG/PNG/GIF/WebP maksimum 5 MB dan pembatasan dimensi 6000 × 6000 / 20 megapiksel, metadata judul/alt, soft delete yang menolak media yang masih direferensikan, serta arsip/pemulihan media terhapus.
+- Toolbar Rich Text menggunakan DOM Range, bukan `document.execCommand`, untuk format inline, heading, daftar, tautan, kutipan, alignment, dan pemisah.
+- Seleksi daftar dapat melintasi beberapa paragraf. Seleksi format inline dan format blok tetap dibatasi untuk mencegah HTML blok bersarang yang rusak.
+- Paste editor menerima teks biasa (`text/plain`) dan mempertahankan pergantian baris; HTML/file drag-and-drop eksternal diblokir agar tidak melewati kebijakan paste.
+- Tautan divalidasi di browser dan server. Protokol relatif seperti `//host` ditolak; URL HTTP/HTTPS, mailto, path internal aman, dan anchor diizinkan.
+- Media Library mendukung upload JPG/PNG/GIF/WebP maksimum 5 MB, dimensi maksimum 6000 × 6000 / 20 megapiksel, metadata judul/alt, soft delete dengan pemeriksaan referensi, serta arsip/pemulihan.
+- Pemulihan media memeriksa file fisik, containment path di direktori media, isi gambar, dan kecocokan MIME. Arsip yang file-nya hilang/rusak tidak dapat diaktifkan kembali.
+- Media Library mempunyai pencarian nama/alt dan paginasi. Panel editor memakai pencarian asinkron serta tombol muat berikutnya; daftar tidak lagi dibatasi 60 gambar. Pencarian tidak memuat ulang editor.
+- Penyisipan gambar mendukung posisi kursor, alt text yang dapat diedit saat penyisipan, caption, alignment, dan lebar.
 - File disimpan di `writable/uploads/media` (di luar webroot) dan disajikan melalui endpoint media yang hanya melayani record lokal aktif dengan MIME gambar yang diizinkan.
-- Editor dapat menyisipkan gambar Media Library dengan alt text, caption, perataan, dan lebar. Sanitizer hanya mempertahankan gambar yang menunjuk record Media Library aktif; URL gambar eksternal/data dihapus.
+- Sanitizer hanya mempertahankan gambar yang menunjuk record Media Library aktif; URL gambar eksternal/data dihapus. Link berbahaya dibuang server-side.
 - Penyimpanan HTML dan sinkronisasi setiap pemakaian pada `halaman_blok_media` dilakukan dalam satu transaksi.
-- Tes feature/unit untuk sanitasi, referensi berulang, caption, alignment, ukuran, dan akses Media Library telah ditambahkan. CI run #491 sudah **PASS** pada MySQL 5.7 dan MariaDB 10.4; masing-masing menjalankan 95 tests / 371 assertions.
+- CI #508 PASS pada MySQL 5.7 dan MariaDB 10.4: 99 tests / 408 assertions per DB.
+
+**Keputusan dependency editor:** untuk V1 dipertahankan editor native `contenteditable` + DOM Range tanpa dependency JavaScript eksternal. Evaluasi Quill dan Tiptap, alasan pemilihan, batasan, dan fallback tercatat pada `docs/EDITOR-RICH-TEXT-EVALUATION-v3.0.md`. Keputusan ini tetap bergantung pada acceptance browser; jika perilaku selection/paste tidak stabil, evaluasi ulang sebelum 4C diterima.
+
+**Status penerimaan:** 4C belum diterima. Acceptance browser Super Admin/Operator masih harus dilakukan setelah sinkronisasi lokal.
 
 ## Gap implementasi yang belum ditutup
 
-1. Tahap 4C belum diterima: upload nyata, metadata, media tidak terpakai/terpakai, dan perilaku editor perlu diverifikasi melalui CI dan acceptance browser setelah pemilik proyek dapat membuka laptop.
-2. Editor masih menggunakan elemen `contenteditable` native dengan operasi DOM Range buatan sendiri; belum memakai library editor pihak ketiga. Kompleksitas paste lintas aplikasi dan perilaku selection multi-paragraf perlu diuji.
-3. Preview belum tersedia sebagai alur editor; akan diselesaikan pada tahap renderer/preview sesuai Plan.
+1. Acceptance browser 4C: uji upload nyata (file valid/invalid dan batas ukuran), pencarian/paginasi gambar lama, penyisipan pada posisi kursor, alt/caption/alignment/lebar, simpan-buka ulang, paste teks multi-baris, seleksi daftar lintas paragraf, soft delete media terpakai/tidak terpakai, dan restore arsip valid/hilang.
+2. Preview konsisten dengan renderer publik belum tersedia; akan diselesaikan pada tahap renderer/preview sesuai Plan.
 3. Renderer publik belum membaca blok `halaman_blok`; `Home::index()` masih placeholder dan routing slug dinamis belum selesai.
 4. Landing Page belum menjadi renderer/slot CMS yang selesai.
 5. Drive dan Embed Internal baru memiliki fondasi sumber tepercaya; integrasi runtime/renderer belum selesai.

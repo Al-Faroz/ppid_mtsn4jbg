@@ -205,3 +205,14 @@ Master Dokumen asli (file 01–10).
 - Membatasi Embed Internal pada origin HTTPS dan path prefix yang disetujui; menolak URL arbitrer dan path traversal.
 - Memasukkan kedua jenis ke pemilih Objek Page Editor dan menambahkan tes kontrak.
 - Sinkronisasi Drive API, renderer publik, iframe/CSP, dan konfigurasi kredensial/subdomain tetap pada tahap integrasi berikutnya.
+
+## 19 Desember 2026 — Tahap 4C: hardening editor dan Media Library
+
+- Menutup celah validasi tautan server-side, memperbaiki pembuatan daftar lintas paragraf, dan mencegah pemulihan arsip media tanpa file gambar fisik yang valid.
+- Menambahkan pencarian berdasarkan judul/alt dan paginasi pada Media Library; panel editor memakai pencarian asinkron sehingga tidak memuat ulang konten yang sedang diedit.
+- Penyisipan gambar kini memungkinkan pengaturan alt text, caption, alignment, dan lebar.
+- Paste dibatasi ke teks biasa dengan pemeliharaan baris baru; drag-and-drop konten eksternal diblokir.
+- Menambahkan tes pencarian/paginasi Media Library, pemulihan arsip dengan file hilang, dan kontrak editor.
+- CI run #508 lulus pada MySQL 5.7 dan MariaDB 10.4: masing-masing 99 tests / 408 assertions.
+- Commit implementasi terakhir pada saat pembaruan ini: `3e28585fd24db70f497197456d4f031ca7a6aa97`.
+- Database aplikasi `ppid` tidak diubah. Tahap 4C belum diterima sampai acceptance browser Super Admin/Operator dilakukan.
