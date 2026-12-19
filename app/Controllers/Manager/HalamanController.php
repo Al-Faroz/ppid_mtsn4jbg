@@ -179,25 +179,30 @@ class HalamanController extends BaseController
         $data['diubah_oleh'] = (int) auth()->user()->id;
         $data['updated_at'] = $now;
 
-        $db->transStart();
-        if ($current['slug'] !== $data['slug']) {
-            $oldPath = '/' . $current['slug'];
-            $newPath = '/' . $data['slug'];
-            $db->table('redirect')->where('dari_path', $newPath)->delete();
-            $db->table('redirect')->where('ke_path', $oldPath)->update(['ke_path' => $newPath]);
-            if ($db->table('redirect')->where('dari_path', $oldPath)->countAllResults() > 0) {
-                $db->table('redirect')->where('dari_path', $oldPath)->update(['ke_path' => $newPath, 'kode_http' => 301]);
-            } else {
-                $db->table('redirect')->insert(['dari_path' => $oldPath, 'ke_path' => $newPath, 'kode_http' => 301, 'created_at' => $now]);
+        $db->transBegin();
+        try {
+            if ($current['slug'] !== $data['slug']) {
+                $oldPath = '/' . $current['slug'];
+                $newPath = '/' . $data['slug'];
+                $db->table('redirect')->where('dari_path', $newPath)->delete();
+                $db->table('redirect')->where('ke_path', $oldPath)->update(['ke_path' => $newPath]);
+                if ($db->table('redirect')->where('dari_path', $oldPath)->countAllResults() > 0) {
+                    $db->table('redirect')->where('dari_path', $oldPath)->update(['ke_path' => $newPath, 'kode_http' => 301]);
+                } else {
+                    $db->table('redirect')->insert(['dari_path' => $oldPath, 'ke_path' => $newPath, 'kode_http' => 301, 'created_at' => $now]);
+                }
             }
+            $db->table('halaman')->where('id', $id)->update($data);
+            (new AuditLogger($db))->record('ubah', 'halaman', $id, 'Memperbarui Halaman');
+            if ($db->transStatus() === false) {
+                throw new RuntimeException('Transaksi perubahan Halaman gagal.');
+            }
+            $db->transCommit();
+        } catch (\Throwable $exception) {
+            $db->transRollback();
+            log_message('error', 'Perubahan Halaman gagal: {message}', ['message' => $exception->getMessage()]);
+            return redirect()->back()->withInput()->with('error', 'Perubahan Halaman gagal disimpan.'); 
         }
-        $db->table('halaman')->where('id', $id)->update($data);
-        $db->transComplete();
-
-        if ($db->transStatus() === false) {
-            return redirect()->back()->withInput()->with('error', 'Perubahan Halaman gagal disimpan.');
-        }
-        (new AuditLogger())->record('ubah', 'halaman', $id, 'Memperbarui Halaman');
         return redirect()->to(site_url('manager/halaman'))->with('message', 'Halaman berhasil diperbarui.');
     }
 
@@ -209,8 +214,19 @@ class HalamanController extends BaseController
         if ($row['rezim'] === 'landing') return $this->response->setStatusCode(403)->setBody('Halaman Beranda tidak dapat dihapus.');
 
         $now = date('Y-m-d H:i:s');
-        $db->table('halaman')->where('id', $id)->update(['status' => 'draft', 'deleted_at' => $now, 'updated_at' => $now]);
-        (new AuditLogger())->record('hapus', 'halaman', $id, 'Menghapus Halaman (soft delete)');
+        $db->transBegin();
+        try {
+            $db->table('halaman')->where('id', $id)->update(['status' => 'draft', 'deleted_at' => $now, 'updated_at' => $now]);
+            (new AuditLogger($db))->record('hapus', 'halaman', $id, 'Menghapus Halaman (soft delete)');
+            if ($db->transStatus() === false) {
+                throw new \RuntimeException('Transaksi penghapusan Halaman gagal.');
+            }
+            $db->transCommit();
+        } catch (\Throwable $exception) {
+            $db->transRollback();
+            log_message('error', 'Penghapusan Halaman gagal: {message}', ['message' => $exception->getMessage()]);
+            return redirect()->back()->with('error', 'Halaman gagal dihapus.');
+        }
         return redirect()->to(site_url('manager/halaman'))->with('message', 'Halaman dipindahkan ke daftar terhapus.');
     }
 
@@ -224,12 +240,23 @@ class HalamanController extends BaseController
             return redirect()->back()->withInput()->with('error', 'Pilih status Draft atau Publish untuk memulihkan Halaman.');
         }
 
-        $db->table('halaman')->where('id', $id)->update([
-            'deleted_at' => null,
-            'status' => $this->request->getPost('status'),
-            'updated_at' => date('Y-m-d H:i:s'),
-        ]);
-        (new AuditLogger())->record('pulihkan', 'halaman', $id, 'Memulihkan Halaman');
+        $db->transBegin();
+        try {
+            $db->table('halaman')->where('id', $id)->update([
+                'deleted_at' => null,
+                'status' => $this->request->getPost('status'),
+                'updated_at' => date('Y-m-d H:i:s'),
+            ]);
+            (new AuditLogger($db))->record('pulihkan', 'halaman', $id, 'Memulihkan Halaman');
+            if ($db->transStatus() === false) {
+                throw new \RuntimeException('Transaksi pemulihan Halaman gagal.');
+            }
+            $db->transCommit();
+        } catch (\Throwable $exception) {
+            $db->transRollback();
+            log_message('error', 'Pemulihan Halaman gagal: {message}', ['message' => $exception->getMessage()]);
+            return redirect()->back()->withInput()->with('error', 'Halaman gagal dipulihkan.');
+        }
         return redirect()->to(site_url('manager/halaman?terhapus=1'))->with('message', 'Halaman berhasil dipulihkan.');
     }
 
