@@ -17,7 +17,7 @@ Dokumen `docs/START-POINT-PPID-CMS-v3.0.md` adalah catatan operasional titik awa
 - CI #508 sebelumnya PASS: 99 tests / 408 assertions per DB.
 - CI run #500 sebelumnya **PASS** pada kedua DB: 96 tests / 383 assertions.
 - Hasil PHPUnit lokal terakhir yang dilaporkan pemilik proyek sebelum rangkaian perubahan ini: 87 tests / 324 assertions PASS.
-- Penerimaan browser 4C belum dilakukan. Jangan menyamakan hasil CI dengan acceptance browser.
+- **Tahap 4C: FIX / DITERIMA untuk melanjutkan pekerjaan.** Pemilik proyek menginstruksikan agar status 4C ditetapkan FIX berdasarkan rangkaian implementasi dan pengujian yang telah dilakukan sebelumnya. Tidak perlu mengulang pengujian browser yang sudah pernah dilakukan. Jika kelak ditemukan kendala atau bug, catat sebagai temuan/regresi dan perbaiki pada saat ditemukan; status 4C tidak dibuka kembali hanya karena checklist lama belum diperbarui.
 
 ## Kondisi dump database terakhir yang diperiksa
 
@@ -44,7 +44,7 @@ Implikasi: **tidak ada konten lama pada dump terakhir yang perlu dihapus ulang**
 - Head `main` diverifikasi langsung dari GitHub: `5e2faf1fef2654e873aa6ee4f9fb4c88e879fd50`.
 - CI run #535 pada head tersebut selesai sukses untuk kedua engine. Masing-masing menjalankan 107 tes dan 435 assertion; reset skema hanya pada `ppid_test`, seeder idempotency, PHP syntax check, Composer validation/install, dan PHPUnit.
 - `scripts/db-reset.ps1` diperiksa statis. Guard `-Test` dan target literal `ppid_test` aktif; tidak ada eksekusi script atau perubahan database aplikasi selama pemeriksaan ini.
-- Penerimaan browser Tahap 4C tetap belum dilakukan dan tidak berubah statusnya. Tahap 4D tetap diblokir.
+- Status Tahap 4C kemudian ditetapkan **FIX** atas instruksi pemilik proyek pada 19 Desember 2026. Lihat keputusan status 4C di bagian terbaru dokumen ini.
 
 ## Kondisi implementasi yang sudah tersedia
 
@@ -79,11 +79,11 @@ CI #532 pada commit `5898687` **PASS** pada MySQL 5.7 dan MariaDB 10.4: masing-m
 
 **Keputusan dependency editor:** untuk V1 dipertahankan editor native `contenteditable` + DOM Range tanpa dependency JavaScript eksternal. Evaluasi Quill dan Tiptap, alasan pemilihan, batasan, dan fallback tercatat pada `docs/EDITOR-RICH-TEXT-EVALUATION-v3.0.md`. Keputusan ini tetap bergantung pada acceptance browser; jika perilaku selection/paste tidak stabil, evaluasi ulang sebelum 4C diterima.
 
-**Status penerimaan:** 4C belum diterima. Acceptance browser Super Admin/Operator masih harus dilakukan setelah sinkronisasi lokal.
+**Status penerimaan:** 4C ditetapkan **FIX / DITERIMA** atas instruksi eksplisit pemilik proyek pada 19 Desember 2026. Pengujian browser yang telah dilakukan sebelumnya tidak diminta untuk diulang. Kendala atau bug yang ditemukan kemudian ditangani sebagai perbaikan lanjutan/regresi.
 
 ## Gap implementasi yang belum ditutup
 
-1. Acceptance browser 4C: uji upload nyata (file valid/invalid dan batas ukuran), pencarian/paginasi gambar lama, penyisipan pada posisi kursor, alt/caption/alignment/lebar, simpan-buka ulang, paste teks multi-baris, seleksi daftar lintas paragraf, soft delete media terpakai/tidak terpakai, dan restore arsip valid/hilang.
+1. Potensi kendala/regresi 4C yang ditemukan setelah status FIX: tangani berdasarkan laporan nyata; jangan meminta pemilik proyek mengulang skenario yang sudah pernah diuji tanpa bukti spesifik bahwa pengujian itu perlu diulang.
 2. Preview konsisten dengan renderer publik belum tersedia; akan diselesaikan pada tahap renderer/preview sesuai Plan.
 3. Renderer publik belum membaca blok `halaman_blok`; `Home::index()` masih placeholder dan routing slug dinamis belum selesai.
 4. Landing Page belum menjadi renderer/slot CMS yang selesai.
@@ -104,8 +104,8 @@ CI #532 pada commit `5898687` **PASS** pada MySQL 5.7 dan MariaDB 10.4: masing-m
 1. Tutup rekonsiliasi dokumentasi dan pengamanan script reset.
 2. Pertahankan hasil penerimaan browser yang sudah dilakukan; jangan meminta pengujian yang sama diulang tanpa alasan spesifik.
 3. Tetapkan gerbang 4B berdasarkan bukti yang sudah ada (87/324 lokal, CI #428 PASS, serta penerimaan browser sebelumnya). Jika ada bukti browser yang belum terdokumentasi, catat sebagai bukti yang dilaporkan pemilik proyek, bukan klaim hasil pengujian baru.
-4. Setelah 4B ditutup, lanjutkan Tahap 4C: editor Rich Text dan Media Library. Audit semua file terkait sebelum perubahan kode.
-5. Setelah 4C diterima, lanjutkan 4D, 4E, 4F, 4G, 4H, 4I, dan 4J berurutan sesuai acceptance pada Plan.
+4. Tahap 4C (Rich Text dan Media Library) berstatus FIX / DITERIMA atas instruksi pemilik proyek; temuan baru ditangani sebagai bug/regresi tanpa mengulang acceptance yang telah dilakukan.
+5. Lanjutkan Tahap 4D, dimulai dari 4D.1 Button CTA. Tahap berikutnya tetap mengikuti urutan dan acceptance masing-masing pada Plan.
 
 ## Aturan yang tidak boleh dilanggar
 
@@ -130,5 +130,15 @@ Riwayat implementasi terperinci dan keputusan sebelumnya dipertahankan dalam `do
 - Definisi registry/default config tersebar antara `PpidRegistrySeeder` dan `ObjekController::typeDefinitions()`; perlu satu kontrak yang konsisten sebelum perluasan.
 - Renderer publik/preview belum tersedia dan tetap menjadi dependensi Tahap 4E. 4D harus menyiapkan kontrak data/template komponen tanpa mengambil alih lingkup CDA 4E.
 - Sisa kategori/tahun pada form/controller tidak boleh dijadikan ketergantungan baru. Kategori PPID dan tahun statis tidak di-seed; taxonomy generik menunggu keputusan sesuai Master/Plan.
-- **Status:** audit persiapan 4D selesai sebagai analisis dokumenter; implementasi 4D belum dimulai. Acceptance browser 4C masih pending. Tidak ada perubahan kode aplikasi, skema, seeder, atau database.
+- **Status saat audit:** audit persiapan 4D selesai sebagai analisis dokumenter; implementasi 4D belum dimulai. Pada 19 Desember 2026, pemilik proyek kemudian menetapkan 4C FIX agar 4D dapat dilanjutkan. Tidak ada perubahan kode aplikasi, skema, seeder, atau database pada audit persiapan.
 - CI run #537 pada head yang diperiksa `fdff945524a89ea173094490c373230b7fd21ed6` berstatus success; CI tidak menggantikan acceptance browser 4C.
+
+
+## Keputusan pemilik proyek — status Tahap 4C FIX (19 Desember 2026)
+
+- Atas instruksi eksplisit pemilik proyek, status Tahap 4C ditetapkan **FIX / DITERIMA** agar pengerjaan dapat berlanjut ke Tahap 4D.
+- Pengujian dan percobaan browser 4C yang telah dilakukan pada sesi-sesi sebelumnya dianggap sebagai bagian dari riwayat penerimaan; pemilik proyek tidak diminta mengulangnya hanya untuk melengkapi checklist administratif.
+- Jika setelah ini ditemukan kendala, bug, atau regresi pada Rich Text maupun Media Library, temuan dicatat dan diperbaiki saat ditemukan. Perbaikan tersebut tidak otomatis membatalkan status FIX 4C.
+- Keputusan ini adalah penetapan status operasional oleh pemilik proyek, bukan klaim bahwa seluruh skenario browser baru saja dijalankan ulang pada sesi ini. CI tetap menjadi bukti pengujian otomatis dan tidak disamakan dengan pengujian browser.
+- **Tahap berikutnya: 4D.1 — Button CTA.** Status 4C tidak lagi menjadi blocker untuk memulai 4D.
+- Database aplikasi `ppid` tidak diubah oleh keputusan status ini.
