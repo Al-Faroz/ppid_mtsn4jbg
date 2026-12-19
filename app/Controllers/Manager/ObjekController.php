@@ -321,7 +321,7 @@ class ObjekController extends BaseController
 
             return ! str_starts_with($destination, '//')
                 && ! str_starts_with($path, '//')
-                && ! str_contains($path, '\\\\')
+                && ! str_contains($path, '\\')
                 && ! preg_match('/[\\x00-\\x1f\\x7f]/', $path)
                 && ! preg_match('~%(?:2f|5c|0[0-9a-f]|1[0-9a-f])~i', $destination)
                 && ! preg_match('~(?:^|/)\\.\\.(?:/|$)~', $path);
