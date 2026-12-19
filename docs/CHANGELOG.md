@@ -214,5 +214,6 @@ Master Dokumen asli (file 01–10).
 - Paste dibatasi ke teks biasa dengan pemeliharaan baris baru; drag-and-drop konten eksternal diblokir.
 - Menambahkan tes pencarian/paginasi Media Library, pemulihan arsip dengan file hilang, dan kontrak editor.
 - CI run #508 lulus pada MySQL 5.7 dan MariaDB 10.4: masing-masing 99 tests / 408 assertions.
+- Hardening lanjutan: pemulihan arsip memvalidasi ulang ukuran fisik (maks. 5 MB), dimensi (maks. 6000 × 6000), dan total piksel (maks. 20 MP); tes regresi menolak gambar arsip yang melampaui batas dimensi.
 - Commit implementasi terakhir pada saat pembaruan ini: `3e28585fd24db70f497197456d4f031ca7a6aa97`.
 - Database aplikasi `ppid` tidak diubah. Tahap 4C belum diterima sampai acceptance browser Super Admin/Operator dilakukan.
