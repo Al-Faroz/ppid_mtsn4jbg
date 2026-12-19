@@ -25,7 +25,8 @@ class PublicPageController extends BaseController
         }
 
         $targetPath = (string) ($redirectRow['ke_path'] ?? '');
-        if (! preg_match('~^/([a-z0-9_-]+)$~D', $targetPath, $matches) || $matches[1] === $slug) {
+        if (! preg_match('~^/(?!/)[a-z0-9_-]+(?:/[a-z0-9_-]+)*$~D', $targetPath)
+            || trim($targetPath, '/') === trim($slug, '/')) {
             return $this->notFound();
         }
 
@@ -34,12 +35,13 @@ class PublicPageController extends BaseController
             return $this->notFound();
         }
 
-        $destination = $renderer->findPublishedBySlug($matches[1]);
+        $destinationSlug = trim($targetPath, '/');
+        $destination = $renderer->findPublishedBySlug($destinationSlug);
         if (! $destination) {
             return $this->notFound();
         }
 
-        return redirect()->to(site_url($matches[1]), $status);
+        return redirect()->to(site_url($destinationSlug), $status);
     }
 
     private function notFound()
