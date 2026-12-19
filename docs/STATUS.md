@@ -131,7 +131,7 @@ Riwayat implementasi terperinci dan keputusan sebelumnya dipertahankan dalam `do
 - Definisi registry/default config tersebar antara `PpidRegistrySeeder` dan `ObjekController::typeDefinitions()`; perlu satu kontrak yang konsisten sebelum perluasan.
 - Renderer publik/preview belum tersedia dan tetap menjadi dependensi Tahap 4E. 4D harus menyiapkan kontrak data/template komponen tanpa mengambil alih lingkup CDA 4E.
 - Sisa kategori/tahun pada form/controller tidak boleh dijadikan ketergantungan baru. Kategori PPID dan tahun statis tidak di-seed; taxonomy generik menunggu keputusan sesuai Master/Plan.
-- **Status saat audit:** audit persiapan 4D selesai sebagai analisis dokumenter; implementasi 4D belum dimulai. Pada 19 Desember 2026, pemilik proyek kemudian menetapkan 4C FIX agar 4D dapat dilanjutkan. Tidak ada perubahan kode aplikasi, skema, seeder, atau database pada audit persiapan.
+- **Status saat audit:** audit persiapan 4D selesai sebagai analisis dokumenter. Implementasi 4D.1 dimulai setelah pemilik proyek menetapkan 4C FIX pada 19 Desember 2026. Perubahan 4D.1 tidak mengubah skema atau database aplikasi.
 - CI run #537 pada head yang diperiksa `fdff945524a89ea173094490c373230b7fd21ed6` berstatus success; CI tidak menggantikan acceptance browser 4C.
 
 
@@ -143,3 +143,15 @@ Riwayat implementasi terperinci dan keputusan sebelumnya dipertahankan dalam `do
 - Keputusan ini adalah penetapan status operasional oleh pemilik proyek, bukan klaim bahwa seluruh skenario browser baru saja dijalankan ulang pada sesi ini. CI tetap menjadi bukti pengujian otomatis dan tidak disamakan dengan pengujian browser.
 - **Tahap berikutnya: 4D.1 — Button CTA.** Status 4C tidak lagi menjadi blocker untuk memulai 4D.
 - Database aplikasi `ppid` tidak diubah oleh keputusan status ini.
+
+
+## Implementasi Tahap 4D.1 — Button CTA (19 Desember 2026)
+
+- Menambahkan field teks aksesibilitas `teks_aksesibilitas` pada kontrak data CTA.
+- Tujuan CTA menerima URL absolut HTTP/HTTPS tervalidasi atau rute internal root-relative; menolak skema berbahaya, protocol-relative URL, kredensial URL, karakter kontrol, backslash, dan path traversal.
+- Form CTA menjelaskan format tujuan yang diterima dan menyediakan field aksesibilitas.
+- Registry seeder diselaraskan dengan field CTA terbaru; tidak ada migrasi atau eksekusi seeder pada database aplikasi.
+- Menambahkan partial renderer bersama `components/objects/button_cta`: output di-escape, gaya dibatasi pada palet CTA, label aksesibilitas diterapkan, dan tab baru selalu memakai `rel="noopener noreferrer"`.
+- Menambahkan feature tests untuk rute internal, URL eksternal, dan tujuan berbahaya; unit tests untuk escaping dan atribut tab baru.
+- **Status implementasi:** kode dan tes sudah dikirim ke `main`; menunggu hasil CI dan verifikasi lokal PHPUnit/lint setelah sinkronisasi. Renderer ini menjadi partial bersama untuk preview/CDA; integrasi renderer halaman publik tetap Tahap 4E.
+- Database aplikasi `ppid` tidak diubah.
