@@ -5,7 +5,9 @@
 **Acuan struktur website dan seed konten:** [DATA-MENU-HALAMAN-SEED.md](DATA-MENU-HALAMAN-SEED.md) v1.0.  
 **Branch kerja:** main. Pola kerja main-only; tidak menggunakan force push.
 
-## Kondisi aktif\n\n**Pembaruan audit Tahap D–E:** perbaikan renderer Grafik Pie dan mode Kalender serta validasi angka Statistik sedang diterapkan; lampiran dokumen Datatable tetap menunggu keputusan akses publik yang aman. Album Foto Drive dan Embed Internal masih placeholder sampai sumber dan izin Tahap F tersedia.\n
+## Kondisi aktif
+
+**Pembaruan Tahap D–E:** validasi angka Statistik menolak nilai non-finite; Grafik Pie memiliki warna segmen dan legenda yang berbeda; Kalender mengikuti mode bulanan/agenda dengan fallback agenda pada layar mobile. Lampiran Datatable hanya menerima PDF/DOCX/XLSX dengan status tautan terverifikasi (`ok`). Tautan dokumen publik belum diaktifkan sebelum izin akses dipastikan. Album Foto Drive dan Embed Internal tetap menunggu sumber dan izin Tahap F.
 
 Pengerjaan sedang berada pada tahap rekonsiliasi fondasi CMS v3.1 berdasarkan Master baru, dokumen data menu/halaman yang baru diberikan, source repository, dan dump database terbaru.
 
