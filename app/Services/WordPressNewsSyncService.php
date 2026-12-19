@@ -21,7 +21,7 @@ class WordPressNewsSyncService
         $transactionStarted = false;
         try {
             $this->assertBaseUrl($baseUrl);
-            $url = $baseUrl . '/wp-json/wp/v2/posts?per_page=' . $limit . '&_embed=wp%3Afeaturedmedia&_fields=id,date,title,excerpt,link';
+            $url = $baseUrl . '/wp-json/wp/v2/posts?per_page=' . $limit . '&_embed=wp%3Afeaturedmedia&_fields=id,date,title,excerpt,link,_embedded';
             $response = service('curlrequest')->get($url, [
                 'headers' => ['Accept' => 'application/json'],
                 'timeout' => $timeout,
@@ -66,7 +66,7 @@ class WordPressNewsSyncService
                         $date = null;
                     }
                 }
-                $normalized[] = ['wp_id' => $id, 'judul' => substr($title, 0, 255), 'ringkasan' => substr($excerpt, 0, 5000), 'tautan' => (string) $post['link'], 'tanggal_terbit' => $date];
+                $normalized[] = ['wp_id' => $id, 'judul' => substr($title, 0, 255), 'ringkasan' => substr($excerpt, 0, 5000), 'tautan' => (string) $post['link'], 'tanggal_terbit' => $date, 'gambar_url_asli' => $this->featuredImageUrl($post)];
             }
 
             if ($normalized === []) {
@@ -78,7 +78,7 @@ class WordPressNewsSyncService
             $transactionStarted = true;
             foreach ($normalized as $post) {
                 $existing = $db->table('wp_cache_post')->select('id')->where('wp_id', $post['wp_id'])->get()->getRowArray();
-                $values = $post + ['gambar_url_asli' => null, 'gambar_path_lokal' => null, 'diambil_pada' => $now];
+                $values = $post + ['gambar_path_lokal' => null, 'diambil_pada' => $now];
                 if ($existing) {
                     $db->table('wp_cache_post')->where('id', (int) $existing['id'])->update($values);
                 } else {
@@ -128,6 +128,31 @@ class WordPressNewsSyncService
             ->orderBy('tanggal_terbit', 'DESC')
             ->limit(max(1, min(24, $limit)))
             ->get()->getResultArray();
+    }
+
+    /**
+     * Accept only featured images served from the trusted Matsafour HTTPS host.
+     * External media hosts are intentionally ignored until explicitly approved.
+     */
+    private function featuredImageUrl(array $post): ?string
+    {
+        $media = $post['_embedded']['wp:featuredmedia'][0] ?? null;
+        $url = is_array($media) ? filter_var($media['source_url'] ?? null, FILTER_VALIDATE_URL) : false;
+        if ($url === false) {
+            return null;
+        }
+
+        $parts = parse_url($url);
+        if (! is_array($parts)
+            || strtolower((string) ($parts['scheme'] ?? '')) !== 'https'
+            || strtolower((string) ($parts['host'] ?? '')) !== 'matsafour.mtsn4jombang.sch.id'
+            || isset($parts['user']) || isset($parts['pass']) || isset($parts['port'])
+            || isset($parts['fragment'])
+        ) {
+            return null;
+        }
+
+        return substr($url, 0, 500);
     }
 
     private function assertBaseUrl(string $baseUrl): void
