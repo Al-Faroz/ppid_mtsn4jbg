@@ -138,4 +138,12 @@ final class HalamanModuleContractTest extends CIUnitTestCase
         $this->assertStringContainsString('width:<?= esc((string) $barWidth', $chart);
     }
 
+
+    public function testObjectUsageCountsOnlyActiveNonDeletedPageBlocks(): void
+    {
+        $controller = file_get_contents(APPPATH . 'Controllers/Manager/ObjekController.php');
+        $this->assertStringContainsString("->where('aktif', 1)->where('deleted_at', null)", $controller);
+        $this->assertSame(2, substr_count($controller, "->where('objek_id', \$id)->where('aktif', 1)->where('deleted_at', null)"));
+    }
+
 }
