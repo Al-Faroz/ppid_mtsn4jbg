@@ -73,10 +73,13 @@ class PageRendererService
                     (string) ($object['data']['path'] ?? '')
                 );
                 $object['embed_url'] = $embedUrl;
-                $object['embed_height'] = max(320, min(1200, (int) ($object['config']['tinggi'] ?? 640)));
+                $object['embed_height'] = max(200, min(2000, (int) ($object['config']['tinggi'] ?? 640)));
                 if ($embedUrl !== null) {
-                    $origin = parse_url($embedUrl, PHP_URL_SCHEME) . '://' . parse_url($embedUrl, PHP_URL_HOST);
-                    if (is_string($origin) && $origin !== '://') $block['embed_origin'] = $origin;
+                    $scheme = (string) parse_url($embedUrl, PHP_URL_SCHEME);
+                    $host = (string) parse_url($embedUrl, PHP_URL_HOST);
+                    $port = parse_url($embedUrl, PHP_URL_PORT);
+                    $origin = $scheme . '://' . $host . ($port !== null ? ':' . $port : '');
+                    if ($scheme === 'https' && $host !== '') $block['embed_origin'] = $origin;
                 }
                 $block['object'] = $object;
             }

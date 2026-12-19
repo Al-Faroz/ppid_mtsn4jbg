@@ -1,7 +1,7 @@
 <?php
 $data = $object['data'] ?? [];
 $embedUrl = $object['embed_url'] ?? null;
-$height = max(320, min(1200, (int) ($object['embed_height'] ?? 640)));
+$height = max(200, min(2000, (int) ($object['embed_height'] ?? 640)));
 $title = trim((string) ($data['judul'] ?? '')) ?: (string) ($object['nama'] ?? 'Konten internal');
 ?>
 <section class="page-block object-card embed-internal">
