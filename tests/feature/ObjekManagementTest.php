@@ -217,7 +217,7 @@ final class ObjekManagementTest extends CIUnitTestCase
         $data = json_decode($row['data'], true);
         $this->assertSame('Jumlah', $data['legenda']);
         $this->assertSame(['A', 'B'], $data['label']);
-        $this->assertSame([10.0, 20.0], $data['nilai']);
+        $this->assertSame([10, 20], $data['nilai']);
     }
 
     public function testGrafikRejectsMismatchedPairsAndInvalidPieValues(): void
