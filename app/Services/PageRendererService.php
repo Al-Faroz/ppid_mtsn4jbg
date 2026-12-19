@@ -67,6 +67,32 @@ class PageRendererService
             if (is_array($override)) $object['config'] = array_replace($object['config'], $override);
             $block['object'] = $object;
 
+            if ($object['kode'] === 'album_foto_drive') {
+                $sourceKey = (string) ($object['data']['sumber_kode'] ?? '');
+                $source = TrustedSourceRegistry::driveSources()[$sourceKey] ?? null;
+                $object['album_photos'] = [];
+                if ($source !== null) {
+                    $photos = $this->db->table('drive_album_file')
+                        ->select('drive_file_id,nama_file,deskripsi,thumbnail_url,web_view_url,modified_time')
+                        ->where('source_key', $sourceKey)
+                        ->where('folder_id', $source['folder_id'])
+                        ->where('available', 1)
+                        ->where('public_readable', 1)
+                        ->orderBy('modified_time', 'DESC')
+                        ->orderBy('id', 'DESC')
+                        ->limit(100)
+                        ->get()->getResultArray();
+
+                    foreach ($photos as $photo) {
+                        $thumbnail = $this->safeDriveUrl((string) ($photo['thumbnail_url'] ?? ''));
+                        $webView = $this->safeDriveUrl((string) ($photo['web_view_url'] ?? ''));
+                        if ($thumbnail === null || $webView === null) continue;
+                        $object['album_photos'][] = $photo;
+                    }
+                }
+                $block['object'] = $object;
+            }
+
             if ($object['kode'] === 'embed_internal') {
                 $embedUrl = TrustedSourceRegistry::resolveEmbedUrl(
                     (string) ($object['data']['sumber_kode'] ?? ''),
@@ -150,6 +176,28 @@ class PageRendererService
         unset($block);
 
         return $blocks;
+    }
+
+
+    /**
+     * Only render canonical HTTPS URLs returned by the Google Drive API.
+     * Cached database values are still treated as untrusted at render time.
+     */
+    private function safeDriveUrl(string $value): ?string
+    {
+        if ($value === '' || filter_var($value, FILTER_VALIDATE_URL) === false) return null;
+        $parts = parse_url($value);
+        if (! is_array($parts)
+            || strtolower((string) ($parts['scheme'] ?? '')) !== 'https'
+            || ! in_array(strtolower((string) ($parts['host'] ?? '')), [
+                'drive.google.com',
+                'lh3.googleusercontent.com',
+                'drive.usercontent.google.com',
+            ], true)
+            || isset($parts['user']) || isset($parts['pass']) || isset($parts['port'])
+            || isset($parts['fragment'])
+        ) return null;
+        return $value;
     }
 
     /**
