@@ -421,11 +421,17 @@ class PageBlockService
                 $image->removeAttribute('height');
                 $figure = $image->parentNode;
                 if ($figure instanceof \DOMElement && strtolower($figure->tagName) === 'figure') {
-                    $alignment = str_replace('align-', '', (string) $figure->getAttribute('class'));
-                    if (! in_array($alignment, ['left', 'center', 'right'], true)) {
-                        $alignment = 'center';
+                    $classes = preg_split('/\\s+/', trim((string) $figure->getAttribute('class'))) ?: [];
+                    $alignment = 'center';
+                    $flow = '';
+                    foreach ($classes as $class) {
+                        if (in_array($class, ['align-left', 'align-center', 'align-right'], true)) {
+                            $alignment = substr($class, 6);
+                        } elseif (in_array($class, ['wrap-left', 'wrap-right'], true)) {
+                            $flow = $class;
+                        }
                     }
-                    $figure->setAttribute('class', 'align-' . $alignment);
+                    $figure->setAttribute('class', 'align-' . $alignment . ($flow !== '' ? ' ' . $flow : ''));
                 }
                 $image->removeAttribute('style');
                 $image->removeAttribute('onerror');
