@@ -40,7 +40,24 @@ $canonicalUrl = site_url('/');
 <?php elseif ($slot === 'layanan'): ?>
 <section class="section"><h2>Akses Layanan</h2><div class="grid"><?php foreach (['link_sapa'=>'SAPA','link_permohonan'=>'Permohonan Informasi','link_keberatan'=>'Pengajuan Keberatan','link_pengaduan'=>'Pengaduan'] as $key=>$label): if ($settings[$key] !== ''): ?><div class="card"><h3><?= esc($label) ?></h3><a href="<?= esc($resolveUrl((string) $settings[$key]), 'attr') ?>">Buka layanan</a></div><?php endif; endforeach ?></div><?php if (count(array_filter(['link_sapa','link_permohonan','link_keberatan','link_pengaduan'], static fn($key)=>$settings[$key] !== ''))===0): ?><p class="muted">Layanan belum dikonfigurasi.</p><?php endif ?></section>
 <?php elseif ($slot === 'berita'): ?>
-<section class="section"><h2>Informasi dan Berita</h2><p class="notice">Slot berita siap digunakan. Integrasi sumber berita akan diaktifkan pada Tahap 4I setelah kontrak WordPress diverifikasi.</p></section>
+<section class="section"><h2>Informasi dan Berita</h2>
+<?php $posts = $wp_posts ?? []; ?>
+<?php if ($posts !== []): ?>
+<div class="grid">
+<?php foreach ($posts as $post): ?>
+<article class="card">
+<?php if (!empty($post['tanggal_terbit'])): ?><p class="muted"><?= esc(date('d M Y', strtotime($post['tanggal_terbit']))) ?></p><?php endif ?>
+<h3><?= esc($post['judul']) ?></h3>
+<?php if (!empty($post['ringkasan'])): ?><p><?= esc($post['ringkasan']) ?></p><?php endif ?>
+<a href="<?= esc($post['tautan'], 'attr') ?>" target="_blank" rel="noopener noreferrer">Baca selengkapnya</a>
+</article>
+<?php endforeach ?>
+</div>
+<p class="muted"><?= esc($wp_attribution ?? 'Sumber: Portal Berita Madrasah') ?></p>
+<?php else: ?>
+<p class="notice">Berita belum tersedia dari portal Matsafour. Artikel akan tampil setelah sinkronisasi WordPress berhasil.</p>
+<?php endif ?>
+</section>
 <?php elseif ($slot === 'statistik'): ?>
 <section class="section">
 <h2>Statistik Layanan SAPA</h2>
