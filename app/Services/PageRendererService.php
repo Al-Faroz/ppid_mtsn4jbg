@@ -85,7 +85,8 @@ class PageRendererService
                 $pageSize = (int) ($config['jumlah_baris'] ?? 10);
                 $pageSize = max(1, min(100, $pageSize));
                 $base = $this->db->table('item_konten i')
-                    ->select('i.*, f.judul AS file_judul, f.status_link AS file_status, CASE WHEN f.id IS NULL THEN 0 ELSE 1 END AS file_verified')
+                    ->select('i.*, f.judul AS file_judul, f.status_link AS file_status')
+                    ->select('CASE WHEN f.id IS NULL THEN 0 ELSE 1 END AS file_verified', false)
                     ->join('file f', 'f.id=i.file_id AND f.deleted_at IS NULL', 'left')
                     ->where('i.objek_id', $objectId)
                     ->where('i.status', 'publish')->where('i.deleted_at', null);
