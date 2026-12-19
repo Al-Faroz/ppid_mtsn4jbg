@@ -1,25 +1,37 @@
-# STATUS TERKINI — 19 Desember 2026, 22:12 WIB
+# STATUS TERKINI — 19 Desember 2026
 
-**Acuan normatif tunggal: Master CMS v3.2** (`docs/MASTER-CMS.md`).
+**Acuan normatif tunggal: Master CMS v3.2** (`docs/MASTER-CMS.md`). Branch kerja: `main`; perubahan dilakukan langsung pada main tanpa force push.
 
-## Hasil validasi dan perubahan
-- CI run #1003 **PASS pada MySQL 5.7 dan MariaDB 10.4**.
-- Kedua matriks menjalankan PHP Syntax Check dan PHPUnit: **162 tests, 829 assertions, OK** pada masing-masing engine.
-- Kesalahan namespace pada `app/Controllers/Home.php` telah diperbaiki pada commit `7a62d17`.
-- Landing Page sekarang tetap memakai `PageRendererService`, `halaman_blok`, renderer objek, navigasi, dan public layout bersama.
-- Ditambahkan varian presentasi terkurasi `landing` pada public layout; pemilihan varian berdasarkan rezim halaman, bukan jalur penyimpanan/render konten kedua.
-- Ditambahkan feature test untuk memastikan Landing Page memakai varian `layout-landing` dan konten berasal dari `halaman_blok`.
-- CI run #1006 dipicu untuk menguji perubahan varian dan feature test baru. Status saat catatan ini dibuat: berjalan/menunggu; belum boleh dinyatakan PASS.
-- Audit renderer tujuh jenis Objek: CTA, Datatable, Grafik, Statistik, Kalender, Album Foto Drive, Embed Internal. Lima jenis pertama memiliki renderer aktif; Album dan Embed masih menampilkan placeholder aman sampai integrasi Tahap F. Ini sesuai empty-state sementara, bukan klaim fitur integrasi selesai.
-- Database aplikasi `ppid` tidak diubah. Pengujian CI menggunakan database terisolasi; database lokal pengguna tetap dilindungi.
+## Verifikasi CI terbaru
 
-## Batas pekerjaan berikutnya
-1. Tunggu CI #1006 pada kedua engine.
-2. Audit kontrak pemilihan template di Page Editor dan field `halaman.template`; jangan menambah opsi template yang belum memiliki renderer terkurasi.
-3. Lanjutkan audit navigasi, preview, metadata SEO, dan konsistensi renderer.
-4. Jangan memulai fase pengisian konten atau reset database sebelum fondasi CMS melalui acceptance.
+- CI run #1023 pada commit `0179c2a4cd059f2c7dbd40ee8de0e4c0b17e7a4d`: **PASS** pada MySQL 5.7 dan MariaDB 10.4.
+- Masing-masing engine menjalankan PHP syntax check dan PHPUnit: **167 tests / 859 assertions**.
+- CI run #1022 pada commit `7053281b6fc767ba7bbae5372d06bf207c98f809`: **PASS** pada kedua engine, masing-masing **166 tests / 853 assertions**.
+- CI #1022 mencakup renderer Embed Internal, CSP frame-src per origin, fallback sumber/path tidak valid, dan tes registry.
+- CI #1023 mencakup preservasi override gambar lokal WordPress saat sinkronisasi serta penolakan snapshot nonkosong yang hanya lolos validasi sebagian.
 
----
+## Perubahan fondasi terbaru
+
+- Landing Page tetap menggunakan model halaman, Page Editor, `halaman_blok`, Library Objek, renderer, dan public layout bersama; variasi tampilan hanya berupa varian presentasi.
+- Penghapusan instance Objek tetap ditolak selama masih direferensikan, termasuk blok nonaktif/terhapus yang dapat dipulihkan.
+- Sinkronisasi WordPress merekonsiliasi cache terhadap snapshot artikel publik terbaru, membatasi redirect ke host HTTPS Matsafour, mempertahankan gambar lokal yang dikelola CMS, dan tidak menerapkan snapshot parsial yang berisiko menghapus cache valid.
+- Embed Internal kini merender iframe hanya dari sumber HTTPS yang terdaftar dan path yang lolos allowlist; iframe memiliki sandbox, title aksesibilitas, lazy loading, tinggi terbatasi, tautan fallback, dan CSP frame-src yang hanya mengizinkan origin terkait.
+- Album Foto Google Drive masih berupa placeholder aman. Integrasi Drive API, autentikasi, sinkronisasi metadata/foto, cache/proxy media, dan pemeriksaan izin publikasi belum boleh dianggap selesai.
+
+## Batas acceptance yang masih terbuka
+
+1. Browser acceptance desktop/mobile untuk Super Admin dan Operator: Page Editor, Library Objek, Media Library, preview, publikasi, navigasi, dan seluruh renderer.
+2. Uji Embed Internal dengan subdomain target sebenarnya: CSP frame-ancestors, X-Frame-Options, cookie/session lintas origin, login, dan otorisasi. Jangan embed data terbatas tanpa persetujuan.
+3. Uji sinkronisasi WordPress dan SAPA dari lingkungan lokal/hosting serta periksa hasil di halaman publik.
+4. Rancang integrasi Google Drive berdasarkan metode autentikasi, scope, hak publikasi, kuota, dan batasan hosting; jangan membuat kredensial atau sumber dummy seolah-olah nyata.
+5. Acceptance menyeluruh sebelum fase pengisian konten. Konten institusi resmi tetap menunggu data dari pemilik proyek.
+
+## Perlindungan database dan lingkungan
+
+- Database aplikasi lokal `ppid` tidak disentuh oleh perubahan ini.
+- CI memakai database uji terisolasi untuk MySQL 5.7 dan MariaDB 10.4.
+- Jangan menjalankan reset, upgrade, atau seeder terhadap database `ppid` lokal. Hosting tetap ditunda sampai acceptance lokal.
+
 
 # STATUS TERKINI — 19 Desember 2026, 22:07 WIB
 
