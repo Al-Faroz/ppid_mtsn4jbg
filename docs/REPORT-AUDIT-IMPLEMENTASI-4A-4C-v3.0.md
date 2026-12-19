@@ -114,3 +114,23 @@ Belum dapat dibuktikan melalui repository/CI:
 
 ---
 Dokumen ini mencatat hasil review pada commit yang disebut di atas. Jika `main` berubah, audit harus mengacu pada head terbaru.
+
+## 7. Status tindak lanjut — 19 Desember 2026
+
+Perbaikan kode telah diterapkan langsung pada `main`:
+
+| Temuan | Implementasi | Bukti regresi | Status |
+|---|---|---|---|
+| AUD-01 | `e33482c`: delivery memeriksa ukuran fisik, isi gambar/MIME, dan batas dimensi sebelum membaca body. | `7c27725`: tes MIME fisik tidak cocok dan file fisik di atas 5 MB harus menghasilkan 404. | Menunggu CI |
+| AUD-02 | `1a125a4`: node `BR` diproses sebagai batas baris; item kosong tidak dibuat dan fallback mempertahankan konten asli. | `a3ec020`: kontrak editor memeriksa perilaku batas baris. Uji browser paste/list tetap bagian acceptance manual. | Menunggu CI dan browser |
+| AUD-03 | `4473c39`: update/delete/restore Halaman, redirect, dan AuditLogger memakai transaksi DB yang sama. | `556295c`: kontrak memeriksa transaksi lifecycle. Tes kegagalan audit yang memaksa rollback belum ditambahkan. | Implementasi ada; rollback failure test masih terbuka |
+| AUD-04 | `42c0361` dan `18ea04d`: CRUD Master, menu/submenu, dan perubahan akun melalui Shield disatukan dengan audit dalam transaksi. | `988d932`: kontrak memeriksa penggunaan transaksi. Tes fault-injection untuk rollback audit belum ditambahkan. | Implementasi ada; rollback failure test masih terbuka |
+| AUD-05 | `7c27725`: feature test Operator 403 dan Super Admin 200 untuk system, integrasi, users, dan menu. | Tes feature ditambahkan ke `tests/feature/HalamanManagementTest.php`. | Menunggu CI |
+
+### Hasil CI setelah perubahan
+
+Run #520 pada commit `18ea04d` gagal di kedua mesin database pada satu assertion statis lama di `HalamanModuleContractTest` yang masih mengharuskan pola `new AuditLogger()`. Kegagalan ini bukan syntax error; lint berhasil. Assertion tersebut telah disesuaikan pada commit `556295c` agar memverifikasi AuditLogger menerima koneksi transaksi. Setelah itu ditambahkan tes regresi AUD-01/AUD-05 dan kontrak AUD-02/AUD-04.
+
+CI untuk head terbaru belum memberikan hasil yang dapat diverifikasi pada saat dokumen ini diperbarui. Karena itu, temuan tidak dinyatakan lulus hanya berdasarkan commit. Tahap 4D tetap diblokir sampai CI hijau, uji rollback yang masih terbuka diselesaikan, dan acceptance browser Tahap 4C dilakukan.
+
+Database aplikasi tidak diubah.
