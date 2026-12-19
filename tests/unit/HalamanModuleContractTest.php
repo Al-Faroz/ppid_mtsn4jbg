@@ -15,6 +15,7 @@ final class HalamanModuleContractTest extends CIUnitTestCase
         $this->assertStringContainsString('mailto:|\\/(?!\\/)|#', $view);
         $this->assertStringNotContainsString('document.execCommand', $view);
         $this->assertStringContainsString("getData('text/plain')", $view);
+        $this->assertStringContainsString("const lines=plainText.split('\\n');", $view);
         $this->assertStringContainsString("editor.addEventListener('paste'", $view);
         $this->assertStringContainsString("editor.addEventListener('drop'", $view);
         $this->assertStringContainsString('function closestBlock(node)', $view);
