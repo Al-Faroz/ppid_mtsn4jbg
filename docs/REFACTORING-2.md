@@ -91,3 +91,10 @@ Detail implementasi autentikasi, tabel generik atau tabel adapter khusus, format
 - View lama `public/landing.php` belum dihapus dari repository, tetapi tidak lagi menjadi jalur render aktif. Penghapusan file dan setting legacy dilakukan setelah verifikasi tidak ada dependensi lain.
 - Expected block count pada CI diperbarui dari 68 menjadi 69 karena Landing Page sekarang memiliki blok Teks Kaya native.
 - CI sebelumnya pada commit `5197374` gagal di langkah verifikasi jumlah data seed: workflow masih mengharapkan 68 blok setelah perubahan seeder menambahkan blok Landing Page. Ini ketidakcocokan assertion CI, bukan error seeder. Perbaikan assertion sudah masuk commit berikutnya; CI ulang masih berjalan.
+
+### Penutupan jalur Pengaturan Beranda legacy
+- Controller Home sudah menggunakan renderer bersama; pengaturan hero dan urutan slot tidak lagi menjadi sumber struktur Landing Page.
+- Rute lama Manager → Pengaturan Beranda kini diarahkan ke Page Editor halaman ber-rezim landing.
+- Form pengaturan tidak lagi menampilkan atau menyimpan `hero_*` dan `landing_slot_order`; validasi slot legacy dihapus.
+- Seeder instalasi baru tidak lagi membuat default setting hero/slot. Nilai legacy yang mungkin masih tersimpan pada database lama tidak dihapus secara destruktif pada tahap ini.
+- View `public/landing.php` masih disimpan sebagai arsip transisi dan tidak dipanggil Home. Penghapusan fisik menunggu pemeriksaan referensi final.
