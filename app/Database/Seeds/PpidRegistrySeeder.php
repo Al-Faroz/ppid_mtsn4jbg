@@ -39,7 +39,7 @@ class PpidRegistrySeeder extends Seeder
             'grafik' => [
                 'Grafik',
                 false,
-                ['judul', 'jenis', 'label', 'nilai'],
+                ['judul', 'jenis', 'legenda', 'label', 'nilai'],
                 ['jenis' => 'bar', 'warna' => 'emerald', 'tinggi' => 300],
             ],
             'statistik' => [

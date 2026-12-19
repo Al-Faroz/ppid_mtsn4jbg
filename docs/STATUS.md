@@ -5,6 +5,11 @@
 > **Plan:** `docs/PLAN-REFACTORING-v3.0.md` (disetujui)  
 > **Pola Git:** main-only; tidak membuat branch/PR paralel dan tidak melakukan force push.
 
+### Tahap 4D.3 — Grafik (implementasi)
+- Menambahkan field legenda opsional pada data Grafik dan menyelaraskan kontrak form serta registry seeder.
+- Validasi data manual: maksimal 30 pasangan, label maksimal 80 karakter, nilai harus numerik finite, jumlah label/nilai harus sama, dan pie menolak nilai negatif atau total nol.
+- Renderer/preview tetap menunggu Tahap 4E.
+
 ### Tahap 4D.2 — Datatable (implementasi)
 - Ditambahkan modul Item Konten untuk memilih instance Datatable dan mengelola baris `item_konten` melalui form terstruktur.
 - Konfigurasi Datatable mencakup judul/pengantar, kolom terkurasi, profil lampiran, pencarian, dan jumlah baris; filter kategori/tahun statis tidak digunakan.

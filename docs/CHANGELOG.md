@@ -1,3 +1,11 @@
+# CHANGELOG — Master Dokumen PPID MTsN 4 Jombang
+
+## 19 Desember 2026 — Tahap 4D.3 Grafik
+- Menambahkan legenda opsional pada kontrak data Grafik dan form Library.
+- Memperketat validasi data grafik manual: batas jumlah pasangan, panjang label, angka finite, kesamaan jumlah label/nilai, serta aturan nilai pie non-negatif dengan total positif.
+- Menambahkan feature test untuk penyimpanan legenda/data dan penolakan pasangan tidak seimbang serta nilai pie negatif.
+- Renderer dan preview tetap dikerjakan terpadu pada Tahap 4E.
+
 ## 19 Desember 2026 — Verifikasi Tahap 4D.1 Button CTA
 
 - Memperbaiki ekspektasi unit test agar sesuai escaping atribut HTML bawaan CodeIgniter.
@@ -100,7 +108,6 @@
 - Implementasi 4B commit `86ad1d7` belum diterima; hasil PHPUnit lokal terakhir 73/74 tes dengan satu failure.
 - Perubahan dokumentasi saja; tidak ada kode, skema SQL, seeder, atau database yang diubah.
 
-# CHANGELOG — Master Dokumen PPID MTsN 4 Jombang
 
 ## Tahap 3B — 18 Desember 2026
 - Desain model data CMS v3.0 selesai di `docs/DESAIN-MODEL-DATA-v3.0.md`.

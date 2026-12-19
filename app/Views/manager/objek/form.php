@@ -9,7 +9,7 @@ foreach ($types as $type) if ((string) $type['id'] === $typeId) $selectedType = 
 $savedData = json_decode((string) ($row['data'] ?? '{}'), true) ?: [];
 $savedConfig = json_decode((string) ($row['konfigurasi'] ?? '{}'), true) ?: [];
 $definition = $typeDefinitions[$selectedType['kode'] ?? ''] ?? ['data' => [], 'config' => []];
-$fieldLabels = ['label'=>'Label tombol','url'=>'Tujuan tombol (URL atau rute internal)','teks_aksesibilitas'=>'Teks aksesibilitas','judul_tabel'=>'Judul tabel','pengantar'=>'Pengantar tabel'];
+$fieldLabels = ['legenda'=>'Legenda','label'=>'Label tombol','url'=>'Tujuan tombol (URL atau rute internal)','teks_aksesibilitas'=>'Teks aksesibilitas','judul_tabel'=>'Judul tabel','pengantar'=>'Pengantar tabel'];
 $typeLabels = ['tombol_cta'=>'Button CTA','datatable'=>'Datatable','grafik'=>'Grafik','statistik'=>'Statistik','kalender'=>'Kalender','album_foto_drive'=>'Album Foto Google Drive','embed_internal'=>'Embed Internal'];
 $returnPageId = $returnPageId ?? null;
 ?>
@@ -38,6 +38,7 @@ $returnPageId = $returnPageId ?? null;
             <?php elseif ($kind==='image_file'): ?><select id="konten-<?= esc($key) ?>" class="form-select" name="konten[<?= esc($key) ?>]" required><option value="">Pilih gambar yang sudah tersedia</option><?php foreach ($images as $image): ?><option value="<?= (int)$image['id'] ?>" <?= (string)$value===(string)$image['id']?'selected':'' ?>><?= esc($image['judul']) ?><?= !empty($image['teks_alt'])?' — '.esc($image['teks_alt']):'' ?></option><?php endforeach ?></select><?php if (!$images): ?><small class="text-muted">Belum ada gambar yang diunggah. Unggah gambar melalui pengelolaan media saat Tahap 4D tersedia.</small><?php endif ?>
             <?php elseif (str_starts_with($kind, 'select:')): ?><select id="konten-<?= esc($key) ?>" class="form-select" name="konten[<?= esc($key) ?>]"><?php foreach (explode(',', substr($kind,7)) as $option): ?><option value="<?= esc($option) ?>" <?= (string)$value===$option?'selected':'' ?>><?= esc($option==='bar'?'Batang':($option==='line'?'Garis':($option==='pie'?'Pie':ucfirst($option)))) ?></option><?php endforeach ?></select>
             <?php elseif ($kind==='rich'): ?><textarea id="konten-<?= esc($key) ?>" class="form-control" rows="8" name="konten[<?= esc($key) ?>]" required><?= esc($value) ?></textarea>
+            <?php elseif ($key==='legenda'): ?><input id="konten-<?= esc($key) ?>" class="form-control" type="text" maxlength="80" name="konten[<?= esc($key) ?>]" value="<?= esc($value) ?>" placeholder="Nama seri data (opsional)"><div class="form-text">Legenda opsional untuk menjelaskan seri data grafik.</div>
             <?php elseif ($isList): ?><textarea id="konten-<?= esc($key) ?>" class="form-control" rows="5" name="konten[<?= esc($key) ?>]" placeholder="Satu nilai per baris" required><?= esc($value) ?></textarea>
             <?php else: ?><input id="konten-<?= esc($key) ?>" class="form-control" type="<?= $kind==='number'?'number':'text' ?>" name="konten[<?= esc($key) ?>]" value="<?= esc($value) ?>" <?= $key==='label'?'maxlength="120"':($key==='teks_aksesibilitas'?'maxlength="160"':'') ?> <?= in_array($key,['judul','isi','label','url','teks_aksesibilitas'],true)||($key==='nilai'&&$kind==='number')?'required':'' ?>><?php endif ?></div>
         <?php endforeach ?>

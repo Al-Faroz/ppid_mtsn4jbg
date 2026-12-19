@@ -226,7 +226,7 @@ class ObjekController extends BaseController
         return [
             'tombol_cta' => ['data' => ['label' => 'text', 'url' => 'destination', 'teks_aksesibilitas' => 'text'], 'config' => ['gaya' => 'select:primary,outline', 'buka_tab_baru' => 'check']],
             'datatable' => ['data' => [], 'config' => ['judul_tabel' => 'text', 'pengantar' => 'text', 'profil_dokumen' => 'select:dengan_dokumen,tanpa_dokumen', 'kolom' => 'columns', 'search' => 'check', 'jumlah_baris' => 'number']],
-            'grafik' => ['data' => ['judul' => 'text', 'jenis' => 'select:bar,line,pie', 'label' => 'lines', 'nilai' => 'numbers'], 'config' => ['warna' => 'palette', 'tinggi' => 'number']],
+            'grafik' => ['data' => ['judul' => 'text', 'jenis' => 'select:bar,line,pie', 'legenda' => 'text', 'label' => 'lines', 'nilai' => 'numbers'], 'config' => ['warna' => 'palette', 'tinggi' => 'number']],
             'statistik' => ['data' => ['label' => 'text', 'nilai' => 'number', 'satuan' => 'text', 'keterangan' => 'text'], 'config' => ['warna' => 'palette']],
             'kalender' => ['data' => [], 'config' => ['mode' => 'select:bulan,agenda', 'bulan_awal' => 'text', 'kategori_id' => 'category', 'tahun_id' => 'year']],
             'album_foto_drive' => ['data' => ['judul' => 'text', 'deskripsi' => 'text', 'sumber_kode' => 'drive_source'], 'config' => ['kolom' => 'number', 'tampilkan_caption' => 'check', 'cache_menit' => 'number']],
@@ -258,11 +258,28 @@ class ObjekController extends BaseController
             if (in_array($kind, ['text','rich','url','destination','drive_source','embed_source','path'], true) && $value === '' && in_array($key, ['judul','isi','label','url','teks_aksesibilitas','sumber_kode','path'], true)) return redirect()->back()->withInput()->with('error', 'Field '.$key.' wajib diisi.');
             if ($kind === 'lines' || $kind === 'numbers') {
                 $values = array_map('trim', preg_split('/\\R/u', $value) ?: []);
-                if ($values === [''] || ($kind === 'numbers' && array_filter($values, static fn ($v) => $v === '' || ! is_numeric($v))) || ($kind === 'lines' && array_filter($values, static fn ($v) => $v === ''))) return redirect()->back()->withInput()->with('error', 'Data grafik harus berisi label dan angka yang valid, satu per baris.');
+                if ($values === [''] || count($values) > 30
+                    || ($kind === 'numbers' && array_filter($values, static fn ($v) => $v === '' || ! is_numeric($v) || ! is_finite((float) $v)))
+                    || ($kind === 'lines' && array_filter($values, static fn ($v) => $v === '' || mb_strlen($v) > 80))) {
+                    return redirect()->back()->withInput()->with('error', 'Grafik harus memiliki maksimal 30 pasangan label dan angka yang valid; label maksimal 80 karakter dan angka harus bernilai hingga.');
+                }
                 $data[$key] = $kind === 'numbers' ? array_map('floatval', $values) : $values;
             } else $data[$key] = in_array($kind, ['number','image_file'], true) ? ($value === '' ? null : ($kind === 'image_file' ? (int)$value : (float)$value)) : $value;
         }
-        if ($code === 'grafik' && count($data['label'] ?? []) !== count($data['nilai'] ?? [])) return redirect()->back()->withInput()->with('error', 'Jumlah label dan nilai Grafik harus sama.');
+        if ($code === 'grafik') {
+            if (mb_strlen((string) ($data['judul'] ?? '')) > 150 || mb_strlen((string) ($data['legenda'] ?? '')) > 80) {
+                return redirect()->back()->withInput()->with('error', 'Judul Grafik maksimal 150 karakter dan legenda maksimal 80 karakter.');
+            }
+            if (count($data['label'] ?? []) !== count($data['nilai'] ?? [])) {
+                return redirect()->back()->withInput()->with('error', 'Jumlah label dan nilai Grafik harus sama.');
+            }
+            if (($data['jenis'] ?? '') === 'pie') {
+                $values = $data['nilai'] ?? [];
+                if (array_filter($values, static fn ($value) => $value < 0) || array_sum($values) <= 0) {
+                    return redirect()->back()->withInput()->with('error', 'Grafik pie hanya menerima nilai nol atau positif dan total nilai harus lebih dari nol.');
+                }
+            }
+        }
         return $data;
     }
 

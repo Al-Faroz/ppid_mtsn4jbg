@@ -19,6 +19,8 @@ final class ObjekManagementTest extends CIUnitTestCase
     private bool $createdObjectType = false;
     private ?int $ctaTypeId = null;
     private bool $createdCtaType = false;
+    private ?int $grafikTypeId = null;
+    private bool $createdGrafikType = false;
     private ?int $contentTypeId = null;
     private array $objectIds = [];
     private array $pageIds = [];
@@ -42,6 +44,19 @@ final class ObjekManagementTest extends CIUnitTestCase
             ]);
             $this->ctaTypeId = (int) $this->fixtureDb->insertID();
             $this->createdCtaType = true;
+        }
+
+        $grafikType = $this->fixtureDb->table('jenis_objek')->where('kode', 'grafik')->get()->getRowArray();
+        if ($grafikType) $this->grafikTypeId = (int) $grafikType['id'];
+        else {
+            $this->fixtureDb->table('jenis_objek')->insert([
+                'kode' => 'grafik', 'nama' => 'Grafik', 'template_render' => 'grafik',
+                'skema_field' => json_encode(['fields' => ['judul', 'jenis', 'legenda', 'label', 'nilai']], JSON_THROW_ON_ERROR),
+                'konfigurasi_default' => json_encode(['jenis' => 'bar', 'warna' => 'emerald', 'tinggi' => 300], JSON_THROW_ON_ERROR),
+                'kontainer' => 0, 'aktif' => 1, 'created_at' => $now, 'updated_at' => $now,
+            ]);
+            $this->grafikTypeId = (int) $this->fixtureDb->insertID();
+            $this->createdGrafikType = true;
         }
 
         $type = $this->fixtureDb->table('jenis_objek')->where('kode', 'statistik')->get()->getRowArray();
@@ -100,6 +115,7 @@ final class ObjekManagementTest extends CIUnitTestCase
             if ($this->contentTypeId !== null) $this->fixtureDb->table('jenis_konten')->where('id', $this->contentTypeId)->delete();
             if ($this->createdObjectType && $this->objectTypeId !== null) $this->fixtureDb->table('jenis_objek')->where('id', $this->objectTypeId)->delete();
             if ($this->createdCtaType && $this->ctaTypeId !== null) $this->fixtureDb->table('jenis_objek')->where('id', $this->ctaTypeId)->delete();
+            if ($this->createdGrafikType && $this->grafikTypeId !== null) $this->fixtureDb->table('jenis_objek')->where('id', $this->grafikTypeId)->delete();
             if ($this->operatorId !== null) {
                 foreach (['auth_groups_users', 'auth_identities', 'auth_logins', 'auth_remember_tokens', 'auth_token_logins'] as $table) $this->fixtureDb->table($table)->where('user_id', $this->operatorId)->delete();
                 $this->fixtureDb->table('users')->where('id', $this->operatorId)->delete();
@@ -182,6 +198,44 @@ final class ObjekManagementTest extends CIUnitTestCase
             $this->postWithCsrf('/manager/objek', $payload)->assertRedirect();
             $this->assertSame(0, $this->fixtureDb->table('objek')->where('nama', $payload['nama'])->countAllResults());
         }
+    }
+
+    public function testGrafikPersistsLegendAndManualPairedData(): void
+    {
+        $payload = [
+            'jenis_objek_id' => (string) $this->grafikTypeId,
+            'nama' => 'Grafik uji ' . $this->suffix,
+            'konten' => ['judul' => 'Komposisi data uji', 'jenis' => 'bar', 'legenda' => 'Jumlah', 'label' => "A\nB", 'nilai' => "10\n20"],
+            'opsi' => ['warna' => 'emerald', 'tinggi' => '300'],
+            'aktif' => '1', 'is_mockup' => '1',
+        ];
+
+        $this->postWithCsrf('/manager/objek', $payload)->assertRedirectTo('/manager/objek');
+        $row = $this->fixtureDb->table('objek')->where('nama', $payload['nama'])->get()->getRowArray();
+        $this->assertIsArray($row);
+        $this->objectIds[] = (int) $row['id'];
+        $data = json_decode($row['data'], true);
+        $this->assertSame('Jumlah', $data['legenda']);
+        $this->assertSame(['A', 'B'], $data['label']);
+        $this->assertSame([10.0, 20.0], $data['nilai']);
+    }
+
+    public function testGrafikRejectsMismatchedPairsAndInvalidPieValues(): void
+    {
+        $base = [
+            'jenis_objek_id' => (string) $this->grafikTypeId,
+            'opsi' => ['warna' => 'emerald', 'tinggi' => '300'],
+            'aktif' => '1', 'is_mockup' => '1',
+        ];
+        $mismatch = $base + ['nama' => 'Grafik mismatch ' . $this->suffix,
+            'konten' => ['judul' => 'Uji', 'jenis' => 'bar', 'legenda' => '', 'label' => "A\nB", 'nilai' => "10"]];
+        $this->postWithCsrf('/manager/objek', $mismatch)->assertRedirect();
+        $this->assertSame(0, $this->fixtureDb->table('objek')->where('nama', $mismatch['nama'])->countAllResults());
+
+        $negativePie = $base + ['nama' => 'Grafik pie negatif ' . $this->suffix,
+            'konten' => ['judul' => 'Uji pie', 'jenis' => 'pie', 'legenda' => '', 'label' => "A\nB", 'nilai' => "10\n-2"]];
+        $this->postWithCsrf('/manager/objek', $negativePie)->assertRedirect();
+        $this->assertSame(0, $this->fixtureDb->table('objek')->where('nama', $negativePie['nama'])->countAllResults());
     }
 
     public function testCreateRejectsInvalidTypedValues(): void
