@@ -11,9 +11,10 @@
         $seoDefaultImage = trim((string) ($seoSettings->get('Ppid.seo_og_default') ?? ''));
         $seoTitle = trim((string) ($page['meta_title'] ?? '')) ?: ($seoDefaultTitle ?: (string) $page['judul']);
         $seoDescription = trim((string) ($page['meta_description'] ?? '')) ?: $seoDefaultDescription;
-        $isNoIndex = !empty($preview) || !empty($page['is_mockup']);
-        $hasMockupContent = !empty($page['has_mockup_content']);
-        $isNoIndex = $isNoIndex || $hasMockupContent;
+        $isNoIndex = ! empty($preview) || ! empty($page['is_mockup']);
+        if (! empty($page['has_mockup_content'])) {
+            $isNoIndex = true;
+        }
         $seoRobots = $isNoIndex ? 'noindex,nofollow' : (trim((string) ($page['robots'] ?? '')) ?: $seoDefaultRobots);
         $canonicalUrl = trim((string) ($page['canonical_url'] ?? ''));
         if ($canonicalUrl === '' && empty($preview)) {
@@ -26,7 +27,7 @@
     <title><?= esc($seoTitle) ?></title>
     <?php if ($seoDescription !== ''): ?><meta name="description" content="<?= esc($seoDescription, 'attr') ?>"><?php endif ?>
     <?php if ($canonicalUrl !== ''): ?><link rel="canonical" href="<?= esc($canonicalUrl, 'attr') ?>"><?php endif ?>
-    <meta name="robots" content="<?= esc($seoRobots, 'attr') ?>">
+    <?php if ($isNoIndex): ?><meta name="robots" content="noindex,nofollow"><?php else: ?><meta name="robots" content="<?= esc($seoRobots, 'attr') ?>"><?php endif ?>
     <meta property="og:type" content="website">
     <meta property="og:title" content="<?= esc($seoTitle, 'attr') ?>">
     <?php if ($seoDescription !== ''): ?><meta property="og:description" content="<?= esc($seoDescription, 'attr') ?>"><?php endif ?>
