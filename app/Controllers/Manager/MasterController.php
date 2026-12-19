@@ -16,7 +16,6 @@ class MasterController extends BaseController
         'wp' => ['wp_base_url','wp_ttl','wp_timeout','wp_jumlah_beranda','wp_atribusi_teks','wp_atribusi_url'],
         'sapa' => ['sapa_url_sumber','sapa_timeout','sapa_ttl','sapa_jadwal_aktif'],
         'seo' => ['seo_judul_default','seo_deskripsi_default','seo_og_default','seo_robots_default'],
-        'beranda' => ['hero_judul','hero_teks','hero_tombol1_label','hero_tombol1_url','hero_tombol2_label','hero_tombol2_url','landing_slot_order'],
         'integrasi' => ['drive_album_sources','embed_internal_sources'],
     ];
 
@@ -221,6 +220,12 @@ class MasterController extends BaseController
 
     public function settings(string $group)
     {
+        if ($group === 'beranda') {
+            $landing = db_connect()->table('halaman')->where('rezim', 'landing')->where('deleted_at', null)->orderBy('id', 'ASC')->get()->getRowArray();
+            return $landing
+                ? redirect()->to(site_url('manager/halaman/' . $landing['id'] . '/editor'))
+                : redirect()->to(site_url('manager/halaman'))->with('error', 'Landing Page belum tersedia. Buat atau pulihkan halaman Beranda terlebih dahulu.');
+        }
         if (! isset(self::SETTINGS[$group])) return $this->response->setStatusCode(404);
         if ($group !== 'beranda' && ! $this->isSuperAdmin()) return $this->forbidden();
         $values=[]; foreach(self::SETTINGS[$group] as $key) $values[$key]=service('settings')->get('Ppid.'.$key);
@@ -229,6 +234,9 @@ class MasterController extends BaseController
 
     public function saveSettings(string $group)
     {
+        if ($group === 'beranda') {
+            return redirect()->to(site_url('manager/halaman'))->with('error', 'Konten Beranda sekarang dikelola melalui Page Editor.');
+        }
         if (! isset(self::SETTINGS[$group])) return $this->response->setStatusCode(404);
         if ($group !== 'beranda' && ! $this->isSuperAdmin()) return $this->forbidden();
         $settings=service('settings');
