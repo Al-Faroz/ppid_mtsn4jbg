@@ -241,7 +241,10 @@ class ObjekController extends BaseController
         $input = $post['konten'] ?? [];
         if (! is_array($input)) return redirect()->back()->withInput()->with('error', 'Isi Objek tidak valid.');
         $data = [];
+        $graphLabels = $code === 'grafik' && isset($input['label']) && is_array($input['label']) ? array_map(static fn ($v) => trim((string) $v), $input['label']) : [];
+        $graphValues = $code === 'grafik' && isset($input['nilai']) && is_array($input['nilai']) ? array_map(static fn ($v) => trim((string) $v), $input['nilai']) : [];
         foreach ($fields as $key => $kind) {
+            if ($code === 'grafik' && in_array($key, ['label', 'nilai'], true)) continue;
             $value = trim((string) ($input[$key] ?? ''));
             if ($kind === 'rich') $value = (new \HTMLPurifier())->purify($value);
             if ($kind === 'drive_source' && ! isset(TrustedSourceRegistry::driveSources()[$value])) return redirect()->back()->withInput()->with('error', 'Pilih folder Google Drive yang telah disetujui Super Admin.');
@@ -267,6 +270,17 @@ class ObjekController extends BaseController
             } else $data[$key] = in_array($kind, ['number','image_file'], true) ? ($value === '' ? null : ($kind === 'image_file' ? (int)$value : (float)$value)) : $value;
         }
         if ($code === 'grafik') {
+            if ($graphLabels === [] || $graphValues === [] || count($graphLabels) !== count($graphValues) || count($graphLabels) > 30) {
+                return redirect()->back()->withInput()->with('error', 'Grafik harus memiliki 1 sampai 30 baris dengan Label dan Nilai berpasangan.');
+            }
+            foreach ($graphLabels as $index => $label) {
+                $number = $graphValues[$index] ?? '';
+                if ($label === '' || mb_strlen($label) > 80 || $number === '' || ! is_numeric($number) || ! is_finite((float) $number)) {
+                    return redirect()->back()->withInput()->with('error', 'Setiap baris Grafik harus memiliki Label maksimal 80 karakter dan Nilai angka yang valid.');
+                }
+            }
+            $data['label'] = $graphLabels;
+            $data['nilai'] = array_map('floatval', $graphValues);
             if (mb_strlen((string) ($data['judul'] ?? '')) > 150 || mb_strlen((string) ($data['legenda'] ?? '')) > 80) {
                 return redirect()->back()->withInput()->with('error', 'Judul Grafik maksimal 150 karakter dan legenda maksimal 80 karakter.');
             }

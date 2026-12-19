@@ -1,5 +1,15 @@
 <?= $this->extend('manager/layout') ?>
-<?= $this->section('title') ?><?= empty($row['id']) ? 'Tambah Objek' : 'Ubah Objek' ?><?= $this->endSection() ?>
+<?= $this->section('title') ?><?= empty($row['id']) ? 'Tambah Objek' : 'Ubah Objek' ?><script>
+document.addEventListener('DOMContentLoaded', function () {
+ const rows = document.getElementById('grafik-rows'); const add = document.getElementById('grafik-add');
+ if (!rows || !add) return;
+ function refresh() { const items = rows.querySelectorAll('.grafik-row'); items.forEach(row => { row.querySelector('.grafik-remove').disabled = items.length <= 1; }); add.disabled = items.length >= 30; }
+ add.addEventListener('click', function () { if (rows.querySelectorAll('.grafik-row').length >= 30) return; const clone = rows.querySelector('.grafik-row').cloneNode(true); clone.querySelectorAll('input').forEach(input => input.value = ''); rows.appendChild(clone); refresh(); clone.querySelector('input').focus(); });
+ rows.addEventListener('click', function (event) { const button = event.target.closest('.grafik-remove'); if (!button || rows.querySelectorAll('.grafik-row').length <= 1) return; button.closest('.grafik-row').remove(); refresh(); });
+ refresh();
+});
+</script>
+<?= $this->endSection() ?>
 <?= $this->section('content') ?>
 <?php
 $editing = isset($row['id']);
@@ -28,7 +38,30 @@ $returnPageId = $returnPageId ?? null;
             <?php foreach ($types as $type): ?><option value="<?= (int) $type['id'] ?>" <?= (string) $type['id'] === $typeId ? 'selected' : '' ?>><?= esc($typeLabels[$type['kode']] ?? $type['nama']) ?></option><?php endforeach ?>
         </select><?php if ($editing): ?><input type="hidden" name="jenis_objek_id" value="<?= (int) $row['jenis_objek_id'] ?>"><?php endif ?><small class="text-muted">Jenis Objek ditetapkan saat objek dibuat agar template dan field tetap konsisten.</small></div>
         <h5 class="mb-3">Konten Objek</h5>
-        <?php foreach ($definition['data'] as $key => $kind): $fieldLabel = $key === 'label' ? (($selectedType['kode'] ?? '') === 'grafik' ? 'Label data' : 'Label tombol') : ($fieldLabels[$key] ?? ucfirst(str_replace('_',' ',$key))); $fallbackValue = $savedData[$key] ?? ($key === 'teks_aksesibilitas' ? ($savedData['label'] ?? '') : ''); $value = old('konten.' . $key, $fallbackValue); $isList = in_array($kind, ['lines','numbers'], true); $value = $isList && is_array($value) ? implode("\n", $value) : $value; ?>
+        <?php
+$graphLabels = old('konten.label', $savedData['label'] ?? ['']);
+$graphValues = old('konten.nilai', $savedData['nilai'] ?? ['']);
+if (!is_array($graphLabels)) $graphLabels = [''];
+if (!is_array($graphValues)) $graphValues = [''];
+$graphRows = max(count($graphLabels), count($graphValues), 1);
+foreach ($definition['data'] as $key => $kind):
+if (($selectedType['kode'] ?? '') === 'grafik' && in_array($key, ['label', 'nilai'], true)) {
+    if ($key === 'label') { ?>
+    <div class="mb-3"><label class="form-label">Data Grafik</label>
+      <div class="form-text mb-2">Isi kategori dan nilainya pada baris yang sama.</div>
+      <div id="grafik-rows">
+      <?php for ($i=0; $i<$graphRows; $i++): ?>
+        <div class="row g-2 align-items-end mb-2 grafik-row">
+          <div class="col-md-7"><label class="form-label">Label data</label><input class="form-control" name="konten[label][]" maxlength="80" value="<?= esc($graphLabels[$i] ?? '') ?>" placeholder="Contoh: Kelas VII"></div>
+          <div class="col-md-4"><label class="form-label">Nilai</label><input class="form-control" type="number" step="any" name="konten[nilai][]" value="<?= esc($graphValues[$i] ?? '') ?>" placeholder="Contoh: 120"></div>
+          <div class="col-md-1"><button type="button" class="btn btn-outline-danger w-100 grafik-remove" aria-label="Hapus baris">&times;</button></div>
+        </div>
+      <?php endfor ?>
+      </div><button type="button" class="btn btn-sm btn-outline-primary" id="grafik-add">+ Tambah Baris</button>
+    </div>
+    <?php } continue;
+}
+$fieldLabel = $key === 'label' ? (($selectedType['kode'] ?? '') === 'grafik' ? 'Label data' : 'Label tombol') : ($fieldLabels[$key] ?? ucfirst(str_replace('_',' ',$key))); $fallbackValue = $savedData[$key] ?? ($key === 'teks_aksesibilitas' ? ($savedData['label'] ?? '') : ''); $value = old('konten.' . $key, $fallbackValue); $isList = in_array($kind, ['lines','numbers'], true); $value = $isList && is_array($value) ? implode("\n", $value) : $value; ?>
             <div class="mb-3"><label class="form-label" for="konten-<?= esc($key) ?>"><?= esc($fieldLabel) ?></label>
             <?php if ($kind==='drive_source' || $kind==='embed_source'): $sourceOptions = $kind==='drive_source' ? ($driveSources ?? []) : ($embedSources ?? []); ?>
                 <select id="konten-<?= esc($key) ?>" class="form-select" name="konten[<?= esc($key) ?>]" required><option value="">Pilih sumber tepercaya...</option><?php foreach ($sourceOptions as $source): ?><option value="<?= esc($source['key']) ?>" <?= (string)$value===(string)$source['key']?'selected':'' ?>><?= esc($source['label']) ?></option><?php endforeach ?></select>
