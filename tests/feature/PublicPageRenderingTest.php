@@ -182,6 +182,98 @@ final class PublicPageRenderingTest extends CIUnitTestCase
         $search->assertDontSee('Dokumen Alpha ' . $this->suffix);
     }
 
+    public function testGraphRenderersHandleBarLinePieAndInvalidStoredData(): void
+    {
+        $barPage = $this->createPage('graph-bar', 'publish');
+        $this->createObjectBlock($barPage, 'grafik', ['warna' => 'forest'], [
+            'judul' => 'Grafik Batang ' . $this->suffix,
+            'jenis' => 'bar',
+            'label' => ['A', 'B'],
+            'nilai' => [10, -5],
+        ]);
+
+        $linePage = $this->createPage('graph-line', 'publish');
+        $this->createObjectBlock($linePage, 'grafik', ['warna' => 'teal'], [
+            'judul' => 'Grafik Garis ' . $this->suffix,
+            'jenis' => 'line',
+            'label' => ['Jan', 'Feb'],
+            'nilai' => [3, 8],
+        ]);
+
+        $piePage = $this->createPage('graph-pie', 'publish');
+        $this->createObjectBlock($piePage, 'grafik', [], [
+            'judul' => 'Grafik Pie ' . $this->suffix,
+            'jenis' => 'pie',
+            'label' => ['Merah', 'Biru'],
+            'nilai' => [2, 3],
+        ]);
+
+        $emptyPiePage = $this->createPage('graph-empty-pie', 'publish');
+        $this->createObjectBlock($emptyPiePage, 'grafik', [], [
+            'judul' => 'Grafik Pie Kosong ' . $this->suffix,
+            'jenis' => 'pie',
+            'label' => ['Nol'],
+            'nilai' => [0],
+        ]);
+
+        $invalidPage = $this->createPage('graph-invalid', 'publish');
+        $this->createObjectBlock($invalidPage, 'grafik', [], [
+            'judul' => 'Grafik Data Rusak ' . $this->suffix,
+            'jenis' => 'line',
+            'label' => 'not-an-array',
+            'nilai' => ['not-a-number'],
+        ]);
+
+        $bar = $this->get('/graph-bar-' . $this->suffix);
+        $bar->assertOK();
+        $this->assertStringContainsString('Grafik Batang ' . $this->suffix, $bar->getBody());
+        $this->assertStringContainsString('A', $bar->getBody());
+        $this->assertStringContainsString('-5', $bar->getBody());
+
+        $line = $this->get('/graph-line-' . $this->suffix);
+        $line->assertOK();
+        $this->assertStringContainsString('<svg', $line->getBody());
+        $this->assertStringContainsString('Grafik Garis ' . $this->suffix, $line->getBody());
+
+        $pie = $this->get('/graph-pie-' . $this->suffix);
+        $pie->assertOK();
+        $this->assertStringContainsString('conic-gradient(', $pie->getBody());
+        $this->assertStringContainsString('Merah: 2', $pie->getBody());
+
+        $emptyPie = $this->get('/graph-empty-pie-' . $this->suffix);
+        $emptyPie->assertOK();
+        $this->assertStringContainsString('total nilai harus lebih dari nol', $emptyPie->getBody());
+        $this->assertStringNotContainsString('class="chart-list"', $emptyPie->getBody());
+
+        $invalid = $this->get('/graph-invalid-' . $this->suffix);
+        $invalid->assertOK();
+        $this->assertStringContainsString('Data grafik belum tersedia.', $invalid->getBody());
+        $this->assertStringNotContainsString('<polyline', $invalid->getBody());
+    }
+
+    public function testStatisticRendererEscapesContentAndMarksMockupValues(): void
+    {
+        $pageId = $this->createPage('statistic', 'publish');
+        $this->createObjectBlock($pageId, 'statistik', [], [
+            'label' => '<script>alert(1)</script>Jumlah layanan ' . $this->suffix,
+            'nilai' => 125,
+            'satuan' => 'dokumen',
+            'keterangan' => '<img src=x onerror=alert(1)>Keterangan simulasi',
+        ]);
+        $objectId = end($this->objectIds);
+        $this->db->table('objek')->where('id', $objectId)->update(['is_mockup' => 1]);
+
+        $response = $this->get('/statistic-' . $this->suffix);
+        $response->assertOK();
+        $body = $response->getBody();
+        $this->assertStringContainsString('&lt;script&gt;', $body);
+        $this->assertStringContainsString('125', $body);
+        $this->assertStringContainsString('dokumen', $body);
+        $this->assertStringContainsString('Data simulasi', $body);
+        $this->assertStringNotContainsString('<script>alert(1)</script>', $body);
+        $this->assertStringNotContainsString('onerror=', $body);
+    }
+
     public function testDatatableShowsAttachmentAvailabilityOnlyForVerifiedNonDeletedFiles(): void
     {
         $pageId = $this->createPage('datatable-files', 'publish');
