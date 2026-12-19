@@ -378,3 +378,9 @@ Master Dokumen asli (file 01–10).
 - Peringatan dan konfirmasi perubahan juga muncul bila Objek hanya memiliki referensi nonaktif yang masih dapat dipulihkan.
 - Hitungan pemakaian aktif tetap hanya menghitung blok aktif sesuai Plan v3.1; pemeriksaan referensi tersimpan tetap menjadi jalur terpisah untuk keselamatan penghapusan dan perubahan.
 - Menambahkan tes kontrak untuk dampak referensi nonaktif. PHPUnit lokal dan acceptance browser menunggu verifikasi setelah pull.
+
+
+## 19 Desember 2026 — Penyelarasan tes kontrak pemakaian Objek
+- Memperbarui tes halaman edit Library agar memeriksa penjelasan dampak baru yang membedakan pemakaian aktif dan referensi tersimpan.
+- Memperbaiki tes kontrak hitungan: hanya `pageUsageCount()` yang memfilter blok aktif; `pageReferenceCount()` harus tetap menghitung seluruh blok yang belum dihapus untuk keamanan penghapusan.
+- Tidak mengubah perilaku aplikasi atau database. PHPUnit dan CI menunggu verifikasi setelah commit ditarik.
