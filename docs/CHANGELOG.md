@@ -1,3 +1,11 @@
+## 19 Desember 2026 — Integrasi berita WordPress dan statistik agregat SAPA
+- Menambahkan service sinkronisasi berita WordPress Matsafour melalui REST API publik, cache lokal, log sinkronisasi, validasi host HTTPS, dan sanitasi teks.
+- Menambahkan service sinkronisasi statistik SAPA yang hanya menyimpan total ulasan, rata-rata, dan sebaran bintang 1–5; data ulasan individual tidak disimpan.
+- Menambahkan perintah CLI `wordpress:sync` dan `sapa:sync` untuk sinkronisasi berkala, dengan cache/fallback agar kegagalan sumber tidak merusak halaman publik.
+- Landing Page kini membaca cache berita WordPress dan statistik SAPA serta menerapkan metadata SEO global.
+- Menambahkan tes kontrak unit dan panduan penjadwalan Windows Task Scheduler/cron.
+- Implementasi telah dikomit ke main, tetapi belum dinyatakan lulus: CI, koneksi endpoint aktual, PHPUnit lokal, dan uji browser masih harus diverifikasi.
+
 ## 19 Desember 2026 — Perbaikan renderer Grafik Pie, Kalender, dan validasi Statistik
 - Grafik Pie kini menggunakan warna berbeda untuk tiap segmen dan legenda berpenanda warna agar proporsi kategori dapat dibaca.
 - Renderer Kalender kini menghormati konfigurasi mode: tampilan kalender bulanan pada layar lebar dan daftar agenda kronologis sebagai fallback mobile; mode agenda tetap menampilkan daftar.
