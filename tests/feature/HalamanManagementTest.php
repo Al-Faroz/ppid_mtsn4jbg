@@ -17,6 +17,7 @@ final class HalamanManagementTest extends CIUnitTestCase
     private $fixtureDb;
     private string $suffix;
     private ?int $operatorId = null;
+    private ?int $superAdminId = null;
     private array $typeIds = [];
     private array $ownedTypeIds = [];
     private array $objectTypeIds = [];
@@ -99,6 +100,12 @@ final class HalamanManagementTest extends CIUnitTestCase
                     $this->fixtureDb->table($table)->where('user_id', $this->operatorId)->delete();
                 }
                 $this->fixtureDb->table('users')->where('id', $this->operatorId)->delete();
+            }
+            if ($this->superAdminId !== null) {
+                foreach (['auth_groups_users', 'auth_identities', 'auth_logins', 'auth_remember_tokens', 'auth_token_logins'] as $table) {
+                    $this->fixtureDb->table($table)->where('user_id', $this->superAdminId)->delete();
+                }
+                $this->fixtureDb->table('users')->where('id', $this->superAdminId)->delete();
             }
         }
         parent::tearDown();
@@ -481,9 +488,31 @@ final class HalamanManagementTest extends CIUnitTestCase
 
     public function testSuperAdminCanAccessSuperAdminOnlyManagerRoutes(): void
     {
+        // The test starts authenticated as Operator. Shield deliberately rejects
+        // a second login while the previous user is still present in the session.
+        // Log out first and use a distinct persisted Super Admin fixture.
+        auth()->logout();
+        $_SESSION = [];
+        $this->withSession([]);
+
+        $now = date('Y-m-d H:i:s');
+        $username = 'page-superadmin-' . $this->suffix;
+        $this->fixtureDb->table('users')->insert([
+            'username' => $username,
+            'active' => 1,
+            'created_at' => $now,
+            'updated_at' => $now,
+        ]);
+        $this->superAdminId = (int) $this->fixtureDb->insertID();
+        $this->fixtureDb->table('auth_groups_users')->insert([
+            'user_id' => $this->superAdminId,
+            'group' => 'superadmin',
+            'created_at' => $now,
+        ]);
+
         $user = new User([
-            'id' => $this->operatorId,
-            'username' => 'page-' . $this->suffix,
+            'id' => $this->superAdminId,
+            'username' => $username,
             'active' => 1,
         ]);
         $user->setGroupsCache(['superadmin']);
