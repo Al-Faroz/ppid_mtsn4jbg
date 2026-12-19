@@ -11,7 +11,7 @@ class PpidRegistrySeeder extends Seeder
         $db = db_connect();
         $now = date('Y-m-d H:i:s');
 
-        // Registry aktif CMS v3.0. Teks Kaya dan gambar inline adalah
+        // Registry aktif CMS v3.1. Teks Kaya dan gambar inline adalah
         // kemampuan native Page Editor, bukan jenis Objek Library.
         $objects = [
             'tombol_cta' => [
@@ -32,7 +32,6 @@ class PpidRegistrySeeder extends Seeder
                     'search' => true,
                     'jumlah_baris' => 10,
                     'mode_aksi' => 'detail',
-                    'kategori_id' => null,
                     'sumber' => 'sendiri',
                 ],
             ],
@@ -96,8 +95,7 @@ class PpidRegistrySeeder extends Seeder
             ]);
         }
 
-        // jenis_konten sengaja tidak di-seed. Tabel/FK tetap dipertahankan
-        // sebagai metadata legacy; halaman baru menggunakan NULL.
+        // Jenis konten legacy tidak lagi menjadi bagian dari model halaman.
 
         $db->transComplete();
 
