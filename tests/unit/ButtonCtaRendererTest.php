@@ -1,0 +1,37 @@
+<?php
+
+use CodeIgniter\Test\CIUnitTestCase;
+
+/** @internal */
+final class ButtonCtaRendererTest extends CIUnitTestCase
+{
+    public function testRendererEscapesContentAndAddsSafeNewTabAttributes(): void
+    {
+        $html = view('components/objects/button_cta', [
+            'data' => [
+                'label' => '<Layanan>',
+                'url' => 'https://example.org/layanan?a=1&b=2',
+                'teks_aksesibilitas' => 'Buka layanan',
+            ],
+            'config' => ['gaya' => 'outline', 'buka_tab_baru' => true],
+        ]);
+
+        $this->assertStringContainsString('href="https://example.org/layanan?a=1&amp;b=2"', $html);
+        $this->assertStringContainsString('aria-label="Buka layanan"', $html);
+        $this->assertStringContainsString('target="_blank" rel="noopener noreferrer"', $html);
+        $this->assertStringContainsString('&lt;Layanan&gt;', $html);
+        $this->assertStringNotContainsString('<Layanan>', $html);
+    }
+
+    public function testRendererDoesNotAddNewTabAttributesWhenDisabled(): void
+    {
+        $html = view('components/objects/button_cta', [
+            'data' => ['label' => 'Layanan', 'url' => '/layanan', 'teks_aksesibilitas' => ''],
+            'config' => ['gaya' => 'primary', 'buka_tab_baru' => false],
+        ]);
+
+        $this->assertStringContainsString('href="/layanan"', $html);
+        $this->assertStringNotContainsString('target="_blank"', $html);
+        $this->assertStringNotContainsString('rel="noopener noreferrer"', $html);
+    }
+}
