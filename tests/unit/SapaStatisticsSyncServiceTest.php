@@ -49,7 +49,7 @@ final class SapaStatisticsSyncServiceTest extends CIUnitTestCase
 
         $this->assertStringContainsString("get('Ppid.sapa_ttl') ?? 1800", $command);
         $this->assertStringContainsString("where('status', 'sukses')", $command);
-        $this->assertStringContainsString("if (! $force && $ttl > 0)", $command);
+        $this->assertStringContainsString('if (! $force && $ttl > 0)', $command);
         $this->assertStringContainsString("'sapa_ttl' => 1800", $settings);
         $this->assertStringContainsString("'sapa_ttl'", $manager);
         $this->assertStringContainsString("'sapa_ttl'", $view);
