@@ -37,7 +37,7 @@ final class GoogleDriveAlbumSyncServiceTest extends CIUnitTestCase
         $db->table('drive_album_sync_log')->where('source_key', 'test-album')->delete();
     }
 
-    public function testSyncStoresMetadataAndRequiresSeparatePublicationApproval(): void
+    public function testSyncAutomaticallyMakesPubliclyReadableFolderPhotosAvailable(): void
     {
         $id = 'AbCdEfGhIjKlMnOpQrStUvWx';
         $client = $this->client(['first' => ['files' => [[
@@ -50,8 +50,8 @@ final class GoogleDriveAlbumSyncServiceTest extends CIUnitTestCase
         $this->assertTrue($result['success']);
         $row = $db->table('drive_album_file')->where('source_key', 'test-album')->get()->getRowArray();
         $this->assertSame(1, (int) $row['public_readable']);
-        $this->assertSame(0, (int) $row['publication_approved']);
         $this->assertSame(1, (int) $row['available']);
+        $this->assertSame('https://lh3.googleusercontent.com/d/' . $id, $row['thumbnail_url']);
     }
 
     public function testSyncPreservesApprovalAndMarksRemovedFilesUnavailable(): void
@@ -60,7 +60,7 @@ final class GoogleDriveAlbumSyncServiceTest extends CIUnitTestCase
         $id = 'AbCdEfGhIjKlMnOpQrStUvWx';
         $db->table('drive_album_file')->insert([
             'source_key' => 'test-album', 'folder_id' => self::FOLDER, 'drive_file_id' => $id,
-            'nama_file' => 'Foto lama.jpg', 'mime_type' => 'image/jpeg', 'publication_approved' => 1,
+            'nama_file' => 'Foto lama.jpg', 'mime_type' => 'image/jpeg',
             'available' => 1, 'synced_at' => date('Y-m-d H:i:s'),
         ]);
         $service = new GoogleDriveAlbumSyncService($this->client(['first' => ['files' => [[
@@ -68,7 +68,6 @@ final class GoogleDriveAlbumSyncServiceTest extends CIUnitTestCase
         ]]]], [$id => []]), $db);
         $this->assertTrue($service->sync('test-album', self::FOLDER)['success']);
         $row = $db->table('drive_album_file')->where('source_key', 'test-album')->get()->getRowArray();
-        $this->assertSame(1, (int) $row['publication_approved']);
         $this->assertSame(0, (int) $row['public_readable']);
 
         $empty = new GoogleDriveAlbumSyncService($this->client(['first' => ['files' => []]], []), $db);
@@ -83,7 +82,7 @@ final class GoogleDriveAlbumSyncServiceTest extends CIUnitTestCase
         $id = 'AbCdEfGhIjKlMnOpQrStUvWx';
         $db->table('drive_album_file')->insert([
             'source_key' => 'test-album', 'folder_id' => self::FOLDER, 'drive_file_id' => $id,
-            'nama_file' => 'Foto.jpg', 'mime_type' => 'image/jpeg', 'publication_approved' => 1,
+            'nama_file' => 'Foto.jpg', 'mime_type' => 'image/jpeg',
             'available' => 1, 'synced_at' => date('Y-m-d H:i:s'),
         ]);
         $badClient = new GoogleDriveApiClient(
@@ -94,6 +93,5 @@ final class GoogleDriveAlbumSyncServiceTest extends CIUnitTestCase
         $this->assertFalse($service->sync('test-album', self::FOLDER)['success']);
         $row = $db->table('drive_album_file')->where('source_key', 'test-album')->get()->getRowArray();
         $this->assertSame(1, (int) $row['available']);
-        $this->assertSame(1, (int) $row['publication_approved']);
     }
 }

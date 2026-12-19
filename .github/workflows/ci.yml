@@ -119,7 +119,7 @@ jobs:
           php spark db:seed DatabaseSeeder
           php spark db:seed DatabaseSeeder
           table_count="$(mysql --batch --skip-column-names --host=127.0.0.1 --user=root --password=root ppid_test -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='ppid_test';")"
-          test "$table_count" = "27"
+          test "$table_count" = "29"
           block_table_count="$(mysql --batch --skip-column-names --host=127.0.0.1 --user=root --password=root ppid_test -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='ppid_test' AND table_name IN ('halaman_blok', 'halaman_blok_media');")"
           test "$block_table_count" = "2"
           counts="$(mysql --batch --skip-column-names --host=127.0.0.1 --user=root --password=root ppid_test -e "SELECT (SELECT COUNT(*) FROM menu), (SELECT COUNT(*) FROM sub_menu), (SELECT COUNT(*) FROM tahun), (SELECT COUNT(*) FROM jenis_objek), (SELECT COUNT(*) FROM halaman), (SELECT COUNT(*) FROM objek), (SELECT COUNT(*) FROM halaman_blok), (SELECT COUNT(*) FROM struktur_organisasi), (SELECT COUNT(*) FROM indeks_pencarian);")"

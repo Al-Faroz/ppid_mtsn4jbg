@@ -8,8 +8,8 @@ use Throwable;
 
 /**
  * Synchronizes a complete, validated Drive folder snapshot into local metadata.
- * Public visibility requires both Drive's anyone-reader permission and a
- * separate operator publication approval. This service never downloads media.
+ * Photos in the trusted folder are public when Drive reports an anyone-reader
+ * permission. Operators manage the album through the selected trusted source.
  */
 class GoogleDriveAlbumSyncService
 {
@@ -79,8 +79,8 @@ class GoogleDriveAlbumSyncService
                     'ukuran_bytes' => $file['size'],
                     'deskripsi' => $file['description'],
                     'public_readable' => $permissions[$fileId] ? 1 : 0,
-                    // A newly discovered file is never approved automatically.
-                    'publication_approved' => (int) ($existing['publication_approved'] ?? 0),
+                    'thumbnail_url' => $file['thumbnail_link'],
+                    'web_view_url' => $file['web_view_link'],
                     'available' => 1,
                     'synced_at' => $now,
                     'updated_at' => $now,
@@ -93,6 +93,8 @@ class GoogleDriveAlbumSyncService
                 }
             }
 
+            // A file moved out of the configured folder or removed from Drive
+            // is no longer part of the current album snapshot.
             $stale = $this->db->table('drive_album_file')->where('source_key', $sourceKey);
             if ($currentIds === []) {
                 $stale->update(['available' => 0, 'updated_at' => $now]);
