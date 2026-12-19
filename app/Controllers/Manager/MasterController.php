@@ -236,6 +236,15 @@ class MasterController extends BaseController
         foreach(self::SETTINGS[$group] as $key) {
             $value=$this->request->getPost($key);
             $value = is_string($value) ? trim($value) : $value;
+            if ($key === 'sapa_url_sumber' && $value !== '') {
+                $parts = parse_url((string) $value);
+                if (!is_array($parts) || strtolower((string) ($parts['scheme'] ?? '')) !== 'https'
+                    || strtolower((string) ($parts['host'] ?? '')) !== 'script.google.com'
+                    || !str_starts_with((string) ($parts['path'] ?? ''), '/macros/s/')
+                    || !str_ends_with((string) ($parts['path'] ?? ''), '/exec')) {
+                    return redirect()->back()->withInput()->with('error','Endpoint SAPA harus berupa URL HTTPS Google Apps Script yang valid.');
+                }
+            }
             if (str_starts_with($key,'link_') || str_ends_with($key,'_url') || in_array($key,['wp_base_url','sapa_url_sumber','seo_og_default'],true)) {
                 if ($value !== '' && ! $this->isAllowedSettingUrl((string) $value)) {
                     return redirect()->back()->withInput()->with('error','URL harus menggunakan HTTP/HTTPS atau path lokal yang valid.');
