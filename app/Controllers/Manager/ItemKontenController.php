@@ -7,6 +7,11 @@ use CodeIgniter\HTTP\ResponseInterface;
 
 class ItemKontenController extends BaseController
 {
+    private const DOCUMENT_MIME_TYPES = [
+        'application/pdf',
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    ];
     public function index(?int $objekId = null)
     {
         $db = db_connect();
@@ -159,12 +164,12 @@ class ItemKontenController extends BaseController
 
     private function documentFiles(): array
     {
-        return db_connect()->table('file')->select('id,judul,mime_type,jenis')->where('deleted_at',null)->where('mime_type !=','')->orderBy('judul')->get()->getResultArray();
+        return db_connect()->table('file')->select('id,judul,mime_type,jenis')->where('deleted_at',null)->whereIn('mime_type', self::DOCUMENT_MIME_TYPES)->orderBy('judul')->get()->getResultArray();
     }
 
     private function documentFileExists(int $id): bool
     {
-        return db_connect()->table('file')->where('id',$id)->where('deleted_at',null)->where('mime_type !=','')->countAllResults()===1;
+        return db_connect()->table('file')->where('id',$id)->where('deleted_at',null)->whereIn('mime_type', self::DOCUMENT_MIME_TYPES)->countAllResults()===1;
     }
 
     private function slugify(string $value): string
