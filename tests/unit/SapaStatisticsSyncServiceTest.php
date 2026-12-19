@@ -46,7 +46,7 @@ final class SapaStatisticsSyncServiceTest extends CIUnitTestCase
         $this->assertStringContainsString("'action' => 'ulasanPublik'", $source);
         $this->assertStringContainsString("table('sapa_metrik')", $source);
         $this->assertStringContainsString("table('sapa_log_sinkron')", $source);
-        $this->assertStringNotContainsString("$"."payload['terbaru']", $source);
-        $this->assertStringContainsString("strtolower((string) ($parts['host'] ?? '')) !== 'script.google.com'", $source);
+        $this->assertStringNotContainsString('$payload[\'terbaru\']', $source);
+        $this->assertStringContainsString('strtolower((string) ($parts[\'host\'] ?? \'\')) !== \'script.google.com\'', $source);
     }
 }
