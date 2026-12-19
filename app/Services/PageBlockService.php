@@ -414,8 +414,8 @@ class PageBlockService
 
                 $image->setAttribute('src', site_url('media/' . (int) $media['id']));
                 $width = filter_var($image->getAttribute('width'), FILTER_VALIDATE_INT);
-                if ($width === false || $width < 1 || $width > 2400) {
-                    $width = min(1200, max(1, (int) ($media['lebar'] ?? 1200)));
+                if ($width === false || $width < 1 || $width > 1080) {
+                    $width = min(1080, max(1, (int) ($media['lebar'] ?? 1080)));
                 }
                 $image->setAttribute('width', (string) $width);
                 $image->removeAttribute('height');
