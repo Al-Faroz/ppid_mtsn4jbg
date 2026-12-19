@@ -49,10 +49,12 @@ final class TrustedSourceRegistryTest extends CIUnitTestCase
         );
         $this->assertSame(['dashboard' => ['Dashboard Publik']], $changed);
 
+        $proposedWithoutDrive = $proposed;
+        unset($proposedWithoutDrive['album_utama']);
         $changed = TrustedSourceRegistry::findReferencedSourceChanges(
             $references,
             $current,
-            [],
+            $proposedWithoutDrive,
             ['folder_id']
         );
         $this->assertSame(['album_utama' => ['Album Dokumentasi']], $changed);
