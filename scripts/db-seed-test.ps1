@@ -33,9 +33,11 @@ $mysqlUser = Get-EnvValue "database.default.username" "root"
 $mysqlPassword = Get-EnvValue "database.default.password"
 $mysqlHost = Get-EnvValue "database.default.hostname" "127.0.0.1"
 $mysqlPort = Get-EnvValue "database.default.port" "3306"
+$previousMysqlPwd = $env:MYSQL_PWD
 $env:MYSQL_PWD = $mysqlPassword
 $mysqlArgs = @("--host=$mysqlHost", "--port=$mysqlPort", "--user=$mysqlUser", "--default-character-set=utf8mb4")
 
+try {
 $databaseExists = & $mysql @mysqlArgs --batch --skip-column-names -e "SELECT COUNT(*) FROM information_schema.schemata WHERE schema_name='ppid_test';"
 if ($LASTEXITCODE -ne 0 -or "$databaseExists".Trim() -ne "1") {
     throw "Database ppid_test belum ada. Jalankan .\scripts\db-reset.ps1 -Test terlebih dahulu."
@@ -65,3 +67,6 @@ if ($LASTEXITCODE -ne 0) { throw "Gagal memverifikasi hasil seed." }
 
 Write-Host "Seed ppid_test selesai dan idempotensi dijalankan dua kali." -ForegroundColor Green
 Write-Host $counts
+} finally {
+    $env:MYSQL_PWD = $previousMysqlPwd
+}
