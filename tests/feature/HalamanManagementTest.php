@@ -500,6 +500,23 @@ final class HalamanManagementTest extends CIUnitTestCase
         $this->get('/manager/master/menu/new')->assertStatus(403);
     }
 
+    public function testOperatorCanSaveTrustedDriveFolderSources(): void
+    {
+        $settings = service('settings');
+        $previous = $settings->get('Ppid.drive_album_sources');
+        $key = 'operator_' . $this->suffix;
+        try {
+            $response = $this->postWithCsrf('/manager/master/setting/integrasi', [
+                'drive_album_sources' => $key . '|Folder Operator|AbCdEfGhIjKlMnOpQrStUv',
+            ]);
+            $response->assertRedirect();
+            $this->assertSame($key . '|Folder Operator|AbCdEfGhIjKlMnOpQrStUv', $settings->get('Ppid.drive_album_sources'));
+            $this->assertArrayHasKey($key, \\App\\Libraries\\TrustedSourceRegistry::driveSources());
+        } finally {
+            $settings->set('Ppid.drive_album_sources', $previous ?? '');
+        }
+    }
+
     public function testSuperAdminCanAccessSuperAdminOnlyManagerRoutes(): void
     {
         // The test starts authenticated as Operator. Shield deliberately rejects
