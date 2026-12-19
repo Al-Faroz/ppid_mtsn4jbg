@@ -17,8 +17,8 @@ class PpidRegistrySeeder extends Seeder
             'tombol_cta' => [
                 'Tombol CTA',
                 false,
-                ['label', 'url'],
-                ['gaya' => 'primary', 'buka_tab_baru' => false, 'disclaimer_keluar' => true],
+                ['label', 'url', 'teks_aksesibilitas'],
+                ['gaya' => 'primary', 'buka_tab_baru' => false],
             ],
             'datatable' => [
                 'Datatable',
