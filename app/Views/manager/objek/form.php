@@ -1,15 +1,5 @@
 <?= $this->extend('manager/layout') ?>
-<?= $this->section('title') ?><?= empty($row['id']) ? 'Tambah Objek' : 'Ubah Objek' ?><script>
-document.addEventListener('DOMContentLoaded', function () {
- const rows = document.getElementById('grafik-rows'); const add = document.getElementById('grafik-add');
- if (!rows || !add) return;
- function refresh() { const items = rows.querySelectorAll('.grafik-row'); items.forEach(row => { row.querySelector('.grafik-remove').disabled = items.length <= 1; }); add.disabled = items.length >= 30; }
- add.addEventListener('click', function () { if (rows.querySelectorAll('.grafik-row').length >= 30) return; const clone = rows.querySelector('.grafik-row').cloneNode(true); clone.querySelectorAll('input').forEach(input => input.value = ''); rows.appendChild(clone); refresh(); clone.querySelector('input').focus(); });
- rows.addEventListener('click', function (event) { const button = event.target.closest('.grafik-remove'); if (!button || rows.querySelectorAll('.grafik-row').length <= 1) return; button.closest('.grafik-row').remove(); refresh(); });
- refresh();
-});
-</script>
-<?= $this->endSection() ?>
+<?= $this->section('title') ?><?= empty($row['id']) ? 'Tambah Objek' : 'Ubah Objek' ?><?= $this->endSection() ?>
 <?= $this->section('content') ?>
 <?php
 $editing = isset($row['id']);
@@ -96,6 +86,16 @@ $fieldLabel = $key === 'label' ? (($selectedType['kode'] ?? '') === 'grafik' ? '
         <div class="form-check"><input class="form-check-input" type="checkbox" value="1" name="is_mockup" id="is_mockup" <?= old('is_mockup', $row['is_mockup'] ?? 0) ? 'checked' : '' ?>><label class="form-check-label" for="is_mockup">Belum diverifikasi (mockup)</label></div>
     </div><div class="card-footer d-flex gap-2"><button class="btn btn-primary">Simpan</button><a class="btn btn-outline-secondary" href="<?= site_url('manager/objek') ?>">Batal</a></div></div>
 </form>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+ const rows = document.getElementById('grafik-rows'); const add = document.getElementById('grafik-add');
+ if (!rows || !add) return;
+ function refresh() { const items = rows.querySelectorAll('.grafik-row'); items.forEach(row => { row.querySelector('.grafik-remove').disabled = items.length <= 1; }); add.disabled = items.length >= 30; }
+ add.addEventListener('click', function () { if (rows.querySelectorAll('.grafik-row').length >= 30) return; const clone = rows.querySelector('.grafik-row').cloneNode(true); clone.querySelectorAll('input').forEach(input => input.value = ''); rows.appendChild(clone); refresh(); clone.querySelector('input').focus(); });
+ rows.addEventListener('click', function (event) { const button = event.target.closest('.grafik-remove'); if (!button || rows.querySelectorAll('.grafik-row').length <= 1) return; button.closest('.grafik-row').remove(); refresh(); });
+ refresh();
+});
+</script>
 <?= $this->endSection() ?>
 
 
