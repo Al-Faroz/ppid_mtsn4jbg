@@ -9,7 +9,7 @@ use Config\Database;
 final class ItemKontenManagementTest extends CIUnitTestCase
 {
     use AuthenticationTesting, FeatureTestTrait;
-    private $fixtureDb; private string $suffix; private int $userId; private int $typeId; private int $objectId; private ?int $calendarObjectId=null; private array $items=[];
+    private $fixtureDb; private string $suffix; private int $userId; private int $typeId; private int $objectId; private ?int $calendarObjectId=null; private array $items=[]; private array $files=[];
     protected function setUp(): void
     {
         parent::setUp(); $this->fixtureDb=Database::connect('tests'); $this->suffix=strtolower(bin2hex(random_bytes(5))); $now=date('Y-m-d H:i:s');
@@ -27,6 +27,7 @@ final class ItemKontenManagementTest extends CIUnitTestCase
     {
         if (auth()->loggedIn()) auth()->logout(); $_SESSION=[]; $this->withSession([]);
         if ($this->items) { $this->fixtureDb->table('log_audit')->where('entitas','item_konten')->whereIn('entitas_id',$this->items)->delete(); $this->fixtureDb->table('item_konten')->whereIn('id',$this->items)->delete(); }
+        if ($this->files) $this->fixtureDb->table('file')->whereIn('id',$this->files)->delete();
         if ($this->calendarObjectId !== null) $this->fixtureDb->table('objek')->where('id',$this->calendarObjectId)->delete();
         $this->fixtureDb->table('objek')->where('id',$this->objectId)->delete();
         $this->fixtureDb->table('auth_groups_users')->where('user_id',$this->userId)->delete(); $this->fixtureDb->table('users')->where('id',$this->userId)->delete();
@@ -70,6 +71,33 @@ final class ItemKontenManagementTest extends CIUnitTestCase
         $row=$this->fixtureDb->table('item_konten')->where('objek_id',$this->objectId)->get()->getRowArray(); $this->items[]=(int)$row['id'];
         $this->postWithCsrf('/manager/item-konten/'.$this->objectId,array_merge($this->payload(),['status'=>'publish','slug'=>'publish-'.$this->suffix]))->assertRedirect();
         $this->assertSame(1,$this->fixtureDb->table('item_konten')->where('objek_id',$this->objectId)->countAllResults());
+    }
+    public function testDocumentAttachmentRequiresVerifiedActiveLink(): void
+    {
+        $this->fixtureDb->table('objek')->where('id',$this->objectId)->update(['konfigurasi'=>json_encode(['profil_dokumen'=>'dengan_dokumen'])]);
+        $this->fixtureDb->table('file')->insert([
+            'jenis'=>'drive',
+            'judul'=>'Dokumen '.$this->suffix,
+            'drive_file_id'=>'file-'.$this->suffix,
+            'drive_url'=>'https://drive.google.com/file/d/file-'.$this->suffix.'/view',
+            'view_url'=>'https://drive.google.com/file/d/file-'.$this->suffix.'/view',
+            'mime_type'=>'application/pdf',
+            'status_link'=>'belum_dicek',
+            'created_at'=>date('Y-m-d H:i:s'),
+            'updated_at'=>date('Y-m-d H:i:s'),
+        ]);
+        $fileId=(int)$this->fixtureDb->insertID();
+        $this->files[]=$fileId;
+        $payload=array_merge($this->payload(),['file_id'=>(string)$fileId]);
+        $this->postWithCsrf('/manager/item-konten/'.$this->objectId,$payload)->assertRedirect();
+        $this->assertSame(0,$this->fixtureDb->table('item_konten')->where('objek_id',$this->objectId)->countAllResults());
+
+        $this->fixtureDb->table('file')->where('id',$fileId)->update(['status_link'=>'ok']);
+        $this->postWithCsrf('/manager/item-konten/'.$this->objectId,$payload)->assertRedirectTo('manager/item-konten/'.$this->objectId);
+        $row=$this->fixtureDb->table('item_konten')->where('objek_id',$this->objectId)->get()->getRowArray();
+        $this->assertIsArray($row);
+        $this->items[]=(int)$row['id'];
+        $this->assertSame($fileId,(int)$row['file_id']);
     }
     public function testNonDocumentProfileRejectsAttachmentsAndInvalidDateRanges(): void
     {
