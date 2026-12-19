@@ -6,7 +6,7 @@
     <title><?= esc($page['meta_title'] ?: $page['judul']) ?></title>
     <?php if (!empty($page['meta_description'])): ?><meta name="description" content="<?= esc($page['meta_description'], 'attr') ?>"><?php endif ?>
     <?php if (!empty($page['canonical_url'])): ?><link rel="canonical" href="<?= esc($page['canonical_url'], 'attr') ?>"><?php endif ?>
-    <?php if (!empty($preview)): ?><meta name="robots" content="noindex,nofollow"><?php elseif (($page['robots'] ?? '') !== ''): ?><meta name="robots" content="<?= esc($page['robots'], 'attr') ?>"><?php endif ?>
+    <?php if (!empty($preview) || !empty($page['is_mockup'])): ?><meta name="robots" content="noindex,nofollow"><?php elseif (($page['robots'] ?? '') !== ''): ?><meta name="robots" content="<?= esc($page['robots'], 'attr') ?>"><?php endif ?>
     <style>
         :root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#17212b;background:#f7f8fa;font-synthesis:none}
         *{box-sizing:border-box}body{margin:0;line-height:1.65}a{color:#145b49}header,main,footer{width:min(1100px,calc(100% - 2rem));margin-inline:auto}
