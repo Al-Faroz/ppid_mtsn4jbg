@@ -58,6 +58,9 @@ document.querySelectorAll('.rich-form').forEach(function(form){
         const range=selection.getRangeAt(0);
         return editor.contains(range.commonAncestorContainer)?range:null;
     }
+    // Prevent external HTML/file drops from bypassing the plain-text paste policy.
+    editor.addEventListener('dragover',function(event){event.preventDefault();});
+    editor.addEventListener('drop',function(event){event.preventDefault();});
     editor.addEventListener('paste',function(event){
         const clipboard=event.clipboardData;
         event.preventDefault();
