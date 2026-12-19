@@ -557,7 +557,7 @@ final class HalamanManagementTest extends CIUnitTestCase
         $response->assertSee('inline-media-upload');
         $response->assertSee('Unggah dan sisipkan');
         $response->assertSee('Cari gambar tersimpan');
-        $response->assertSee('accept="image/jpeg,image/png,image/gif,image/webp"', false);
+        $this->assertStringContainsString('accept="image/jpeg,image/png,image/gif,image/webp"', $response->response()->getBody());
     }
 
     public function testPageEditorCanSaveSanitizedRichTextAndWriteBlockAudit(): void

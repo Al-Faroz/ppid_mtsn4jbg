@@ -56,7 +56,8 @@ final class HalamanModuleContractTest extends CIUnitTestCase
         $this->assertStringNotContainsString("->limit(60)", $editorController);
         $this->assertStringContainsString('media-picker-search', $editor);
         $this->assertStringContainsString('loadMediaPicker', $editor);
-        $this->assertStringContainsString('Teks alternatif gambar:', $editor);
+        $this->assertStringContainsString('Cari gambar tersimpan', $editor);
+        $this->assertStringContainsString('Unggah dan sisipkan', $editor);
         $this->assertStringContainsString('name="q"', $mediaView);
         $this->assertStringContainsString("'Manager\\\\MediaController::search'", $routes);
     }
