@@ -811,11 +811,16 @@ final class HalamanManagementTest extends CIUnitTestCase
         $deleted = $this->fixtureDb->table('halaman')->where('id', $pageId)->get()->getRowArray();
         $this->assertNotEmpty($deleted['deleted_at']);
         $this->assertSame('draft', $deleted['status']);
+        $publicPath = '/soft-delete-' . $this->suffix;
+        $this->get($publicPath)->assertNotFound();
 
         $this->postWithCsrf('/manager/halaman/' . $pageId . '/restore', ['status' => 'publish'])->assertRedirectTo('/manager/halaman?terhapus=1');
         $restored = $this->fixtureDb->table('halaman')->where('id', $pageId)->get()->getRowArray();
         $this->assertNull($restored['deleted_at']);
         $this->assertSame('publish', $restored['status']);
+        $publicPage = $this->get($publicPath);
+        $publicPage->assertOK();
+        $publicPage->assertSee('Halaman Uji ' . $this->suffix);
         $this->assertSame(1, $this->fixtureDb->table('log_audit')->where('entitas_id', $pageId)->where('aksi', 'hapus')->countAllResults());
         $this->assertSame(1, $this->fixtureDb->table('log_audit')->where('entitas_id', $pageId)->where('aksi', 'pulihkan')->countAllResults());
     }
