@@ -200,6 +200,14 @@ final class ObjekManagementTest extends CIUnitTestCase
         }
     }
 
+    public function testGrafikFormUsesChartSpecificLabelInsteadOfCtaLabel(): void
+    {
+        $response = $this->get('/manager/objek/new?jenis=grafik');
+        $response->assertOK();
+        $response->assertSee('Label data');
+        $response->assertDontSee('Label tombol');
+    }
+
     public function testGrafikPersistsLegendAndManualPairedData(): void
     {
         $payload = [
