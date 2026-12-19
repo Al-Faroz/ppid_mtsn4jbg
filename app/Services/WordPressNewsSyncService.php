@@ -1,0 +1,143 @@
+<?php
+
+namespace App\Services;
+
+use RuntimeException;
+use Throwable;
+
+class WordPressNewsSyncService
+{
+    private const DEFAULT_BASE_URL = 'https://matsafour.mtsn4jombang.sch.id';
+
+    public function sync(string $trigger = 'manual'): array
+    {
+        $started = microtime(true);
+        $db = db_connect();
+        $settings = service('settings');
+        $baseUrl = rtrim(trim((string) ($settings->get('Ppid.wp_base_url') ?? '')) ?: self::DEFAULT_BASE_URL, '/');
+        $timeout = max(1, min(60, (int) ($settings->get('Ppid.wp_timeout') ?? 10)));
+        $limit = max(1, min(24, (int) ($settings->get('Ppid.wp_jumlah_beranda') ?? 3)));
+
+        try {
+            $this->assertBaseUrl($baseUrl);
+            $url = $baseUrl . '/wp-json/wp/v2/posts?per_page=' . $limit . '&_embed=wp%3Afeaturedmedia&_fields=id,date,title,excerpt,link';
+            $response = service('curlrequest')->get($url, [
+                'headers' => ['Accept' => 'application/json'],
+                'timeout' => $timeout,
+                'http_errors' => false,
+                'allow_redirects' => ['max' => 3, 'strict' => true],
+            ]);
+            if ($response->getStatusCode() < 200 || $response->getStatusCode() >= 300) {
+                throw new RuntimeException('WordPress mengembalikan HTTP ' . $response->getStatusCode() . '.');
+            }
+
+            try {
+                $posts = json_decode($response->getBody(), true, 512, JSON_THROW_ON_ERROR);
+            } catch (Throwable $exception) {
+                throw new RuntimeException('Respons WordPress bukan JSON yang valid.', 0, $exception);
+            }
+            if (!is_array($posts) || ($posts !== [] && array_is_list($posts) === false)) {
+                throw new RuntimeException('Struktur daftar artikel WordPress tidak valid.');
+            }
+
+            $normalized = [];
+            foreach ($posts as $post) {
+                if (!is_array($post) || !isset($post['id'], $post['title']['rendered'], $post['link'])) {
+                    continue;
+                }
+                $id = filter_var($post['id'], FILTER_VALIDATE_INT);
+                $link = filter_var($post['link'], FILTER_VALIDATE_URL);
+                $linkHost = strtolower((string) parse_url((string) $post['link'], PHP_URL_HOST));
+                if ($id === false || $id < 1 || $link === false || $linkHost !== 'matsafour.mtsn4jombang.sch.id') {
+                    continue;
+                }
+                $title = $this->plainText((string) $post['title']['rendered']);
+                $excerpt = $this->plainText((string) ($post['excerpt']['rendered'] ?? ''));
+                if ($title === '') {
+                    continue;
+                }
+                $date = null;
+                if (!empty($post['date'])) {
+                    try {
+                        $date = (new \DateTimeImmutable((string) $post['date']))->format('Y-m-d H:i:s');
+                    } catch (Throwable) {
+                        $date = null;
+                    }
+                }
+                $normalized[] = ['wp_id' => $id, 'judul' => substr($title, 0, 255), 'ringkasan' => substr($excerpt, 0, 5000), 'tautan' => (string) $post['link'], 'tanggal_terbit' => $date];
+            }
+
+            if ($normalized === []) {
+                throw new RuntimeException('WordPress tidak mengembalikan artikel publik yang valid; cache lama dipertahankan.');
+            }
+
+            $now = date('Y-m-d H:i:s');
+            $db->transBegin();
+            foreach ($normalized as $post) {
+                $existing = $db->table('wp_cache_post')->select('id')->where('wp_id', $post['wp_id'])->get()->getRowArray();
+                $values = $post + ['gambar_url_asli' => null, 'gambar_path_lokal' => null, 'diambil_pada' => $now];
+                if ($existing) {
+                    $db->table('wp_cache_post')->where('id', (int) $existing['id'])->update($values);
+                } else {
+                    $db->table('wp_cache_post')->insert($values);
+                }
+            }
+            $db->table('wp_log_sinkron')->insert([
+                'pemicu' => $trigger === 'otomatis' ? 'otomatis' : 'manual',
+                'status' => 'sukses',
+                'jumlah_data' => count($normalized),
+                'pesan' => 'Artikel publik WordPress berhasil diperbarui.',
+                'durasi_ms' => (int) round((microtime(true) - $started) * 1000),
+                'created_at' => $now,
+            ]);
+            if ($db->transStatus() === false) {
+                throw new RuntimeException('Penyimpanan cache WordPress gagal.');
+            }
+            $db->transCommit();
+
+            return ['success' => true, 'count' => count($normalized), 'synced_at' => $now];
+        } catch (Throwable $exception) {
+            $message = substr($exception->getMessage(), 0, 240);
+            try {
+                $db->table('wp_log_sinkron')->insert([
+                    'pemicu' => $trigger === 'otomatis' ? 'otomatis' : 'manual',
+                    'status' => 'gagal',
+                    'jumlah_data' => 0,
+                    'pesan' => $message,
+                    'durasi_ms' => (int) round((microtime(true) - $started) * 1000),
+                    'created_at' => date('Y-m-d H:i:s'),
+                ]);
+            } catch (Throwable $logException) {
+                log_message('error', 'Gagal mencatat sinkronisasi WordPress: {message}', ['message' => $logException->getMessage()]);
+            }
+            log_message('warning', 'Sinkronisasi WordPress gagal: {message}', ['message' => $message]);
+            return ['success' => false, 'message' => $message];
+        }
+    }
+
+    public function cachedPosts(int $limit = 3): array
+    {
+        return db_connect()->table('wp_cache_post')
+            ->orderBy('tanggal_terbit', 'DESC')
+            ->limit(max(1, min(24, $limit)))
+            ->get()->getResultArray();
+    }
+
+    private function assertBaseUrl(string $baseUrl): void
+    {
+        $parts = parse_url($baseUrl);
+        if (!is_array($parts)
+            || strtolower((string) ($parts['scheme'] ?? '')) !== 'https'
+            || strtolower((string) ($parts['host'] ?? '')) !== 'matsafour.mtsn4jombang.sch.id'
+            || isset($parts['user']) || isset($parts['pass'])
+        ) {
+            throw new RuntimeException('URL WordPress harus menggunakan HTTPS pada domain Matsafour yang ditetapkan.');
+        }
+    }
+
+    private function plainText(string $html): string
+    {
+        $text = html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        return trim((string) preg_replace('/\s+/u', ' ', $text));
+    }
+}
