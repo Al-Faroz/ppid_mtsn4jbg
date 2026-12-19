@@ -239,7 +239,7 @@ class MasterController extends BaseController
             return redirect()->to(site_url('manager/halaman'))->with('error', 'Konten Beranda sekarang dikelola melalui Page Editor.');
         }
         if (! isset(self::SETTINGS[$group])) return $this->response->setStatusCode(404);
-        if ($group !== 'beranda' && ! $this->isSuperAdmin()) return $this->forbidden();
+        if (! in_array($group, ['beranda', 'integrasi'], true) && ! $this->isSuperAdmin()) return $this->forbidden();
         $settings=service('settings');
         $validated = [];
         foreach(self::SETTINGS[$group] as $key) {
