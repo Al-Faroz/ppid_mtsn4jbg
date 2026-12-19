@@ -159,7 +159,7 @@ final class HalamanManagementTest extends CIUnitTestCase
         $this->ownedFileIds[] = $fileId;
 
         $html = '<p align="center">Dokumentasi</p><hr>'
-            . '<figure class="align-right"><img data-media-id="' . $fileId . '" width="320" alt="Foto kegiatan"><figcaption>Caption uji</figcaption></figure>'
+            . '<figure class="align-right shape-left"><img data-media-id="' . $fileId . '" width="320" alt="Foto kegiatan"><figcaption>Caption uji</figcaption></figure>'
             . '<img data-media-id="' . $fileId . '" alt="Foto kegiatan kedua">'
             . '<img src="https://outside.example/unsafe.jpg" alt="Remote">'
             . '<a href="//outside.example/path">Protocol-relative</a><a href="/safe/path">Internal</a>';
@@ -172,6 +172,7 @@ final class HalamanManagementTest extends CIUnitTestCase
         $this->assertStringContainsString(site_url('media/' . $fileId), $saved);
         $this->assertStringContainsString('Caption uji', $saved);
         $this->assertStringContainsString('align-right', $saved);
+        $this->assertStringContainsString('shape-left', $saved);
         $this->assertStringContainsString('width="320"', $saved);
         $this->assertStringNotContainsString('outside.example', $saved);
         $this->assertStringNotContainsString('href="//outside.example/path"', $saved);
