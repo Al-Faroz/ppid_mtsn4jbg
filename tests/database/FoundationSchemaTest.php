@@ -17,13 +17,10 @@ final class FoundationSchemaTest extends CIUnitTestCase
 
         foreach ([
             'jenis_objek',
-            'jenis_konten',
-            'kategori_data',
             'tahun',
             'file',
             'halaman',
             'objek',
-            'halaman_objek',
             'halaman_blok',
             'halaman_blok_media',
             'item_konten',
@@ -40,5 +37,12 @@ final class FoundationSchemaTest extends CIUnitTestCase
         ] as $table) {
             $this->assertContains($table, $tables, "Tabel {$table} belum tersedia di ppid_test.");
         }
+
+        foreach (['jenis_konten', 'kategori_data', 'halaman_objek'] as $legacyTable) {
+            $this->assertNotContains($legacyTable, $tables, "Tabel legacy {$legacyTable} tidak boleh ada pada skema v3.1.");
+        }
+
+        $this->assertFalse($db->fieldExists('jenis_konten_id', 'halaman'));
+        $this->assertFalse($db->fieldExists('kategori_id', 'item_konten'));
     }
 }
