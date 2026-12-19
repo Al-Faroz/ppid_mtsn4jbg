@@ -350,7 +350,7 @@ CREATE TABLE IF NOT EXISTS drive_album_file (
     updated_at DATETIME NULL,
     PRIMARY KEY (id),
     UNIQUE KEY uq_drive_album_source_file (source_key, drive_file_id),
-    KEY idx_drive_album_public (source_key, available, public_readable, publication_approved),
+    KEY idx_drive_album_public (source_key, available, public_readable),
     KEY idx_drive_album_folder (folder_id, available)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
