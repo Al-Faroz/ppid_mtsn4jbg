@@ -18,8 +18,28 @@ $returnPageId = $returnPageId ?? null;
     <p class="text-muted mb-0">Kelola instance reusable. Penempatan Objek pada halaman dilakukan melalui Page Editor.</p>
 </div>
 <?php if (session('error')): ?><div class="alert alert-danger"><?= esc(session('error')) ?></div><?php endif ?>
-<?php if ($usageCount > 0 || $itemUsageCount > 0): ?><div class="alert alert-warning"><strong>Dampak perubahan instance reusable</strong><p class="mb-2">Objek ini dipakai di <?= $usageCount ?> Halaman dan <?= $itemUsageCount ?> item konten. Perubahan isi dan konfigurasi akan berdampak pada seluruh pemakaian.</p><?php if (!empty($affectedPages)): ?><ul class="mb-0"><?php foreach ($affectedPages as $affectedPage): ?><li><?= esc($affectedPage['judul']) ?> <span class="text-muted">(/<?= esc($affectedPage['slug']) ?><?= $affectedPage['deleted_at'] ? ' · terhapus' : '' ?>)</span></li><?php endforeach ?></ul><?php endif ?></div><?php endif ?>
-<form method="post" action="<?= site_url(!$editing ? 'manager/objek' : 'manager/objek/' . $row['id']) ?>" <?= ($usageCount > 0 || $itemUsageCount > 0) ? 'onsubmit="return confirm(\'Perubahan akan berdampak pada seluruh pemakaian Objek. Lanjutkan?\')"' : '' ?>>
+<?php $referenceCount = $referenceCount ?? 0; ?>
+<?php if ($usageCount > 0 || $referenceCount > 0 || $itemUsageCount > 0): ?>
+<div class="alert alert-warning">
+    <strong>Dampak perubahan instance reusable</strong>
+    <p class="mb-2">Objek ini digunakan aktif pada <?= (int) $usageCount ?> halaman, masih memiliki referensi tersimpan pada <?= (int) $referenceCount ?> halaman (termasuk blok nonaktif), dan direferensikan oleh <?= (int) $itemUsageCount ?> item konten. Perubahan isi/konfigurasi akan memengaruhi seluruh referensi tersebut saat aktif atau dipulihkan.</p>
+    <?php if (!empty($affectedPages)): ?>
+        <ul class="mb-0">
+            <?php foreach ($affectedPages as $affectedPage): ?>
+                <li>
+                    <?= esc($affectedPage['judul']) ?>
+                    <span class="text-muted">
+                        (/<?= esc($affectedPage['slug']) ?><?= $affectedPage['deleted_at'] ? ' · halaman terhapus' : '' ?>;
+                        <?= (int) $affectedPage['blok_aktif'] ?> blok aktif,
+                        <?= (int) $affectedPage['blok_nonaktif'] ?> blok nonaktif)
+                    </span>
+                </li>
+            <?php endforeach ?>
+        </ul>
+    <?php endif ?>
+</div>
+<?php endif ?>
+<form method="post" action="<?= site_url(!$editing ? 'manager/objek' : 'manager/objek/' . $row['id']) ?>" <?= ($usageCount > 0 || $referenceCount > 0 || $itemUsageCount > 0) ? 'onsubmit="return confirm(\'Perubahan akan berdampak pada seluruh pemakaian dan referensi tersimpan Objek. Lanjutkan?\')"' : '' ?>>
     <?= csrf_field() ?>
     <?php if (!$editing && !empty($returnPageId)): ?><input type="hidden" name="halaman_id" value="<?= (int) $returnPageId ?>"><?php endif ?>
     <div class="card mb-4"><div class="card-body">
