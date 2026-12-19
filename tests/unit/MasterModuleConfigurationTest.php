@@ -33,9 +33,9 @@ final class MasterModuleConfigurationTest extends CIUnitTestCase
     public function testMenuAndSubmenuReferencesAreValidatedAgainstStoredPageRegime(): void
     {
         $source = file_get_contents(APPPATH . 'Controllers/Manager/MasterController.php');
-        $this->assertStringContainsString("pageReferenceExists((int) $validatedPageId, ['dinamis', 'landing'])", $source);
-        $this->assertStringContainsString("pageReferenceExists($pageId, ['dinamis'])", $source);
-        $this->assertStringContainsString("whereIn('rezim', $allowedRegimes)", $source);
+        $this->assertStringContainsString("pageReferenceExists((int) \$validatedPageId, ['dinamis', 'landing'])", $source);
+        $this->assertStringContainsString("pageReferenceExists(\$pageId, ['dinamis'])", $source);
+        $this->assertStringContainsString("whereIn('rezim', \$allowedRegimes)", $source);
         $this->assertStringContainsString("where('deleted_at', null)", $source);
         $this->assertStringContainsString('menuReferenceExists($menuId)', $source);
         $this->assertStringContainsString('Sub-menu hanya boleh merujuk halaman dinamis', $source);
