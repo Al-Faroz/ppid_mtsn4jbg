@@ -12,10 +12,12 @@ $absoluteMax = max(1, ...array_map(static fn ($v) => abs((float) $v), $numericVa
 $palette = ['forest' => '#145b49', 'emerald' => '#16845d', 'teal' => '#168c91', 'mint' => '#69a98d', 'gold' => '#c18b2b', 'white' => '#64748b'];
 $color = $palette[$object['config']['warna'] ?? 'forest'] ?? $palette['forest'];
 $total = array_sum(array_map('floatval', $values));
+$pieColors = ['#145b49', '#16845d', '#168c91', '#69a98d', '#c18b2b', '#64748b', '#7c5cbf', '#c05b75', '#3d78a8', '#9a7048'];
 $segments = []; $cursor = 0;
-foreach ($values as $value) {
+foreach ($values as $index => $value) {
     $next = $cursor + ($total > 0 ? max(0, (float) $value) / $total * 100 : 0);
-    $segments[] = $color . ' ' . $cursor . '% ' . $next . '%';
+    $segmentColor = $pieColors[$index % count($pieColors)];
+    $segments[] = $segmentColor . ' ' . $cursor . '% ' . $next . '%';
     $cursor = $next;
 }
 $points = [];
@@ -32,7 +34,7 @@ $zeroY = 20 + ($maxValue / $valueRange * 180);
     <?php if (!empty($data['legenda'])): ?><p class="muted"><?= esc($data['legenda']) ?></p><?php endif ?>
     <?php if ($kind === 'pie' && $total > 0): ?>
         <div style="width:min(260px,100%);aspect-ratio:1;border-radius:50%;margin:1rem auto;background:conic-gradient(<?= implode(',', $segments) ?>)"></div>
-        <ul><?php foreach ($labels as $i => $label): ?><li><?= esc($label) ?>: <?= esc((string)($values[$i] ?? 0)) ?></li><?php endforeach ?></ul>
+        <ul class="chart-legend"><?php foreach ($labels as $i => $label): ?><li><span aria-hidden="true" style="display:inline-block;width:.75rem;height:.75rem;border-radius:2px;background:<?= esc($pieColors[$i % count($pieColors)], 'attr') ?>;margin-right:.4rem"></span><?= esc($label) ?>: <?= esc((string)($values[$i] ?? 0)) ?></li><?php endforeach ?></ul>
     <?php elseif ($kind === 'line'): ?>
         <div style="overflow-x:auto"><svg viewBox="0 0 600 240" role="img" aria-label="<?= esc($data['judul'] ?? 'Grafik garis', 'attr') ?>" style="width:100%;min-width:320px;height:auto">
             <line x1="20" y1="<?= esc((string) round($zeroY, 2), 'attr') ?>" x2="580" y2="<?= esc((string) round($zeroY, 2), 'attr') ?>" stroke="#cbd5d1" stroke-width="2"/>
