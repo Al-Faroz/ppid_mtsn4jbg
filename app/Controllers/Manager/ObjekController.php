@@ -287,7 +287,7 @@ class ObjekController extends BaseController
             if ($code === 'grafik' && in_array($key, ['label', 'nilai'], true)) continue;
             $value = trim((string) ($input[$key] ?? ''));
             if ($kind === 'rich') $value = (new \HTMLPurifier())->purify($value);
-            if ($kind === 'drive_source' && ! isset(TrustedSourceRegistry::driveSources()[$value])) return redirect()->back()->withInput()->with('error', 'Pilih folder Google Drive yang telah disetujui Super Admin.');
+            if ($kind === 'drive_source' && ! isset(TrustedSourceRegistry::driveSources()[$value])) return redirect()->back()->withInput()->with('error', 'Pilih sumber folder Google Drive tepercaya yang telah terdaftar.');
             if ($kind === 'embed_source' && ! isset(TrustedSourceRegistry::embedSources()[$value])) return redirect()->back()->withInput()->with('error', 'Pilih subdomain Embed Internal yang telah disetujui Super Admin.');
             if ($kind === 'path' && ! TrustedSourceRegistry::resolveEmbedUrl((string) ($data['sumber_kode'] ?? ''), $value)) return redirect()->back()->withInput()->with('error', 'Path tidak diizinkan untuk sumber Embed Internal yang dipilih.');
             if ($kind === 'image_file' && $value === '') return redirect()->back()->withInput()->with('error', 'Pilih gambar untuk Objek Gambar.');

@@ -141,7 +141,7 @@ Tujuan: menampilkan dokumentasi foto dari folder Google Drive internal madrasah 
 9. Kredensial disimpan sebagai rahasia di luar repository.
 10. Embed Internal dan pengaturan integrasi sistem lain tetap mengikuti batas kewenangan Super Admin; hak kelola sumber Drive tidak memperluas hak Operator pada pengaturan sistem lainnya.
 
-Metode autentikasi, scope, cache/proxy gambar, sinkronisasi incremental, jadwal/web-cron, dan kuota ditetapkan setelah audit dan pemeriksaan hosting. Kontrak lama yang hanya menerima URL file publik tanpa Drive API tidak memenuhi kebutuhan album.
+Sinkronisasi manual tersedia pada form Album Foto; command `php spark drive:sync-albums` memproses seluruh sumber tepercaya dan dapat dijadwalkan melalui cron/Windows Task Scheduler (panduan `docs/INTEGRASI-GOOGLE-DRIVE.md`). Metode autentikasi dan scope menggunakan Service Account read-only; cache/proxy gambar, sinkronisasi incremental, serta kuota tetap dievaluasi berdasarkan batasan hosting. Kontrak lama yang hanya menerima URL file publik tanpa Drive API tidak memenuhi kebutuhan album.
 
 ### 6.7 Embed Internal
 Tujuan: menampilkan halaman/aplikasi dari subdomain milik/dikelola madrasah di dalam halaman PPID agar pengunjung tidak perlu membuka subdomain secara terpisah.
