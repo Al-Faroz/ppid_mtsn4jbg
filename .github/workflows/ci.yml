@@ -83,6 +83,23 @@ jobs:
       - name: Reset isolated test database from committed SQL artifacts
         run: pwsh -File scripts/db-reset.ps1 -Test
 
+      - name: Verify legacy database migration preserves page objects and category labels
+        run: |
+          mysql --host=127.0.0.1 --user=root --password=root -e "CREATE DATABASE ppid_migration_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+          mysql --host=127.0.0.1 --user=root --password=root ppid_migration_test < database/fixtures/legacy-v3.0-migration.sql
+          mysql --host=127.0.0.1 --user=root --password=root ppid_migration_test < database/patches/003_retire_legacy_page_and_category_schema.sql
+          legacy_tables="$(mysql --batch --skip-column-names --host=127.0.0.1 --user=root --password=root ppid_migration_test -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='ppid_migration_test' AND table_name IN ('halaman_objek','jenis_konten','kategori_data');")"
+          test "$legacy_tables" = "0"
+          legacy_columns="$(mysql --batch --skip-column-names --host=127.0.0.1 --user=root --password=root ppid_migration_test -e "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema='ppid_migration_test' AND ((table_name='halaman' AND column_name='jenis_konten_id') OR (table_name='item_konten' AND column_name='kategori_id'));")"
+          test "$legacy_columns" = "0"
+          migrated_blocks="$(mysql --batch --skip-column-names --host=127.0.0.1 --user=root --password=root ppid_migration_test -e "SELECT COUNT(*) FROM halaman_blok WHERE jenis_blok='objek';")"
+          test "$migrated_blocks" = "2"
+          migrated_object="$(mysql --batch --skip-column-names --host=127.0.0.1 --user=root --password=root ppid_migration_test -e "SELECT COUNT(*) FROM halaman_blok WHERE objek_id=2;")"
+          test "$migrated_object" = "1"
+          preserved_category="$(mysql --batch --skip-column-names --host=127.0.0.1 --user=root --password=root ppid_migration_test -e "SELECT COUNT(*) FROM item_konten WHERE ringkasan LIKE '%Kategori Lama%' AND ringkasan LIKE '%Ringkasan lama%';")"
+          test "$preserved_category" = "1"
+          mysql --host=127.0.0.1 --user=root --password=root -e "DROP DATABASE ppid_migration_test;"
+
       - name: Run idempotent PPID seeders
         run: |
           php spark db:seed DatabaseSeeder
