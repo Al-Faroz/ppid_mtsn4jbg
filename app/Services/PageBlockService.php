@@ -308,6 +308,15 @@ class PageBlockService
         $builder->update($data);
     }
 
+    /**
+     * Sanitize stored Rich Text again at the rendering boundary. This protects
+     * public output from legacy rows or writes that bypassed the editor service.
+     */
+    public function sanitizeRichTextForOutput(string $html): string
+    {
+        return $this->sanitizeRichText($html);
+    }
+
     private function sanitizeRichText(string $html): string
     {
         $html = $this->normalizeInlineImages($html);
