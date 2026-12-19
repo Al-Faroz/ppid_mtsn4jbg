@@ -649,7 +649,7 @@ final class HalamanManagementTest extends CIUnitTestCase
         $this->assertSame(1, $this->fixtureDb->table('log_audit')->where('entitas_id', $row['id'])->where('aksi', 'buat')->countAllResults());
     }
 
-    public function testPageBlockServiceDoesNotCreateBlockForLandingPage(): void
+    public function testPageBlockServiceCreatesNativeRichTextBlockForLandingPage(): void
     {
         $now = date('Y-m-d H:i:s');
         $pageId = (new \App\Services\PageBlockService())->createPage([
@@ -666,8 +666,8 @@ final class HalamanManagementTest extends CIUnitTestCase
         ]);
         $this->pageIds[] = $pageId;
 
-        $this->assertSame(0, $this->fixtureDb->table('halaman_blok')
-            ->where('halaman_id', $pageId)->countAllResults());
+        $this->assertSame(1, $this->fixtureDb->table('halaman_blok')
+            ->where('halaman_id', $pageId)->where('jenis_blok', 'teks_kaya')->countAllResults());
     }
 
 
@@ -761,11 +761,20 @@ final class HalamanManagementTest extends CIUnitTestCase
         $deletedList->assertSee('Pulihkan sebagai Draft');
     }
 
-    public function testLandingPageIsReadOnlyAndCannotBeDeleted(): void
+    public function testLandingPageCanUseSharedEditorAndMetadataFormButCannotBeDeleted(): void
     {
         $pageId = $this->createPage('landing', 'landing');
 
-        $this->get('/manager/halaman/' . $pageId . '/edit')->assertStatus(403);
+        $this->get('/manager/halaman/' . $pageId . '/edit')->assertOK();
+        $this->get('/manager/halaman/' . $pageId . '/editor')->assertOK();
+
+        $this->postWithCsrf('/manager/halaman/' . $pageId . '/editor', [
+            'action' => 'add_text',
+        ])->assertRedirectTo('/manager/halaman/' . $pageId . '/editor');
+
+        $this->assertSame(1, $this->fixtureDb->table('halaman_blok')
+            ->where('halaman_id', $pageId)->where('jenis_blok', 'teks_kaya')->countAllResults());
+
         $this->postWithCsrf('/manager/halaman/' . $pageId . '/delete')->assertStatus(403);
         $this->assertNull($this->fixtureDb->table('halaman')->where('id', $pageId)->get()->getRow('deleted_at'));
     }
