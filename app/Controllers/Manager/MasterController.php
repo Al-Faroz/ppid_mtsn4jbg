@@ -14,7 +14,7 @@ class MasterController extends BaseController
         'sosial' => ['instagram','youtube','x','facebook','whatsapp'],
         'link' => ['link_sapa','link_permohonan','link_keberatan','link_pengaduan','link_kotak_lapor','link_buku_tamu','tampil_disclaimer_keluar'],
         'wp' => ['wp_base_url','wp_ttl','wp_timeout','wp_jumlah_beranda','wp_atribusi_teks','wp_atribusi_url'],
-        'sapa' => ['sapa_url_sumber','sapa_timeout','sapa_jadwal_aktif'],
+        'sapa' => ['sapa_url_sumber','sapa_timeout','sapa_ttl','sapa_jadwal_aktif'],
         'seo' => ['seo_judul_default','seo_deskripsi_default','seo_og_default','seo_robots_default'],
         'beranda' => ['hero_judul','hero_teks','hero_tombol1_label','hero_tombol1_url','hero_tombol2_label','hero_tombol2_url','landing_slot_order'],
         'integrasi' => ['drive_album_sources','embed_internal_sources'],
@@ -288,6 +288,7 @@ class MasterController extends BaseController
                 'wp_timeout' => [1, 60],
                 'wp_jumlah_beranda' => [1, 24],
                 'sapa_timeout' => [1, 60],
+                'sapa_ttl' => [0, 86400],
             ];
             if (isset($limits[$key])) {
                 [$min, $max] = $limits[$key];
