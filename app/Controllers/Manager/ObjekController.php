@@ -141,9 +141,10 @@ class ObjekController extends BaseController
         $row = $db->table('objek')->where('id', $id)->where('deleted_at', null)->get()->getRowArray();
         if (! $row) return $this->response->setStatusCode(404)->setBody('404 Not Found');
         $usageCount = $this->pageUsageCount($id);
+        $referenceCount = $this->pageReferenceCount($id);
         $itemUsageCount = $this->itemUsageCount($id);
-        if ($usageCount > 0 || $itemUsageCount > 0) {
-            return redirect()->to(site_url('manager/objek'))->with('error', 'Objek masih digunakan oleh '.$usageCount.' Halaman dan '.$itemUsageCount.' item konten. Lepaskan seluruh pemakaian melalui modul terkait sebelum menghapus Objek.');
+        if ($referenceCount > 0 || $itemUsageCount > 0) {
+            return redirect()->to(site_url('manager/objek'))->with('error', 'Objek masih direferensikan oleh '.$referenceCount.' Halaman (termasuk blok nonaktif) dan '.$itemUsageCount.' item konten. Lepaskan seluruh referensi melalui modul terkait sebelum menghapus Objek.');
         }
 
         $now = date('Y-m-d H:i:s');
@@ -401,6 +402,23 @@ class ObjekController extends BaseController
         $pageIds = [];
         $rows = $db->table('halaman_blok')->select('halaman_id')->where('objek_id', $id)->where('aktif', 1)->where('deleted_at', null)->get()->getResultArray();
         foreach ($rows as $row) $pageIds[(int) $row['halaman_id']] = true;
+        return count($pageIds);
+    }
+
+
+    /**
+     * Count every retained page reference for deletion safety. Inactive blocks
+     * remain restorable and therefore must keep their reusable object alive.
+     */
+    private function pageReferenceCount(int $id): int
+    {
+        $rows = db_connect()->table('halaman_blok')
+            ->select('halaman_id')
+            ->where('objek_id', $id)
+            ->where('deleted_at', null)
+            ->get()->getResultArray();
+
+        $pageIds = array_unique(array_map('intval', array_column($rows, 'halaman_id')));
         return count($pageIds);
     }
 
