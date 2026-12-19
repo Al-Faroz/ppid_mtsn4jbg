@@ -1,10 +1,10 @@
 # PLAN REFACTORING CMS PPID MTsN 4 Jombang
-## Plan Refactoring v3.0 — 18 Desember 2026
+## Plan Refactoring — Revisi wajib mengikuti Master v3.1 (19 Desember 2026)
 
-> **Status dokumen: DISETUJUI PEMILIK PROYEK pada 18 Desember 2026.**
-> Acuan normatif: `docs/MASTER-CMS-v3.0.md`. Dokumen ini menerjemahkan Master v3.0 menjadi urutan refactoring yang dapat dilaksanakan dan diuji. Jika ada pertentangan, Master v3.0 tetap berlaku.
+> **Status: DOKUMEN TURUNAN — WAJIB DIREKONSILIASI DENGAN MASTER-CMS.md v3.1 SEBELUM DIPAKAI.**
+> Acuan normatif tunggal: `docs/MASTER-CMS.md` v3.1. Ketentuan plan lama yang bertentangan (terutama larangan reset/izin reset, baseline dump, atau mekanisme legacy) tidak berlaku dan harus ditulis ulang sebelum implementasi. Dokumen ini menerjemahkan Master v3.0 menjadi urutan refactoring yang dapat dilaksanakan dan diuji. Jika ada pertentangan, Master v3.0 tetap berlaku.
 >
-> **Batas penting:** penyusunan plan ini tidak mengubah kode aplikasi, skema, seeder, maupun database. Persetujuan plan bukan izin otomatis untuk menghapus data. Langkah reset/migrasi destruktif tetap memerlukan instruksi pelaksanaan yang eksplisit setelah backup dan verifikasi target.
+> **Batas penting:** penyusunan plan ini tidak mengubah kode aplikasi, skema, seeder, maupun database. Mandat Master v3.1 mengizinkan rebuild/reset database yang diperlukan. Operasi destruktif wajib memakai backup, target terverifikasi, skrip eksplisit, dan prosedur restore; tidak perlu meminta izin ulang atas keputusan teknis yang tercakup mandat.
 
 ---
 
@@ -36,7 +36,7 @@ Tidak ditemukan commit lebih baru pada pemeriksaan saat penyusunan dokumen. Base
 
 ### 2.2 Dokumen normatif yang diperiksa
 
-- `docs/MASTER-CMS-v3.0.md`
+- `docs/MASTER-CMS.md`
 - `docs/08-daftar-keputusan-final.md` (terutama K60–K70)
 - `docs/10-panduan-kerja-ai.md`
 - `docs/15-alur-kerja-repo.md`
