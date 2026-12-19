@@ -1,3 +1,10 @@
+## 19 Desember 2026 — Verifikasi Tahap 4D.1 Button CTA
+
+- Memperbaiki ekspektasi unit test agar sesuai escaping atribut HTML bawaan CodeIgniter.
+- CI run #557 pada commit `d330c12b577ea0d3f03935ad2d5809cd6e8f0934` sukses pada MySQL 5.7 dan MariaDB 10.4.
+- Kedua environment lulus PHP syntax check dan PHPUnit: 112 tes, 468 assertion, tanpa kegagalan.
+- Verifikasi otomatis 4D.1 selesai. Integrasi partial ke preview editor dan renderer publik tetap dikerjakan terpadu pada Tahap 4E; uji visual/browser menunggu integrasi tersebut.
+
 ## 19 Desember 2026 — Tahap 4D.1 Button CTA
 
 - Menambahkan teks aksesibilitas pada data CTA.
