@@ -4,6 +4,7 @@
 
 ## Verifikasi CI terbaru
 
+- CI run #1031 pada commit `e580b09e7625a5bc88b7df3e23dd74f54330a5aa`: **PASS** pada MySQL 5.7 dan MariaDB 10.4, masing-masing **170 tests / 875 assertions**.
 - CI run #1023 pada commit `0179c2a4cd059f2c7dbd40ee8de0e4c0b17e7a4d`: **PASS** pada MySQL 5.7 dan MariaDB 10.4.
 - Masing-masing engine menjalankan PHP syntax check dan PHPUnit: **167 tests / 859 assertions**.
 - CI run #1022 pada commit `7053281b6fc767ba7bbae5372d06bf207c98f809`: **PASS** pada kedua engine, masing-masing **166 tests / 853 assertions**.
@@ -17,6 +18,7 @@
 - Penghapusan instance Objek tetap ditolak selama masih direferensikan, termasuk blok nonaktif/terhapus yang dapat dipulihkan.
 - Sinkronisasi WordPress merekonsiliasi cache terhadap snapshot artikel publik terbaru, membatasi redirect ke host HTTPS Matsafour, mempertahankan gambar lokal yang dikelola CMS, dan tidak menerapkan snapshot parsial yang berisiko menghapus cache valid.
 - Validasi server-side menu/submenu kini memeriksa keberadaan halaman yang belum dihapus, membatasi halaman submenu ke rezim dinamis, dan menolak menu induk yang sudah dihapus; validasi urutan/status juga dibatasi.
+- Perubahan allowlist Google Drive dan Embed Internal kini ditolak jika menghapus atau mengalihkan target yang masih direferensikan oleh instance Objek, termasuk instance yang soft-deleted. Label sumber boleh diperbarui tanpa mengubah target.
 - Embed Internal kini merender iframe hanya dari sumber HTTPS yang terdaftar dan path yang lolos allowlist; iframe memiliki sandbox, title aksesibilitas, lazy loading, tinggi terbatasi, tautan fallback, dan CSP frame-src yang hanya mengizinkan origin terkait.
 - Album Foto Google Drive masih berupa placeholder aman. Integrasi Drive API, autentikasi, sinkronisasi metadata/foto, cache/proxy media, dan pemeriksaan izin publikasi belum boleh dianggap selesai.
 
@@ -26,7 +28,8 @@
 2. Uji Embed Internal dengan subdomain target sebenarnya: CSP frame-ancestors, X-Frame-Options, cookie/session lintas origin, login, dan otorisasi. Jangan embed data terbatas tanpa persetujuan.
 3. Uji sinkronisasi WordPress dan SAPA dari lingkungan lokal/hosting serta periksa hasil di halaman publik.
 4. Rancang integrasi Google Drive berdasarkan metode autentikasi, scope, hak publikasi, kuota, dan batasan hosting; jangan membuat kredensial atau sumber dummy seolah-olah nyata.
-5. Acceptance menyeluruh sebelum fase pengisian konten. Konten institusi resmi tetap menunggu data dari pemilik proyek.
+5. Implementasi Google Drive API, cache metadata/foto, proxy media, dan jadwal sinkronisasi masih menunggu penetapan kredensial layanan serta pemeriksaan hosting.
+6. Acceptance menyeluruh sebelum fase pengisian konten. Konten institusi resmi tetap menunggu data dari pemilik proyek.
 
 ## Perlindungan database dan lingkungan
 

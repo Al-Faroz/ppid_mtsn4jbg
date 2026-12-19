@@ -477,3 +477,13 @@ Master Dokumen asli (file 01–10).
 - Nilai urutan dibatasi ke bilangan bulat nonnegatif dan status aktif hanya menerima 0/1.
 - Menambahkan tes kontrak untuk memastikan pemeriksaan referensi dilakukan server-side, bukan hanya melalui opsi pada form.
 - CI #1027 lulus pada MySQL 5.7 dan MariaDB 10.4: masing-masing 168 tests / 865 assertions.
+
+
+## 19 Desember 2026 — Perlindungan target allowlist integrasi
+
+- Pengaturan Integrasi kini menolak penghapusan kode sumber atau perubahan folder ID Google Drive yang masih direferensikan instance Album Foto.
+- Pengaturan Integrasi juga menolak penghapusan atau perubahan origin/path-prefix Embed Internal yang masih direferensikan instance Embed.
+- Referensi pada instance Objek yang soft-deleted tetap diperhitungkan agar proses restore tidak mengubah tujuan tanpa sengaja.
+- Label sumber tetap boleh diperbarui karena tidak mengubah identitas target.
+- Menambahkan tes unit perubahan referensi registry dan kontrak controller.
+- CI #1031 lulus pada MySQL 5.7 dan MariaDB 10.4: masing-masing 170 tests / 875 assertions.
