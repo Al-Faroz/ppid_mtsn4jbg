@@ -42,13 +42,11 @@ WHERE item.kategori_id IS NOT NULL;
 -- Remove page type metadata; page rendering is driven by page blocks.
 ALTER TABLE halaman
     DROP FOREIGN KEY fk_halaman_jenis_konten,
-    DROP INDEX idx_halaman_jenis_konten,
     DROP COLUMN jenis_konten_id;
 
 -- Remove legacy category relation from content items.
 ALTER TABLE item_konten
     DROP FOREIGN KEY fk_item_kategori,
-    DROP INDEX idx_item_kategori,
     DROP COLUMN kategori_id;
 
 -- Drop the superseded mechanisms after data has been migrated.
