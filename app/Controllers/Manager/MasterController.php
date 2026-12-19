@@ -16,7 +16,7 @@ class MasterController extends BaseController
         'wp' => ['wp_base_url','wp_ttl','wp_timeout','wp_jumlah_beranda','wp_atribusi_teks','wp_atribusi_url'],
         'sapa' => ['sapa_url_sumber','sapa_timeout','sapa_jadwal_aktif'],
         'seo' => ['seo_judul_default','seo_deskripsi_default','seo_og_default','seo_robots_default'],
-        'beranda' => ['hero_judul','hero_teks','hero_tombol1_label','hero_tombol1_url','hero_tombol2_label','hero_tombol2_url'],
+        'beranda' => ['hero_judul','hero_teks','hero_tombol1_label','hero_tombol1_url','hero_tombol2_label','hero_tombol2_url','landing_slot_order'],
         'integrasi' => ['drive_album_sources','embed_internal_sources'],
     ];
 
@@ -242,7 +242,7 @@ class MasterController extends BaseController
                     return redirect()->back()->withInput()->with('error','URL harus menggunakan HTTP/HTTPS atau path lokal yang valid.');
                 }
             }
-            if ($key === 'drive_album_sources') {
+            if ($key === 'landing_slot_order') {\n                $slots = array_values(array_filter(array_map('trim', preg_split('/\\\\R/u', (string) $value) ?: []), static fn ($slot) => $slot !== ''));\n                $allowedSlots = ['hero', 'layanan', 'berita', 'statistik', 'kontak'];\n                if ($slots === [] || $slots[0] !== 'hero' || count($slots) !== count(array_unique($slots)) || array_diff($slots, $allowedSlots) !== []) {\n                    return redirect()->back()->withInput()->with('error', 'Urutan slot tidak valid. Gunakan setiap kode slot satu kali dan letakkan hero pada urutan pertama.');\n                }\n                $value = implode(\"\\n\", $slots);\n            }\n            if ($key === 'drive_album_sources') {
                 $lines = array_values(array_filter(array_map('trim', preg_split('/\R/u', (string) $value) ?: []), static fn ($line) => $line !== '' && ! str_starts_with($line, '#')));
                 if (count(TrustedSourceRegistry::driveSources((string) $value)) !== count($lines)) {
                     return redirect()->back()->withInput()->with('error', 'Daftar folder Drive tidak valid. Gunakan format kode|nama|folder_id, satu sumber per baris.');
