@@ -266,19 +266,6 @@ class MasterController extends BaseController
                     return redirect()->back()->withInput()->with('error','URL harus menggunakan HTTP/HTTPS atau path lokal yang valid.');
                 }
             }
-            if ($key === 'landing_slot_order') {
-                $slots = array_values(array_filter(
-                    array_map('trim', preg_split('/\R/u', (string) $value) ?: []),
-                    static fn ($slot) => $slot !== ''
-                ));
-                $allowedSlots = ['hero', 'layanan', 'berita', 'statistik', 'kontak'];
-
-                if ($slots === [] || $slots[0] !== 'hero' || count($slots) !== count(array_unique($slots)) || array_diff($slots, $allowedSlots) !== []) {
-                    return redirect()->back()->withInput()->with('error', 'Urutan slot tidak valid. Gunakan setiap kode slot satu kali dan letakkan hero pada urutan pertama.');
-                }
-
-                $value = implode("\n", $slots);
-            }
             if ($key === 'drive_album_sources') {
                 $lines = array_values(array_filter(array_map('trim', preg_split('/\R/u', (string) $value) ?: []), static fn ($line) => $line !== '' && ! str_starts_with($line, '#')));
                 if (count(TrustedSourceRegistry::driveSources((string) $value)) !== count($lines)) {
