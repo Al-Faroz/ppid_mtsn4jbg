@@ -4,7 +4,7 @@
 **Baseline:** `main` `738057daa34ecae6fa25b756c274ff53f112f6ce`  
 **Acuan normatif tunggal:** `docs/MASTER-CMS.md` v3.1. Dokumen ini harus direvisi bila bertentangan. Acuan historis lainnya: `docs/PLAN-REFACTORING-v3.0.md`, dan `docs/REPORT-AUDIT-TEKNIS-v3.0.md`.
 
-> Dokumen ini menetapkan kontrak data untuk implementasi 4A. Ini bukan instruksi reset. Belum ada SQL dijalankan, tabel dibuat, record diubah, atau data dihapus.
+ > **ARSIP DESAIN TURUNAN LAMA — BUKAN INSTRUKSI IMPLEMENTASI.** Dokumen ini harus direkonsiliasi dan ditulis ulang berdasarkan Master v3.1 serta audit aktual sebelum DDL/patch dijalankan.
 
 ## 1. Keputusan desain
 
@@ -21,7 +21,7 @@
 | D3B-09 | `item_konten` tetap menyimpan baris Datatable/Kalender dan lampiran. | Konsisten dengan K55–K56. |
 | D3B-10 | Landing Page tetap rezim khusus dan tidak memperoleh blok Teks Kaya otomatis. | Landing memakai template/slot khusus. |
 | D3B-11 | Tidak membuat migrasi CI4 aplikasi; perubahan skema melalui `schema.sql` dan patch SQL bernomor. | K43. |
-| D3B-12 | Reset konten lama terpisah, setelah backup, simulasi, mapping, dan persetujuan eksplisit. | Persetujuan Plan bukan izin reset. |
+| D3B-12 | Reset/rebuild dilakukan bila diperlukan berdasarkan audit, dengan backup, target terverifikasi, dan prosedur restore; tidak perlu persetujuan ulang atas mandat yang sudah diberikan. | Persetujuan Plan bukan izin reset. |
 
 ## 2. Model relasi
 
@@ -38,7 +38,7 @@ erDiagram
     FILE o|--o{ ITEM_KONTEN : melampirkan
 ```
 
-Relasi legacy `halaman_objek` tidak menjadi relasi aktif target. Selama transisi, tabel dan datanya dipertahankan sampai mapping serta pemeriksaan dependensi selesai.
+Relasi legacy `halaman_objek` tidak menjadi relasi aktif target. Selama transisi, tabel hanya dipertahankan sampai mapping selesai; setelah itu dihapus dan tidak menjadi sumber aktif.
 
 ## 3. Struktur tabel target
 
@@ -223,7 +223,7 @@ Record `halaman`, `halaman_objek`, `objek`, registry lama, `item_konten`, `file`
 6. Simulasikan pada clone terpisah; jangan gunakan DB aplikasi `ppid` sebagai eksperimen.
 7. Uji patch, FK, index, seed, mapping, login, role, Settings, audit, dan rollback.
 8. Daftar eksplisit record: pertahankan, konversi, arsipkan, hapus.
-9. Minta persetujuan terpisah sebelum reset DB aplikasi.
+9. Mandat reset/rebuild sudah diberikan. Jalankan setelah backup, verifikasi target, dan skrip restore siap.
 10. Setelah pelaksanaan, verifikasi login, role, jumlah data, FK, route, dan tes. Simpan backup sampai acceptance data.
 
 ### 7.4 Rollback
@@ -311,7 +311,7 @@ Fixture legacy harus sintetis; tidak boleh memuat kredensial/hash dari dump.
 - [x] Kompatibilitas MySQL 5.7/MariaDB 10.4 dipertimbangkan.
 - [x] Tidak ada perubahan kode, skema, seeder, atau database.
 
-**Tahap 3B: DESAIN SELESAI.** Implementasi 4A menjadi pekerjaan berikutnya setelah desain diterima. Dokumen ini tidak mengotorisasi reset database.
+**Tahap 3B: DESAIN SELESAI.** Implementasi 4A menjadi pekerjaan berikutnya setelah desain diterima. Mandat Master v3.1 mengotorisasi refactoring/rebuild database yang diperlukan dengan prosedur pengamanan yang ditetapkan.
 
 ## Riwayat
 - 18 Desember 2026: desain disusun berdasarkan Master CMS v3.0, audit 3A, Plan Refactoring, dan K43/K51–K70.
