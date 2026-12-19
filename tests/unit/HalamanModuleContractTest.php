@@ -146,4 +146,15 @@ final class HalamanModuleContractTest extends CIUnitTestCase
         $this->assertSame(2, substr_count($controller, "->where('objek_id', \$id)->where('aktif', 1)->where('deleted_at', null)"));
     }
 
+
+    public function testDatatableAttachmentsAcceptOnlyPdfDocxAndXlsx(): void
+    {
+        $controller = file_get_contents(APPPATH . 'Controllers/Manager/ItemKontenController.php');
+        $this->assertStringContainsString("'application/pdf'", $controller);
+        $this->assertStringContainsString("'application/vnd.openxmlformats-officedocument.wordprocessingml.document'", $controller);
+        $this->assertStringContainsString("'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'", $controller);
+        $this->assertSame(2, substr_count($controller, "whereIn('mime_type', self::DOCUMENT_MIME_TYPES)"));
+        $this->assertStringNotContainsString("where('mime_type !=','')", $controller);
+    }
+
 }
