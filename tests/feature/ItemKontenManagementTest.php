@@ -9,7 +9,7 @@ use Config\Database;
 final class ItemKontenManagementTest extends CIUnitTestCase
 {
     use AuthenticationTesting, FeatureTestTrait;
-    private $fixtureDb; private string $suffix; private int $userId; private int $typeId; private int $objectId; private array $items=[];
+    private $fixtureDb; private string $suffix; private int $userId; private int $typeId; private int $objectId; private ?int $calendarObjectId=null; private array $items=[];
     protected function setUp(): void
     {
         parent::setUp(); $this->fixtureDb=Database::connect('tests'); $this->suffix=strtolower(bin2hex(random_bytes(5))); $now=date('Y-m-d H:i:s');
@@ -27,6 +27,7 @@ final class ItemKontenManagementTest extends CIUnitTestCase
     {
         if (auth()->loggedIn()) auth()->logout(); $_SESSION=[]; $this->withSession([]);
         if ($this->items) { $this->fixtureDb->table('log_audit')->where('entitas','item_konten')->whereIn('entitas_id',$this->items)->delete(); $this->fixtureDb->table('item_konten')->whereIn('id',$this->items)->delete(); }
+        if ($this->calendarObjectId !== null) $this->fixtureDb->table('objek')->where('id',$this->calendarObjectId)->delete();
         $this->fixtureDb->table('objek')->where('id',$this->objectId)->delete();
         $this->fixtureDb->table('auth_groups_users')->where('user_id',$this->userId)->delete(); $this->fixtureDb->table('users')->where('id',$this->userId)->delete();
         parent::tearDown();
@@ -39,6 +40,24 @@ final class ItemKontenManagementTest extends CIUnitTestCase
         $this->postWithCsrf('/manager/item-konten/'.$this->objectId.'/'.$row['id'],array_merge($input,['judul'=>'Judul Baru','slug'=>'judul-baru-'.$this->suffix]))->assertRedirectTo('/manager/item-konten/'.$this->objectId);
         $this->assertSame('Judul Baru',$this->fixtureDb->table('item_konten')->where('id',$row['id'])->get()->getRow('judul'));
         $this->get('/manager/item-konten/999999/'.$row['id'].'/edit')->assertNotFound();
+    }
+    public function testCalendarRequiresStartDateAndAcceptsValidAgenda(): void
+    {
+        $type=$this->fixtureDb->table('jenis_objek')->where('kode','kalender')->get()->getRowArray();
+        if (!$type) {
+            $this->fixtureDb->table('jenis_objek')->insert(['kode'=>'kalender','nama'=>'Kalender','template_render'=>'kalender','skema_field'=>'{}','konfigurasi_default'=>'{}','kontainer'=>1,'aktif'=>1]);
+            $type=['id'=>$this->fixtureDb->insertID()];
+        }
+        $this->fixtureDb->table('objek')->insert(['jenis_objek_id'=>(int)$type['id'],'nama'=>'Kalender '.$this->suffix,'data'=>'{}','konfigurasi'=>'{}','aktif'=>1]);
+        $this->calendarObjectId=(int)$this->fixtureDb->insertID();
+        $base=['judul'=>'Agenda '.$this->suffix,'slug'=>'agenda-'.$this->suffix,'ringkasan'=>'','isi'=>'','tanggal'=>'','tanggal_selesai'=>'','lokasi'=>'','urutan'=>'1','status'=>'draft'];
+        $this->postWithCsrf('/manager/item-konten/'.$this->calendarObjectId,$base)->assertRedirect();
+        $this->assertSame(0,$this->fixtureDb->table('item_konten')->where('objek_id',$this->calendarObjectId)->countAllResults());
+        $this->postWithCsrf('/manager/item-konten/'.$this->calendarObjectId,array_merge($base,['tanggal'=>'2026-12-20']))->assertRedirectTo('/manager/item-konten/'.$this->calendarObjectId);
+        $row=$this->fixtureDb->table('item_konten')->where('objek_id',$this->calendarObjectId)->get()->getRowArray();
+        $this->assertIsArray($row);
+        $this->items[]=(int)$row['id'];
+        $this->assertSame('2026-12-20',$row['tanggal']);
     }
     public function testDocumentProfileRequiresAttachmentOnlyForPublishedRows(): void
     {
