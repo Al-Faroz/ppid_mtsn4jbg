@@ -88,8 +88,8 @@ class GoogleDriveApiClient
                 'modified_time' => $this->normalizeDate($file['modifiedTime'] ?? null),
                 'size' => $this->normalizeSize($file['size'] ?? null),
                 'description' => substr(trim((string) ($file['description'] ?? '')), 0, 2000),
-                'web_view_link' => $this->safeGoogleDriveUrl($file['webViewLink'] ?? null),
-                'thumbnail_link' => $this->safeGoogleDriveUrl($file['thumbnailLink'] ?? null),
+                'web_view_link' => $this->safeGoogleDriveUrl($file['webViewLink'] ?? ('https://drive.google.com/file/d/' . $file['id'] . '/view')),
+                'thumbnail_link' => $this->safeGoogleDriveUrl($file['thumbnailLink'] ?? ('https://lh3.googleusercontent.com/d/' . $file['id'])),
             ];
         }
 

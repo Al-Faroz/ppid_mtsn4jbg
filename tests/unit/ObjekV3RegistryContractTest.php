@@ -23,13 +23,13 @@ final class ObjekV3RegistryContractTest extends CIUnitTestCase
         $this->assertStringContainsString('embedSources', $form);
     }
 
-    public function testTrustedIntegrationSettingsAreSuperAdminOnly(): void
+    public function testDriveSourceSettingsAreSharedWhileEmbedSettingsRemainSuperAdminOnly(): void
     {
         $controller = file_get_contents(APPPATH . 'Controllers/Manager/MasterController.php');
         $system = file_get_contents(APPPATH . 'Views/manager/system.php');
 
-        $this->assertStringContainsString("'integrasi' => ['drive_album_sources','embed_internal_sources']", $controller);
-        $this->assertStringContainsString("if (\$group !== 'beranda' && ! \$this->isSuperAdmin())", $controller);
+        $this->assertStringContainsString("'integrasi' => ['drive_album_sources']", $controller);
+        $this->assertStringContainsString("! in_array(\$group, ['beranda', 'integrasi'], true)", $controller);
         $this->assertStringContainsString("setting/'.\$key", $system);
         $this->assertStringContainsString("'integrasi' => ['Sumber Tepercaya'", $system);
     }
