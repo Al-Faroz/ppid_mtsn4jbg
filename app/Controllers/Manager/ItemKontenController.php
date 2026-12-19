@@ -147,7 +147,7 @@ class ItemKontenController extends BaseController
         $start=trim((string)($post['tanggal']??'')); $end=trim((string)($post['tanggal_selesai']??''));
         $timeStart=trim((string)($post['waktu_mulai']??'')); $timeEnd=trim((string)($post['waktu_selesai']??''));
         if ($start!=='' && $end!=='' && $end<$start) return redirect()->back()->withInput()->with('error','Tanggal selesai tidak boleh lebih awal dari tanggal mulai.');
-        if ($start!=='' && $end!=='' && $start===$end && $timeStart!=='' && $timeEnd!=='' && $timeEnd<$timeStart) return redirect()->back()->withInput()->with('error','Waktu selesai tidak boleh lebih awal dari waktu mulai pada tanggal yang sama.');
+        if ($start!=='' && ($end==='' || $start===$end) && $timeStart!=='' && $timeEnd!=='' && $timeEnd<$timeStart) return redirect()->back()->withInput()->with('error','Waktu selesai tidak boleh lebih awal dari waktu mulai pada tanggal yang sama.');
         $config=json_decode((string)($object['konfigurasi']??'{}'),true) ?: [];
         $withDocument=($config['profil_dokumen']??'tanpa_dokumen')==='dengan_dokumen';
         $fileId=trim((string)($post['file_id']??''));
