@@ -24,6 +24,22 @@ final class WordPressNewsSyncServiceTest extends CIUnitTestCase
         $method->invoke($service, 'https://attacker.example');
     }
 
+    public function testWordPressRedirectsRemainOnTrustedHttpsHost(): void
+    {
+        $service = new WordPressNewsSyncService();
+        $method = new ReflectionMethod($service, 'assertRedirectUrl');
+        $method->invoke($service, 'https://matsafour.mtsn4jombang.sch.id/wp-json/wp/v2/posts?page=2');
+
+        try {
+            $method->invoke($service, 'https://169.254.169.254/latest/meta-data/');
+            $this->fail('Redirect ke host lain harus ditolak.');
+        } catch (ReflectionException $exception) {
+            throw $exception;
+        } catch (Throwable $exception) {
+            $this->assertInstanceOf(RuntimeException::class, $exception->getPrevious() ?? $exception);
+        }
+    }
+
     public function testFeaturedImageAcceptsOnlyTrustedMatsafourHttpsMedia(): void
     {
         $service = new WordPressNewsSyncService();
@@ -54,6 +70,8 @@ final class WordPressNewsSyncServiceTest extends CIUnitTestCase
         $this->assertStringContainsString('whereNotIn(\'wp_id\', $currentIds)->delete()', $source);
         $this->assertStringContainsString('if ($posts !== [] && $normalized === [])', $source);
         $this->assertStringContainsString('latest successful public snapshot', $source);
+        $this->assertStringContainsString("'on_redirect' => function", $source);
+        $this->assertStringContainsString('assertRedirectUrl', $source);
         $this->assertStringContainsString('strip_tags(', $source);
         $this->assertStringContainsString('matsafour.mtsn4jombang.sch.id', $source);
     }
