@@ -169,6 +169,9 @@ class HalamanController extends BaseController
         $data = $this->validatedPage();
         if ($data instanceof \CodeIgniter\HTTP\ResponseInterface) return $data;
         $data['template'] = $current['template'];
+        if ($current['rezim'] === 'landing') {
+            $data['slug'] = $current['slug'];
+        }
         if ($this->slugExists($data['slug'], $id)) {
             return redirect()->back()->withInput()->with('error', 'Slug sudah digunakan, termasuk oleh Halaman yang terhapus.');
         }
