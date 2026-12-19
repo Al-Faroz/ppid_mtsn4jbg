@@ -42,7 +42,11 @@ class PageRendererService
             ->where('halaman_id', $pageId)->where('aktif', 1)->where('deleted_at', null)
             ->orderBy('urutan', 'ASC')->orderBy('id', 'ASC')->get()->getResultArray();
 
+        $richTextSanitizer = new PageBlockService($this->db);
         foreach ($blocks as &$block) {
+            if ($block['jenis_blok'] === 'teks_kaya') {
+                $block['konten'] = $richTextSanitizer->sanitizeRichTextForOutput((string) ($block['konten'] ?? ''));
+            }
             $block['object'] = null;
             $block['items'] = [];
             if ($block['jenis_blok'] !== 'objek' || empty($block['objek_id'])) continue;
