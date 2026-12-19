@@ -46,6 +46,10 @@ Implikasi: **tidak ada konten lama pada dump terakhir yang perlu dihapus ulang**
 - Library memiliki tujuh jenis Objek khusus v3.0.
 - Operasi blok dasar mencakup edit Rich Text, attach reusable object, reorder, aktif/nonaktif, soft-delete, dan restore.
 
+## Audit ulang implementasi Tahap 4A–4C — 19 Desember 2026
+
+Laporan review kode pada 85 commit sejak baseline 4A tersedia di [REPORT-AUDIT-IMPLEMENTASI-4A-4C-v3.0.md](REPORT-AUDIT-IMPLEMENTASI-4A-4C-v3.0.md). CI #510 lulus pada MySQL 5.7 dan MariaDB 10.4. Audit menemukan lima tindak lanjut kode/verifikasi (delivery media, konversi daftar setelah paste, atomisitas lifecycle/audit, transaksi CRUD Master, dan tes matriks role) serta satu dependensi acceptance preview pada renderer publik Tahap 4E. Jangan lanjut ke 4D sebelum temuan 4A–4C yang dapat ditutup sekarang diperbaiki dan acceptance browser 4C dilakukan. Database aplikasi tidak diubah.
+
 ## Status implementasi Tahap 4C — implementasi kode siap untuk acceptance browser
 
 - Toolbar Rich Text menggunakan DOM Range, bukan `document.execCommand`, untuk format inline, heading, daftar, tautan, kutipan, alignment, dan pemisah.
