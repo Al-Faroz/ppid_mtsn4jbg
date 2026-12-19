@@ -232,7 +232,7 @@ class ObjekController extends BaseController
     {
         return [
             'tombol_cta' => ['data' => ['label' => 'text', 'url' => 'destination', 'teks_aksesibilitas' => 'text'], 'config' => ['gaya' => 'select:primary,outline', 'buka_tab_baru' => 'check']],
-            'datatable' => ['data' => [], 'config' => ['judul_tabel' => 'text', 'pengantar' => 'text', 'profil_dokumen' => 'select:dengan_dokumen,tanpa_dokumen', 'kolom' => 'columns', 'search' => 'check', 'jumlah_baris' => 'number']],
+            'datatable' => ['data' => [], 'config' => ['judul_tabel' => 'text', 'pengantar' => 'text', 'profil_dokumen' => 'select:dengan_dokumen,tanpa_dokumen', 'kolom' => 'columns', 'search' => 'check', 'jumlah_baris' => 'number', 'urutkan_berdasarkan' => 'select:urutan,judul,tanggal,tanggal_selesai', 'arah_urutan' => 'select:asc,desc']],
             'grafik' => ['data' => ['judul' => 'text', 'jenis' => 'select:bar,line,pie', 'legenda' => 'text', 'label' => 'lines', 'nilai' => 'numbers'], 'config' => ['warna' => 'palette', 'tinggi' => 'number']],
             'statistik' => ['data' => ['label' => 'text', 'nilai' => 'number', 'satuan' => 'text', 'keterangan' => 'text'], 'config' => ['warna' => 'palette']],
             'kalender' => ['data' => [], 'config' => ['mode' => 'select:bulan,agenda']],
