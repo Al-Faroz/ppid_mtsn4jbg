@@ -399,7 +399,7 @@ class ObjekController extends BaseController
     {
         $db = db_connect();
         $pageIds = [];
-        $rows = $db->table('halaman_blok')->select('halaman_id')->where('objek_id', $id)->where('deleted_at', null)->get()->getResultArray();
+        $rows = $db->table('halaman_blok')->select('halaman_id')->where('objek_id', $id)->where('aktif', 1)->where('deleted_at', null)->get()->getResultArray();
         foreach ($rows as $row) $pageIds[(int) $row['halaman_id']] = true;
         return count($pageIds);
     }
@@ -413,7 +413,7 @@ class ObjekController extends BaseController
     {
         $db = db_connect();
         $pageIds = [];
-        foreach ($db->table('halaman_blok')->select('halaman_id')->where('objek_id', $id)->where('deleted_at', null)->get()->getResultArray() as $row) {
+        foreach ($db->table('halaman_blok')->select('halaman_id')->where('objek_id', $id)->where('aktif', 1)->where('deleted_at', null)->get()->getResultArray() as $row) {
             $pageIds[(int) $row['halaman_id']] = true;
         }
         if ($pageIds === []) return [];
