@@ -4,6 +4,7 @@ namespace App\Controllers;
 
 use App\Services\PageRendererService;
 use App\Services\SapaStatisticsSyncService;
+use App\Services\WordPressNewsSyncService;
 
 class Home extends BaseController
 {
@@ -26,6 +27,8 @@ class Home extends BaseController
 
         $sapaSync = new SapaStatisticsSyncService();
         $sapaMetrics = $sapaSync->cachedMetrics();
+        $wpSync = new WordPressNewsSyncService();
+        $wpPosts = $wpSync->cachedPosts((int) $get('wp_jumlah_beranda', '3'));
 
         return $this->response->setBody(view('public/landing', [
             'page' => $landing,
@@ -33,6 +36,8 @@ class Home extends BaseController
             'slots' => array_values(array_unique($slots)),
             'sapa_metrics' => $sapaMetrics,
             'sapa_last_synced' => $get('sapa_terakhir_sinkron'),
+            'wp_posts' => $wpPosts,
+            'wp_attribution' => $get('wp_atribusi_teks', 'Sumber: Portal Berita Madrasah'),
             'seo' => [
                 'title' => $get('seo_judul_default', 'PPID MTsN 4 Jombang'),
                 'description' => $get('seo_deskripsi_default'),
