@@ -161,6 +161,23 @@ final class PublicPageRenderingTest extends CIUnitTestCase
         $response->assertSee('Agenda lintas hari ' . $this->suffix);
     }
 
+    public function testCalendarMonthViewSpansMultiDayEventsAcrossMonths(): void
+    {
+        $pageId = $this->createPage('calendar-month', 'publish');
+        $objectId = $this->createObjectBlock($pageId, 'kalender', ['mode' => 'bulan']);
+        $title = 'Agenda lintas bulan ' . $this->suffix;
+        $this->createItem($objectId, $title, 'publish', [
+            'tanggal' => '2026-12-30',
+            'tanggal_selesai' => '2027-01-02',
+        ]);
+
+        $response = $this->get('/calendar-month-' . $this->suffix);
+        $response->assertOK();
+        $response->assertSee('Desember 2026');
+        $response->assertSee('Januari 2027');
+        $this->assertSame(4, substr_count($response->getBody(), $title));
+    }
+
     public function testNestedPublicSlugRendersThroughThePageRouter(): void
     {
         $slug = 'ppid/profil-' . $this->suffix;
