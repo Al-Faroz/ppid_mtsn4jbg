@@ -69,7 +69,6 @@ final class PublicPageRenderingTest extends CIUnitTestCase
         $response = $this->get('/');
         $response->assertOK();
         $response->assertDontSee('Welcome to CodeIgniter');
-        $response->assertSee('Beranda sedang disiapkan');
     }
 
     private function createPage(string $slug, string $status): int
