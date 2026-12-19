@@ -59,7 +59,7 @@ final class MasterModuleConfigurationTest extends CIUnitTestCase
     public function testCrudWhitelistExcludesSettingsAndActivityResources(): void
     {
         $source=file_get_contents(APPPATH.'Controllers/Manager/MasterController.php');
-        $this->assertStringContainsString("! in_array(\$resource, ['kategori', 'tahun', 'menu', 'submenu', 'users'], true)", $source);
+        $this->assertStringContainsString("! in_array(\$resource, ['tahun', 'menu', 'submenu', 'users'], true)", $source);
     }
 
     public function testUserEditFormUsesShieldEntityId(): void
