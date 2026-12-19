@@ -95,6 +95,7 @@ class ObjekController extends BaseController
             'row' => $row,
             'types' => $this->objectTypes((int) $row['jenis_objek_id']),
             'usageCount' => $this->pageUsageCount($id),
+            'referenceCount' => $this->pageReferenceCount($id),
             'itemUsageCount' => $this->itemUsageCount($id),
             'affectedPages' => $this->pageUsageDetails($id),
             'years' => $this->activeYears(),
@@ -430,12 +431,41 @@ class ObjekController extends BaseController
     private function pageUsageDetails(int $id): array
     {
         $db = db_connect();
-        $pageIds = [];
-        foreach ($db->table('halaman_blok')->select('halaman_id')->where('objek_id', $id)->where('aktif', 1)->where('deleted_at', null)->get()->getResultArray() as $row) {
-            $pageIds[(int) $row['halaman_id']] = true;
+        $pageUsage = [];
+        $rows = $db->table('halaman_blok')
+            ->select('halaman_id, aktif')
+            ->where('objek_id', $id)
+            ->where('deleted_at', null)
+            ->get()->getResultArray();
+
+        foreach ($rows as $row) {
+            $pageId = (int) $row['halaman_id'];
+            if (! isset($pageUsage[$pageId])) {
+                $pageUsage[$pageId] = ['aktif' => 0, 'nonaktif' => 0];
+            }
+            if ((int) $row['aktif'] === 1) {
+                $pageUsage[$pageId]['aktif']++;
+            } else {
+                $pageUsage[$pageId]['nonaktif']++;
+            }
         }
-        if ($pageIds === []) return [];
-        return $db->table('halaman')->select('id, judul, slug, status, deleted_at')->whereIn('id', array_keys($pageIds))->orderBy('judul')->get()->getResultArray();
+
+        if ($pageUsage === []) return [];
+
+        $pages = $db->table('halaman')
+            ->select('id, judul, slug, status, deleted_at')
+            ->whereIn('id', array_keys($pageUsage))
+            ->orderBy('judul')
+            ->get()->getResultArray();
+
+        foreach ($pages as &$page) {
+            $usage = $pageUsage[(int) $page['id']] ?? ['aktif' => 0, 'nonaktif' => 0];
+            $page['blok_aktif'] = $usage['aktif'];
+            $page['blok_nonaktif'] = $usage['nonaktif'];
+        }
+        unset($page);
+
+        return $pages;
     }
 
 }
