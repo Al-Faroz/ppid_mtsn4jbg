@@ -9,10 +9,10 @@ use Config\Database;
 final class ItemKontenManagementTest extends CIUnitTestCase
 {
     use AuthenticationTesting, FeatureTestTrait;
-    private $db; private string $suffix; private int $userId; private int $typeId; private int $objectId; private array $items=[];
+    private $fixtureDb; private string $suffix; private int $userId; private int $typeId; private int $objectId; private array $items=[];
     protected function setUp(): void
     {
-        parent::setUp(); $this->db=Database::connect('tests'); $this->suffix=strtolower(bin2hex(random_bytes(5))); $now=date('Y-m-d H:i:s');
+        parent::setUp(); $this->fixtureDb=Database::connect('tests'); $this->suffix=strtolower(bin2hex(random_bytes(5))); $now=date('Y-m-d H:i:s');
         $type=$this->db->table('jenis_objek')->where('kode','datatable')->get()->getRowArray();
         if (!$type) { $this->db->table('jenis_objek')->insert(['kode'=>'datatable','nama'=>'Datatable','template_render'=>'datatable','skema_field'=>'{}','konfigurasi_default'=>'{}','kontainer'=>1,'aktif'=>1]); $type=['id'=>$this->db->insertID()]; }
         $this->typeId=(int)$type['id'];
