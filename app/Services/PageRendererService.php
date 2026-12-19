@@ -179,9 +179,19 @@ class PageRendererService
 
     public function renderPage(array $page, bool $preview = false): string
     {
+        $blocks = $this->blocksForPage((int) $page['id']);
+        $hasMockupObject = false;
+        foreach ($blocks as $block) {
+            if (! empty($block['object']['is_mockup'])) {
+                $hasMockupObject = true;
+                break;
+            }
+        }
+        $page['has_mockup_content'] = $hasMockupObject;
+
         return view('public/page', [
             'page' => $page,
-            'blocks' => $this->blocksForPage((int) $page['id']),
+            'blocks' => $blocks,
             'navigation' => $this->navigation(),
             'preview' => $preview,
         ]);
