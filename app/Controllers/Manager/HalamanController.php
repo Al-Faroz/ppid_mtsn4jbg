@@ -106,8 +106,7 @@ class HalamanController extends BaseController
     public function index()
     {
         $builder = db_connect()->table('halaman h')
-            ->select('h.*, jk.nama AS jenis_konten_nama, jk.kode AS jenis_konten_kode')
-            ->join('jenis_konten jk', 'jk.id = h.jenis_konten_id', 'left')
+            ->select('h.*')
             ->orderBy('h.updated_at', 'DESC');
 
         if ($this->request->getGet('terhapus') === '1') {
@@ -169,8 +168,7 @@ class HalamanController extends BaseController
         if (! $current) return $this->response->setStatusCode(404)->setBody('404 Not Found');
         if ($current['rezim'] === 'landing') return $this->response->setStatusCode(403)->setBody('Halaman Beranda tidak dapat diubah melalui modul Halaman.');
 
-        $currentTypeId = $current['jenis_konten_id'] === null ? null : (int) $current['jenis_konten_id'];
-        $data = $this->validatedPage($currentTypeId);
+        $data = $this->validatedPage();
         if ($data instanceof \CodeIgniter\HTTP\ResponseInterface) return $data;
         if ($this->slugExists($data['slug'], $id)) {
             return redirect()->back()->withInput()->with('error', 'Slug sudah digunakan, termasuk oleh Halaman yang terhapus.');
@@ -261,11 +259,11 @@ class HalamanController extends BaseController
         return redirect()->to(site_url('manager/halaman?terhapus=1'))->with('message', 'Halaman berhasil dipulihkan.');
     }
 
-    private function validatedPage(?int $currentTypeId = null)
+    private function validatedPage()
     {
         $rules = [
             'judul' => 'required|max_length[200]',
-            'slug' => 'required|alpha_dash|max_length[200]',
+            'slug' => 'required|max_length[200]',
             'ringkasan' => 'permit_empty|max_length[65535]',
             'status' => 'required|in_list[draft,publish]',
             'meta_title' => 'permit_empty|max_length[200]',
@@ -279,8 +277,10 @@ class HalamanController extends BaseController
         }
 
         $post = $this->request->getPost();
-        // Jenis Konten is legacy metadata, not a requirement for CMS v3.0 pages.
-        $typeId = $currentTypeId;
+        $slug = strtolower(trim((string) ($post['slug'] ?? '')));
+        if (! preg_match('~^[a-z0-9_-]+(?:/[a-z0-9_-]+)*$~D', $slug)) {
+            return redirect()->back()->withInput()->with('error', 'Slug hanya boleh berisi huruf kecil, angka, tanda hubung, garis bawah, dan pemisah / antarsegmen.');
+        }
         $canonical = trim((string) ($post['canonical_url'] ?? ''));
         if ($canonical !== '') {
             $parts = parse_url($canonical);
@@ -291,8 +291,7 @@ class HalamanController extends BaseController
 
         return [
             'judul' => trim($post['judul']),
-            'slug' => strtolower(trim($post['slug'])),
-            'jenis_konten_id' => $typeId,
+            'slug' => $slug,
             'template' => 'default',
             'ringkasan' => trim((string) ($post['ringkasan'] ?? '')),
             'status' => $post['status'],
