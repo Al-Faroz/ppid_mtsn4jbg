@@ -23,6 +23,8 @@ class SapaStatisticsSyncService
             $this->assertEndpoint($endpoint);
             /** @var CURLRequest $client */
             $client = service('curlrequest');
+            // Google Apps Script responds with 302 to a one-time googleusercontent URL.
+            // Follow it explicitly with GET: some HTTP clients replay POST on redirect.
             $response = $client->request('POST', $endpoint, [
                 'headers' => [
                     'Accept' => 'application/json',
@@ -31,8 +33,19 @@ class SapaStatisticsSyncService
                 'body' => json_encode(['action' => 'ulasanPublik'], JSON_THROW_ON_ERROR),
                 'timeout' => $timeout,
                 'http_errors' => false,
-                'allow_redirects' => ['max' => 3],
+                'allow_redirects' => false,
             ]);
+
+            if (in_array($response->getStatusCode(), [301, 302, 303, 307, 308], true)) {
+                $redirectUrl = trim($response->getHeaderLine('Location'));
+                $this->assertGoogleContentRedirect($redirectUrl);
+                $response = $client->request('GET', $redirectUrl, [
+                    'headers' => ['Accept' => 'application/json'],
+                    'timeout' => $timeout,
+                    'http_errors' => false,
+                    'allow_redirects' => false,
+                ]);
+            }
 
             if ($response->getStatusCode() < 200 || $response->getStatusCode() >= 300) {
                 throw new RuntimeException('Endpoint SAPA mengembalikan HTTP ' . $response->getStatusCode() . '.');
@@ -146,6 +159,21 @@ class SapaStatisticsSyncService
             || isset($parts['fragment'])
         ) {
             throw new RuntimeException('URL SAPA harus berupa endpoint HTTPS Google Apps Script yang diizinkan.');
+        }
+    }
+
+    private function assertGoogleContentRedirect(string $url): void
+    {
+        $parts = parse_url($url);
+        if (! is_array($parts)
+            || strtolower((string) ($parts['scheme'] ?? '')) !== 'https'
+            || strtolower((string) ($parts['host'] ?? '')) !== 'script.googleusercontent.com'
+            || ($parts['path'] ?? '') !== '/macros/echo'
+            || empty($parts['query'])
+            || isset($parts['user']) || isset($parts['pass']) || isset($parts['port'])
+            || isset($parts['fragment'])
+        ) {
+            throw new RuntimeException('Redirect SAPA bukan URL konten Google Apps Script yang diizinkan.');
         }
     }
 
