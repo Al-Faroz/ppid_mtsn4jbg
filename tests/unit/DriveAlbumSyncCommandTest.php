@@ -10,7 +10,7 @@ final class DriveAlbumSyncCommandTest extends CIUnitTestCase
         $source = file_get_contents(APPPATH . 'Commands/DriveAlbumSync.php');
         $this->assertStringContainsString('TrustedSourceRegistry::driveSources()', $source);
         $this->assertStringContainsString('->sync($source[\'key\'], $source[\'folder_id\'], \'otomatis\')', $source);
-        $this->assertStringContainsString("protected $name = 'drive:sync-albums'", $source);
+        $this->assertStringContainsString("protected \\$name = 'drive:sync-albums'", $source);
         $this->assertStringContainsString('return EXIT_ERROR', $source);
     }
 
