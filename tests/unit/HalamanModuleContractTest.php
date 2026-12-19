@@ -71,7 +71,9 @@ final class HalamanModuleContractTest extends CIUnitTestCase
     public function testPageModuleUsesRegistryAndAuditLogger(): void
     {
         $controller = file_get_contents(APPPATH . 'Controllers/Manager/HalamanController.php');
-        $this->assertStringContainsString("join('jenis_konten jk'", $controller);
+        $this->assertStringContainsString('PageBlockService', $controller);
+        $this->assertStringNotContainsString('jenis_konten', $controller);
+        $this->assertStringNotContainsString('jenis_konten_id', $controller);
         $this->assertStringContainsString('new AuditLogger($db)', $controller);
         $this->assertStringContainsString('$db->transBegin()', $controller);
         $this->assertStringContainsString('$db->transCommit()', $controller);
@@ -100,12 +102,6 @@ final class HalamanModuleContractTest extends CIUnitTestCase
         $this->assertStringNotContainsString("table('item_konten')", $controller);
     }
 
-    public function testEditingPageKeepsItsExistingInactiveContentTypeSelectable(): void
-    {
-        $controller = file_get_contents(APPPATH . 'Controllers/Manager/HalamanController.php');
-        $this->assertStringContainsString("\$currentTypeId = \$current['jenis_konten_id'] === null ? null : (int) \$current['jenis_konten_id'];", $controller);
-        $this->assertStringContainsString('\'jenis_konten_id\' => $typeId', $controller);
-    }
 
     public function testPageEditorAllowsObjectsWithoutContentTypeRestrictions(): void
     {
