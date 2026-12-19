@@ -310,10 +310,21 @@ class ObjekController extends BaseController
         }
 
         if (str_starts_with($destination, '/')) {
-            $path = rawurldecode(rawurldecode((string) (parse_url($destination, PHP_URL_PATH) ?? '')));
+            $path = (string) (parse_url($destination, PHP_URL_PATH) ?? '');
+            // Normalize repeatedly so double-encoded separators and traversal
+            // cannot evade the root-relative destination checks.
+            for ($decode = 0; $decode < 3; $decode++) {
+                $decoded = rawurldecode($path);
+                if ($decoded === $path) break;
+                $path = $decoded;
+            }
+
             return ! str_starts_with($destination, '//')
+                && ! str_starts_with($path, '//')
+                && ! str_contains($path, '\\\\')
+                && ! preg_match('/[\\x00-\\x1f\\x7f]/', $path)
                 && ! preg_match('~%(?:2f|5c|0[0-9a-f]|1[0-9a-f])~i', $destination)
-                && ! preg_match('~(?:^|/)\.\.(?:/|$)~', $path);
+                && ! preg_match('~(?:^|/)\\.\\.(?:/|$)~', $path);
         }
 
         $parts = parse_url($destination);
