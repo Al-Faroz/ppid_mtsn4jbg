@@ -122,3 +122,13 @@ CI #532 pada commit `5898687` **PASS** pada MySQL 5.7 dan MariaDB 10.4: masing-m
 ## Riwayat
 
 Riwayat implementasi terperinci dan keputusan sebelumnya dipertahankan dalam `docs/CHANGELOG.md`. Catatan status sebelum baseline ini merupakan arsip progres, bukan gambaran kondisi terkini.
+
+## Persiapan Tahap 4D — 19 Desember 2026
+
+- Audit source awal Tahap 4D dicatat pada `docs/REPORT-PERSIAPAN-4D-v3.0.md`.
+- Temuan utama: kontrak Button CTA belum mencakup tujuan internal dan teks aksesibilitas; Datatable belum memiliki form kolom/judul/pengantar dan CRUD `item_konten`; Grafik belum memiliki field legenda; Kalender belum memiliki CRUD agenda dan nilai default mode seeder tidak cocok dengan opsi form.
+- Definisi registry/default config tersebar antara `PpidRegistrySeeder` dan `ObjekController::typeDefinitions()`; perlu satu kontrak yang konsisten sebelum perluasan.
+- Renderer publik/preview belum tersedia dan tetap menjadi dependensi Tahap 4E. 4D harus menyiapkan kontrak data/template komponen tanpa mengambil alih lingkup CDA 4E.
+- Sisa kategori/tahun pada form/controller tidak boleh dijadikan ketergantungan baru. Kategori PPID dan tahun statis tidak di-seed; taxonomy generik menunggu keputusan sesuai Master/Plan.
+- **Status:** audit persiapan 4D selesai sebagai analisis dokumenter; implementasi 4D belum dimulai. Acceptance browser 4C masih pending. Tidak ada perubahan kode aplikasi, skema, seeder, atau database.
+- CI run #537 pada head yang diperiksa `fdff945524a89ea173094490c373230b7fd21ed6` berstatus success; CI tidak menggantikan acceptance browser 4C.
