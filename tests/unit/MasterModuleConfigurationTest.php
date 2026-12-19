@@ -87,11 +87,13 @@ final class MasterModuleConfigurationTest extends CIUnitTestCase
         $this->assertStringContainsString("type=" . '"number"', $view);
     }
 
-    public function testLandingSlotOrderUsesUnicodeLineBreakParsing(): void
+    public function testLegacyHomepageSettingsRedirectToSharedPageEditor(): void
     {
         $source = file_get_contents(APPPATH.'Controllers/Manager/MasterController.php');
-        $this->assertStringContainsString("preg_split('/\\R/u'", $source);
-        $this->assertSame(['hero', 'layanan', 'berita'], preg_split('/\\R/u', "hero\nlayanan\nberita"));
+        $this->assertStringContainsString("if ($group === 'beranda')", $source);
+        $this->assertStringContainsString("manager/halaman/' . $landing['id'] . '/editor", $source);
+        $this->assertStringNotContainsString("'beranda' => ['hero_judul'", $source);
+        $this->assertStringNotContainsString("landing_slot_order", $source);
     }
 
     public function testSuperAdminAccountCannotBeLockedOutBySelfService(): void
