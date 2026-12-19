@@ -27,6 +27,7 @@ final class ObjekManagementTest extends CIUnitTestCase
     private bool $createdDatatableType = false;
     private array $objectIds = [];
     private array $pageIds = [];
+    private array $driveSourceKeys = [];
 
     protected function setUp(): void
     {
@@ -105,6 +106,10 @@ final class ObjekManagementTest extends CIUnitTestCase
         $_SESSION = [];
         $this->withSession([]);
         if ($this->fixtureDb !== null) {
+            foreach ($this->driveSourceKeys as $sourceKey) {
+                $this->fixtureDb->table('drive_album_file')->where('source_key', $sourceKey)->delete();
+                $this->fixtureDb->table('drive_album_sync_log')->where('source_key', $sourceKey)->delete();
+            }
             if ($this->pageIds !== []) {
                 $blockIds = array_map('intval', array_column($this->fixtureDb->table('halaman_blok')->select('id')->whereIn('halaman_id', $this->pageIds)->get()->getResultArray(), 'id'));
                 if ($blockIds !== []) {
@@ -542,6 +547,7 @@ final class ObjekManagementTest extends CIUnitTestCase
     {
         $this->assertNotNull($this->albumTypeId);
         $key = 'album-' . $this->suffix;
+        $this->driveSourceKeys[] = $key;
         $this->fixtureDb->table('objek')->insert(['jenis_objek_id'=>$this->albumTypeId,'nama'=>'Album '.$this->suffix,'data'=>json_encode(['judul'=>'Album Uji','sumber_kode'=>$key]),'konfigurasi'=>'{}','aktif'=>1,'created_at'=>date('Y-m-d H:i:s'),'updated_at'=>date('Y-m-d H:i:s')]);
         $id = (int) $this->fixtureDb->insertID();
         $this->objectIds[] = $id;
@@ -558,12 +564,13 @@ final class ObjekManagementTest extends CIUnitTestCase
     public function testAlbumSyncEndpointRejectsNonAlbumObjects(): void
     {
         $id = $this->createObject();
-        $this->postWithCsrf('/manager/objek/' . $id . '/sync-album')->assertNotFound();
+        $this->postWithCsrf('/manager/objek/' . $id . '/sync-album')->assertStatus(404);
     }
 
     public function testAlbumSyncRejectsSourceKeyOutsideTrustedRegistry(): void
     {
         $this->assertNotNull($this->albumTypeId);
+        $this->driveSourceKeys[] = 'not-allowlisted';
         $this->fixtureDb->table('objek')->insert(['jenis_objek_id'=>$this->albumTypeId,'nama'=>'Album invalid '.$this->suffix,'data'=>json_encode(['judul'=>'Album','sumber_kode'=>'not-allowlisted']),'konfigurasi'=>'{}','aktif'=>1,'created_at'=>date('Y-m-d H:i:s'),'updated_at'=>date('Y-m-d H:i:s')]);
         $id = (int) $this->fixtureDb->insertID();
         $this->objectIds[] = $id;
