@@ -35,7 +35,7 @@ class HalamanController extends BaseController
     public function saveEditor(int $id)
     {
         $db = db_connect();
-        $page = $db->table('halaman')->where('id',$id)->where('rezim','dinamis')->where('deleted_at',null)->get()->getRowArray();
+        $page = $db->table('halaman')->where('id',$id)->where('deleted_at',null)->get()->getRowArray();
         if (! $page) return $this->response->setStatusCode(404)->setBody('404 Not Found');
         $service = new \App\Services\PageBlockService($db);
         $action = (string) $this->request->getPost('action');
