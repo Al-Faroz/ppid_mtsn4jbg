@@ -9,6 +9,7 @@ foreach ($types as $type) if ((string) $type['id'] === $typeId) $selectedType = 
 $savedData = json_decode((string) ($row['data'] ?? '{}'), true) ?: [];
 $savedConfig = json_decode((string) ($row['konfigurasi'] ?? '{}'), true) ?: [];
 $definition = $typeDefinitions[$selectedType['kode'] ?? ''] ?? ['data' => [], 'config' => []];
+$fieldLabels = ['label'=>'Label tombol','url'=>'Tujuan tombol (URL atau rute internal)','teks_aksesibilitas'=>'Teks aksesibilitas'];
 $typeLabels = ['tombol_cta'=>'Button CTA','datatable'=>'Datatable','grafik'=>'Grafik','statistik'=>'Statistik','kalender'=>'Kalender','album_foto_drive'=>'Album Foto Google Drive','embed_internal'=>'Embed Internal'];
 $returnPageId = $returnPageId ?? null;
 ?>
@@ -27,8 +28,8 @@ $returnPageId = $returnPageId ?? null;
             <?php foreach ($types as $type): ?><option value="<?= (int) $type['id'] ?>" <?= (string) $type['id'] === $typeId ? 'selected' : '' ?>><?= esc($typeLabels[$type['kode']] ?? $type['nama']) ?></option><?php endforeach ?>
         </select><?php if ($editing): ?><input type="hidden" name="jenis_objek_id" value="<?= (int) $row['jenis_objek_id'] ?>"><?php endif ?><small class="text-muted">Jenis Objek ditetapkan saat objek dibuat agar template dan field tetap konsisten.</small></div>
         <h5 class="mb-3">Konten Objek</h5>
-        <?php foreach ($definition['data'] as $key => $kind): $value = old('konten.' . $key, $savedData[$key] ?? ''); $isList = in_array($kind, ['lines','numbers'], true); $value = $isList && is_array($value) ? implode("\n", $value) : $value; ?>
-            <div class="mb-3"><label class="form-label" for="konten-<?= esc($key) ?>"><?= esc(ucfirst(str_replace('_',' ',$key))) ?></label>
+        <?php foreach ($definition['data'] as $key => $kind): $fallbackValue = $savedData[$key] ?? ($key === 'teks_aksesibilitas' ? ($savedData['label'] ?? '') : ''); $value = old('konten.' . $key, $fallbackValue); $isList = in_array($kind, ['lines','numbers'], true); $value = $isList && is_array($value) ? implode("\n", $value) : $value; ?>
+            <div class="mb-3"><label class="form-label" for="konten-<?= esc($key) ?>"><?= esc($fieldLabels[$key] ?? ucfirst(str_replace('_',' ',$key))) ?></label>
             <?php if ($kind==='drive_source' || $kind==='embed_source'): $sourceOptions = $kind==='drive_source' ? ($driveSources ?? []) : ($embedSources ?? []); ?>
                 <select id="konten-<?= esc($key) ?>" class="form-select" name="konten[<?= esc($key) ?>]" required><option value="">Pilih sumber tepercaya...</option><?php foreach ($sourceOptions as $source): ?><option value="<?= esc($source['key']) ?>" <?= (string)$value===(string)$source['key']?'selected':'' ?>><?= esc($source['label']) ?></option><?php endforeach ?></select>
                 <?php if (!$sourceOptions): ?><div class="form-text text-warning">Belum ada sumber yang disetujui. Minta Super Admin mengaturnya di Pengaturan Integrasi.</div><?php endif ?>
@@ -38,7 +39,7 @@ $returnPageId = $returnPageId ?? null;
             <?php elseif (str_starts_with($kind, 'select:')): ?><select id="konten-<?= esc($key) ?>" class="form-select" name="konten[<?= esc($key) ?>]"><?php foreach (explode(',', substr($kind,7)) as $option): ?><option value="<?= esc($option) ?>" <?= (string)$value===$option?'selected':'' ?>><?= esc($option==='bar'?'Batang':($option==='line'?'Garis':($option==='pie'?'Pie':ucfirst($option)))) ?></option><?php endforeach ?></select>
             <?php elseif ($kind==='rich'): ?><textarea id="konten-<?= esc($key) ?>" class="form-control" rows="8" name="konten[<?= esc($key) ?>]" required><?= esc($value) ?></textarea>
             <?php elseif ($isList): ?><textarea id="konten-<?= esc($key) ?>" class="form-control" rows="5" name="konten[<?= esc($key) ?>]" placeholder="Satu nilai per baris" required><?= esc($value) ?></textarea>
-            <?php else: ?><input id="konten-<?= esc($key) ?>" class="form-control" type="<?= $kind==='number'?'number':'text' ?>" name="konten[<?= esc($key) ?>]" value="<?= esc($value) ?>" <?= in_array($key,['judul','isi','label','url'],true)||($key==='nilai'&&$kind==='number')?'required':'' ?>><?php endif ?></div>
+            <?php else: ?><input id="konten-<?= esc($key) ?>" class="form-control" type="<?= $kind==='number'?'number':'text' ?>" name="konten[<?= esc($key) ?>]" value="<?= esc($value) ?>" <?= $key==='label'?'maxlength="120"':($key==='teks_aksesibilitas'?'maxlength="160"':'') ?> <?= in_array($key,['judul','isi','label','url','teks_aksesibilitas'],true)||($key==='nilai'&&$kind==='number')?'required':'' ?>><?php endif ?></div>
         <?php endforeach ?>
         <h5 class="mb-3">Tampilan & Warna</h5>
         <?php foreach ($definition['config'] as $key => $kind): $value = old('opsi.' . $key, $savedConfig[$key] ?? ''); ?>
