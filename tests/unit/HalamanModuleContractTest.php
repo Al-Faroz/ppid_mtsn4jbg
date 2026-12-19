@@ -165,7 +165,7 @@ final class HalamanModuleContractTest extends CIUnitTestCase
         $this->assertStringContainsString('if ($referenceCount > 0 || $itemUsageCount > 0)', $controller);
         $matched = preg_match('/private function pageReferenceCount\\(int \\$id\\): int\\s*\\{(.*?)\\n    \\}/s', $controller, $method);
         $this->assertSame(1, $matched, 'Metode pageReferenceCount harus tersedia.');
-        $this->assertStringContainsString("->where('objek_id', \\$id)", $method[1]);
+        $this->assertStringContainsString("->where('objek_id', \$id)", $method[1]);
         $this->assertStringContainsString("->where('deleted_at', null)", $method[1]);
         $this->assertStringNotContainsString("->where('aktif', 1)", $method[1]);
     }
