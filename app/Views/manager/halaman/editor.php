@@ -324,6 +324,8 @@ if(mediaPicker&&mediaSearch&&mediaMore){
         if(!editor){window.alert('Buka blok Teks Kaya terlebih dahulu.');return;}
         editor.focus();
         const range=lastRichRange&&editor.contains(lastRichRange.commonAncestorContainer)?lastRichRange.cloneRange():null;
+        const altInput=window.prompt('Teks alternatif gambar:',button.dataset.mediaAlt||'');
+        if(altInput===null)return;
         const caption=window.prompt('Caption gambar (opsional):','');
         if(caption===null)return;
         const alignmentInput=window.prompt('Perataan gambar: left, center, atau right','center');
@@ -335,7 +337,7 @@ if(mediaPicker&&mediaSearch&&mediaMore){
         figure.className='align-'+alignment;
         const image=document.createElement('img');
         image.src=button.dataset.mediaSrc;
-        image.alt=button.dataset.mediaAlt||'';
+        image.alt=altInput.trim().slice(0,255);
         image.dataset.mediaId=button.dataset.mediaId;
         const width=parseInt(widthInput,10);
         if(Number.isInteger(width)&&width>0&&width<=2400)image.width=width;
