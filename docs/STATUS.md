@@ -7,6 +7,8 @@
 
 ## Kondisi aktif
 
+**Keamanan renderer CTA:** tujuan tautan kini divalidasi ulang saat render publik, bukan hanya saat penyimpanan. Skema selain HTTP/HTTPS dan rute internal root-relative yang tidak aman ditolak; tautan tab baru tetap memakai `noopener noreferrer`. Tes feature mencakup data tersimpan berisi `javascript:` serta atribut aksesibilitas dan keamanan tautan eksternal. Menunggu verifikasi PHPUnit lokal.
+
 **Pembaruan Tahap E:** Renderer Kalender mode bulanan kini menampilkan agenda multi-hari pada setiap tanggal yang dicakup, termasuk ketika rentang agenda melewati pergantian bulan. Pengujian feature ditambahkan untuk rentang 30 Desember 2026–2 Januari 2027. Perubahan ini belum dinyatakan diterima sampai PHPUnit lokal dijalankan.
 
 **Pembaruan Tahap D–E:** validasi angka Statistik menolak nilai non-finite; Grafik Pie memiliki warna segmen dan legenda yang berbeda; Kalender mengikuti mode bulanan/agenda dengan fallback agenda pada layar mobile. Lampiran Datatable hanya menerima PDF/DOCX/XLSX dengan status tautan terverifikasi (`ok`); renderer memeriksa ulang status dan penghapusan file sebelum menampilkan ketersediaannya. Validasi konfigurasi Datatable juga menolak lebih dari 8 kolom yang dikirim melalui request. Filter Library Objek kini mencakup seluruh tujuh tipe objek. URL/akses dokumen publik belum diaktifkan sebelum izin akses dipastikan. Album Foto Drive dan Embed Internal tetap menunggu sumber dan izin Tahap F.
