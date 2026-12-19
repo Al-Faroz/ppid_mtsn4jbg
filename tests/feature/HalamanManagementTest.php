@@ -18,8 +18,6 @@ final class HalamanManagementTest extends CIUnitTestCase
     private string $suffix;
     private ?int $operatorId = null;
     private ?int $superAdminId = null;
-    private array $typeIds = [];
-    private array $ownedTypeIds = [];
     private array $objectTypeIds = [];
     private array $ownedObjectTypeIds = [];
     private array $objectIds = [];
@@ -33,12 +31,6 @@ final class HalamanManagementTest extends CIUnitTestCase
 
         $this->fixtureDb = Database::connect('tests');
         $this->suffix = strtolower(bin2hex(random_bytes(5)));
-        $this->createContentType('allowed_' . $this->suffix, ['teks_kaya'], true);
-        $this->createContentType('other_' . $this->suffix, ['tree'], true);
-        $this->createContentType('inactive_' . $this->suffix, ['teks_kaya'], false);
-        $this->createContentType('landing', [], true);
-        $this->createObjectType('teks_kaya');
-        $this->createObjectType('tree');
 
         $this->fixtureDb->table('users')->insert([
             'username' => 'page-' . $this->suffix,
@@ -81,7 +73,6 @@ final class HalamanManagementTest extends CIUnitTestCase
                     $this->fixtureDb->table('log_audit')->where('entitas', 'halaman_blok')->whereIn('entitas_id', $blockIds)->delete();
                 }
                 $this->fixtureDb->table('halaman_blok')->whereIn('halaman_id', $allPageIds)->delete();
-                $this->fixtureDb->table('halaman_objek')->whereIn('halaman_id', $allPageIds)->delete();
                 $this->fixtureDb->table('redirect')->like('dari_path', $this->suffix, 'before')->delete();
                 $this->fixtureDb->table('redirect')->like('ke_path', $this->suffix, 'before')->delete();
                 $this->fixtureDb->table('log_audit')->where('entitas', 'halaman')->whereIn('entitas_id', $allPageIds)->delete();
@@ -94,7 +85,6 @@ final class HalamanManagementTest extends CIUnitTestCase
             if ($this->ownedFileIds !== []) $this->fixtureDb->table('file')->whereIn('id', $this->ownedFileIds)->delete();
             if ($this->objectIds !== []) $this->fixtureDb->table('objek')->whereIn('id', $this->objectIds)->delete();
             if ($this->ownedObjectTypeIds !== []) $this->fixtureDb->table('jenis_objek')->whereIn('id', $this->ownedObjectTypeIds)->delete();
-            if ($this->ownedTypeIds !== []) $this->fixtureDb->table('jenis_konten')->whereIn('id', $this->ownedTypeIds)->delete();
             if ($this->operatorId !== null) {
                 foreach (['auth_groups_users', 'auth_identities', 'auth_logins', 'auth_remember_tokens', 'auth_token_logins'] as $table) {
                     $this->fixtureDb->table($table)->where('user_id', $this->operatorId)->delete();
@@ -608,7 +598,7 @@ final class HalamanManagementTest extends CIUnitTestCase
         $this->assertSame((string)$before['aktif'],(string)$after['aktif']);
     }
 
-    public function testStoreCreatesPageUsingActiveRegistryType(): void
+    public function testStoreCreatesPageWithNativeRichTextBlock(): void
     {
         $response = $this->postWithCsrf('/manager/halaman', $this->pageInput('baru'));
 
@@ -618,7 +608,6 @@ final class HalamanManagementTest extends CIUnitTestCase
         $this->pageIds[] = (int) $row['id'];
         $this->assertSame('dinamis', $row['rezim']);
         $this->assertSame('draft', $row['status']);
-        $this->assertNull($row['jenis_konten_id']);
         $this->assertSame((string) $this->operatorId, (string) $row['dibuat_oleh']);
         $this->assertSame(1, $this->fixtureDb->table('halaman_blok')->where('halaman_id', $row['id'])->where('jenis_blok', 'teks_kaya')->where('objek_id', null)->where('konten', '')->countAllResults());
         $this->assertSame(1, $this->fixtureDb->table('log_audit')->where('entitas_id', $row['id'])->where('aksi', 'buat')->countAllResults());
@@ -630,7 +619,6 @@ final class HalamanManagementTest extends CIUnitTestCase
         $pageId = (new \App\Services\PageBlockService())->createPage([
             'judul' => 'Landing Uji ' . $this->suffix,
             'slug' => 'landing-service-' . $this->suffix,
-            'jenis_konten_id' => null,
             'rezim' => 'landing',
             'template' => 'default',
             'status' => 'draft',
@@ -646,14 +634,6 @@ final class HalamanManagementTest extends CIUnitTestCase
             ->where('halaman_id', $pageId)->countAllResults());
     }
 
-    public function testStoreIgnoresLegacyContentTypeAsAConstraint(): void
-    {
-        $input = $this->pageInput('inactive');
-        $input['jenis_konten_id'] = $this->typeIds['inactive'];
-
-        $this->postWithCsrf('/manager/halaman', $input)->assertRedirectTo('/manager/halaman');
-        $this->assertSame(1, $this->fixtureDb->table('halaman')->where('slug', $input['slug'])->countAllResults());
-    }
 
     public function testStoreRejectsAReservedSlugFromASoftDeletedPage(): void
     {
@@ -676,32 +656,11 @@ final class HalamanManagementTest extends CIUnitTestCase
         $this->assertSame(0, $this->fixtureDb->table('halaman')->where('slug', $input['slug'])->countAllResults());
     }
 
-    public function testEditingPageAllowsItsUnchangedInactiveType(): void
+
+
+    public function testEditFormDoesNotExposeLegacyContentType(): void
     {
-        $pageId = $this->createPage('unchanged-inactive', $this->typeIds['inactive']);
-        $input = $this->pageInput('unchanged-inactive');
-        $input['jenis_konten_id'] = $this->typeIds['inactive'];
-
-        $this->postWithCsrf('/manager/halaman/' . $pageId, $input)->assertRedirectTo('/manager/halaman');
-        $this->assertSame((string) $this->typeIds['inactive'], (string) $this->fixtureDb->table('halaman')->where('id', $pageId)->get()->getRow('jenis_konten_id'));
-    }
-
-    public function testUpdatingPagePreservesNullLegacyContentType(): void
-    {
-        $pageId = $this->createPage('nullable-type');
-        $this->fixtureDb->table('halaman')->where('id', $pageId)->update(['jenis_konten_id' => null]);
-
-        $this->postWithCsrf('/manager/halaman/' . $pageId, $this->pageInput('nullable-type-updated'))
-            ->assertRedirectTo('/manager/halaman');
-
-        $this->assertNull(
-            $this->fixtureDb->table('halaman')->where('id', $pageId)->get()->getRow('jenis_konten_id')
-        );
-    }
-
-    public function testEditFormIncludesTheCurrentInactiveRegistryType(): void
-    {
-        $pageId = $this->createPage('edit-inactive', $this->typeIds['inactive']);
+        $pageId = $this->createPage('edit-inactive');
 
         $response = $this->get('/manager/halaman/' . $pageId . '/edit');
 
@@ -723,20 +682,6 @@ final class HalamanManagementTest extends CIUnitTestCase
         $this->assertSame($otherSlug, $this->fixtureDb->table('halaman')->where('id', $otherPageId)->get()->getRow('slug'));
     }
 
-    public function testLegacyTypeChangeDoesNotRestrictPageObjectReferences(): void
-    {
-        $pageId = $this->createPage('type-guard');
-        $objectId = $this->createObject('teks_kaya');
-        $this->fixtureDb->table('halaman_objek')->insert(['halaman_id' => $pageId, 'objek_id' => $objectId, 'urutan' => 1, 'aktif' => 1]);
-
-        $input = $this->pageInput('type-guard');
-        $input['jenis_konten_id'] = $this->typeIds['other'];
-        $this->withHeaders(['Referer' => site_url('manager/halaman/' . $pageId . '/edit')])
-            ->postWithCsrf('/manager/halaman/' . $pageId, $input)
-            ->assertRedirectTo('/manager/halaman');
-
-        $this->assertSame((string) $this->typeIds['allowed'], (string) $this->fixtureDb->table('halaman')->where('id', $pageId)->get()->getRow('jenis_konten_id'));
-    }
 
     public function testChangingSlugCreatesDirectPermanentRedirectAndUpdatesOldSources(): void
     {
@@ -782,7 +727,7 @@ final class HalamanManagementTest extends CIUnitTestCase
 
     public function testLandingPageIsReadOnlyAndCannotBeDeleted(): void
     {
-        $pageId = $this->createPage('landing', $this->typeIds['landing'], 'landing');
+        $pageId = $this->createPage('landing', 'landing');
 
         $this->get('/manager/halaman/' . $pageId . '/edit')->assertStatus(403);
         $this->postWithCsrf('/manager/halaman/' . $pageId . '/delete')->assertStatus(403);
@@ -815,29 +760,23 @@ final class HalamanManagementTest extends CIUnitTestCase
         }
     }
 
-    public function testMasterCreateRollsBackWhenAuditInsertFails(): void
+    public function testYearMasterCreateRollsBackWhenAuditInsertFails(): void
     {
         $trigger = 'fail_master_audit_' . $this->suffix;
         $this->fixtureDb->query(
             "CREATE TRIGGER `{$trigger}` BEFORE INSERT ON `log_audit` FOR EACH ROW "
             . "SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'forced audit failure'"
         );
-        $slug = 'atomic-category-' . $this->suffix;
 
         try {
-            $this->postWithCsrf('/manager/master/kategori', [
-                'nama' => 'Kategori atomik ' . $this->suffix,
-                'slug' => $slug,
-                'urutan' => 1,
+            $this->postWithCsrf('/manager/master/tahun', [
+                'tahun' => 2199,
                 'aktif' => 1,
             ])->assertRedirect();
 
-            $this->assertSame(0, $this->fixtureDb->table('kategori_data')->where('slug', $slug)->countAllResults());
+            $this->assertSame(0, $this->fixtureDb->table('tahun')->where('tahun', 2199)->countAllResults());
         } finally {
             $this->fixtureDb->query("DROP TRIGGER IF EXISTS `{$trigger}`");
-            // A failed statement marks CI4's strict transaction status as failed.
-            // Reset it after the fault-injection case so later feature tests can
-            // start independent transactions on the shared test connection.
             $this->fixtureDb->resetTransStatus();
         }
     }
@@ -869,30 +808,6 @@ final class HalamanManagementTest extends CIUnitTestCase
         $row = $this->fixtureDb->table('halaman')->where('id', $pageId)->get()->getRowArray();
         $this->assertNotEmpty($row['deleted_at']);
         $this->assertSame('draft', $row['status']);
-    }
-
-    private function createContentType(string $code, array $allowedObjects, bool $active): int
-    {
-        $existing = $this->fixtureDb->table('jenis_konten')->where('kode', $code)->get()->getRowArray();
-        if ($existing !== null) {
-            $id = (int) $existing['id'];
-        } else {
-            $this->fixtureDb->table('jenis_konten')->insert([
-                'kode' => $code,
-                'nama' => 'Jenis Uji ' . $code,
-                'template_render' => 'default',
-                'objek_diizinkan' => json_encode($allowedObjects, JSON_THROW_ON_ERROR),
-                'butuh_file' => 0,
-                'butuh_kategori' => 0,
-                'butuh_tahun' => 0,
-                'sumber_data' => 'internal',
-                'aktif' => $active ? 1 : 0,
-            ]);
-            $id = (int) $this->fixtureDb->insertID();
-            $this->ownedTypeIds[] = $id;
-        }
-        $this->typeIds[str_starts_with($code, 'allowed_') ? 'allowed' : (str_starts_with($code, 'other_') ? 'other' : (str_starts_with($code, 'inactive_') ? 'inactive' : 'landing'))] = $id;
-        return $id;
     }
 
     private function createObjectType(string $code): int
@@ -930,12 +845,11 @@ final class HalamanManagementTest extends CIUnitTestCase
         return $id;
     }
 
-    private function createPage(string $slugSuffix, ?int $typeId = null, string $regime = 'dinamis'): int
+    private function createPage(string $slugSuffix, string $regime = 'dinamis'): int
     {
         $this->fixtureDb->table('halaman')->insert([
             'judul' => 'Halaman Uji ' . $this->suffix,
             'slug' => $slugSuffix . '-' . $this->suffix,
-            'jenis_konten_id' => $typeId ?? $this->typeIds['allowed'],
             'rezim' => $regime,
             'template' => 'default',
             'status' => 'draft',
@@ -950,7 +864,6 @@ final class HalamanManagementTest extends CIUnitTestCase
         return [
             'judul' => 'Halaman Uji ' . $this->suffix,
             'slug' => $slugSuffix . '-' . $this->suffix,
-            'jenis_konten_id' => $this->typeIds['allowed'],
             'status' => 'draft',
             'ringkasan' => 'Ringkasan pengujian',
             'meta_title' => '',
