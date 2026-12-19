@@ -54,9 +54,10 @@ final class GoogleDriveApiClientTest extends CIUnitTestCase
         $this->assertSame(2048, $result['files'][0]['size']);
         $this->assertSame('2026-12-19 08:00:00', $result['files'][0]['modified_time']);
         $this->assertSame('next-page', $result['next_page_token']);
-        $this->assertStringContainsString("'1AbCdEfGhIjKlMnOpQrStUvWx' in parents", $captured[0]);
-        $this->assertStringContainsString('pageSize=1000', $captured[0]);
-        $this->assertStringContainsString('pageToken=page-2', $captured[0]);
+        parse_str((string) parse_url($captured[0], PHP_URL_QUERY), $query);
+        $this->assertSame("'1AbCdEfGhIjKlMnOpQrStUvWx' in parents and trashed = false and mimeType contains 'image/'", $query['q']);
+        $this->assertSame('1000', $query['pageSize']);
+        $this->assertSame('page-2', $query['pageToken']);
         $this->assertSame('Bearer unit-test-token', $captured[1]['headers']['Authorization']);
         $this->assertFalse($captured[1]['allow_redirects']);
     }
