@@ -98,3 +98,10 @@ Detail implementasi autentikasi, tabel generik atau tabel adapter khusus, format
 - Form pengaturan tidak lagi menampilkan atau menyimpan `hero_*` dan `landing_slot_order`; validasi slot legacy dihapus.
 - Seeder instalasi baru tidak lagi membuat default setting hero/slot. Nilai legacy yang mungkin masih tersimpan pada database lama tidak dihapus secara destruktif pada tahap ini.
 - View `public/landing.php` masih disimpan sebagai arsip transisi dan tidak dipanggil Home. Penghapusan fisik menunggu pemeriksaan referensi final.
+
+### Audit CI dan perbaikan namespace Home — 19 Desember 2026
+- CI run #1000 (MySQL 5.7 dan MariaDB 10.4) berhasil melewati validasi script PowerShell, instalasi dependency terkunci, reset database tes, verifikasi migrasi legacy, dan seeding idempoten.
+- Kedua matriks gagal pada langkah PHP syntax check: `app/Controllers/Home.php` memiliki separator namespace ganda pada deklarasi namespace dan import `PageRendererService`. PHPUnit dilewati akibat kegagalan lint.
+- Penyebab dikonfirmasi dari log job CI, bukan dugaan. File diperbaiki dengan separator namespace PHP yang benar dan commit `7a62d17` pada `main`.
+- CI run #1001 dipicu untuk MySQL 5.7 dan MariaDB 10.4. Hasil lint dan PHPUnit masih menunggu; jangan menandai acceptance sebelum hasil keduanya tersedia.
+- Tidak ada perubahan database aplikasi atau dump SQL dalam perbaikan ini.
