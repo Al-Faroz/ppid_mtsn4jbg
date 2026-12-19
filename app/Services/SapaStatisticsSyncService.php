@@ -1,0 +1,184 @@
+<?php
+
+namespace App\Services;
+
+use CodeIgniter\HTTP\CURLRequest;
+use RuntimeException;
+use Throwable;
+
+class SapaStatisticsSyncService
+{
+    private const DEFAULT_ENDPOINT = 'https://script.google.com/macros/s/AKfycbw3mqDLX-l3pJn4VYjQHUkhUk-S3qHIf9RlNF0rgUHw9i8hPmbk--mCAndQhvmv6y3khw/exec';
+
+    public function sync(string $trigger = 'manual'): array
+    {
+        $started = microtime(true);
+        $db = db_connect();
+        $settings = service('settings');
+        $timeout = max(1, min(60, (int) ($settings->get('Ppid.sapa_timeout') ?? 10)));
+        $endpoint = trim((string) ($settings->get('Ppid.sapa_url_sumber') ?? '')) ?: self::DEFAULT_ENDPOINT;
+
+        try {
+            $this->assertEndpoint($endpoint);
+            /** @var CURLRequest $client */
+            $client = service('curlrequest');
+            $response = $client->request('POST', $endpoint, [
+                'headers' => [
+                    'Accept' => 'application/json',
+                    'Content-Type' => 'text/plain;charset=utf-8',
+                ],
+                'body' => json_encode(['action' => 'ulasanPublik'], JSON_THROW_ON_ERROR),
+                'timeout' => $timeout,
+                'http_errors' => false,
+                'allow_redirects' => ['max' => 3, 'strict' => true],
+            ]);
+
+            if ($response->getStatusCode() < 200 || $response->getStatusCode() >= 300) {
+                throw new RuntimeException('Endpoint SAPA mengembalikan HTTP ' . $response->getStatusCode() . '.');
+            }
+
+            try {
+                $payload = json_decode($response->getBody(), true, 512, JSON_THROW_ON_ERROR);
+            } catch (Throwable $exception) {
+                throw new RuntimeException('Respons SAPA bukan JSON yang valid.', 0, $exception);
+            }
+
+            $metrics = $this->normalizePayload($payload);
+            $now = date('Y-m-d H:i:s');
+            $db->transBegin();
+
+            foreach ($metrics as $code => $metric) {
+                $existing = $db->table('sapa_metrik')->select('id')->where('kode', $code)->get()->getRowArray();
+                $values = [
+                    'label' => $metric['label'],
+                    'nilai' => $metric['value'],
+                    'satuan' => $metric['unit'],
+                    'kunci_sumber' => $metric['source'],
+                    'tampil_beranda' => 1,
+                    'urutan' => $metric['order'],
+                    'aktif' => 1,
+                    'disinkron_pada' => $now,
+                    'updated_at' => $now,
+                    'deleted_at' => null,
+                ];
+                if ($existing) {
+                    $db->table('sapa_metrik')->where('id', (int) $existing['id'])->update($values);
+                } else {
+                    $values['kode'] = $code;
+                    $values['created_at'] = $now;
+                    $db->table('sapa_metrik')->insert($values);
+                }
+            }
+
+            $db->table('sapa_log_sinkron')->insert([
+                'pemicu' => $trigger === 'otomatis' ? 'otomatis' : 'manual',
+                'status' => 'sukses',
+                'jumlah_data' => count($metrics),
+                'pesan' => 'Statistik agregat SAPA berhasil diperbarui.',
+                'durasi_ms' => (int) round((microtime(true) - $started) * 1000),
+                'created_at' => $now,
+            ]);
+
+            if ($db->transStatus() === false) {
+                throw new RuntimeException('Penyimpanan statistik SAPA gagal.');
+            }
+            $db->transCommit();
+            $settings->set('Ppid.sapa_terakhir_sinkron', $now);
+
+            return ['success' => true, 'count' => count($metrics), 'synced_at' => $now, 'metrics' => $metrics];
+        } catch (Throwable $exception) {
+            if ($db->transStatus() !== false) {
+                $db->transRollback();
+            }
+            $message = mb_substr($exception->getMessage(), 0, 240);
+            try {
+                $db->table('sapa_log_sinkron')->insert([
+                    'pemicu' => $trigger === 'otomatis' ? 'otomatis' : 'manual',
+                    'status' => 'gagal',
+                    'jumlah_data' => 0,
+                    'pesan' => $message,
+                    'durasi_ms' => (int) round((microtime(true) - $started) * 1000),
+                    'created_at' => date('Y-m-d H:i:s'),
+                ]);
+            } catch (Throwable $logException) {
+                log_message('error', 'Gagal mencatat sinkronisasi SAPA: {message}', ['message' => $logException->getMessage()]);
+            }
+            log_message('warning', 'Sinkronisasi statistik SAPA gagal: {message}', ['message' => $message]);
+
+            return ['success' => false, 'message' => $message];
+        }
+    }
+
+    public function cachedMetrics(): array
+    {
+        $rows = db_connect()->table('sapa_metrik')
+            ->where('aktif', 1)
+            ->where('tampil_beranda', 1)
+            ->where('deleted_at', null)
+            ->orderBy('urutan', 'ASC')
+            ->get()->getResultArray();
+
+        $metrics = [];
+        foreach ($rows as $row) {
+            $metrics[$row['kode']] = [
+                'label' => $row['label'],
+                'value' => (float) $row['nilai'],
+                'unit' => (string) ($row['satuan'] ?? ''),
+                'synced_at' => $row['disinkron_pada'] ?? null,
+            ];
+        }
+
+        return $metrics;
+    }
+
+    private function assertEndpoint(string $endpoint): void
+    {
+        $parts = parse_url($endpoint);
+        if (! is_array($parts)
+            || strtolower((string) ($parts['scheme'] ?? '')) !== 'https'
+            || strtolower((string) ($parts['host'] ?? '')) !== 'script.google.com'
+            || ! str_starts_with((string) ($parts['path'] ?? ''), '/macros/s/')
+            || ! str_ends_with((string) ($parts['path'] ?? ''), '/exec')
+        ) {
+            throw new RuntimeException('URL SAPA harus berupa endpoint HTTPS Google Apps Script yang diizinkan.');
+        }
+    }
+
+    private function normalizePayload(mixed $payload): array
+    {
+        if (! is_array($payload) || ($payload['success'] ?? false) !== true) {
+            throw new RuntimeException('SAPA tidak mengembalikan status sukses.');
+        }
+
+        $total = filter_var($payload['jumlah'] ?? null, FILTER_VALIDATE_INT);
+        $average = filter_var($payload['rata'] ?? null, FILTER_VALIDATE_FLOAT);
+        $distribution = $payload['sebaran'] ?? null;
+
+        if ($total === false || $total < 0 || $average === false || $average < 0 || $average > 5
+            || ! is_array($distribution) || count($distribution) !== 5
+        ) {
+            throw new RuntimeException('Struktur statistik SAPA tidak sesuai kontrak publik.');
+        }
+
+        $normalized = [
+            'jumlah_ulasan' => ['label' => 'Total Ulasan', 'value' => $total, 'unit' => 'ulasan', 'source' => 'jumlah', 'order' => 1],
+            'rata_ulasan' => ['label' => 'Rata-rata Penilaian', 'value' => round((float) $average, 2), 'unit' => '/ 5', 'source' => 'rata', 'order' => 2],
+        ];
+
+        foreach (range(1, 5) as $star) {
+            $value = filter_var($distribution[$star - 1] ?? null, FILTER_VALIDATE_INT);
+            if ($value === false || $value < 0) {
+                throw new RuntimeException('Sebaran penilaian SAPA tidak valid.');
+            }
+            $normalized['ulasan_bintang_' . $star] = [
+                'label' => 'Penilaian ' . $star . ' Bintang',
+                'value' => $value,
+                'unit' => 'ulasan',
+                'source' => 'sebaran[' . ($star - 1) . ']',
+                'order' => 2 + $star,
+            ];
+        }
+
+        return $normalized;
+    }
+}
