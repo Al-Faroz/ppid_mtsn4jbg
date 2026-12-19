@@ -90,7 +90,7 @@ final class MasterModuleConfigurationTest extends CIUnitTestCase
     public function testLandingSlotOrderUsesUnicodeLineBreakParsing(): void
     {
         $source = file_get_contents(APPPATH.'Controllers/Manager/MasterController.php');
-        $this->assertStringContainsString("preg_split('/\\\\R/u'", $source);
+        $this->assertStringContainsString("preg_split('/\\R/u'", $source);
         $this->assertSame(['hero', 'layanan', 'berita'], preg_split('/\\R/u', "hero\nlayanan\nberita"));
     }
 
