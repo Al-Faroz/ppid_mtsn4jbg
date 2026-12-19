@@ -511,7 +511,7 @@ final class HalamanManagementTest extends CIUnitTestCase
             ]);
             $response->assertRedirect();
             $this->assertSame($key . '|Folder Operator|AbCdEfGhIjKlMnOpQrStUv', $settings->get('Ppid.drive_album_sources'));
-            $this->assertArrayHasKey($key, \\App\\Libraries\\TrustedSourceRegistry::driveSources());
+            $this->assertArrayHasKey($key, TrustedSourceRegistry::driveSources());
         } finally {
             $settings->set('Ppid.drive_album_sources', $previous ?? '');
         }
