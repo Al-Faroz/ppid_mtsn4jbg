@@ -291,3 +291,7 @@ Master Dokumen asli (file 01–10).
 - Menambahkan kontrak konfigurasi judul/pengantar, kolom terkurasi, profil lampiran, dan ukuran halaman. Tidak membuat kategori/tahun seed atau filter statis.
 - Profil dokumen mewajibkan lampiran saat publish; profil tanpa dokumen menolak lampiran.
 - Renderer bersama dan preview publik tetap dikerjakan pada Tahap 4E.
+
+
+### Kalender — waktu agenda opsional
+- Menambahkan field waktu mulai/selesai opsional pada agenda Kalender, validasi rentang waktu, tampilan daftar agenda, dan patch SQL `002_item_konten_calendar_times.sql`.
