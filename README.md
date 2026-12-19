@@ -7,11 +7,11 @@ Aplikasi CMS PPID dengan CMA (admin) dan CDA (website publik), dibangun mengguna
 ## Urutan kerja
 1. Penyusunan ulang Master Dokumen.
 2. Audit repository aktual dan dump SQL.
-3. [Plan Refactoring v3.0](docs/PLAN-REFACTORING-v3.0.md).
+3. Plan Refactoring baru disusun setelah audit repository dan dump database.
 4. Implementasi CMS bertahap melalui pola main-only.
 5. Pengisian konten berdasarkan rancangan pemilik proyek.
 
-Baca `docs/00-ringkasan-ai.md`, `docs/MASTER-CMS.md`, dan `docs/STATUS.md`. Master CMS v3.1 adalah satu-satunya acuan normatif; dokumen lama hanya arsip rekonsiliasi.
+Baca `docs/00-ringkasan-ai.md`, `docs/MASTER-CMS.md`, `docs/DATA-MENU-HALAMAN-SEED.md`, dan `docs/STATUS.md`. Master CMS v3.1 adalah satu-satunya acuan normatif; dokumen lama hanya arsip rekonsiliasi.
 
 ## Stack awal
 CodeIgniter 4; PHP 8.2 lokal (perlu diverifikasi ulang); MariaDB/MySQL; Bootstrap 5/Sneat; Shield; Settings; PHPUnit dengan database tes terpisah.
