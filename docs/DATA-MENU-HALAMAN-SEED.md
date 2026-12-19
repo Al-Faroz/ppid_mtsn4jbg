@@ -71,10 +71,10 @@ Urutan berikut merupakan urutan awal yang disarankan. Menu induk tanpa halaman t
 | 6_D | Program Madrasah | Program Adiwiyata | /program-madrasah/adiwiyata | Halaman | Text & Image |
 | 6_E | Program Madrasah | Program OMAT | /program-madrasah/omat | Halaman | Text & Image |
 | 7 | Kontak | Kontak | /kontak | Indeks | Text & Image |
-| 7_A | Kontak | Kontak | — | Section pada halaman /kontak | Text & Button |
+| 7_A | Kontak | Kontak | /kontak/informasi | Halaman | Text & Button |
 | 7_B | Kontak | Kanal Layanan | /kontak/kanal-layanan | Halaman | Text & Button |
 
-**Catatan Kontak:** untuk mencegah dua halaman dengan slug sama, kode 7 adalah halaman indeks /kontak dan kode 7_A menjadi bagian/section kontak pada halaman tersebut. Kode 7_B menjadi halaman anak /kontak/kanal-layanan.
+**Catatan Kontak:** kode 7 adalah halaman indeks /kontak; kode 7_A adalah halaman detail /kontak/informasi; dan kode 7_B adalah halaman /kontak/kanal-layanan. Dengan demikian tidak ada dua halaman dengan slug sama.
 
 **Jumlah:** 34 halaman/entri halaman termasuk Beranda; 7_A adalah section, bukan halaman terpisah. Tentang Kami adalah grup navigasi, bukan halaman indeks.
 
@@ -306,7 +306,7 @@ Jika belum tersedia, simpan sebagai draft/placeholder dan jangan tampilkan sebag
 | needs_asset | Memerlukan foto, scan, PDF, atau logo | Fixture berizin untuk test; tunggu aset resmi |
 | needs_external_source | Memerlukan URL, Drive, endpoint, atau izin | Integrasi nonaktif sampai diverifikasi |
 
-**Siap di-seed:** struktur menu dan hierarki Bagian 3; naskah contoh Bagian 4 setelah diberi metadata dummy.  
+**Siap di-seed:** 35 halaman, 7 menu utama, 29 submenu, blok teks, CTA, objek khusus, dan baris tabel simulasi sesuai struktur Bagian 3–4.  
 **Menunggu data resmi/eksternal:** fakta kelembagaan, dokumen legal, aset resmi, kontak, formulir, Drive, dan konfigurasi mirror.
 
 ## 8. Acceptance checklist
