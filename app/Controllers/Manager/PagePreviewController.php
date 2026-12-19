@@ -13,6 +13,6 @@ class PagePreviewController extends BaseController
         $page = $renderer->findPreviewPage($id);
         if (!$page) return $this->response->setStatusCode(404)->setBody('404 Not Found');
 
-        return $this->response->setBody($renderer->renderPage($page, true));
+        return $this->response->setHeader('Cache-Control', 'private, no-store, no-cache, must-revalidate')->setBody($renderer->renderPage($page, true));
     }
 }
