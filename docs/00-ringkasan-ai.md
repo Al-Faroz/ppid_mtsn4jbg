@@ -1,13 +1,13 @@
 # 00 — Ringkasan dan Peta Master Dokumen
 
-> **Master CMS v3.0 — 18 Desember 2026.** Acuan normatif: [MASTER-CMS-v3.0.md](MASTER-CMS-v3.0.md).
+> **Master CMS v3.1 — 19 Desember 2026.** Acuan normatif: [MASTER-CMS.md](MASTER-CMS.md).
 
 ## Sumber kebenaran
-- Spesifikasi normatif sistem: [MASTER-CMS-v3.0.md](MASTER-CMS-v3.0.md).
+- Satu-satunya acuan normatif: [MASTER-CMS.md](MASTER-CMS.md) v3.1.
 - Progres aktif: [STATUS.md](STATUS.md).\n- Rencana implementasi v3.0: [PLAN-REFACTORING-v3.0.md](PLAN-REFACTORING-v3.0.md).
 - Pertanyaan/data menunggu: [OPEN-QUESTIONS.md](OPEN-QUESTIONS.md).
 - Riwayat: [CHANGELOG.md](CHANGELOG.md).
-- Dokumen spesifikasi v2.4 lainnya dipertahankan sebagai arsip/referensi. Jika bertentangan dengan v3.0, v3.0 berlaku.
+- Dokumen v2.4/v3.0 yang telah digantikan hanya arsip historis; jangan gunakan sebagai pedoman implementasi.
 - [11-struktur-menu-halaman.md](11-struktur-menu-halaman.md) adalah rancangan seed lama dan tidak boleh dipakai untuk seed konten baru. Pemilik proyek menyusun rancangan isi website secara terpisah.
 
 ## Keputusan inti
