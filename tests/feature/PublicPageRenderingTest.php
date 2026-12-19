@@ -272,6 +272,8 @@ final class PublicPageRenderingTest extends CIUnitTestCase
         $this->assertStringContainsString('Data simulasi', $body);
         $this->assertStringNotContainsString('<script>alert(1)</script>', $body);
         $this->assertStringNotContainsString('onerror=', $body);
+        $this->assertStringContainsString('<!doctype html>', strtolower($body));
+        $this->assertStringContainsString('<main>', $body);
     }
 
     public function testDatatableShowsAttachmentAvailabilityOnlyForVerifiedNonDeletedFiles(): void
