@@ -45,7 +45,7 @@ class PpidRegistrySeeder extends Seeder
                 'Statistik',
                 false,
                 ['label', 'nilai', 'satuan', 'keterangan'],
-                [],
+                ['warna' => 'emerald'],
             ],
             'kalender' => [
                 'Kalender',
