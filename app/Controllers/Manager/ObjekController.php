@@ -227,8 +227,8 @@ class ObjekController extends BaseController
             'tombol_cta' => ['data' => ['label' => 'text', 'url' => 'destination', 'teks_aksesibilitas' => 'text'], 'config' => ['gaya' => 'select:primary,outline', 'buka_tab_baru' => 'check']],
             'datatable' => ['data' => [], 'config' => ['judul_tabel' => 'text', 'pengantar' => 'text', 'profil_dokumen' => 'select:dengan_dokumen,tanpa_dokumen', 'kolom' => 'columns', 'search' => 'check', 'jumlah_baris' => 'number']],
             'grafik' => ['data' => ['judul' => 'text', 'jenis' => 'select:bar,line,pie', 'legenda' => 'text', 'label' => 'lines', 'nilai' => 'numbers'], 'config' => ['warna' => 'palette', 'tinggi' => 'number']],
-            'statistik' => ['data' => ['label' => 'text', 'nilai' => 'number', 'satuan' => 'text', 'keterangan' => 'text'], 'config' => ['warna' => 'palette']],
-            'kalender' => ['data' => [], 'config' => ['mode' => 'select:bulan,agenda', 'bulan_awal' => 'text', 'kategori_id' => 'category', 'tahun_id' => 'year']],
+            'statistik' => ['data' => ['label' => 'text', 'nilai' => 'number', 'satuan' => 'text', 'keterangan' => 'text'], 'config' => []],
+            'kalender' => ['data' => [], 'config' => ['mode' => 'select:bulan,agenda']],
             'album_foto_drive' => ['data' => ['judul' => 'text', 'deskripsi' => 'text', 'sumber_kode' => 'drive_source'], 'config' => ['kolom' => 'number', 'tampilkan_caption' => 'check', 'cache_menit' => 'number']],
             'embed_internal' => ['data' => ['judul' => 'text', 'sumber_kode' => 'embed_source', 'path' => 'path'], 'config' => ['tinggi' => 'number', 'tampilkan_tautan' => 'check']],
         ];
