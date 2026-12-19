@@ -30,13 +30,16 @@ final class PublicPageRenderingTest extends CIUnitTestCase
     public function testPublishedDynamicPageRendersSanitizedRichText(): void
     {
         $pageId = $this->createPage('publish', 'publish');
-        $this->createTextBlock($pageId, '<p>Konten publik aman</p>', 1, 1);
+        $this->createTextBlock($pageId, '<p>Konten publik aman</p><script>alert(1)</script><img src=x onerror="alert(2)"><a href="javascript:alert(3)">tautan</a>', 1, 1);
 
         $response = $this->get('/publish-' . $this->suffix);
 
         $response->assertOK();
         $response->assertSee('Halaman publish');
         $response->assertSee('Konten publik aman');
+        $response->assertDontSee('<script', false);
+        $response->assertDontSee('onerror', false);
+        $response->assertDontSee('javascript:', false);
     }
 
     public function testDraftAndSoftDeletedPagesAreNotPublic(): void
