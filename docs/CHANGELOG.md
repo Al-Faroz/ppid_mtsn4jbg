@@ -333,3 +333,9 @@ Master Dokumen asli (file 01–10).
 - Layout publik kini memaksa `noindex,nofollow` untuk seluruh halaman simulasi, selain untuk mode preview. Pengaturan robots halaman tetap berlaku untuk halaman non-mockup.
 - Menambahkan assertion kontrak untuk mencegah regresi.
 - PHPUnit lokal dan acceptance browser belum dijalankan pada perubahan ini.
+
+## 19 Desember 2026 — Noindex untuk objek simulasi
+- Memperluas aturan indeksasi: halaman diberi `noindex,nofollow` jika salah satu objek aktif yang dirender ditandai sebagai simulasi, sekalipun metadata halaman sendiri bukan mockup.
+- Mendeteksi status mockup dari objek yang benar-benar terpasang dan dirender; tidak mengubah data atau status publikasi.
+- Menambahkan assertion kontrak renderer/layout.
+- PHPUnit lokal dan acceptance browser belum dijalankan pada perubahan ini.
