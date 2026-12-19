@@ -40,3 +40,11 @@ if (! defined('SHOW_DEBUG_BACKTRACE')) {
 if (! defined('CI_DEBUG')) {
     define('CI_DEBUG', true);
 }
+
+/*
+ * CodeIgniter's AutoloadConfig requires SUPPORTPATH when CI_ENVIRONMENT=testing.
+ * Keep it aligned with the project's test support directory.
+ */
+if (! defined('SUPPORTPATH')) {
+    define('SUPPORTPATH', TESTPATH . '_support' . DIRECTORY_SEPARATOR);
+}
