@@ -88,14 +88,12 @@ jobs:
           php spark db:seed DatabaseSeeder
           php spark db:seed DatabaseSeeder
           table_count="$(mysql --batch --skip-column-names --host=127.0.0.1 --user=root --password=root ppid_test -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='ppid_test';")"
-          test "$table_count" = "30"
+          test "$table_count" = "27"
           block_table_count="$(mysql --batch --skip-column-names --host=127.0.0.1 --user=root --password=root ppid_test -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='ppid_test' AND table_name IN ('halaman_blok', 'halaman_blok_media');")"
           test "$block_table_count" = "2"
-          nullable_type="$(mysql --batch --skip-column-names --host=127.0.0.1 --user=root --password=root ppid_test -e "SELECT IS_NULLABLE FROM information_schema.columns WHERE table_schema='ppid_test' AND table_name='halaman' AND column_name='jenis_konten_id';")"
-          test "$nullable_type" = "YES"
-          counts="$(mysql --batch --skip-column-names --host=127.0.0.1 --user=root --password=root ppid_test -e "SELECT (SELECT COUNT(*) FROM menu), (SELECT COUNT(*) FROM sub_menu), (SELECT COUNT(*) FROM kategori_data), (SELECT COUNT(*) FROM tahun), (SELECT COUNT(*) FROM jenis_konten), (SELECT COUNT(*) FROM jenis_objek), (SELECT COUNT(*) FROM halaman), (SELECT COUNT(*) FROM objek), (SELECT COUNT(*) FROM halaman_objek), (SELECT COUNT(*) FROM halaman_blok), (SELECT COUNT(*) FROM struktur_organisasi), (SELECT COUNT(*) FROM indeks_pencarian);")"
+          counts="$(mysql --batch --skip-column-names --host=127.0.0.1 --user=root --password=root ppid_test -e "SELECT (SELECT COUNT(*) FROM menu), (SELECT COUNT(*) FROM sub_menu), (SELECT COUNT(*) FROM tahun), (SELECT COUNT(*) FROM jenis_objek), (SELECT COUNT(*) FROM halaman), (SELECT COUNT(*) FROM objek), (SELECT COUNT(*) FROM halaman_blok), (SELECT COUNT(*) FROM struktur_organisasi), (SELECT COUNT(*) FROM indeks_pencarian);")"
           actual="$(printf '%s' "$counts" | tr '\t' ' ')"
-          test "$actual" = "7 29 0 0 0 7 35 34 0 68 0 0"
+          test "$actual" = "7 29 0 7 35 34 68 0 0"
           # The starter website is installed as explicitly marked mockup data.
           # No legacy PPID taxonomy or halaman_objek placement is used.
           item_count="$(mysql --batch --skip-column-names --host=127.0.0.1 --user=root --password=root ppid_test -e "SELECT COUNT(*) FROM item_konten;")"
@@ -118,10 +116,8 @@ jobs:
           for diagnostic in \
             "SELECT 'jenis_objek.skema_field' AS source, id, JSON_VALID(skema_field) AS valid, LEFT(COALESCE(skema_field, '<NULL>'), 300) AS sample FROM jenis_objek;" \
             "SELECT 'jenis_objek.konfigurasi_default' AS source, id, JSON_VALID(konfigurasi_default) AS valid, LEFT(COALESCE(konfigurasi_default, '<NULL>'), 300) AS sample FROM jenis_objek;" \
-            "SELECT 'jenis_konten.objek_diizinkan' AS source, id, JSON_VALID(objek_diizinkan) AS valid, LEFT(COALESCE(objek_diizinkan, '<NULL>'), 300) AS sample FROM jenis_konten;" \
             "SELECT 'objek.data' AS source, id, JSON_VALID(data) AS valid, LEFT(COALESCE(data, '<NULL>'), 300) AS sample FROM objek;" \
-            "SELECT 'objek.konfigurasi' AS source, id, JSON_VALID(konfigurasi) AS valid, LEFT(COALESCE(konfigurasi, '<NULL>'), 300) AS sample FROM objek;" \
-            "SELECT 'halaman_objek.konfigurasi_override' AS source, id, JSON_VALID(konfigurasi_override) AS valid, LEFT(COALESCE(konfigurasi_override, '<NULL>'), 300) AS sample FROM halaman_objek;"
+            "SELECT 'objek.konfigurasi' AS source, id, JSON_VALID(konfigurasi) AS valid, LEFT(COALESCE(konfigurasi, '<NULL>'), 300) AS sample FROM objek;"
           do
             if ! diagnostic_output="$(mysql --batch --raw --skip-column-names --host=127.0.0.1 --user=root --password=root ppid_test -e "$diagnostic" 2>&1)"; then
               echo "JSON diagnostic query failed:"
@@ -131,7 +127,7 @@ jobs:
             fi
             printf '%s\\n' "$diagnostic_output"
           done
-          invalid_json="$(mysql --batch --skip-column-names --host=127.0.0.1 --user=root --password=root ppid_test -e "SELECT (SELECT COUNT(*) FROM jenis_objek WHERE JSON_VALID(skema_field)=0 OR JSON_VALID(konfigurasi_default)=0) + (SELECT COUNT(*) FROM jenis_konten WHERE JSON_VALID(objek_diizinkan)=0) + (SELECT COUNT(*) FROM objek WHERE JSON_VALID(data)=0 OR JSON_VALID(konfigurasi)=0) + (SELECT COUNT(*) FROM halaman_objek WHERE konfigurasi_override IS NOT NULL AND JSON_VALID(konfigurasi_override)=0);")"
+          invalid_json="$(mysql --batch --skip-column-names --host=127.0.0.1 --user=root --password=root ppid_test -e "SELECT (SELECT COUNT(*) FROM jenis_objek WHERE JSON_VALID(skema_field)=0 OR JSON_VALID(konfigurasi_default)=0) + (SELECT COUNT(*) FROM objek WHERE JSON_VALID(data)=0 OR JSON_VALID(konfigurasi)=0);")"
           echo "Invalid JSON row count: [$invalid_json]"
           test "$invalid_json" = "0"
 
