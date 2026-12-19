@@ -365,3 +365,9 @@ Master Dokumen asli (file 01–10).
 - Referensi item konten tetap menjadi penghalang penghapusan, termasuk item yang diarsipkan agar relasi pemulihan tidak rusak.
 - Menambahkan tes kontrak untuk memastikan blok nonaktif tetap melindungi instance reusable.
 - PHPUnit lokal dan acceptance browser belum dijalankan pada perubahan ini.
+
+## 19 Desember 2026 — Perbaikan tes referensi Objek nonaktif
+- Memperbaiki tes kontrak penghapusan Objek agar memeriksa query di dalam metode `pageReferenceCount()` secara terpisah dan tidak bergantung pada format whitespace/baris kode.
+- Assertion tetap memastikan referensi blok yang belum dihapus dihitung tanpa mensyaratkan blok tersebut aktif.
+- Ini memperbaiki false negative pada tes; tidak mengubah perilaku aplikasi atau database.
+- PHPUnit lokal dan acceptance browser menunggu verifikasi setelah pull.
