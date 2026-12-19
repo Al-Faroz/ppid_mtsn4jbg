@@ -2,7 +2,7 @@
 ## Plan Refactoring — Revisi wajib mengikuti Master v3.1 (19 Desember 2026)
 
 > **Status: DOKUMEN TURUNAN — WAJIB DIREKONSILIASI DENGAN MASTER-CMS.md v3.1 SEBELUM DIPAKAI.**
-> Acuan normatif tunggal: `docs/MASTER-CMS.md` v3.1. Ketentuan plan lama yang bertentangan (terutama larangan reset/izin reset, baseline dump, atau mekanisme legacy) tidak berlaku dan harus ditulis ulang sebelum implementasi. Dokumen ini menerjemahkan Master v3.0 menjadi urutan refactoring yang dapat dilaksanakan dan diuji. Jika ada pertentangan, Master v3.0 tetap berlaku.
+> Acuan normatif tunggal: `docs/MASTER-CMS.md` v3.1. Ketentuan plan lama yang bertentangan (terutama larangan reset/izin reset, baseline dump, atau mekanisme legacy) tidak berlaku dan harus ditulis ulang sebelum implementasi. Dokumen ini adalah plan lama yang belum direkonsiliasi. **DILARANG MENJALANKAN PLAN INI.** Plan baru wajib ditulis ulang setelah audit aktual repository dan dump SQL berdasarkan Master v3.1.
 >
 > **Batas penting:** penyusunan plan ini tidak mengubah kode aplikasi, skema, seeder, maupun database. Mandat Master v3.1 mengizinkan rebuild/reset database yang diperlukan. Operasi destruktif wajib memakai backup, target terverifikasi, skrip eksplisit, dan prosedur restore; tidak perlu meminta izin ulang atas keputusan teknis yang tercakup mandat.
 
