@@ -12,7 +12,7 @@ Dokumen `docs/START-POINT-PPID-CMS-v3.0.md` adalah catatan operasional titik awa
 ## Kondisi repository
 
 - Branch: `main`.
-- Head `main` terbaru: `5e2faf1fef2654e873aa6ee4f9fb4c88e879fd50`.
+- Head kode yang diverifikasi sebelum rekonsiliasi status: `5e2faf1fef2654e873aa6ee4f9fb4c88e879fd50`.
 - CI run #535 pada head dokumentasi `5e2faf1` **PASS** pada MySQL 5.7 dan MariaDB 10.4: masing-masing **107 tests / 435 assertions**. PHP syntax check, Composer validation/install, schema test database, dan seeder idempotency juga lulus. Bukti run #532 pada commit kode `5898687` juga tetap PASS.
 - CI #508 sebelumnya PASS: 99 tests / 408 assertions per DB.
 - CI run #500 sebelumnya **PASS** pada kedua DB: 96 tests / 383 assertions.
