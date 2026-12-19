@@ -106,7 +106,8 @@ class PageRendererService
                 $block['items'] = $base->orderBy('urutan', 'ASC')->orderBy('id', 'DESC')
                     ->limit($pageSize, ($page - 1) * $pageSize)->get()->getResultArray();
                 $block['pagination'] = [
-                    'enabled' => $searchEnabled,
+                    'enabled' => $pages > 1 || $searchEnabled,
+                    'search_enabled' => $searchEnabled,
                     'search' => $search,
                     'page' => $page,
                     'pages' => $pages,
