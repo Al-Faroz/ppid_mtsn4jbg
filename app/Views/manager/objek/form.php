@@ -25,7 +25,7 @@ $returnPageId = $returnPageId ?? null;
 <?php if ($usageCount > 0 || $referenceCount > 0 || $itemUsageCount > 0): ?>
 <div class="alert alert-warning">
     <strong>Dampak perubahan instance reusable</strong>
-    <p class="mb-2">Objek ini digunakan aktif pada <?= (int) $usageCount ?> halaman, masih memiliki referensi tersimpan pada <?= (int) $referenceCount ?> halaman (termasuk blok nonaktif), dan direferensikan oleh <?= (int) $itemUsageCount ?> item konten. Perubahan isi/konfigurasi akan memengaruhi seluruh referensi tersebut saat aktif atau dipulihkan.</p>
+    <p class="mb-2">Objek ini digunakan aktif pada <?= (int) $usageCount ?> halaman, masih memiliki referensi tersimpan pada <?= (int) $referenceCount ?> halaman (termasuk blok nonaktif dan terhapus), dan direferensikan oleh <?= (int) $itemUsageCount ?> item konten. Perubahan isi/konfigurasi akan memengaruhi seluruh referensi tersebut saat aktif atau dipulihkan.</p>
     <?php if (!empty($affectedPages)): ?>
         <ul class="mb-0">
             <?php foreach ($affectedPages as $affectedPage): ?>
@@ -34,7 +34,8 @@ $returnPageId = $returnPageId ?? null;
                     <span class="text-muted">
                         (/<?= esc($affectedPage['slug']) ?><?= $affectedPage['deleted_at'] ? ' · halaman terhapus' : '' ?>;
                         <?= (int) $affectedPage['blok_aktif'] ?> blok aktif,
-                        <?= (int) $affectedPage['blok_nonaktif'] ?> blok nonaktif)
+                        <?= (int) $affectedPage['blok_nonaktif'] ?> blok nonaktif,
+                        <?= (int) $affectedPage['blok_terhapus'] ?> blok terhapus)
                     </span>
                 </li>
             <?php endforeach ?>
