@@ -95,8 +95,6 @@ if ($LASTEXITCODE -ne 0) {
     throw "Seeder gagal. Skema sudah dimigrasikan; periksa log dan pulihkan dari backup jika diperlukan."
 }
 
-$after = & $mysql @mysqlArgs --batch --skip-column-names $DatabaseName -e "SELECT CONCAT((SELECT COUNT(*) FROM users),':',(SELECT COUNT(*) FROM settings));"
-if ($LASTEXITCODE -ne 0) { throw "Gagal memverifikasi akun dan pengaturan setelah migrasi." }
 $afterUsers = [int](& $mysql @mysqlArgs --batch --skip-column-names $DatabaseName -e "SELECT COUNT(*) FROM users;")
 $afterSettings = [int](& $mysql @mysqlArgs --batch --skip-column-names $DatabaseName -e "SELECT COUNT(*) FROM settings;")
 if ($afterUsers -lt $beforeUsers -or $afterSettings -ne $beforeSettings) {
