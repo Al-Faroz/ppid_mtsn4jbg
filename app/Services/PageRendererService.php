@@ -84,9 +84,11 @@ class PageRendererService
                 $search = mb_substr($search, 0, 100);
                 $pageSize = (int) ($config['jumlah_baris'] ?? 10);
                 $pageSize = max(1, min(100, $pageSize));
-                $base = $this->db->table('item_konten')
-                    ->where('objek_id', $objectId)
-                    ->where('status', 'publish')->where('deleted_at', null);
+                $base = $this->db->table('item_konten i')
+                    ->select('i.*, f.judul AS file_judul, f.status_link AS file_status')
+                    ->join('file f', 'f.id=i.file_id AND f.deleted_at IS NULL', 'left')
+                    ->where('i.objek_id', $objectId)
+                    ->where('i.status', 'publish')->where('i.deleted_at', null);
                 if ($search !== '') {
                     $searchFields = array_values(array_intersect(
                         array_column($columns, 'field'),
@@ -95,15 +97,15 @@ class PageRendererService
                     if ($searchFields === []) $searchFields = ['judul'];
                     $base->groupStart();
                     foreach ($searchFields as $index => $field) {
-                        if ($index === 0) $base->like($field, $search);
-                        else $base->orLike($field, $search);
+                        if ($index === 0) $base->like('i.' . $field, $search);
+                        else $base->orLike('i.' . $field, $search);
                     }
                     $base->groupEnd();
                 }
                 $total = (clone $base)->countAllResults();
                 $pages = max(1, (int) ceil($total / $pageSize));
                 $page = max(1, min($pages, (int) $request->getGet($pageKey)));
-                $block['items'] = $base->orderBy('urutan', 'ASC')->orderBy('id', 'DESC')
+                $block['items'] = $base->orderBy('i.urutan', 'ASC')->orderBy('i.id', 'DESC')
                     ->limit($pageSize, ($page - 1) * $pageSize)->get()->getResultArray();
                 $block['pagination'] = [
                     'enabled' => $pages > 1 || $searchEnabled,
