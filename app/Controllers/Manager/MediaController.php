@@ -97,7 +97,7 @@ class MediaController extends BaseController
     {
         $wantsJson = str_contains(strtolower($this->request->getHeaderLine('Accept')), 'application/json');
         $uploadError = fn (string $message, int $status = 422) => $wantsJson
-            ? $this->response->setStatusCode($status)->setJSON(['error' => $message])
+            ? $this->response->setStatusCode($status)->setJSON(['error' => $message, 'csrf_name' => csrf_token(), 'csrf_hash' => csrf_hash()])
             : redirect()->back()->with('error', $message);
         $upload = $this->request->getFile('media');
         if (! $upload || ! $upload->isValid() || $upload->hasMoved()) {
@@ -175,7 +175,7 @@ class MediaController extends BaseController
         }
 
         if ($wantsJson) {
-            return $this->response->setJSON(['item' => [
+            return $this->response->setJSON(['csrf_name' => csrf_token(), 'csrf_hash' => csrf_hash(), 'item' => [
                 'id' => $id,
                 'title' => (string) ($this->request->getPost('judul') ?: $originalTitle),
                 'alt' => (string) ($this->request->getPost('teks_alt') ?: ''),

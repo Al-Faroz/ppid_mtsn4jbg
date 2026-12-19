@@ -390,6 +390,7 @@ if(inlineUploadForm){
         try{
             const response=await fetch(inlineUploadForm.action,{method:'POST',body:payload,headers:{'Accept':'application/json'},credentials:'same-origin'});
             const result=await response.json();
+            if(result.csrf_name&&result.csrf_hash){document.querySelectorAll('input[name="'+result.csrf_name+'"]'.replace(/"/g,'')).forEach(function(input){input.value=result.csrf_hash;});}
             if(!response.ok||!result.item)throw new Error(result.error||'Gambar gagal diunggah.');
             mediaQuery='';if(mediaSearch)mediaSearch.value='';
             renderMediaPickerItems([result.item],false);
