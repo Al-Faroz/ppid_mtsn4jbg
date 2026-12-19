@@ -40,6 +40,12 @@
     <?php if ($seoDescription !== ''): ?><meta name="twitter:description" content="<?= esc($seoDescription, 'attr') ?>"><?php endif ?>
     <style>
         :root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#17212b;background:#f7f8fa;font-synthesis:none}
+        body.layout-landing{background:#edf4f0}
+        body.layout-landing header{width:min(1200px,calc(100% - 2rem));padding:1.25rem 0}
+        body.layout-landing main{width:min(1200px,calc(100% - 2rem));background:transparent;padding:clamp(1rem,3vw,2rem) 0;border-radius:0;box-shadow:none;min-height:0}
+        body.layout-landing article>h1{font-size:clamp(2.2rem,5vw,3.8rem);line-height:1.08;color:#174b3a;max-width:18ch;margin:.5rem 0 1rem}
+        body.layout-landing article>.page-summary{max-width:68ch;font-size:1.1rem}
+        body.layout-landing .page-block{margin:1.25rem 0}
         *{box-sizing:border-box}body{margin:0;line-height:1.65}a{color:#145b49}header,main,footer{width:min(1100px,calc(100% - 2rem));margin-inline:auto}
         header{padding:2rem 0 1rem}header a{text-decoration:none;font-weight:700;color:inherit}
         main{background:#fff;padding:clamp(1.2rem,4vw,3rem);border-radius:1rem;min-height:55vh;box-shadow:0 8px 30px #14202b0b}
@@ -61,7 +67,7 @@
         @media(max-width:640px){header{padding-top:1.2rem}.chart-row{grid-template-columns:1fr auto}.chart-track{grid-column:1/-1;grid-row:2}.chart-row strong{grid-column:2;grid-row:1}}
     </style>
 </head>
-<body>
+<body class="layout-<?= esc(($template ?? 'default'), 'attr') ?>">
 <header><a href="<?= site_url('/') ?>">PPID MTsN 4 Jombang</a></header>
 <?= view('public/navigation', ['navigation' => $navigation ?? []]) ?>
 <main>
