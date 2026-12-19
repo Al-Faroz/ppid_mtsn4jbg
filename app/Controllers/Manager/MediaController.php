@@ -95,39 +95,43 @@ class MediaController extends BaseController
 
     public function upload()
     {
+        $wantsJson = str_contains(strtolower($this->request->getHeaderLine('Accept')), 'application/json');
+        $uploadError = fn (string $message, int $status = 422) => $wantsJson
+            ? $this->response->setStatusCode($status)->setJSON(['error' => $message])
+            : redirect()->back()->with('error', $message);
         $upload = $this->request->getFile('media');
         if (! $upload || ! $upload->isValid() || $upload->hasMoved()) {
-            return redirect()->back()->with('error', 'Pilih file gambar yang valid untuk diunggah.');
+            return $uploadError('Pilih file gambar yang valid untuk diunggah.');
         }
 
         if (! $this->validate([
             'judul' => 'permit_empty|max_length[200]',
             'teks_alt' => 'permit_empty|max_length[255]',
         ])) {
-            return redirect()->back()->withInput()->with('error', implode(' ', $this->validator->getErrors()));
+            return $uploadError(implode(' ', $this->validator->getErrors()));
         }
 
         $sizeBytes = (int) $upload->getSize();
         $originalTitle = pathinfo($upload->getName(), PATHINFO_FILENAME);
         if ($sizeBytes < 1 || $sizeBytes > self::MAX_UPLOAD_BYTES) {
-            return redirect()->back()->with('error', 'Ukuran gambar harus lebih dari 0 dan maksimal 5 MB.');
+            return $uploadError('Ukuran gambar harus lebih dari 0 dan maksimal 5 MB.');
         }
 
         $mime = $upload->getMimeType();
         if (! isset(self::IMAGE_TYPES[$mime])) {
-            return redirect()->back()->with('error', 'Format yang didukung: JPG, PNG, GIF, dan WebP.');
+            return $uploadError('Format yang didukung: JPG, PNG, GIF, dan WebP.');
         }
 
         $imageInfo = @getimagesize($upload->getTempName());
         if (! is_array($imageInfo) || ($imageInfo['mime'] ?? null) !== $mime
             || (int) $imageInfo[0] > 6000 || (int) $imageInfo[1] > 6000
             || ((int) $imageInfo[0] * (int) $imageInfo[1]) > 20000000) {
-            return redirect()->back()->with('error', 'Gambar tidak valid atau dimensinya melebihi batas 6000 × 6000 piksel / 20 megapiksel.');
+            return $uploadError('Gambar tidak valid atau dimensinya melebihi batas 6000 × 6000 piksel / 20 megapiksel.');
         }
 
         $directory = WRITEPATH . 'uploads/media';
         if (! is_dir($directory) && ! mkdir($directory, 0750, true) && ! is_dir($directory)) {
-            return redirect()->back()->with('error', 'Direktori Media Library tidak dapat disiapkan.');
+            return $uploadError('Direktori Media Library tidak dapat disiapkan.', 500);
         }
 
         $filename = bin2hex(random_bytes(16)) . '.' . self::IMAGE_TYPES[$mime];
@@ -167,9 +171,19 @@ class MediaController extends BaseController
                 @unlink($storedPath);
             }
             log_message('error', 'Upload Media Library gagal: {message}', ['message' => $exception->getMessage()]);
-            return redirect()->back()->withInput()->with('error', 'Gambar gagal disimpan ke Media Library.');
+            return $uploadError('Gambar gagal disimpan ke Media Library.', 500);
         }
 
+        if ($wantsJson) {
+            return $this->response->setJSON(['item' => [
+                'id' => $id,
+                'title' => (string) ($this->request->getPost('judul') ?: $originalTitle),
+                'alt' => (string) ($this->request->getPost('teks_alt') ?: ''),
+                'url' => site_url('media/' . $id),
+                'width' => (int) $imageInfo[0],
+                'height' => (int) $imageInfo[1],
+            ]]);
+        }
         return redirect()->to(site_url('manager/media'))->with('message', 'Gambar berhasil ditambahkan ke Media Library.');
     }
 

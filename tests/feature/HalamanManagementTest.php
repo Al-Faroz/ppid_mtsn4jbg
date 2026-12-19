@@ -548,6 +548,18 @@ final class HalamanManagementTest extends CIUnitTestCase
         $response->assertSee('Unggah gambar');
     }
 
+    public function testPageEditorOffersInlineMediaUploadAndLibrarySearch(): void
+    {
+        $pageId = $this->createPage('editor-media-tools');
+        $response = $this->get('/manager/halaman/' . $pageId . '/editor');
+
+        $response->assertOK();
+        $response->assertSee('inline-media-upload');
+        $response->assertSee('Unggah dan sisipkan');
+        $response->assertSee('Cari gambar tersimpan');
+        $response->assertSee('accept="image/jpeg,image/png,image/gif,image/webp"', false);
+    }
+
     public function testPageEditorCanSaveSanitizedRichTextAndWriteBlockAudit(): void
     {
         $pageId = $this->createPage('editor-rich');

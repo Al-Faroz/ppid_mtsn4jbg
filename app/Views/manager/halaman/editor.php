@@ -43,8 +43,9 @@
 </main>
 <aside class="ppid-side"><div class="card mb-3"><div class="card-header"><strong>Tambah blok</strong></div><div class="card-body"><form method="post" action="<?= site_url('manager/halaman/'.$page['id'].'/editor') ?>"><?= csrf_field() ?><input type="hidden" name="action" value="add_text"><button class="btn btn-primary w-100">＋ Teks Kaya</button></form><hr><form method="post" action="<?= site_url('manager/halaman/'.$page['id'].'/editor') ?>"><?= csrf_field() ?><input type="hidden" name="action" value="attach_object"><label class="form-label" for="objek_id">Objek dari Library</label><select class="form-select mb-2" name="objek_id" id="objek_id" required><option value="">Pilih objek...</option><?php foreach($objects as $object): ?><option value="<?= (int)$object['id'] ?>"><?= esc($object['nama']) ?> — <?= esc($object['jenis_nama']) ?></option><?php endforeach ?></select><button class="btn btn-outline-primary w-100" <?= !$objects?'disabled':'' ?>>Tambahkan Objek</button></form><a class="btn btn-sm btn-outline-primary w-100 mt-2" href="<?= site_url('manager/objek/new?halaman_id='.(int)$page['id']) ?>">Buat instance Objek baru</a><?php if(!$objects): ?><p class="small text-muted mt-2 mb-0">Belum ada instance objek khusus aktif di Library.</p><?php endif ?></div></div>
 <div class="card mb-3"><div class="card-header d-flex justify-content-between align-items-center"><strong>Media Library</strong><a class="small" href="<?= site_url('manager/media') ?>" target="_blank" rel="noopener">Kelola</a></div><div class="card-body">
-<p class="small text-muted">Cari gambar berdasarkan nama atau teks alternatif, lalu pilih untuk menyisipkan pada posisi kursor.</p>
-<label class="form-label small mb-1" for="media-picker-search">Teks alternatif gambar: cari gambar berdasarkan nama atau teks alternatif</label><input type="search" class="form-control form-control-sm mb-2" id="media-picker-search" name="q" placeholder="Cari gambar..." autocomplete="off" aria-label="Cari gambar Media Library">
+<p class="small text-muted">Pilih gambar yang sudah tersimpan atau unggah gambar baru tanpa meninggalkan editor.</p>
+<form id="inline-media-upload" class="border rounded p-2 mb-3" action="<?= site_url('manager/media/upload') ?>" method="post" enctype="multipart/form-data"><?= csrf_field() ?><div class="mb-2"><label class="form-label small" for="inline-media-file">Unggah gambar baru</label><input class="form-control form-control-sm" type="file" name="media" id="inline-media-file" accept="image/jpeg,image/png,image/gif,image/webp" required><div class="form-text">JPG, PNG, GIF, WebP · Maksimal 5 MB.</div></div><div class="mb-2"><label class="form-label small" for="inline-media-title">Nama media</label><input class="form-control form-control-sm" type="text" name="judul" id="inline-media-title" maxlength="200"></div><div class="mb-2"><label class="form-label small" for="inline-media-alt">Teks alternatif</label><input class="form-control form-control-sm" type="text" name="teks_alt" id="inline-media-alt" maxlength="255" required></div><button class="btn btn-sm btn-primary w-100" type="submit">Unggah dan sisipkan</button><p id="inline-media-upload-status" class="small mt-2 mb-0" role="status" aria-live="polite"></p></form>
+<label class="form-label small mb-1" for="media-picker-search">Cari gambar tersimpan</label><input type="search" class="form-control form-control-sm mb-2" id="media-picker-search" name="q" placeholder="Cari nama atau teks alternatif..." autocomplete="off" aria-label="Cari gambar Media Library">
 <div class="d-grid gap-2" id="media-picker-results" data-search-url="<?= esc($mediaSearchUrl, 'attr') ?>" aria-live="polite"><p class="small text-muted mb-0">Memuat gambar...</p></div>
 <button type="button" class="btn btn-sm btn-outline-secondary w-100 mt-2 d-none" id="media-picker-more">Muat gambar berikutnya</button>
 </div></div><div class="card"><div class="card-header"><strong>Pengaturan halaman</strong></div><div class="card-body small"><div class="mb-2"><span class="text-muted">Slug</span><div>/<?= esc($page['slug']) ?></div></div><div class="mb-2"><span class="text-muted">Status</span><div><?= esc(ucfirst($page['status'])) ?></div></div><div><span class="text-muted">Jenis</span><div>Halaman dinamis</div></div><a class="btn btn-sm btn-outline-secondary mt-3 w-100" href="<?= site_url('manager/halaman/'.$page['id'].'/edit') ?>">Edit metadata</a></div></div></aside></div>
@@ -374,6 +375,32 @@ async function loadMediaPicker(reset){
             loadMediaPicker(true);
         }
     }
+}
+const inlineUploadForm=document.getElementById('inline-media-upload');
+if(inlineUploadForm){
+    inlineUploadForm.addEventListener('submit',async function(event){
+        event.preventDefault();
+        const fileInput=document.getElementById('inline-media-file');
+        const altInput=document.getElementById('inline-media-alt');
+        const status=document.getElementById('inline-media-upload-status');
+        const submit=inlineUploadForm.querySelector('button[type=submit]');
+        if(!fileInput.files||!fileInput.files.length||!altInput.value.trim()){status.textContent='Pilih gambar dan isi teks alternatif.';return;}
+        const payload=new FormData(inlineUploadForm);
+        submit.disabled=true;status.className='small mt-2 mb-0 text-muted';status.textContent='Mengunggah gambar...';
+        try{
+            const response=await fetch(inlineUploadForm.action,{method:'POST',body:payload,headers:{'Accept':'application/json'},credentials:'same-origin'});
+            const result=await response.json();
+            if(!response.ok||!result.item)throw new Error(result.error||'Gambar gagal diunggah.');
+            mediaQuery='';if(mediaSearch)mediaSearch.value='';
+            renderMediaPickerItems([result.item],false);
+            const insertedButton=mediaPicker.querySelector('.insert-media');
+            if(insertedButton)insertedButton.click();
+            status.className='small mt-2 mb-0 text-success';status.textContent='Gambar berhasil diunggah. Lengkapi pengaturan lalu sisipkan.';
+            inlineUploadForm.reset();
+        }catch(error){
+            status.className='small mt-2 mb-0 text-danger';status.textContent=error.message||'Unggah gagal. Periksa file dan coba lagi.';
+        }finally{submit.disabled=false;}
+    });
 }
 if(mediaPicker&&mediaSearch&&mediaMore){
     mediaSearch.addEventListener('input',function(){
