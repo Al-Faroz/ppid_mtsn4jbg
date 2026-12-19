@@ -625,8 +625,9 @@ final class HalamanManagementTest extends CIUnitTestCase
     {
         $response = $this->postWithCsrf('/manager/halaman', $this->pageInput('baru'));
 
-        $response->assertRedirectTo('/manager/halaman');
         $row = $this->fixtureDb->table('halaman')->where('slug', 'baru-' . $this->suffix)->get()->getRowArray();
+        $this->assertIsArray($row);
+        $response->assertRedirectTo('/manager/halaman/' . $row['id'] . '/editor');
         $this->assertIsArray($row);
         $this->pageIds[] = (int) $row['id'];
         $this->assertSame('dinamis', $row['rezim']);

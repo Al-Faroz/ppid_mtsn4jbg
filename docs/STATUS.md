@@ -7,6 +7,10 @@
 
 ## Kondisi aktif
 
+**Tahap C — penyempurnaan alur pembuatan halaman:** halaman dinamis sudah dibuat bersama blok Teks Kaya awal secara atomik. Alur setelah penyimpanan kini diarahkan langsung ke Page Editor agar operator dapat segera mulai menulis, menyisipkan gambar, dan menambahkan Objek. Verifikasi browser tetap dijadwalkan bersama pemilik proyek; belum dinyatakan lulus.
+
+**Verifikasi PHPUnit lokal terakhir yang dilaporkan pemilik proyek:** commit `bfea62b6b316f8432fa0f21af854ec9ff34fc4b7`, 148 tes dan 706 assertions lulus; satu warning Xdebug hanya terkait konfigurasi coverage. Perubahan setelah commit tersebut harus diuji ulang.
+
 **Penyempurnaan renderer Grafik dan Statistik (menunggu PHPUnit lokal):** Grafik Pie kini menolak payload dengan nilai negatif pada saat render publik dan menampilkan pesan yang menjelaskan masalah, sehingga tidak menghasilkan rentang `conic-gradient` yang tidak valid. Validasi form Grafik Pie juga sudah menolak nilai negatif. Statistik kini memiliki pilihan warna terkurasi dari palet registry dan renderer menerapkan warna yang dipilih; warna default `emerald`. Tes regresi ditambahkan untuk kedua perilaku ini.
 
 

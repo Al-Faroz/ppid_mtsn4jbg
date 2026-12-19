@@ -149,7 +149,7 @@ class HalamanController extends BaseController
             log_message('error', 'Gagal membuat Halaman: {message}', ['message' => $exception->getMessage()]);
             return redirect()->back()->withInput()->with('error', 'Halaman gagal dibuat. Tidak ada perubahan yang disimpan.');
         }
-        return redirect()->to(site_url('manager/halaman'))->with('message', 'Halaman berhasil ditambahkan.');
+        return redirect()->to(site_url('manager/halaman/' . $id . '/editor'))->with('message', 'Halaman berhasil dibuat. Silakan mulai menyusun konten.');
     }
 
     public function edit(int $id)

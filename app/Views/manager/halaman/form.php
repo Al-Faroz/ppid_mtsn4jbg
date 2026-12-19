@@ -2,7 +2,7 @@
 <?= $this->section('title') ?><?= empty($row) ? 'Tambah' : 'Ubah' ?> Halaman<?= $this->endSection() ?>
 <?= $this->section('content') ?>
 <?php $editing = ! empty($row); $action = $editing ? site_url('manager/halaman/' . $row['id']) : site_url('manager/halaman'); ?>
-<div class="mb-4"><h4 class="fw-bold mb-1"><?= $editing ? 'Ubah' : 'Tambah' ?> Halaman</h4><p class="text-muted mb-0">Halaman adalah wadah konten. Setelah disimpan, susun isi dengan menambah Objek dari editor.</p></div>
+<div class="mb-4"><h4 class="fw-bold mb-1"><?= $editing ? 'Ubah' : 'Tambah' ?> Halaman</h4><p class="text-muted mb-0">Setiap halaman dinamis otomatis memiliki blok Teks Kaya. Setelah disimpan, Anda langsung masuk ke editor untuk menulis konten, menyisipkan gambar, dan menambahkan Objek khusus bila diperlukan.</p></div>
 <?php if (session('error')): ?><div class="alert alert-danger"><?= esc(session('error')) ?></div><?php endif ?>
 <form method="post" action="<?= $action ?>" class="card"><div class="card-body row g-3"><?= csrf_field() ?>
     <div class="col-md-8"><label class="form-label" for="judul">Judul Halaman</label><input id="judul" class="form-control" name="judul" maxlength="200" required value="<?= esc(old('judul', $row['judul'] ?? '')) ?>"></div>
