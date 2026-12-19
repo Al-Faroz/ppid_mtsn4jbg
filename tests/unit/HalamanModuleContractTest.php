@@ -111,8 +111,8 @@ final class HalamanModuleContractTest extends CIUnitTestCase
         $service = file_get_contents(APPPATH . 'Services/PageBlockService.php');
         $renderer = file_get_contents(APPPATH . 'Services/PageRendererService.php');
 
-        $this->assertStringContainsString("public function editor(int $id)", $controller);
-        $this->assertStringContainsString("public function saveEditor(int $id)", $controller);
+        $this->assertStringContainsString('public function editor(int $id)', $controller);
+        $this->assertStringContainsString('public function saveEditor(int $id)', $controller);
         $this->assertStringNotContainsString("where('id', $id)->where('rezim', 'dinamis')", $controller);
         $this->assertStringContainsString("Halaman Beranda tidak dapat dihapus", $controller);
         $this->assertStringContainsString("private function assertEditablePage(int $pageId): void", $service);
