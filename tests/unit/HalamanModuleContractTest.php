@@ -68,6 +68,14 @@ final class HalamanModuleContractTest extends CIUnitTestCase
         $this->assertStringContainsString('name="robots" content="noindex,nofollow"', $layout);
     }
 
+    public function testPagesContainingMockupObjectsAreExcludedFromSearchIndexing(): void
+    {
+        $renderer = file_get_contents(APPPATH . 'Services/PageRendererService.php');
+        $layout = file_get_contents(APPPATH . 'Views/public/layout.php');
+        $this->assertStringContainsString("! empty(\$block['object']['is_mockup'])", $renderer);
+        $this->assertStringContainsString("!empty(\$page['has_mockup_content'])", $layout);
+    }
+
     public function testPageRoutesAreRestrictedToAuthenticatedAdminRoles(): void
     {
         $routes = file_get_contents(APPPATH . 'Config/Routes.php');
