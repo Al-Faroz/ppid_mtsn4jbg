@@ -327,3 +327,9 @@ Master Dokumen asli (file 01–10).
 - Menambahkan assertion kontrak pada `HalamanModuleContractTest` agar pemisah newline tetap benar.
 - Perubahan kode: `29b497cc0a4574b0ab2bae0745196e6d966f8856`; tes kontrak: `e99dc5a32d04a8106aee576f0ef51a69ee4ef24e`.
 - PHPUnit dan acceptance browser belum dijalankan pada perubahan ini.
+
+## 19 Desember 2026 — Hardening indeksasi halaman simulasi
+- Audit renderer menemukan halaman dengan `is_mockup=1` sudah diberi label “Konten simulasi”, tetapi meta robots masih mengikuti pengaturan halaman sehingga berpotensi terindeks mesin pencari.
+- Layout publik kini memaksa `noindex,nofollow` untuk seluruh halaman simulasi, selain untuk mode preview. Pengaturan robots halaman tetap berlaku untuk halaman non-mockup.
+- Menambahkan assertion kontrak untuk mencegah regresi.
+- PHPUnit lokal dan acceptance browser belum dijalankan pada perubahan ini.
