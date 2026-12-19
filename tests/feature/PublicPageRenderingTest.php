@@ -481,7 +481,7 @@ final class PublicPageRenderingTest extends CIUnitTestCase
 
         $embed = $this->get('/embed-placeholder-' . $this->suffix);
         $embed->assertOK();
-        $this->assertStringContainsString('Konten Embed Internal akan tersedia setelah integrasi dan pengujian keamanan pada Tahap F.', $embed->getBody());
+        $this->assertStringContainsString('Konten internal belum dapat ditampilkan. Sumber belum disetujui atau path tidak termasuk jalur yang diizinkan.', $embed->getBody());
         $this->assertStringNotContainsString('<iframe', strtolower($embed->getBody()));
         $this->assertStringNotContainsString('private/path', $embed->getBody());
     }

@@ -6,7 +6,7 @@
     <?php
         $frameOrigins = array_values(array_filter($page['embed_frame_origins'] ?? [], static fn ($origin) => is_string($origin) && preg_match('~^https://[A-Za-z0-9.-]+(?::[0-9]{1,5})?$~D', $origin)));
         if ($frameOrigins !== []):
-            $framePolicy = "frame-src 'self' " . implode(' ', array_map(static fn ($origin) => esc($origin, 'attr'), $frameOrigins));
+            $framePolicy = "frame-src 'self' " . implode(' ', $frameOrigins);
     ?>
     <meta http-equiv="Content-Security-Policy" content="<?= esc($framePolicy, 'attr') ?>">
     <?php endif ?>
