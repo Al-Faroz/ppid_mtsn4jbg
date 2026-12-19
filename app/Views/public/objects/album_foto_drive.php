@@ -1,0 +1,1 @@
+<?php $data = $object['data']; ?><section class="page-block object-card"><h2><?= esc($data['judul'] ?? $object['nama']) ?></h2><?php if (!empty($data['deskripsi'])): ?><p><?= esc($data['deskripsi']) ?></p><?php endif ?><p class="muted">Album foto akan ditampilkan setelah integrasi Google Drive pada Tahap 4F tersedia.</p></section>
