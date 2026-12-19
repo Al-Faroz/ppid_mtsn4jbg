@@ -11,13 +11,14 @@
 <body>
 <header class="site-header"><div class="container header-inner"><a class="brand" href="<?= site_url('/') ?>"><?= esc($settings['nama_situs']) ?></a><span><?= esc($settings['nama_madrasah']) ?></span></div></header>
 <?= view('public/navigation', ['navigation' => $navigation ?? []]) ?>
+<?php $resolveUrl = static fn (string $url): string => str_starts_with($url, '/') && ! str_starts_with($url, '//') ? site_url(ltrim($url, '/')) : $url; ?>
 <main class="container">
 <?php if (!empty($page['is_mockup'])): ?><p class="notice">Konten simulasi untuk pengembangan dan pengujian — bukan informasi resmi untuk publikasi.</p><?php endif ?>
 <?php foreach ($slots as $slot): ?>
 <?php if ($slot === 'hero'): ?>
-<section class="hero"><h1><?= esc($settings['hero_judul'] ?: $page['judul']) ?></h1><?php if ($settings['hero_teks'] !== ''): ?><p><?= esc($settings['hero_teks']) ?></p><?php endif ?><div class="actions"><?php foreach ([1,2] as $n): $label=$settings['hero_tombol'.$n.'_label']; $url=$settings['hero_tombol'.$n.'_url']; if ($label !== '' && $url !== ''): ?><a class="button <?= $n===2?'secondary':'' ?>" href="<?= esc($url, 'attr') ?>"><?= esc($label) ?></a><?php endif; endforeach ?></div></section>
+<section class="hero"><h1><?= esc($settings['hero_judul'] ?: $page['judul']) ?></h1><?php if ($settings['hero_teks'] !== ''): ?><p><?= esc($settings['hero_teks']) ?></p><?php endif ?><div class="actions"><?php foreach ([1,2] as $n): $label=$settings['hero_tombol'.$n.'_label']; $url=$settings['hero_tombol'.$n.'_url']; if ($label !== '' && $url !== ''): ?><a class="button <?= $n===2?'secondary':'' ?>" href="<?= esc($resolveUrl((string) $url), 'attr') ?>"><?= esc($label) ?></a><?php endif; endforeach ?></div></section>
 <?php elseif ($slot === 'layanan'): ?>
-<section class="section"><h2>Akses Layanan</h2><div class="grid"><?php foreach (['link_sapa'=>'SAPA','link_permohonan'=>'Permohonan Informasi','link_keberatan'=>'Pengajuan Keberatan','link_pengaduan'=>'Pengaduan'] as $key=>$label): if ($settings[$key] !== ''): ?><div class="card"><h3><?= esc($label) ?></h3><a href="<?= esc($settings[$key], 'attr') ?>">Buka layanan</a></div><?php endif; endforeach ?></div><?php if (count(array_filter(['link_sapa','link_permohonan','link_keberatan','link_pengaduan'], static fn($key)=>$settings[$key] !== ''))===0): ?><p class="muted">Layanan belum dikonfigurasi.</p><?php endif ?></section>
+<section class="section"><h2>Akses Layanan</h2><div class="grid"><?php foreach (['link_sapa'=>'SAPA','link_permohonan'=>'Permohonan Informasi','link_keberatan'=>'Pengajuan Keberatan','link_pengaduan'=>'Pengaduan'] as $key=>$label): if ($settings[$key] !== ''): ?><div class="card"><h3><?= esc($label) ?></h3><a href="<?= esc($resolveUrl((string) $settings[$key]), 'attr') ?>">Buka layanan</a></div><?php endif; endforeach ?></div><?php if (count(array_filter(['link_sapa','link_permohonan','link_keberatan','link_pengaduan'], static fn($key)=>$settings[$key] !== ''))===0): ?><p class="muted">Layanan belum dikonfigurasi.</p><?php endif ?></section>
 <?php elseif ($slot === 'berita'): ?>
 <section class="section"><h2>Informasi dan Berita</h2><p class="notice">Slot berita siap digunakan. Integrasi sumber berita akan diaktifkan pada Tahap 4I setelah kontrak WordPress diverifikasi.</p></section>
 <?php elseif ($slot === 'statistik'): ?>
