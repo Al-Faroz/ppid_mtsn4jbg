@@ -83,3 +83,11 @@ Detail implementasi autentikasi, tabel generik atau tabel adapter khusus, format
 - Landing Page mulai membaca dan merender blok native melalui partial `public/page`. Slot Settings lama masih aktif sebagai jalur transisi; refactoring belum dianggap selesai sampai konten slot dipindahkan dan Home/landing khusus dihapus.
 - Ditambahkan/perbarui test kontrak dan feature untuk akses editor, pembuatan blok, pelestarian route root, dan rendering blok.
 - CI untuk commit refactoring ini masih menunggu hasil.
+
+### Penyatuan jalur render Landing Page
+- Controller `Home` kini hanya mencari halaman ber-rezim landing lalu menyerahkan output ke `PageRendererService::renderPage()`.
+- Pemanggilan langsung `SapaStatisticsSyncService` dan `WordPressNewsSyncService` dari controller root dihapus. Pengambilan data eksternal tidak lagi menjadi tanggung jawab Home.
+- Slot hardcoded `landing_slot_order` tidak lagi menentukan struktur konten pada request root. Konten publik root mengikuti urutan blok `halaman_blok`.
+- View lama `public/landing.php` belum dihapus dari repository, tetapi tidak lagi menjadi jalur render aktif. Penghapusan file dan setting legacy dilakukan setelah verifikasi tidak ada dependensi lain.
+- Expected block count pada CI diperbarui dari 68 menjadi 69 karena Landing Page sekarang memiliki blok Teks Kaya native.
+- CI sebelumnya pada commit `5197374` gagal di langkah verifikasi jumlah data seed: workflow masih mengharapkan 68 blok setelah perubahan seeder menambahkan blok Landing Page. Ini ketidakcocokan assertion CI, bukan error seeder. Perbaikan assertion sudah masuk commit berikutnya; CI ulang masih berjalan.
