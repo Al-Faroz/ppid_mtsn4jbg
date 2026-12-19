@@ -495,7 +495,6 @@ final class HalamanManagementTest extends CIUnitTestCase
     {
         $this->get('/manager/system')->assertStatus(403);
         $this->get('/manager/master/setting/integrasi')->assertOK();
-        $this->get('/manager/master/setting/embed')->assertOK();
         $this->get('/manager/master/setting/embed')->assertStatus(403);
         $this->get('/manager/master/users')->assertStatus(403);
         $this->get('/manager/master/menu/new')->assertStatus(403);
@@ -537,6 +536,7 @@ final class HalamanManagementTest extends CIUnitTestCase
 
         $this->get('/manager/system')->assertOK();
         $this->get('/manager/master/setting/integrasi')->assertOK();
+        $this->get('/manager/master/setting/embed')->assertOK();
         $this->get('/manager/master/users')->assertOK();
         $this->get('/manager/master/menu/new')->assertOK();
     }
