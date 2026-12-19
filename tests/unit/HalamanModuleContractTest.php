@@ -142,8 +142,14 @@ final class HalamanModuleContractTest extends CIUnitTestCase
     public function testObjectUsageCountsOnlyActiveNonDeletedPageBlocks(): void
     {
         $controller = file_get_contents(APPPATH . 'Controllers/Manager/ObjekController.php');
-        $this->assertStringContainsString("->where('aktif', 1)->where('deleted_at', null)", $controller);
-        $this->assertSame(2, substr_count($controller, "->where('objek_id', \$id)->where('aktif', 1)->where('deleted_at', null)"));
+        $this->assertStringContainsString("->where('objek_id', \$id)->where('aktif', 1)->where('deleted_at', null)", $controller);
+        $this->assertSame(1, substr_count($controller, "->where('objek_id', \$id)->where('aktif', 1)->where('deleted_at', null)"));
+
+        preg_match('/private function pageReferenceCount\\(int \\$id\\): int\\s*\\{(.*?)\\n    \\}/s', $controller, $referenceMethod);
+        $this->assertNotEmpty($referenceMethod, 'Deletion reference counter must remain a separate method.');
+        $this->assertStringContainsString("->where('objek_id', \$id)", $referenceMethod[1]);
+        $this->assertStringContainsString("->where('deleted_at', null)", $referenceMethod[1]);
+        $this->assertStringNotContainsString("->where('aktif', 1)", $referenceMethod[1]);
     }
 
 
