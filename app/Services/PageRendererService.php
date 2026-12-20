@@ -366,6 +366,16 @@ class PageRendererService
                 ->where('slug', 'program-madrasah')->where('rezim', 'dinamis')
                 ->where('status', 'publish')->where('is_mockup', 0)->where('deleted_at', null)
                 ->get()->getRowArray();
+            if (! $programPage) {
+                // Do not publish an orphaned Program heading when its destination
+                // page is still a seed/draft. The homepage CTA must never lead to
+                // a page that the public router correctly returns as unavailable.
+                $blocks = array_values(array_filter($blocks, static function (array $block): bool {
+                    if (($block['jenis_blok'] ?? '') !== 'teks_kaya') return true;
+                    $marker = json_decode((string) ($block['konfigurasi_override'] ?? ''), true) ?: [];
+                    return ($marker['_seed_key'] ?? '') !== 'landing.program.heading';
+                }));
+            }
             if ($programPage) {
                 $programCta = [
                     'jenis_blok' => 'objek',
@@ -388,9 +398,38 @@ class PageRendererService
                 }
                 array_splice($blocks, $insertAt, 0, [$programCta]);
             }
+            // Remove stale/manual statistic instances with no verified value.
+            // A section title without any usable statistic cards is misleading.
+            $hasPublicMadrasahStatistics = false;
+            $blocks = array_values(array_filter($blocks, static function (array $block) use (&$hasPublicMadrasahStatistics): bool {
+                $object = $block['object'] ?? null;
+                if (($block['jenis_blok'] ?? '') !== 'objek' || ! is_array($object) || ($object['kode'] ?? '') !== 'statistik') return true;
+                $datasetCode = (string) ($object['config']['dataset_kode'] ?? '');
+                if ($datasetCode === 'sapa.overview') return true;
+                $value = trim((string) ($object['data']['nilai'] ?? ''));
+                $description = trim((string) ($object['data']['keterangan'] ?? ''));
+                $valid = $value !== '' && $value !== '—'
+                    && ! preg_match('/simulasi|dummy|placeholder|contoh/i', $description);
+                if ($valid) $hasPublicMadrasahStatistics = true;
+                return $valid;
+            }));
+            if (! $hasPublicMadrasahStatistics) {
+                $blocks = array_values(array_filter($blocks, static function (array $block): bool {
+                    if (($block['jenis_blok'] ?? '') !== 'teks_kaya') return true;
+                    $marker = json_decode((string) ($block['konfigurasi_override'] ?? ''), true) ?: [];
+                    return ($marker['_seed_key'] ?? '') !== 'landing.statistics_heading';
+                }));
+            }
+
             $statisticsHeadingRendered = false;
             foreach ($blocks as $blockIndex => &$landingBlock) {
                 if (($landingBlock['jenis_blok'] ?? '') !== 'teks_kaya') continue;
+                $marker = json_decode((string) ($landingBlock['konfigurasi_override'] ?? ''), true) ?: [];
+                if (($marker['_seed_key'] ?? '') === 'landing.contact_heading'
+                    || preg_match('~<h[1-6]\\b[^>]*>\\s*(?:Hubungi Kami|Informasi Kontak)\\s*</h[1-6]>~iu', (string) ($landingBlock['konten'] ?? ''))) {
+                    $landingBlock['konten'] = '';
+                    continue;
+                }
                 $landingBlock['konten'] = str_replace([
                     'Naskah ini merupakan konten simulasi yang dapat diperbarui melalui Page Editor.',
                     'Seluruh keterangan awal merupakan konten simulasi dan dapat diperbarui melalui CMS.',
