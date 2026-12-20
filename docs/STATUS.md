@@ -568,3 +568,13 @@ CI #1377 (commit normalisasi grafik) gagal pada dua ekspektasi tes, bukan pada P
 - `seo_og_default` sekarang menerima URL HTTP(S) atau `/media/ID`; layout publik menghasilkan URL absolut untuk media lokal. Path internal sembarang ditolak.
 - Media picker, validasi logo, pemilihan gambar Objek, dan pemulihan media diselaraskan pada MIME JPEG/PNG/GIF/WebP; favicon hanya PNG.
 - Penguncian media mencakup Rich Text, Item Konten, logo, favicon, Hero, dan Open Graph.
+
+
+### Audit konsistensi lanjutan — hasil validasi 20 Desember 2026
+
+- Page Editor tidak lagi menawarkan instance dari jenis Objek nonaktif. Blok lama tetap terlihat di editor dengan peringatan; daftar Objek juga menampilkan status efektif jenis Master.
+- Filter renderer publik untuk `jenis_objek.aktif` telah diverifikasi dan dipertahankan. Tidak diperlukan perubahan pada filter renderer tersebut.
+- Rich Text create/update/restore mengunci file Media Library yang dirujuk. Penggunaan gambar yang sama berulang kali tetap menghasilkan seluruh junction reference, tetapi lock database dideduplikasi per file.
+- Renderer Grafik, Statistik, dan Album Foto diselaraskan dengan CSP tanpa inline style attributes. Page Editor media picker juga tidak lagi memodifikasi `element.style`.
+- Embed Internal mempertahankan tautan buka-tab secara default untuk konfigurasi legacy; opsi `tampilkan_tautan` tetap dapat mematikannya secara eksplisit.
+- CI commit `3ff9801435202f904ca05849011c8209df7c18f7` lulus pada MySQL 5.7 dan MariaDB 10.4, termasuk PHP syntax check dan PHPUnit.
