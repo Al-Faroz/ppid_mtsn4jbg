@@ -142,7 +142,7 @@ final class ObjekManagementTest extends CIUnitTestCase
         $form = $this->get('/manager/objek/new?jenis=datatable');
         $form->assertOK();
         $body = (string) $form->response()->getBody();
-        $this->assertStringContainsString('value="tanpa_dokumen" selected', $body);
+        $this->assertStringContainsString('value="tabel" selected', $body);
         $this->assertStringContainsString('name="opsi[jumlah_baris]" value="10"', $body);
 
         $name = 'Datatable default ' . $this->suffix;
@@ -159,10 +159,14 @@ final class ObjekManagementTest extends CIUnitTestCase
         $this->assertIsArray($row);
         $this->objectIds[] = (int) $row['id'];
         $config = json_decode($row['konfigurasi'], true);
-        $this->assertSame('tanpa_dokumen', $config['profil_dokumen']);
+        $this->assertSame('tabel', $config['tampilan']);
         $this->assertSame(10, $config['jumlah_baris']);
         $this->assertTrue($config['search']);
         $this->assertSame([['field' => 'judul', 'label' => 'Judul']], $config['kolom']);
+        $this->assertSame('', $config['dataset_sumber']);
+        $this->assertArrayNotHasKey('profil_dokumen', $config);
+        $this->assertArrayNotHasKey('mode_aksi', $config);
+        $this->assertArrayNotHasKey('sumber', $config);
     }
 
     public function testDatatableSortConfigurationIsValidatedAndPersisted(): void
