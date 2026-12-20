@@ -222,10 +222,11 @@ class SapaStatisticsSyncService
             if (! is_array($service)) {
                 throw new RuntimeException('Data per layanan SAPA tidak valid.');
             }
-            $label = trim(strip_tags((string) $serviceId));
+            $serviceId = trim((string) $serviceId);
+            $label = ctype_digit($serviceId) ? 'Layanan ' . $serviceId : trim(strip_tags($serviceId));
             $rating = filter_var($service['rata'] ?? null, FILTER_VALIDATE_FLOAT);
             $count = filter_var($service['jumlah'] ?? null, FILTER_VALIDATE_INT);
-            if ($label === '' || $rating === false || $rating < 0 || $rating > 5 || $count === false || $count < 0) {
+            if ($label === '' || strlen($serviceId) > 80 || $rating === false || $rating < 0 || $rating > 5 || $count === false || $count < 0) {
                 throw new RuntimeException('Nilai statistik per layanan SAPA tidak valid.');
             }
             $key = substr(sha1((string) $serviceId), 0, 12);
