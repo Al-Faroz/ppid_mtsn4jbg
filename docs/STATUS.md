@@ -253,3 +253,11 @@ Akun, autentikasi Shield, Settings, konfigurasi, secret, dan audit log diperlaku
 - Ulasan divalidasi sebelum disimpan; penggantian snapshot dilakukan di dalam transaksi yang sama dengan metrik. Renderer hanya membaca database lokal dan melakukan escaping pada seluruh teks ulasan.
 - Skema fresh diperbarui dan patch aditif `database/patches/005_sapa_public_reviews_snapshot.sql` disediakan. Patch belum dijalankan pada database lokal; database aplikasi tidak disentuh.
 - Sinkronisasi SAPA/WordPress dan acceptance browser tetap perlu diuji pada lingkungan lokal. Tidak ada klaim pengujian runtime pada commit ini.
+
+
+## Integrasi dan Landing Page — lanjutan 20 Desember 2026
+
+- Super Admin dan Operator kini memiliki akses ke halaman sinkronisasi WordPress Matsafour dan SAPA. Operator hanya dapat menjalankan sinkronisasi; pengaturan endpoint, timeout, TTL, dan jumlah berita tetap hanya dapat diubah Super Admin.
+- Menu Sumber Tepercaya menggabungkan registry folder Google Drive dan Embed Internal. Super Admin maupun Operator dapat menambah/mengelola kedua jenis sumber melalui satu halaman; perlindungan referensi Objek tetap berlaku.
+- Aksi sinkronisasi WordPress/SAPA memakai POST dengan autentikasi sesi, filter grup, CSRF global, dan pencatatan Activity Log.
+- CI untuk perubahan sebelumnya sempat berjalan, tetapi hasil final belum terkonfirmasi. Perubahan lanjutan setelahnya belum memiliki hasil CI yang dapat dinyatakan lulus. Acceptance browser dan uji sinkronisasi ke layanan eksternal belum dilakukan.
