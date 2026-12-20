@@ -54,7 +54,7 @@ $zeroY = 20 + ($maxValue / $valueRange * 180);
         <p class="muted" role="status">Data grafik belum tersedia.</p>
     <?php elseif ($kind === 'pie'): ?>
         <?php if ($total > 0 && ! $pieHasNegative): ?>
-            <div role="img" aria-label="<?= esc('Diagram pie: ' . implode('; ', array_map(static fn ($label, $value) => $label . ' ' . $value, $labels, $values)), 'attr') ?>" style="width:min(260px,100%);aspect-ratio:1;border-radius:50%;margin:1rem auto;background:conic-gradient(<?= esc(implode(',', $segments), 'attr') ?>)"></div>
+            <div role="img" aria-label="<?= esc('Diagram pie: ' . implode('; ', array_map(static fn ($label, $value) => $label . ' ' . $value, $labels, $values)), 'attr') ?>" style="width:min(<?= $chartHeight ?>px,100%);aspect-ratio:1;border-radius:50%;margin:1rem auto;background:conic-gradient(<?= esc(implode(',', $segments), 'attr') ?>)"></div>
             <ul class="chart-legend"><?php foreach ($labels as $i => $label): ?><li><span aria-hidden="true" style="display:inline-block;width:.75rem;height:.75rem;border-radius:2px;background:<?= esc($pieColors[$i % count($pieColors)], 'attr') ?>;margin-right:.4rem"></span><?= esc($label) ?>: <?= esc((string) $values[$i]) ?></li><?php endforeach ?></ul>
         <?php else: ?>
             <p class="muted" role="status"><?= $pieHasNegative ? 'Diagram pie tidak dapat menampilkan nilai negatif.' : 'Diagram pie belum dapat ditampilkan karena total nilai harus lebih dari nol.' ?></p>
