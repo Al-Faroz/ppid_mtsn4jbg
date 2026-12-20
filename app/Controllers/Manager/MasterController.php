@@ -392,6 +392,57 @@ class MasterController extends BaseController
             ->with('message', 'Sinkronisasi berhasil. ' . $count . ($source === 'sapa' ? ' ulasan terbaru tersimpan.' : ' artikel tersimpan.'));
     }
 
+    public function saveWordPressImage(int $postId)
+    {
+        if (! auth()->loggedIn() || ! (auth()->user()->inGroup('superadmin') || auth()->user()->inGroup('operator'))) {
+            return $this->forbidden();
+        }
+
+        $reference = trim((string) $this->request->getPost('gambar_path_lokal'));
+        $mediaId = null;
+        if ($reference !== '') {
+            if (! preg_match('~^/media/([1-9][0-9]*)$~D', $reference, $match)) {
+                return redirect()->back()->with('error', 'Pilih gambar dari Media Library.');
+            }
+            $mediaId = (int) $match[1];
+        }
+
+        $db = db_connect();
+        $db->transBegin();
+        try {
+            if ($mediaId !== null) {
+                $media = $db->query(
+                    "SELECT id FROM file WHERE id = ? AND jenis = 'lokal' AND deleted_at IS NULL AND mime_type IN ('image/jpeg','image/png','image/gif','image/webp') FOR UPDATE",
+                    [$mediaId]
+                )->getRowArray();
+                if (! $media) throw new \\RuntimeException('Gambar tidak tersedia di Media Library.');
+            }
+
+            $post = $db->query('SELECT id,judul FROM wp_cache_post WHERE wp_id = ? FOR UPDATE', [$postId])->getRowArray();
+            if (! $post) throw new \\RuntimeException('Artikel WordPress tidak ditemukan.');
+
+            $db->table('wp_cache_post')->where('id', (int) $post['id'])->update([
+                'gambar_path_lokal' => $mediaId === null ? null : '/media/' . $mediaId,
+                'updated_at' => date('Y-m-d H:i:s'),
+            ]);
+            (new AuditLogger($db))->record(
+                'ubah',
+                'wp_cache_post',
+                (int) $post['id'],
+                'Mengubah gambar lokal artikel WordPress #' . $postId
+            );
+            if ($db->transStatus() === false) throw new \\RuntimeException('Transaksi gambar artikel gagal.');
+            $db->transCommit();
+        } catch (\\Throwable $exception) {
+            $db->transRollback();
+            log_message('error', 'Pengaturan gambar WordPress gagal: {message}', ['message' => $exception->getMessage()]);
+            return redirect()->back()->with('error', 'Gambar artikel gagal diperbarui: ' . $exception->getMessage());
+        }
+
+        return redirect()->to(site_url('manager/master/setting/wp'))
+            ->with('message', 'Gambar artikel WordPress berhasil diperbarui.');
+    }
+
     public function settings(string $group)
     {
         if ($group === 'beranda') {
@@ -423,13 +474,19 @@ class MasterController extends BaseController
                 'success' => db_connect()->table($table)->where('status', 'sukses')->orderBy('id', 'DESC')->get(1)->getRowArray(),
             ];
         }
+        $wpPosts = [];
+        if ($group === 'wp') {
+            $wpPosts = db_connect()->table('wp_cache_post')
+                ->select('wp_id,judul,tanggal_terbit,gambar_url_asli,gambar_path_lokal')
+                ->orderBy('tanggal_terbit', 'DESC')->orderBy('wp_id', 'DESC')->limit(100)->get()->getResultArray();
+        }
         $mediaFiles = [];
-        if (in_array($group, ['landing', 'umum', 'seo'], true)) {
+        if (in_array($group, ['landing', 'umum', 'seo', 'wp'], true)) {
             $mediaFiles = db_connect()->table('file')->select('id,judul,path_lokal,teks_alt,mime_type')
                 ->where('jenis', 'lokal')->whereIn('mime_type', ['image/jpeg', 'image/png', 'image/gif', 'image/webp'])
                 ->where('deleted_at', null)->orderBy('judul', 'ASC')->get()->getResultArray();
         }
-        return view('manager/master/settings',['group'=>$group,'keys'=>self::SETTINGS[$group],'values'=>$values,'canEdit'=>$this->isSuperAdmin() || in_array($group, ['integrasi', 'landing'], true),'syncStatus'=>$syncStatus,'mediaFiles'=>$mediaFiles]);
+        return view('manager/master/settings',['group'=>$group,'keys'=>self::SETTINGS[$group],'values'=>$values,'canEdit'=>$this->isSuperAdmin() || in_array($group, ['integrasi', 'landing'], true),'syncStatus'=>$syncStatus,'mediaFiles'=>$mediaFiles,'wpPosts'=>$wpPosts]);
     }
 
     public function saveSettings(string $group)
