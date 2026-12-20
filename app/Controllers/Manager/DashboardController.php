@@ -16,10 +16,8 @@ class DashboardController extends BaseController
             'draftPages' => $this->countStatus($db, 'halaman', 'draft'),
             'objects' => $this->countActive($db, 'objek', true),
             'media' => $this->countActive($db, 'file'),
-            'items' => $this->countActive($db, 'item_konten'),
             'menus' => $this->countActive($db, 'menu', true),
             'submenus' => $this->countActive($db, 'sub_menu', true),
-            'draftItems' => $this->countStatus($db, 'item_konten', 'draft'),
             'unverified' => $this->countMockups($db, 'halaman')
                 + $this->countMockups($db, 'objek')
                 + $this->countMockups($db, 'struktur_organisasi'),
