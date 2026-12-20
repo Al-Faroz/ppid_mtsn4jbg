@@ -464,7 +464,7 @@ class MasterController extends BaseController
                 if ($logoPath !== '') {
                     $logoId = (int) substr($logoPath, strlen('/media/'));
                     $validLogo = db_connect()->table('file')->where('id', $logoId)->where('jenis', 'lokal')
-                        ->like('mime_type', 'image/', 'after')->where('deleted_at', null)->countAllResults();
+                        ->whereIn('mime_type', ['image/jpeg', 'image/png', 'image/gif', 'image/webp'])->where('deleted_at', null)->countAllResults();
                     if ($validLogo !== 1) return redirect()->back()->withInput()->with('error', 'Logo tidak ditemukan di Media Library.');
                 }
                 $validated[$key] = $logoPath;
@@ -587,7 +587,7 @@ class MasterController extends BaseController
                 $mediaPath = trim((string) $values[$settingKey]);
                 if ($mediaPath === '') continue;
                 if (! preg_match('~^/media/([1-9][0-9]*)$~D', $mediaPath, $match)) {
-                    throw new \\RuntimeException('Referensi Media Library tidak valid.');
+                    throw new \RuntimeException('Referensi Media Library tidak valid.');
                 }
                 $mediaId = (int) $match[1];
                 $mimeCondition = $mediaType === 'png' ? "mime_type = 'image/png'" : "mime_type IN ('image/jpeg', 'image/png', 'image/gif', 'image/webp')";
@@ -595,7 +595,7 @@ class MasterController extends BaseController
                     'SELECT id FROM file WHERE id = ? AND jenis = ? AND deleted_at IS NULL AND ' . $mimeCondition . ' FOR UPDATE',
                     [$mediaId, 'lokal']
                 )->getRowArray();
-                if (! $media) throw new \\RuntimeException('Gambar Media Library tidak lagi tersedia.');
+                if (! $media) throw new \RuntimeException('Gambar Media Library tidak lagi tersedia.');
             }
 
             $settings = [];
