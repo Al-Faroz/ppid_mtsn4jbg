@@ -117,6 +117,9 @@ final class LandingPageContractTest extends CIUnitTestCase
         $empty = file_get_contents(APPPATH . 'Views/public/landing_empty.php');
         $calendar = file_get_contents(APPPATH . 'Views/public/objects/kalender.php');
 
+        $navigation = file_get_contents(APPPATH . 'Views/public/navigation.php');
+        $this->assertStringNotContainsString('<style>', $layout);
+        $this->assertStringNotContainsString('<style>', $navigation);
         $this->assertStringContainsString("assets/css/public-site.css", $layout);
         $this->assertStringContainsString('class="skip-link" href="#site-content"', $layout);
         $this->assertStringContainsString('id="site-content"', $layout);
@@ -133,8 +136,13 @@ final class LandingPageContractTest extends CIUnitTestCase
     public function testPublicNavigationWrapsOnDesktopInsteadOfForcingHorizontalScroll(): void
     {
         $navigation = file_get_contents(APPPATH . 'Views/public/navigation.php');
-        $this->assertStringContainsString('flex-wrap:wrap', $navigation);
-        $this->assertStringNotContainsString('overflow-x:auto', $navigation);
+        $stylesheet = file_get_contents(ROOTPATH . 'assets/css/public-site.css');
+        $navStart = strpos($stylesheet, '/* Navigation component rules');
+        $navEnd = strpos($stylesheet, '/* Responsive public presentation layer');
+        $navigationStyles = substr($stylesheet, $navStart, $navEnd - $navStart);
+        $this->assertStringNotContainsString('<style>', $navigation);
+        $this->assertStringContainsString('flex-wrap:wrap', $navigationStyles);
+        $this->assertStringNotContainsString('overflow-x:auto', $navigationStyles);
     }
 
     public function testLandingSeederOnlyAttachesLiveIntegrationObjectsAndPreservesExistingPlacements(): void
