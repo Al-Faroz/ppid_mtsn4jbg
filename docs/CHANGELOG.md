@@ -1,3 +1,10 @@
+## 20 Desember 2026 — Kelengkapan dataset layanan SAPA
+
+- Menghapus batas enam layanan pada dataset `sapa.overview`; seluruh layanan valid dari snapshot SAPA kini diteruskan ke renderer.
+- Urutan peringkat rating dan jumlah ulasan tetap dipertahankan.
+- Menambahkan tes kontrak agar pemotongan enam layanan tidak kembali.
+- CI dan acceptance browser menunggu verifikasi; database lokal tidak disentuh.
+
 ## 20 Desember 2026 — Penguatan snapshot Album Foto Google Drive
 
 - Metadata file Google Drive yang malformed kini membatalkan pembacaan snapshot; service tidak boleh menganggap hasil parsial sebagai daftar lengkap dan menonaktifkan cache lama.
