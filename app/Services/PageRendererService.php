@@ -286,6 +286,39 @@ class PageRendererService
     public function renderPage(array $page, bool $preview = false): string
     {
         $blocks = $this->blocksForPage((int) $page['id']);
+        $landingHero = null;
+        if (($page['rezim'] ?? '') === 'landing') {
+            $settings = service('settings');
+            $slides = json_decode((string) ($settings->get('Ppid.landing_hero_slides') ?? ''), true);
+            if (!is_array($slides) || $slides === []) {
+                $slides = [[
+                    'judul' => 'Selamat Datang di PPID MTsN 4 Jombang',
+                    'deskripsi' => 'Pusat informasi publik, dokumentasi, dan layanan MTsN 4 Jombang. Data simulasi.',
+                    'portal_label' => 'Portal Utama', 'portal_url' => '/',
+                    'manajemen_label' => 'Manajemen', 'manajemen_url' => '/manager',
+                ]];
+            }
+            $background = trim((string) ($settings->get('Ppid.landing_hero_background') ?? ''));
+            if (!preg_match('~^/media/[1-9][0-9]*$~D', $background)) $background = '';
+            $autoplay = (int) ($settings->get('Ppid.landing_hero_autoplay') ?? 7);
+            $heroSapa = null;
+            $bodyBlocks = [];
+            foreach ($blocks as $block) {
+                $object = $block['object'] ?? null;
+                $isSapaPanel = is_array($object)
+                    && ($object['kode'] ?? '') === 'statistik'
+                    && (($object['config']['dataset_kode'] ?? '') === 'sapa.overview');
+                if ($isSapaPanel && $heroSapa === null) $heroSapa = $block;
+                else $bodyBlocks[] = $block;
+            }
+            $sapaContent = $heroSapa ? view('public/page', ['page' => $page, 'blocks' => [$heroSapa]]) : '';
+            $landingHero = view('public/landing_hero', [
+                'slides' => $slides, 'background' => $background,
+                'autoplay' => $autoplay, 'sapaContent' => $sapaContent,
+                'isMockup' => !empty($page['is_mockup']),
+            ]);
+            $blocks = $bodyBlocks;
+        }
         $hasMockupObject = false;
         $embedOrigins = [];
         foreach ($blocks as $block) {
@@ -303,6 +336,7 @@ class PageRendererService
         return view('public/layout', [
             'page' => $page,
             'content' => $content,
+            'landingHero' => $landingHero,
             'navigation' => $this->navigation(),
             'preview' => $preview,
             // Landing is a curated presentation variant; content still comes from the shared block renderer.
