@@ -726,3 +726,4 @@ Master Dokumen asli (file 01–10).
 
 
 - 20 Desember 2026: memperketat pemulihan Menu/Sub-menu dengan penanda kepemilikan cascade, validasi dan row lock referensi navigasi; mencegah soft-delete Halaman yang masih dipakai navigasi; pemulihan Objek memvalidasi sumber Drive/Embed dan jenis registry.
+- Audit lanjutan: menyeragamkan urutan row lock navigasi (Menu → Halaman → Sub-menu) dan memperbaiki normalisasi path Windows pada skrip upgrade SQL.
