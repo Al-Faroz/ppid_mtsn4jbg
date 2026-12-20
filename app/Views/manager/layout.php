@@ -9,11 +9,6 @@
 $managerSettings = service('settings');
 $managerFaviconPath = trim((string) ($managerSettings->get('Ppid.favicon_path') ?? ''));
 if (!preg_match('~^/media/[1-9][0-9]*$~D', $managerFaviconPath)) $managerFaviconPath = '';
-$managerFaviconMime = '';
-if ($managerFaviconPath !== '') {
-    $managerFaviconId = (int) substr($managerFaviconPath, strlen('/media/'));
-    $managerFaviconMime = (string) (db_connect()->table('file')->select('mime_type')->where('id', $managerFaviconId)->where('deleted_at', null)->get()->getRow('mime_type') ?? '');
-}
 $managerFaviconType = $managerFaviconPath !== '' ? 'image/png' : 'image/x-icon';
 $managerFaviconUrl = $managerFaviconPath !== '' ? site_url(ltrim($managerFaviconPath, '/')) : base_url('assets/sneat/img/favicon/favicon.ico');
 ?>
