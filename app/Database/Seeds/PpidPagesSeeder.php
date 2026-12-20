@@ -113,19 +113,22 @@ class PpidPagesSeeder extends Seeder
 
                 if ($existing) {
                     $pageId = (int) $existing['id'];
-                    $reconcile = [
-                        'kode' => $code,
-                        'rezim' => $regime,
-                        'template' => $regime === 'landing' ? 'landing' : 'default',
-                        'updated_at' => $now,
-                    ];
+                    // Reconcile only pages still owned by the mockup seeder.
+                    // Once an operator converts a page to real content, later
+                    // database seeding must not rewrite its regime/template/status.
                     if ((int) ($existing['is_mockup'] ?? 0) === 1) {
-                        $reconcile['status'] = ENVIRONMENT === 'production' ? 'draft' : 'publish';
+                        $reconcile = [
+                            'kode' => $code,
+                            'rezim' => $regime,
+                            'template' => $regime === 'landing' ? 'landing' : 'default',
+                            'status' => ENVIRONMENT === 'production' ? 'draft' : 'publish',
+                            'updated_at' => $now,
+                        ];
                         if (trim((string) ($existing['ringkasan'] ?? '')) === '') {
                             $reconcile['ringkasan'] = $summary;
                         }
+                        $db->table('halaman')->where('id', $pageId)->update($reconcile);
                     }
-                    $db->table('halaman')->where('id', $pageId)->update($reconcile);
                 } else {
                     $db->table('halaman')->insert([
                         'kode' => $code,
