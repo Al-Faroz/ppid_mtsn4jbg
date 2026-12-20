@@ -232,14 +232,24 @@ class ObjekController extends BaseController
         $db->transBegin();
 
         try {
+            // Acquire the same type mutex used by allowlist changes before
+            // locking the object row and validating its trusted source.
+            $candidate = $db->table('objek')->select('jenis_objek_id')
+                ->where('id', $id)->where('deleted_at IS NOT NULL', null, false)
+                ->get()->getRowArray();
+            if (! $candidate) {
+                $db->transRollback();
+                return $this->response->setStatusCode(404)->setBody('404 Not Found');
+            }
+            $type = $this->lockObjectTypeRow($db, (int) $candidate['jenis_objek_id']);
             $row = $db->query(
-                'SELECT o.*, jo.kode AS jenis_kode, jo.aktif AS jenis_aktif
-                 FROM objek o
-                 INNER JOIN jenis_objek jo ON jo.id = o.jenis_objek_id
-                 WHERE o.id = ? AND o.deleted_at IS NOT NULL
-                 FOR UPDATE',
+                'SELECT * FROM objek WHERE id = ? AND deleted_at IS NOT NULL FOR UPDATE',
                 [$id]
             )->getRowArray();
+            if ($row) {
+                $row['jenis_kode'] = $type['kode'];
+                $row['jenis_aktif'] = $type['aktif'];
+            }
 
             if (! $row) {
                 $db->transRollback();
