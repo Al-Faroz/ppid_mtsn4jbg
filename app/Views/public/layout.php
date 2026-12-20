@@ -662,7 +662,7 @@ $publicEmail = trim((string) ($publicSettings->get('Ppid.email') ?? ''));
 $publicPhone = trim((string) ($publicSettings->get('Ppid.telepon') ?? ''));
 ?>
 <body class="layout-<?= esc(($template ?? 'default'), 'attr') ?>">
-<header class="site-header"><div class="site-header-inner"><a class="site-brand" href="<?= site_url('/') ?>"><span class="site-brand-mark" aria-hidden="true"><?php if ($publicLogoPath !== ''): ?><img src="<?= esc(site_url(ltrim($publicLogoPath, '/')), 'attr') ?>" alt=""><?php else: ?><?= esc(mb_substr($publicSiteName, 0, 1)) ?><?php endif ?></span><span class="site-brand-copy"><strong><?= esc($publicSiteName) ?></strong><small><?= esc($publicSchoolName) ?></small></span></a><span class="site-header-note">Portal Informasi Publik <?= esc($publicSchoolName) ?></span></div></header>
+<header class="site-header"><div class="site-header-inner"><a class="site-brand" href="<?= site_url('/') ?>"><span class="site-brand-mark" aria-hidden="true"><?php if ($publicLogoPath !== ''): ?><img src="<?= esc(site_url(ltrim($publicLogoPath, '/')), 'attr') ?>" alt=""><?php else: ?><?= esc(mb_substr($publicSiteName, 0, 1)) ?><?php endif ?></span><span class="site-brand-copy"><strong><?= esc($publicSiteName) ?></strong><small><?= esc($publicSchoolName) ?></small></span></a><span class="site-header-note">PPID</span></div></header>
 <?= view('public/navigation', ['navigation' => $navigation ?? []]) ?>
 <?php if (($template ?? '') === 'landing' && !empty($landingHero)): ?><?= $landingHero ?><?php endif ?>
 <?php if (!empty($preview) || !empty($hasPageContent)): ?>
@@ -690,7 +690,7 @@ $publicPhone = trim((string) ($publicSettings->get('Ppid.telepon') ?? ''));
     <div class="site-footer-inner">
         <div class="site-footer-identity">
             <strong><?= esc($publicSchoolName) ?></strong>
-            <p><?= esc($publicFooterText !== '' ? $publicFooterText : 'Portal Informasi Publik dan Layanan Madrasah') ?></p>
+            <p><?= esc($publicFooterText) ?></p>
         </div>
         <div class="site-footer-links">
             <h2>Kontak Resmi</h2>
