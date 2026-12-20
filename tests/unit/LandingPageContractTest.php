@@ -28,6 +28,14 @@ final class LandingPageContractTest extends CIUnitTestCase
         $this->assertStringContainsString("like('mime_type', 'image/', 'after')", $controller);
     }
 
+    public function testCanonicalBerandaTakesPriorityOverOlderLandingRows(): void
+    {
+        $renderer = file_get_contents(APPPATH . 'Services/PageRendererService.php');
+
+        $this->assertStringContainsString("->where('slug', 'beranda')->where('rezim', 'landing')", $renderer);
+        $this->assertStringContainsString('if ($canonical) return $canonical;', $renderer);
+    }
+
     public function testLandingRendererUsesDedicatedHeroAndExtractsSapaPanel(): void
     {
         $renderer = file_get_contents(APPPATH . 'Services/PageRendererService.php');
