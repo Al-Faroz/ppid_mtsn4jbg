@@ -752,3 +752,11 @@ Master Dokumen asli (file 01–10).
 - Restore blok Objek dibuat transaksional dengan lock halaman, jenis, instance, dan blok dalam urutan yang konsisten.
 - Riwayat sinkronisasi Drive kini menyimpan `folder_id`; panel operator membatasi status foto dan riwayat pada folder aktif. Ditambahkan patch database idempotent 008 dan integrasi ke skrip upgrade.
 - Tes kontrak dan feature ditambahkan untuk jenis nonaktif, restore blok, dan identitas folder sinkronisasi.
+
+
+## 20 Desember 2026 — Penyelarasan konfigurasi Jenis Objek
+
+- Datatable mendapat opsi tampilan tabel/kartu untuk berita WordPress; konfigurasi legacy yang tidak dipakai renderer dibersihkan dari default/editor.
+- Album Foto menerapkan jumlah kolom grid dan tidak lagi menampilkan opsi cache yang belum diimplementasikan.
+- Grafik menerapkan tinggi visual; Embed Internal mematuhi opsi tampilkan tautan.
+- Tes ditambahkan untuk konfigurasi Datatable dan kontrak editor-renderer.
