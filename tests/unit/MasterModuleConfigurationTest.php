@@ -105,7 +105,7 @@ final class MasterModuleConfigurationTest extends CIUnitTestCase
         $this->assertStringContainsString('SELECT id FROM menu WHERE id = ? AND deleted_at IS NULL FOR UPDATE', $master);
         $this->assertStringContainsString('SELECT id FROM halaman WHERE id = ? AND rezim IN (', $master);
         $this->assertStringContainsString('SELECT id FROM halaman WHERE id = ? AND deleted_at IS NULL FOR UPDATE', $pages);
-        $this->assertStringContainsString("$menuReferences > 0 || $submenuReferences > 0", $pages);
+        $this->assertStringContainsString('$menuReferences > 0 || $submenuReferences > 0', $pages);
         $this->assertStringContainsString('deleted_with_menu = 1 FOR UPDATE', $master);
     }
 
