@@ -34,6 +34,8 @@ final class ObjekV3RegistryContractTest extends CIUnitTestCase
         $seeder = file_get_contents(APPPATH . 'Database/Seeds/PpidRegistrySeeder.php');
 
         $this->assertStringContainsString("'tampilan' => 'select:tabel,kartu'", $controller);
+        $this->assertStringContainsString("'profil_dokumen' => 'select:dengan_dokumen,tanpa_dokumen'", $controller);
+        $this->assertStringContainsString("($config['profil_dokumen']??'tanpa_dokumen')", file_get_contents(APPPATH . 'Controllers/Manager/ItemKontenController.php'));
         $this->assertStringContainsString("(\$config['tampilan'] ?? '') === 'kartu'", $datatable);
         $this->assertStringContainsString("'tampilan' => 'tabel'", $seeder);
         $this->assertStringContainsString('style="--album-columns: <?= $columns ?>"', $album);
