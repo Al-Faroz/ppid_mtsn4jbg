@@ -48,6 +48,9 @@
     <style>
         :root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#17212b;background:#f7f8fa;font-synthesis:none}
         body.layout-landing{background:#edf4f0}
+        body.layout-article main{width:min(780px,calc(100% - 2rem));}
+        body.layout-article .page-summary{max-width:62ch}
+        body.layout-wide header,body.layout-wide main,body.layout-wide footer{width:min(1320px,calc(100% - 2rem));}
         body.layout-landing header{width:min(1200px,calc(100% - 2rem));padding:1.25rem 0}
         body.layout-landing main{width:min(1200px,calc(100% - 2rem));background:transparent;padding:clamp(1rem,3vw,2rem) 0;border-radius:0;box-shadow:none;min-height:0}
         body.layout-landing article>h1{font-size:clamp(2.2rem,5vw,3.8rem);line-height:1.08;color:#174b3a;max-width:18ch;margin:.5rem 0 1rem}
