@@ -202,18 +202,35 @@ class MasterController extends BaseController
 
         $cutoff = date('Y-m-d H:i:s', strtotime('-1 year'));
         $db = db_connect();
-        $deleted = $db->table('log_audit')->where('created_at <', $cutoff)->countAllResults();
+        $db->transBegin();
 
-        if ($deleted > 0) {
-            $db->table('log_audit')->where('created_at <', $cutoff)->delete();
+        try {
+            $deleted = $db->table('log_audit')->where('created_at <', $cutoff)->countAllResults();
+
+            if ($deleted > 0) {
+                $db->table('log_audit')->where('created_at <', $cutoff)->delete();
+            }
+
+            // Keep the retention event in the same transaction as the purge:
+            // a failed audit insert must roll back the destructive operation.
+            (new AuditLogger($db))->record(
+                'hapus_retensi',
+                'activity',
+                null,
+                'Menghapus '.$deleted.' catatan Activity Log yang berusia lebih dari satu tahun'
+            );
+
+            if ($db->transStatus() === false) {
+                throw new \\RuntimeException('Transaksi retensi Activity Log gagal.');
+            }
+
+            $db->transCommit();
+        } catch (\\Throwable $exception) {
+            $db->transRollback();
+            log_message('error', 'Purge Activity Log gagal: {message}', ['message' => $exception->getMessage()]);
+            return redirect()->to(site_url('manager/master/activity'))
+                ->with('error', 'Penghapusan Activity Log gagal; tidak ada perubahan yang disimpan.');
         }
-
-        (new AuditLogger())->record(
-            'hapus_retensi',
-            'activity',
-            null,
-            'Menghapus '.$deleted.' catatan Activity Log yang berusia lebih dari satu tahun'
-        );
 
         return redirect()->to(site_url('manager/master/activity'))
             ->with('message', $deleted.' catatan Activity Log berusia lebih dari satu tahun dihapus.');
