@@ -501,3 +501,4 @@ CI #1377 (commit normalisasi grafik) gagal pada dua ekspektasi tes, bukan pada P
 - `PageBlockService::attachObject()` kini mengunci baris Halaman dalam transaksi sebelum mengunci Objek. Tes kontrak ditambahkan untuk memastikan lock Halaman digunakan.
 - Perubahan terbaru: commit `35ddd2d` (implementasi) dan `0ec0503` (tes). CI untuk rangkaian perubahan terbaru masih menunggu.
 - Database lokal `ppid` tidak disentuh; belum ada acceptance browser.
+- Penguncian diperluas ke seluruh aksi Page Editor: controller mengunci baris Halaman sebelum dispatch aksi blok. Tes kontrak memeriksa lock terjadi sebelum switch aksi. Implementasi commit `a48c0d4`, tes commit `81ac535`; CI untuk HEAD terbaru menunggu.
