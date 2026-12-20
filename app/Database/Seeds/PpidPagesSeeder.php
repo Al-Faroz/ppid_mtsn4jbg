@@ -360,17 +360,8 @@ class PpidPagesSeeder extends Seeder
             ['MANAJEMEN_KMP_RDM', 'KMP-RDM', 'https://kmp-rdm.mtsn4jombang.sch.id/'],
         ];
 
-        // Retire only the five known legacy seed CTA placements; keep reusable instances intact.
-        $legacyNames = ['SEED:1:Beranda:CTA:3','SEED:1:Beranda:CTA:4','SEED:1:Beranda:CTA:5','SEED:1:Beranda:CTA:6','SEED:1:Beranda:CTA:7'];
-        $legacyIds = array_map('intval', array_column(
-            $db->table('objek')->select('id')->whereIn('nama', $legacyNames)->get()->getResultArray(),
-            'id'
-        ));
-        if ($legacyIds !== []) {
-            $db->table('halaman_blok')->where('halaman_id', (int) $pageIds['1'])
-                ->whereIn('objek_id', $legacyIds)->where('deleted_at', null)
-                ->update(['deleted_at' => $now, 'updated_at' => $now]);
-        }
+        // Historical CTA placements are left untouched. Removing or hiding a
+        // placement is an operator decision; seeders must not soft-delete it.
 
         $this->ensureLandingTextBlock($db, (int) $pageIds['1'], 9, 'landing.portal_heading', '<h2>Portal Layanan Digital Madrasah</h2><p>Seluruh portal layanan dan sistem manajemen madrasah dalam satu tempat. Tautan awal ini perlu diverifikasi sebelum publikasi.</p>', $now);
 
@@ -458,11 +449,12 @@ class PpidPagesSeeder extends Seeder
     private function ensureLandingTextBlock($db, int $pageId, int $order, string $seedKey, string $content, string $now): void
     {
         $marker = json_encode(['_seed_key' => $seedKey], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        // Include soft-deleted rows: a deliberate operator deletion is an
+        // ownership decision and must not be undone by a later seeder run.
         $existing = $db->table('halaman_blok')
             ->where('halaman_id', $pageId)
             ->where('jenis_blok', 'teks_kaya')
             ->where('konfigurasi_override', $marker)
-            ->where('deleted_at', null)
             ->get()->getRowArray();
 
         if ($existing) return;
@@ -472,7 +464,6 @@ class PpidPagesSeeder extends Seeder
             ->where('halaman_id', $pageId)
             ->where('jenis_blok', 'teks_kaya')
             ->where('konten', $content)
-            ->where('deleted_at', null)
             ->get()->getRowArray();
         if ($legacy) {
             $db->table('halaman_blok')->where('id', (int) $legacy['id'])->update([
@@ -641,9 +632,9 @@ class PpidPagesSeeder extends Seeder
     {
         $existing = $db->table('halaman_blok')
             ->where('halaman_id', $pageId)->where('jenis_blok', 'objek')
-            ->where('objek_id', $objectId)->where('deleted_at', null)->get()->getRowArray();
-        // Existing placements are operator-owned once created: preserve order,
-        // active/hidden state and per-placement overrides on every seed rerun.
+            ->where('objek_id', $objectId)->get()->getRowArray();
+        // Existing placements, including soft-deleted ones, are operator-owned:
+        // preserve order, active/hidden state, overrides, and deletion decisions.
         if ($existing) return;
 
         $db->table('halaman_blok')->insert([
