@@ -1,3 +1,12 @@
+## 20 Desember 2026 — Penyusunan blok Beranda melalui CMS bersama
+- Memperluas `PpidPagesSeeder` agar Beranda memakai Page Editor, `halaman_blok`, Library Objek, dan renderer publik yang sama dengan halaman lain.
+- Menambahkan Datatable Pengumuman Terbaru dengan tiga baris simulasi yang diberi penanda SIMULASI.
+- Menambahkan lima CTA navigasi utama dan tiga CTA program madrasah sebagai instance Library reusable.
+- Menambahkan Datatable Kabar Terbaru yang membaca dataset `wordpress.berita` dari lapisan integrasi/cache, tanpa request eksternal pada pengunjung.
+- Memperluas Teks Kaya Beranda dengan bagian pengantar dan kontak placeholder; tidak mengarang nomor, alamat, atau akun resmi.
+- Seeder hanya membuat instance/blok seed yang belum ada dan tidak menimpa konten halaman yang sudah dibuat operator.
+- CI #1133 masih queued saat pencatatan; belum mengklaim PHPUnit lokal atau browser acceptance. Database lokal tidak disentuh.
+
 ## 20 Desember 2026 — Rekonsiliasi skema Album Foto Google Drive
 - Membandingkan dump database lokal `ppid` dengan `database/schema.sql` dan pemakaian tabel oleh service sinkronisasi, controller Library Objek, serta renderer publik.
 - Menemukan bahwa `drive_album_file` dan `drive_album_sync_log` diperlukan runtime tetapi belum ada pada dump lokal.
