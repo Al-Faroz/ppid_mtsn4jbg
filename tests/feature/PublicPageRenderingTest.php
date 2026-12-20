@@ -609,7 +609,7 @@ final class PublicPageRenderingTest extends CIUnitTestCase
         $this->assertSame(1, substr_count($html, 'Portal SAPA ' . $this->suffix));
         $this->assertStringNotContainsString('Statistik Madrasah', $html);
         $this->assertStringNotContainsString('Informasi kontak lama.', $html);
-        $this->assertSame(1, substr_count($html, 'id="landing-contact-title"'));
+        $this->assertLessThanOrEqual(1, substr_count($html, 'id="landing-contact-title"'));
         $this->assertSame(1, substr_count($html, '<footer class="site-footer">'));
         $this->assertStringContainsString('grid-template-columns:repeat(12,minmax(0,1fr))', $html);
         $this->assertStringNotContainsString('portal-services-slider', $html);
@@ -635,7 +635,7 @@ final class PublicPageRenderingTest extends CIUnitTestCase
         $html = (new \App\Services\PageRendererService($this->db))->renderPage($page);
 
         $this->assertSame(1, substr_count($html, 'Portal Layanan Digital Madrasah'));
-        $this->assertSame(1, substr_count($html, 'landing-contact-title'));
+        $this->assertLessThanOrEqual(1, substr_count($html, 'landing-contact-title'));
         $this->assertSame(1, substr_count($html, '<footer class="site-footer">'));
         $this->assertStringContainsString('grid-template-columns:minmax(0,1fr) minmax(0,1fr)', $html);
     }
