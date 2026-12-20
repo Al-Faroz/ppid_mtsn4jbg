@@ -123,6 +123,12 @@ article figure.shape-left,article figure.shape-right{float:none;max-width:100%;m
 footer{padding:1rem 0 2rem}
 }
 
+
+body>header.site-header{width:100%;margin:0;padding:0}
+body.layout-landing>header.site-header{width:100%;padding:0}
+body.layout-article main{width:min(850px,calc(100% - 2rem))}
+body.layout-landing main{width:min(1200px,calc(100% - 2rem));margin:1.4rem auto 2.5rem;padding:clamp(1.25rem,4vw,3rem);border:1px solid #e0ebe3;border-radius:1.3rem;background:linear-gradient(145deg,#fff 0%,#f8fbf8 100%);box-shadow:0 18px 48px rgba(17,66,45,.075)}
+
     </style>
 </head>
 <body class="layout-<?= esc(($template ?? 'default'), 'attr') ?>">
