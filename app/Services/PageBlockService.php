@@ -105,24 +105,7 @@ class PageBlockService
             $this->lockEditablePage($pageId);
 
             // Match updateRichText and MediaController::delete lock ordering.
-            if ($mediaIds !== []) {
-                $placeholders = implode(',', array_fill(0, count($mediaIds), '?'));
-                $mimeTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
-                $mimePlaceholders = implode(',', array_fill(0, count($mimeTypes), '?'));
-                $lockedFiles = $this->db->query(
-                    'SELECT id FROM file
-                     WHERE id IN (' . $placeholders . ')
-                       AND jenis = ? AND deleted_at IS NULL
-                       AND path_lokal IS NOT NULL
-                       AND mime_type IN (' . $mimePlaceholders . ')
-                     ORDER BY id ASC FOR UPDATE',
-                    array_merge($mediaIds, ['lokal'], $mimeTypes)
-                )->getResultArray();
-                $lockedIds = array_map('intval', array_column($lockedFiles, 'id'));
-                if ($lockedIds !== $mediaIds) {
-                    throw new RuntimeException('Satu atau lebih gambar Media Library sudah tidak tersedia. Periksa kembali gambar sebelum menyimpan.');
-                }
-            }
+            $this->lockInlineMediaFiles($mediaIds);
 
             $now = date('Y-m-d H:i:s');
             $this->db->table('halaman_blok')->insert([
@@ -381,13 +364,16 @@ class PageBlockService
             }
 
             $block = $this->db->query(
-                'SELECT id FROM halaman_blok
+                'SELECT id,konten FROM halaman_blok
                  WHERE id = ? AND halaman_id = ? AND deleted_at IS NOT NULL
                  FOR UPDATE',
                 [$blockId, $pageId]
             )->getRowArray();
             if (! $block) {
                 throw new RuntimeException('Blok sudah berubah atau tidak dapat dipulihkan.');
+            }
+            if ($candidate['jenis_blok'] === 'teks_kaya') {
+                $this->lockInlineMediaFiles($this->inlineMediaIds((string) ($block['konten'] ?? '')));
             }
 
             $this->db->table('halaman_blok')->where('id', $blockId)->where('halaman_id', $pageId)->update([
@@ -594,6 +580,31 @@ class PageBlockService
     }
 
     /** @return list<int> One entry per image occurrence, including repeated use. */
+    /** Lock all active local image rows referenced by rich text content. */
+    private function lockInlineMediaFiles(array $mediaIds): void
+    {
+        $mediaIds = array_values(array_unique(array_map('intval', $mediaIds)));
+        sort($mediaIds);
+        if ($mediaIds === []) return;
+
+        $placeholders = implode(',', array_fill(0, count($mediaIds), '?'));
+        $mimeTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+        $mimePlaceholders = implode(',', array_fill(0, count($mimeTypes), '?'));
+        $lockedFiles = $this->db->query(
+            'SELECT id FROM file
+             WHERE id IN (' . $placeholders . ')
+               AND jenis = ? AND deleted_at IS NULL
+               AND path_lokal IS NOT NULL
+               AND mime_type IN (' . $mimePlaceholders . ')
+             ORDER BY id ASC FOR UPDATE',
+            array_merge($mediaIds, ['lokal'], $mimeTypes)
+        )->getResultArray();
+        $lockedIds = array_map('intval', array_column($lockedFiles, 'id'));
+        if ($lockedIds !== $mediaIds) {
+            throw new RuntimeException('Satu atau lebih gambar Media Library sudah tidak tersedia. Periksa kembali gambar sebelum menyimpan.');
+        }
+    }
+
     private function inlineMediaIds(string $html): array
     {
         $ids = [];
