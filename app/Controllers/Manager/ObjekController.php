@@ -213,7 +213,7 @@ class ObjekController extends BaseController
 
         try {
             $row = $db->query(
-                'SELECT o.*, jo.kode AS jenis_kode
+                'SELECT o.*, jo.kode AS jenis_kode, jo.aktif AS jenis_aktif
                  FROM objek o
                  INNER JOIN jenis_objek jo ON jo.id = o.jenis_objek_id
                  WHERE o.id = ? AND o.deleted_at IS NOT NULL
@@ -260,7 +260,9 @@ class ObjekController extends BaseController
             }
 
             $activeInput = (string) $this->request->getPost('aktif');
-            if (! in_array($activeInput, ['0', '1'], true)) $activeInput = '0';
+            if (! in_array($activeInput, ['0', '1'], true) || (int) $row['jenis_aktif'] !== 1) {
+                $activeInput = '0';
+            }
 
             $db->table('objek')->where('id', $id)->update([
                 'deleted_at' => null,
