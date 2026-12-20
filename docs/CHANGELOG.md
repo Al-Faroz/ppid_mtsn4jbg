@@ -1,3 +1,10 @@
+## 20 Desember 2026 — Penguatan snapshot Album Foto Google Drive
+
+- Metadata file Google Drive yang malformed kini membatalkan pembacaan snapshot; service tidak boleh menganggap hasil parsial sebagai daftar lengkap dan menonaktifkan cache lama.
+- Album hanya menerima JPEG, PNG, GIF, WebP, dan AVIF. SVG dan file non-image tidak ditampilkan.
+- Menambahkan tes regresi untuk metadata rusak dan filter SVG.
+- CI dan uji koneksi Drive aktual menunggu verifikasi; database lokal tidak disentuh.
+
 ## 20 Desember 2026 — Validasi bentuk root snapshot WordPress
 
 - Menolak respons JSON berbentuk object (termasuk `{}`) yang sebelumnya dapat terbaca sebagai daftar kosong setelah associative decoding.
