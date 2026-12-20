@@ -89,6 +89,9 @@ class MasterController extends BaseController
         $data['updated_at'] = date('Y-m-d H:i:s');
         $db->transBegin();
         try {
+            // Lock referenced parents/targets before the child row. Menu deletion
+            // uses the same parent -> submenu lock order.
+            $this->lockNavigationReferences($db, $resource, $data);
             if (in_array($resource, ['menu', 'submenu'], true)) {
                 $lockedRecord = $db->query(
                     "SELECT id FROM {$table} WHERE id = ? AND deleted_at IS NULL FOR UPDATE",
@@ -96,7 +99,6 @@ class MasterController extends BaseController
                 )->getRowArray();
                 if (! $lockedRecord) throw new \RuntimeException('Data navigasi tidak ditemukan atau sudah dihapus.');
             }
-            $this->lockNavigationReferences($db, $resource, $data);
             $db->table($table)->where('id',$id)->update($data);
             (new AuditLogger($db))->record('ubah',$resource,$id,'Memperbarui data '.$resource);
             if ($db->transStatus() === false) throw new \RuntimeException('Transaksi perubahan data gagal.');
@@ -207,6 +209,25 @@ class MasterController extends BaseController
         $skippedSubmenus = 0;
 
         try {
+            // Match menu deletion lock order: parent Menu before Sub-menu row.
+            if ($resource === 'submenu') {
+                $candidate = $db->table('sub_menu')->select('menu_id')
+                    ->where('id', $id)->where('deleted_at IS NOT NULL', null, false)
+                    ->get()->getRowArray();
+                if (! $candidate) {
+                    $db->transRollback();
+                    return $this->response->setStatusCode(404);
+                }
+                $parent = $db->query(
+                    'SELECT id FROM menu WHERE id = ? AND deleted_at IS NULL FOR UPDATE',
+                    [(int) $candidate['menu_id']]
+                )->getRowArray();
+                if (! $parent) {
+                    $db->transRollback();
+                    return redirect()->back()->with('error', 'Pulihkan Menu induk sebelum memulihkan Sub-menu.');
+                }
+            }
+
             $row = $db->query(
                 "SELECT * FROM {$table} WHERE id = ? AND deleted_at IS NOT NULL FOR UPDATE",
                 [$id]
