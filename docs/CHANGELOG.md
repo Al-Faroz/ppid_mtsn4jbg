@@ -1,3 +1,10 @@
+## 20 Desember 2026 — Fix background Hero yang diblokir CSP
+
+- Akar masalah ditemukan pada CSP: `style-src-attr` memblokir inline `background-image` pada elemen Hero.
+- Background sekarang dirender sebagai elemen gambar HTML, dengan overlay dan layering melalui stylesheet.
+- Menambahkan regression test untuk mencegah penggunaan inline style attribute pada Hero.
+- CI dan visual acceptance lokal belum diklaim lulus.
+
 ## 20 Desember 2026 — Perbaikan logo dashboard dan background Hero
 
 - Memperbaiki CSS logo dashboard yang sebelumnya memiliki karakter newline literal sehingga browser mengabaikan aturan ukuran gambar.
