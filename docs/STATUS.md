@@ -1,13 +1,15 @@
 # STATUS TERKINI — 20 Desember 2026 (penyusunan blok Beranda)
 
-- Seeder Beranda diperluas menggunakan mekanisme bersama `halaman_blok` dan Library Objek: pengantar/kontak pada Teks Kaya, lima CTA navigasi, tiga CTA program, tabel pengumuman simulasi, dan Datatable kabar dari dataset `wordpress.berita`.
-- Tiga baris pengumuman diberi label SIMULASI; tidak ada pengumuman atau fakta resmi yang direka.
-- Blok berita memakai dataset WordPress lokal/cache melalui `IntegrationDatasetService`; jika snapshot belum tersedia, renderer menampilkan empty state. Tidak ada panggilan API pada request pengunjung.
-- Seeder tetap menjaga konten halaman/objek yang sudah ada: hanya membuat blok/instance seed yang belum ditemukan. Database lokal tidak disentuh dan seeder belum dijalankan.
-- CI #1133 untuk commit `c17ae91` sedang queued; hasil belum tersedia. Uji PHPUnit lokal dan browser belum dilakukan.
-- `item_konten` belum dapat dipensiunkan: `PageRendererService` masih menggunakannya untuk Datatable lokal dan Kalender, dan seeder menggunakannya untuk baris tabel simulasi pada halaman detail. Pengganti model data dan migrasi aman harus diselesaikan sebelum tabel/runtime legacy dihapus.
+- Seeder Beranda memakai mekanisme bersama `halaman_blok` dan Library Objek: Teks Kaya untuk pengantar/kontak, lima CTA navigasi, tiga CTA program, Datatable pengumuman simulasi, dan Datatable kabar dari dataset `wordpress.berita`.
+- Tiga pengumuman diberi penanda SIMULASI. Tidak ada pengumuman atau fakta resmi yang direka.
+- Dataset WordPress dibaca melalui cache lokal; rendering publik tidak memanggil API eksternal. Jika snapshot belum tersedia, komponen menampilkan empty state.
+- Seeder menjaga konten halaman yang sudah ada. Untuk halaman mockup yang ringkasannya masih kosong, seeder mengisi ringkasan awal; ringkasan yang sudah diisi tidak ditimpa.
+- Perubahan kode terakhir: `6d55bdc`. CI untuk commit kode sebelumnya `c17ae91` sempat queued lalu dibatalkan akibat push lanjutan; belum ada hasil CI untuk kode akhir. PHPUnit lokal dan browser acceptance belum dilakukan.
+- Database lokal `ppid` tidak disentuh; seeder belum dijalankan.
+- `item_konten` belum dapat dipensiunkan karena masih menjadi sumber Datatable lokal dan Kalender pada `PageRendererService`, serta dipakai seed data tabel halaman detail. Penggantian model data dan migrasi aman masih diperlukan sebelum penghapusan.
 
 ---
+
 
 # STATUS TERKINI — 20 Desember 2026 (rekonsiliasi dump database PPID)
 
