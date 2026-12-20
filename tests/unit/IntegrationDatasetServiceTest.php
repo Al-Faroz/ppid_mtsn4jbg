@@ -38,7 +38,7 @@ final class IntegrationDatasetServiceTest extends CIUnitTestCase
     {
         $source = file_get_contents(APPPATH . 'Services/IntegrationDatasetService.php');
         $this->assertStringContainsString('gambar_url_asli', $source);
-        $this->assertStringContainsString("'gambar'=>$this->safeMatsafourUrl", $source);
+        $this->assertStringContainsString("'gambar'=>\$this->safeMatsafourUrl", $source);
         $this->assertStringContainsString("'gambar'=>'https-url|null'", $source);
     }
 
