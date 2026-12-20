@@ -49,6 +49,9 @@ final class PublicPageRenderingTest extends CIUnitTestCase
         $response->assertOK();
         $response->assertSee('Halaman publish');
         $response->assertSee('Konten publik aman');
+        $this->assertStringContainsString('class="page-heading"', $response->getBody());
+        $this->assertStringContainsString('class="page-content"', $response->getBody());
+        $this->assertStringContainsString('data-block-type="teks_kaya"', $response->getBody());
         $body = $response->getBody();
         $this->assertStringNotContainsString('<script>alert(1)</script>', $body);
         $this->assertStringNotContainsString('onerror', $body);
@@ -147,6 +150,7 @@ final class PublicPageRenderingTest extends CIUnitTestCase
         $safe->assertOK();
         $safeBody = $safe->getBody();
         $this->assertStringContainsString('href="https://example.com/layanan"', $safeBody);
+        $this->assertStringContainsString('public-cta-button', $safeBody);
         $this->assertStringContainsString('target="_blank" rel="noopener noreferrer"', $safeBody);
         $this->assertStringContainsString('aria-label="Buka situs layanan resmi"', $safeBody);
     }
@@ -522,6 +526,9 @@ final class PublicPageRenderingTest extends CIUnitTestCase
             $this->assertStringContainsString('https://lh3.googleusercontent.com/d/PublicPhoto123456', $body);
             $this->assertStringContainsString('Foto kegiatan', $body);
             $this->assertStringContainsString('<dialog', $body);
+            $this->assertStringContainsString('album-photo-grid', $body);
+            $this->assertStringContainsString('album-photo-image', $body);
+            $this->assertStringNotContainsString('class="row g-3"', $body);
             $this->assertStringContainsString('data-album-photo', $body);
             $this->assertStringContainsString('showModal()', $body);
             $this->assertStringContainsString('Lihat file di Google Drive', $body);
