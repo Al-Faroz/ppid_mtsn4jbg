@@ -697,7 +697,7 @@ class MasterController extends BaseController
         $rows = $db->query(
             'SELECT u.id FROM users AS u
              INNER JOIN auth_groups_users AS agu ON agu.user_id = u.id
-             WHERE agu.group = ? AND u.deleted_at IS NULL AND u.active = 1
+             WHERE agu.`group` = ? AND u.deleted_at IS NULL AND u.active = 1
              ORDER BY u.id ASC FOR UPDATE',
             ['superadmin']
         )->getResultArray();
