@@ -669,3 +669,11 @@ Master Dokumen asli (file 01–10).
 - CI #1179 dibatalkan saat Composer install; lint dan PHPUnit belum dijalankan.
 
 - Audit CI #1187 menemukan hitungan ekspektasi objek/blok belum mencakup seluruh spesifikasi seeder. Rekonsiliasi `PpidPagesSeeder` menghasilkan 45 objek dan 80 blok (35 Teks Kaya + 45 Objek). Workflow kini membandingkan jumlah baris setelah seed pertama dan kedua untuk membuktikan idempotensi, kemudian memeriksa hitungan final. Commit `50a887e`; hasil CI baru masih menunggu.
+
+## 20 Desember 2026 — Batas tampilan SAPA lima layanan teratas
+
+- Mengoreksi aturan tampilan Landing Page: rincian layanan SAPA diurutkan berdasarkan rating rata-rata tertinggi, lalu jumlah ulasan sebagai pemecah nilai seri, dan dibatasi maksimal lima layanan.
+- Snapshot sumber tidak dipangkas; batas lima hanya diterapkan pada dataset presentasi publik.
+- Tes kontrak diperbarui untuk memastikan pengurutan dilakukan sebelum `array_slice(..., 0, 5)` dan jumlah yang dilaporkan sesuai daftar yang ditampilkan.
+- Perubahan ini membatalkan perubahan sebelumnya yang meneruskan seluruh layanan ke tampilan publik; keputusan tampilan mengikuti kebutuhan produk.
+- CI/PHPUnit belum dikonfirmasi pada saat pencatatan.
