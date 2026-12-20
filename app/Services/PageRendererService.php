@@ -29,7 +29,7 @@ class PageRendererService
         // the page whose content is managed through the current block editor.
         $canonical = $this->db->table('halaman')
             ->where('slug', 'beranda')->where('rezim', 'landing')
-            ->where('status', 'publish')->where('deleted_at', null)
+            ->where('status', 'publish')->where('is_mockup', 0)->where('deleted_at', null)
             ->get()->getRowArray();
         if ($canonical) return $canonical;
 
