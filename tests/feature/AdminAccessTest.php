@@ -83,4 +83,33 @@ final class AdminAccessTest extends CIUnitTestCase
         $response->assertSee('Buat halaman baru');
         $response->assertDontSee('Lihat seluruh Activity Log');
     }
+
+    public function testOperatorCannotManageUsersMenusOrOpenSystemDashboard(): void
+    {
+        $username = 'operator-guard-' . $this->suffix;
+        $this->fixtureDb->table('users')->insert([
+            'username' => $username,
+            'active' => 1,
+            'created_at' => date('Y-m-d H:i:s'),
+            'updated_at' => date('Y-m-d H:i:s'),
+        ]);
+        $this->operatorId = (int) $this->fixtureDb->insertID();
+        $this->fixtureDb->table('auth_groups_users')->insert([
+            'user_id' => $this->operatorId,
+            'group' => 'operator',
+            'created_at' => date('Y-m-d H:i:s'),
+        ]);
+
+        $user = new User(['id' => $this->operatorId, 'username' => $username, 'active' => 1]);
+        $user->setGroupsCache(['operator']);
+        $user->setIdentities([]);
+        $this->actingAs($user);
+        $this->withSession($_SESSION);
+
+        $this->get('/manager/master/users')->assertStatus(403);
+        $this->get('/manager/master/users/new')->assertStatus(403);
+        $this->get('/manager/master/menu/new')->assertStatus(403);
+        $this->get('/manager/system')->assertStatus(403);
+    }
+
 }
