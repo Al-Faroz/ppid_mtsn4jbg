@@ -604,3 +604,5 @@ Master Dokumen asli (file 01–10).
 - Sinkronisasi WordPress mengikuti nilai jumlah posting beranda 1–24 sebagaimana pengaturan CMS.
 - Panel integrasi menampilkan status percobaan terakhir, waktu sinkronisasi sukses terakhir, serta pesan kegagalan.
 - CI #1179 dibatalkan saat Composer install; lint dan PHPUnit belum dijalankan.
+
+- Koreksi CI: ekspektasi jumlah tabel dan jumlah objek/blok seed diselaraskan dengan tabel snapshot ulasan SAPA serta objek SAPA Beranda. Ditambahkan output diagnostik jumlah seed; verifikasi ulang berjalan pada CI #1185.
