@@ -8,7 +8,7 @@ $baseUrl = site_url(uri_string());
 $searchUrl = $baseUrl . '?' . http_build_query(array_merge(service('request')->getGet() ?? [], [$pagination['query_key'] ?? '' => $pagination['search'] ?? '', $pagination['page_key'] ?? '' => 1]));
 ?>
 <section class="page-block object-card">
-    <h2><?= esc($config['judul_tabel'] ?? $object['nama']) ?></h2>
+    <?php if (empty($config['sembunyikan_judul'])): ?><h2><?= esc($config['judul_tabel'] ?? $object['nama']) ?></h2><?php endif ?>
     <?php if (!empty($config['pengantar'])): ?><p><?= esc($config['pengantar']) ?></p><?php endif ?>
     <?php if (!empty($object['dataset_source'])): ?>
         <p class="muted small">Sumber: <?= esc($object['dataset_source']) ?><?php if (!empty($object['dataset_meta']['last_success'])): ?> · Snapshot: <?= esc($object['dataset_meta']['last_success']) ?><?php endif ?><?php if (!empty($object['dataset_meta']['stale'])): ?> · Data mungkin kedaluwarsa<?php endif ?></p>
