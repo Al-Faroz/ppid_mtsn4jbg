@@ -43,6 +43,8 @@ $currentPath = trim(service('uri')->getPath(), '/');
                 <li class="menu-item <?= str_starts_with($currentPath, 'manager/objek') ? 'active' : '' ?>"><a href="<?= site_url('manager/objek') ?>" class="menu-link"><i class="menu-icon tf-icons">▣</i><div>Objek</div></a></li>
                 <li class="menu-item <?= str_starts_with($currentPath, 'manager/media') ? 'active' : '' ?>"><a href="<?= site_url('manager/media') ?>" class="menu-link"><i class="menu-icon tf-icons">▧</i><div>Media Library</div></a></li>
                 <li class="menu-item <?= str_starts_with($currentPath, 'manager/master/setting/integrasi') ? 'active' : '' ?>"><a href="<?= site_url('manager/master/setting/integrasi') ?>" class="menu-link"><i class="menu-icon tf-icons">☁</i><div>Sumber Folder Drive</div></a></li>
+                <li class="menu-item <?= str_starts_with($currentPath, 'manager/master/setting/wp') ? 'active' : '' ?>"><a href="<?= site_url('manager/master/setting/wp') ?>" class="menu-link"><i class="menu-icon tf-icons">↻</i><div>Sinkronisasi WordPress</div></a></li>
+                <li class="menu-item <?= str_starts_with($currentPath, 'manager/master/setting/sapa') ? 'active' : '' ?>"><a href="<?= site_url('manager/master/setting/sapa') ?>" class="menu-link"><i class="menu-icon tf-icons">★</i><div>Sinkronisasi SAPA</div></a></li>
                 <?php if ($isSuperAdmin) : ?>
                     <li class="menu-header small text-uppercase"><span class="menu-header-text">Administrasi Sistem</span></li>
                     <li class="menu-item"><a href="<?= site_url('manager/master/menu') ?>" class="menu-link"><i class="menu-icon tf-icons">☷</i><div>Menu &amp; Sub-menu</div></a></li>
