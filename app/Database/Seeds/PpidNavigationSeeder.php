@@ -71,10 +71,6 @@ class PpidNavigationSeeder extends Seeder
                 // must not create a duplicate active record that silently revives
                 // a Menu intentionally removed by an administrator.
                 $menu = $db->table('menu')->where('kode', $code)->orderBy('id', 'ASC')->get()->getRowArray();
-                if ($menu && $menu['deleted_at'] !== null) {
-                    continue;
-                }
-
                 if ($menu) {
                     if ($menu['deleted_at'] !== null) {
                         continue;
