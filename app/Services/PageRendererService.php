@@ -263,7 +263,7 @@ class PageRendererService
     public function navigation(): array
     {
         $menus = $this->db->table('menu m')
-            ->select('m.id,m.nama,m.halaman_id,h.slug,h.rezim,h.status,h.deleted_at')
+            ->select('m.id,m.nama,m.halaman_id,h.slug,h.rezim,h.status,h.is_mockup,h.deleted_at')
             ->join('halaman h', 'h.id=m.halaman_id', 'left')
             ->where('m.aktif', 1)->where('m.deleted_at', null)
             ->orderBy('m.urutan', 'ASC')->orderBy('m.id', 'ASC')
@@ -271,7 +271,7 @@ class PageRendererService
 
         $navigation = [];
         foreach ($menus as $menu) {
-            if (!empty($menu['halaman_id']) && ($menu['status'] !== 'publish' || $menu['deleted_at'] !== null)) {
+            if (!empty($menu['halaman_id']) && ($menu['status'] !== 'publish' || (int) ($menu['is_mockup'] ?? 0) === 1 || $menu['deleted_at'] !== null)) {
                 continue;
             }
 
@@ -287,7 +287,7 @@ class PageRendererService
                 ->join('halaman h', 'h.id=sm.halaman_id')
                 ->where('sm.menu_id', (int) $menu['id'])
                 ->where('sm.aktif', 1)->where('sm.deleted_at', null)
-                ->where('h.status', 'publish')->where('h.deleted_at', null)
+                ->where('h.status', 'publish')->where('h.is_mockup', 0)->where('h.deleted_at', null)
                 ->orderBy('sm.urutan', 'ASC')->orderBy('sm.id', 'ASC')
                 ->get()->getResultArray();
 
