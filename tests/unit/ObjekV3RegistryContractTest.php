@@ -48,6 +48,15 @@ final class ObjekV3RegistryContractTest extends CIUnitTestCase
         $this->assertStringNotContainsString('cache_menit', $controller);
     }
 
+    public function testPageEditorMediaPickerAvoidsInlineStyleMutationsUnderCsp(): void
+    {
+        $editor = file_get_contents(APPPATH . 'Views/manager/halaman/editor.php');
+        $this->assertStringNotContainsString('style=', $editor);
+        $this->assertStringNotContainsString('.style.', $editor);
+        $this->assertStringContainsString('editor-media-preview-image', $editor);
+        $this->assertStringContainsString('inline-image-dialog', $editor);
+    }
+
     public function testPublicObjectViewsDoNotUseInlineStyleAttributesUnderCsp(): void
     {
         foreach (['tombol_cta', 'datatable', 'grafik', 'statistik', 'kalender', 'album_foto_drive', 'embed_internal'] as $code) {
