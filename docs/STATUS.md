@@ -653,3 +653,11 @@ CI #1377 (commit normalisasi grafik) gagal pada dua ekspektasi tes, bukan pada P
 - Tes feature ditambahkan untuk skenario sinkronisasi sukses diikuti kegagalan, memastikan foto lama tetap tampil dan statusnya dijelaskan.
 - Commit: `8ad97e1`, `b4e3c60`, `00f51cb`. CI untuk rangkaian perubahan ini masih menunggu.
 - Database lokal dan API Google Drive tidak disentuh.
+
+
+### Tindak lanjut hasil CI — 20 Desember 2026
+
+- CI MySQL 5.7 dan MariaDB 10.4 berhasil melewati setup, validasi PowerShell, Composer, reset database uji, migrasi legacy, idempotensi seeder, dan PHP syntax check. PHPUnit menemukan 3 assertion statis yang masih mengharapkan ekspresi lama: satu assertion gambar WordPress sebelum dukungan override lokal, dua assertion query pemulihan Sub-menu sebelum query lock dipisah dengan Query Builder.
+- Assertion tes diperbarui agar menguji implementasi saat ini, bukan mengembalikan kode ke pola lama. Batas ulasan SAPA publik diseragamkan menjadi maksimum 5, sama dengan batas lima layanan teratas.
+- Perubahan tes: `4a124a7`, `d2c3024`; batas SAPA: `527168b`; tes batas SAPA: `0182f35`.
+- CI ulang berjalan setelah commit terakhir; hasil PHPUnit belum diklaim lulus sampai workflow selesai.
