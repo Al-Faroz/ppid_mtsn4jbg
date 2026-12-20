@@ -1,3 +1,10 @@
+## 20 Desember 2026 — Penyegaran visual website publik
+- Menata ulang bahasa visual menjadi hijau hutan, ivory, dan aksen emas yang tenang; tipografi, ruang, kartu, tombol, Hero, SAPA, berita, serta footer diselaraskan.
+- Merapikan navigasi desktop dan mobile tanpa mengubah sumber menu/submenu dari CMS.
+- Menghapus kalimat fallback generik pada header/footer; teks footer opsional mengikuti Settings.
+- Isi halaman, tautan, integrasi, serta susunan blok tidak diubah. Foto gedung pemilik proyek dipakai sebagai referensi, tanpa mengganti aset Hero Media Library.
+- CI untuk HEAD terbaru masih queued saat pencatatan; browser acceptance lokal belum dilakukan.
+
 ## 20 Desember 2026 — Konsistensi konteks renderer dan URL publik
 
 - Meneruskan data Halaman ke renderer Objek agar template Datatable dapat membedakan Landing Page dan halaman dinamis dengan benar.
