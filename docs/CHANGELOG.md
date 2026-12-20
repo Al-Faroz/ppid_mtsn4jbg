@@ -744,3 +744,11 @@ Master Dokumen asli (file 01–10).
 - Snapshot hanya diterbitkan setelah lock jenis Objek diperoleh dan identitas folder dibaca ulang dari Settings; perubahan sumber selama remote read membatalkan snapshot.
 - Restore Objek kini memperoleh lock jenis sebelum lock Objek dan validasi sumber Drive/Embed.
 - Menambahkan tes untuk penolakan snapshot usang, lock sinkronisasi, dan urutan lock restore. CI masih menunggu.
+
+
+## 20 Desember 2026 — Konsistensi status Jenis Objek dan riwayat Drive
+
+- Menyamakan aturan `jenis_objek.aktif` pada attach, edit, restore blok, dan renderer publik.
+- Restore blok Objek dibuat transaksional dengan lock halaman, jenis, instance, dan blok dalam urutan yang konsisten.
+- Riwayat sinkronisasi Drive kini menyimpan `folder_id`; panel operator membatasi status foto dan riwayat pada folder aktif. Ditambahkan patch database idempotent 008 dan integrasi ke skrip upgrade.
+- Tes kontrak dan feature ditambahkan untuk jenis nonaktif, restore blok, dan identitas folder sinkronisasi.
