@@ -377,3 +377,18 @@ Akun, autentikasi Shield, Settings, konfigurasi, secret, dan audit log diperlaku
 - Database lokal tidak diubah. Patch `005_sapa_public_reviews_snapshot.sql` tetap harus diterapkan pada database target setelah backup dan verifikasi.
 
 - Audit log CI #1187 menunjukkan reset dan migrasi berhasil pada MySQL 5.7 serta MariaDB 10.4, tetapi pemeriksaan seed gagal karena ekspektasi objek/blok belum menghitung seluruh spesifikasi. Rekonsiliasi dari `PpidPagesSeeder`: 24 CTA halaman indeks + 11 objek halaman layanan + 8 CTA/program Beranda + 2 objek integrasi WordPress/SAPA = **45 objek**. Ditambah 35 blok Teks Kaya menghasilkan **80 blok**. Ini bukan duplikasi seeder: workflow sebelumnya hanya memeriksa total akhir dan tidak membandingkan hasil seed pertama dengan kedua. Workflow kini membandingkan snapshot jumlah setelah seed pertama dan kedua, lalu memvalidasi total `7 29 0 7 35 45 80 0 0`. Commit `50a887e` memuat perbaikan; CI baru masih menunggu hasil. Database aplikasi lokal tidak disentuh.
+
+
+## 20 Desember 2026 — Koreksi renderer Landing Page
+
+Audit renderer publik menemukan bahwa filter Landing Page sebelumnya menghapus **semua Objek Statistik non-SAPA**, termasuk Statistik Madrasah manual yang valid. Filter yang sama juga diterapkan saat preview sehingga konten simulasi dan album kosong tidak dapat diperiksa editor. Ini bertentangan dengan pemisahan Statistik Layanan Publik SAPA dan Statistik Madrasah serta tujuan preview.
+
+Perbaikan pada `PageRendererService`:
+- Statistik Madrasah manual yang bukan mockup tetap dirender pada Landing Page.
+- Statistik bertanda `is_mockup` tetap disembunyikan pada halaman publik.
+- Preview mempertahankan objek mockup dan album kosong agar editor dapat meninjau tampilan/empty state; halaman preview tetap noindex dan no-store melalui controller.
+- Filter tabel pengumuman simulasi tetap berlaku pada halaman publik, tanpa duplikasi filter.
+
+Regresi ditambahkan pada `PublicPageRenderingTest` untuk memastikan statistik manual tampil, statistik mockup tersembunyi di publik, dan keduanya terlihat pada preview dengan penanda simulasi.
+
+Tidak ada perubahan schema, tabel, kolom, migration, patch SQL, atau database lokal. Verifikasi CI untuk commit ini dicatat setelah workflow selesai.
