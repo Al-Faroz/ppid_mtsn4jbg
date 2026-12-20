@@ -391,7 +391,16 @@ Catatan kompatibilitas data lama: Sub-menu yang sudah terhapus sebelum kolom `de
 
 ### Penyelarasan konfigurasi Jenis Objek dengan renderer
 
-- Datatable kini menyediakan pilihan `tampilan` tabel/kartu. Mode kartu hanya berlaku untuk dataset berita WordPress; mode tabel tetap menjadi bawaan. Konfigurasi registry lama yang tidak dikonsumsi (`profil_dokumen`, `mode_aksi`, `sumber`) tidak lagi ditawarkan sebagai opsi editor.
+- Datatable kini menyediakan pilihan `tampilan` tabel/kartu. Mode kartu hanya berlaku untuk dataset berita WordPress; mode tabel tetap menjadi bawaan. Konfigurasi registry lama yang tidak dikonsumsi (`mode_aksi`, `sumber`) tidak lagi ditawarkan. `profil_dokumen` tetap dipertahankan karena menjadi aturan lampiran pada modul Item Konten.
 - Album Foto menggunakan `kolom` untuk jumlah kolom grid desktop dan `tampilkan_caption` untuk caption. Opsi `cache_menit` dihapus dari editor karena belum ada mekanisme cache per-Objek yang menggunakannya.
 - Grafik menggunakan `tinggi` untuk tinggi area visual; Embed Internal menggunakan `tinggi` untuk iframe dan `tampilkan_tautan` untuk menampilkan/menyembunyikan tautan pembuka.
 - Setiap opsi editor yang ditampilkan harus memiliki perilaku yang dapat ditelusuri pada renderer; opsi tanpa perilaku tidak boleh dipertahankan hanya sebagai metadata.
+
+
+### Konsistensi Item Konten dan Media Library
+
+- Modul Item Konten hanya menampilkan/mengelola instance Datatable atau Kalender yang aktif dan memiliki jenis Objek aktif.
+- Mutasi Item Konten mengunci jenis Objek → instance Objek → baris Item. Pembuatan, perubahan, dan pemulihan Item yang memakai lampiran juga mengunci baris file yang masih aktif dan berstatus tautan valid.
+- Penghapusan Objek dan pembuatan Item kini terserialisasi melalui lock instance Objek; penghapusan tidak dapat lolos di antara validasi dan insert Item.
+- Penghapusan Media Library mengunci baris file sebelum memeriksa seluruh referensi. Rich Text mengunci gambar Media Library sebelum menulis junction `halaman_blok_media`; pengaturan logo/favicon mengunci file sebelum Settings disimpan.
+- `profil_dokumen` tetap menjadi konfigurasi aktif: `dengan_dokumen` mewajibkan lampiran saat item dipublikasikan, sedangkan `tanpa_dokumen` menolak lampiran.
