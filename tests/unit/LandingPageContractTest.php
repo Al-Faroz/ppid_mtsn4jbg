@@ -17,6 +17,7 @@ final class LandingPageContractTest extends CIUnitTestCase
         $this->assertStringContainsString('slide_portal_url[]', $view);
         $this->assertStringContainsString('slide_manajemen_url[]', $view);
         $this->assertStringContainsString('manager/master/setting/landing', $layout);
+        $this->assertStringContainsString("'logo_path'", $controller);
     }
 
     public function testHeroBackgroundMustReferenceActiveMediaLibraryImage(): void
@@ -36,6 +37,7 @@ final class LandingPageContractTest extends CIUnitTestCase
         $this->assertStringContainsString("view('public/landing_hero'", $renderer);
         $this->assertStringContainsString("=== 'sapa.overview'", $renderer);
         $this->assertStringContainsString('landing-hero-sapa', $hero);
+        $this->assertStringContainsString('site-brand-mark', $layout);
         $this->assertStringContainsString('landing-slide-prev', $hero);
         $this->assertStringContainsString('prefers-reduced-motion', $hero);
         $this->assertStringContainsString('<?= $landingHero ?>', $layout);
