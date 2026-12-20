@@ -1,3 +1,24 @@
+# STATUS TERKINI — 20 Desember 2026 (perbaikan renderer Landing Page)
+
+**Acuan normatif:** [MASTER-CMS.md](MASTER-CMS.md) v3.4 · **Branch:** `main` · **Commit kode/tes:** `af0b07df105ddbdaa727fcfd5ce76aca0f664bf3`, `2a1add4fd82b560cefb9b9b2b3724041209d3e48`, `4e7a0eb6ccd7d6b134436c7c9edebcb80e7acffa`.
+
+## Perbaikan kode
+- `PageRendererService.php`: Landing Page tidak lagi menampilkan heading Program Madrasah jika halaman tujuan belum publish dan bukan mockup.
+- `PageRendererService.php`: Statistik Madrasah hanya mempertahankan kartu bernilai dan berketerangan non-simulasi; heading dihilangkan bila tidak ada kartu valid.
+- `PageRendererService.php`: heading/konten kontak lama di blok Rich Text dibuang agar tidak terduplikasi dengan section kontak resmi dari Settings.
+- `app/Views/public/objects/tombol_cta.php`: wrapper CTA diberi kelas `object-card` yang ditargetkan stylesheet. Sebelumnya selector CSS mengharapkan kelas tersebut, tetapi markup CTA tidak memilikinya.
+- `tests/feature/PublicPageRenderingTest.php`: assertion memastikan wrapper kartu CTA sesuai.
+
+## Verifikasi
+- Kode dan regression assertion telah dikirim ke `main`.
+- PHPUnit/CI dan browser lokal **belum diverifikasi** untuk rangkaian ini. Tampilan belum boleh dianggap lulus acceptance.
+- Database, seeder, dan sinkronisasi eksternal tidak disentuh.
+
+## Berikutnya
+Periksa CI untuk commit terakhir, lalu verifikasi Landing Page di browser. Jika Portal Layanan masih tanpa label, periksa DOM dan data CTA dari database lokal. Hero dan berita yang sudah baik tidak boleh diubah.
+
+---
+
 # STATUS TERKINI — 20 Desember 2026 (pemulihan disiplin pencatatan dan fokus Landing Page)
 
 **Acuan normatif:** [MASTER-CMS.md](MASTER-CMS.md) v3.4 · **Branch:** `main` · **HEAD sebelum pembaruan catatan:** `b892721e6a05b2c044aa1fb25b11b2f525fb1699`.
