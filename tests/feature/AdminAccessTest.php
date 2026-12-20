@@ -1,12 +1,45 @@
 <?php
 
+use CodeIgniter\Shield\Entities\User;
+use CodeIgniter\Shield\Test\AuthenticationTesting;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\FeatureTestTrait;
+use Config\Database;
 
 /** @internal */
 final class AdminAccessTest extends CIUnitTestCase
 {
+    use AuthenticationTesting;
     use FeatureTestTrait;
+
+    private $fixtureDb;
+    private ?int $operatorId = null;
+    private string $suffix;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->fixtureDb = Database::connect('tests');
+        $this->suffix = strtolower(bin2hex(random_bytes(5)));
+    }
+
+    protected function tearDown(): void
+    {
+        if (auth()->loggedIn()) {
+            auth()->logout();
+        }
+        $_SESSION = [];
+        $this->withSession([]);
+
+        if ($this->operatorId !== null) {
+            foreach (['auth_groups_users', 'auth_identities', 'auth_logins', 'auth_remember_tokens', 'auth_token_logins'] as $table) {
+                $this->fixtureDb->table($table)->where('user_id', $this->operatorId)->delete();
+            }
+            $this->fixtureDb->table('users')->where('id', $this->operatorId)->delete();
+        }
+
+        parent::tearDown();
+    }
 
     public function testLoginPageIsAvailable(): void
     {
@@ -16,5 +49,38 @@ final class AdminAccessTest extends CIUnitTestCase
     public function testManagerRedirectsAnonymousVisitorsToLogin(): void
     {
         $this->get('/manager')->assertRedirectTo('/login');
+    }
+
+    public function testOperatorCanOpenDashboardAndSeeCmsWorkspaceSummary(): void
+    {
+        $username = 'dashboard-' . $this->suffix;
+        $this->fixtureDb->table('users')->insert([
+            'username' => $username,
+            'active' => 1,
+            'created_at' => date('Y-m-d H:i:s'),
+            'updated_at' => date('Y-m-d H:i:s'),
+        ]);
+        $this->operatorId = (int) $this->fixtureDb->insertID();
+        $this->fixtureDb->table('auth_groups_users')->insert([
+            'user_id' => $this->operatorId,
+            'group' => 'operator',
+            'created_at' => date('Y-m-d H:i:s'),
+        ]);
+
+        $user = new User(['id' => $this->operatorId, 'username' => $username, 'active' => 1]);
+        $user->setGroupsCache(['operator']);
+        $user->setIdentities([]);
+        $this->actingAs($user);
+        $this->withSession($_SESSION);
+
+        $response = $this->get('/manager');
+        $response->assertOK();
+        $response->assertSee('Dashboard');
+        $response->assertSee('Library Objek');
+        $response->assertSee('Media Library');
+        $response->assertSee('Status sinkronisasi');
+        $response->assertSee('Aktivitas terbaru');
+        $response->assertSee('Buat halaman baru');
+        $response->assertDontSee('Lihat seluruh Activity Log');
     }
 }
