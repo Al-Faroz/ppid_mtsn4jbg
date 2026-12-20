@@ -77,10 +77,7 @@ final class AdminAccessTest extends CIUnitTestCase
             ]);
         }
 
-        $controller = (new \ReflectionClass(\App\Controllers\Manager\MasterController::class))
-            ->newInstanceWithoutConstructor();
-        $method = new \ReflectionMethod($controller, 'countSuperAdmins');
-        $this->assertSame(1, $method->invoke($controller));
+        $this->assertSame($baseline + 1, $method->invoke($controller));
     }
 
     public function testLoginPageIsAvailable(): void
