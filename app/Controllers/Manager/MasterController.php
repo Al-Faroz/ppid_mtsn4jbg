@@ -16,6 +16,7 @@ class MasterController extends BaseController
         'wp' => ['wp_base_url','wp_ttl','wp_timeout','wp_jumlah_beranda','wp_atribusi_teks','wp_atribusi_url'],
         'sapa' => ['sapa_url_sumber','sapa_timeout','sapa_ttl','sapa_jadwal_aktif'],
         'seo' => ['seo_judul_default','seo_deskripsi_default','seo_og_default','seo_robots_default'],
+        'landing' => ['landing_hero_background','landing_hero_slides','landing_hero_autoplay'],
         'integrasi' => ['drive_album_sources','embed_internal_sources'],
     ];
 
@@ -250,7 +251,7 @@ class MasterController extends BaseController
                 : redirect()->to(site_url('manager/halaman'))->with('error', 'Landing Page belum tersedia. Buat atau pulihkan halaman Beranda terlebih dahulu.');
         }
         if (! isset(self::SETTINGS[$group])) return $this->response->setStatusCode(404);
-        if (! in_array($group, ['beranda', 'integrasi', 'wp', 'sapa'], true) && ! $this->isSuperAdmin()) return $this->forbidden();
+        if (! in_array($group, ['beranda', 'integrasi', 'wp', 'sapa', 'landing'], true) && ! $this->isSuperAdmin()) return $this->forbidden();
         $values=[]; foreach(self::SETTINGS[$group] as $key) $values[$key]=service('settings')->get('Ppid.'.$key);
         $syncStatus = null;
         if (in_array($group, ['wp', 'sapa'], true)) {
@@ -260,7 +261,7 @@ class MasterController extends BaseController
                 'success' => db_connect()->table($table)->where('status', 'sukses')->orderBy('id', 'DESC')->get(1)->getRowArray(),
             ];
         }
-        return view('manager/master/settings',['group'=>$group,'keys'=>self::SETTINGS[$group],'values'=>$values,'canEdit'=>$this->isSuperAdmin() || $group === 'integrasi','syncStatus'=>$syncStatus]);
+        return view('manager/master/settings',['group'=>$group,'keys'=>self::SETTINGS[$group],'values'=>$values,'canEdit'=>$this->isSuperAdmin() || in_array($group, ['integrasi', 'landing'], true),'syncStatus'=>$syncStatus]);
     }
 
     public function saveSettings(string $group)
@@ -269,8 +270,57 @@ class MasterController extends BaseController
             return redirect()->to(site_url('manager/halaman'))->with('error', 'Konten Beranda sekarang dikelola melalui Page Editor.');
         }
         if (! isset(self::SETTINGS[$group])) return $this->response->setStatusCode(404);
-        if (! in_array($group, ['beranda', 'integrasi'], true) && ! $this->isSuperAdmin()) return $this->forbidden();
+        if (! in_array($group, ['beranda', 'integrasi', 'landing'], true) && ! $this->isSuperAdmin()) return $this->forbidden();
         $settings=service('settings');
+        if ($group === 'landing') {
+            $background = trim((string) $this->request->getPost('landing_hero_background'));
+            if ($background !== '' && ! preg_match('~^/media/[1-9][0-9]*$~D', $background)) {
+                return redirect()->back()->withInput()->with('error', 'Background harus dipilih dari Media Library (format /media/ID).');
+            }
+            if ($background !== '') {
+                $mediaId = (int) substr($background, strlen('/media/'));
+                $validMedia = db_connect()->table('file')->where('id', $mediaId)->where('jenis', 'lokal')
+                    ->like('mime_type', 'image/', 'after')->where('deleted_at', null)->countAllResults();
+                if ($validMedia !== 1) return redirect()->back()->withInput()->with('error', 'Gambar background tidak ditemukan di Media Library.');
+            }
+            $fields = ['slide_judul','slide_deskripsi','slide_portal_label','slide_portal_url','slide_manajemen_label','slide_manajemen_url'];
+            $posted = [];
+            foreach ($fields as $field) {
+                $posted[$field] = $this->request->getPost($field) ?? [];
+                if (!is_array($posted[$field])) return redirect()->back()->with('error', 'Format daftar slide tidak valid.');
+            }
+            $count = count($posted['slide_judul']);
+            foreach ($fields as $field) if (count($posted[$field]) !== $count) return redirect()->back()->withInput()->with('error', 'Isian slide tidak konsisten.');
+            if ($count < 1 || $count > 8) return redirect()->back()->withInput()->with('error', 'Hero harus memiliki 1 sampai 8 slide.');
+            $slides = [];
+            for ($i = 0; $i < $count; $i++) {
+                $slide = [
+                    'judul' => trim((string) $posted['slide_judul'][$i]),
+                    'deskripsi' => trim((string) $posted['slide_deskripsi'][$i]),
+                    'portal_label' => trim((string) $posted['slide_portal_label'][$i]),
+                    'portal_url' => trim((string) $posted['slide_portal_url'][$i]),
+                    'manajemen_label' => trim((string) $posted['slide_manajemen_label'][$i]),
+                    'manajemen_url' => trim((string) $posted['slide_manajemen_url'][$i]),
+                ];
+                if ($slide['judul'] === '' || $slide['deskripsi'] === '' || $slide['portal_label'] === '' || $slide['manajemen_label'] === ''
+                    || mb_strlen($slide['judul']) > 160 || mb_strlen($slide['deskripsi']) > 500) {
+                    return redirect()->back()->withInput()->with('error', 'Judul, deskripsi, dan label setiap slide wajib diisi; panjang teks harus wajar.');
+                }
+                foreach (['portal_url','manajemen_url'] as $urlKey) {
+                    if (!$this->isAllowedSettingUrl($slide[$urlKey]) || str_starts_with($slide[$urlKey], 'http://')) {
+                        return redirect()->back()->withInput()->with('error', 'URL tombol slide harus HTTPS atau path internal yang valid.');
+                    }
+                }
+                $slides[] = $slide;
+            }
+            $autoplay = (int) $this->request->getPost('landing_hero_autoplay');
+            if ($autoplay !== 0 && ($autoplay < 5 || $autoplay > 20)) return redirect()->back()->withInput()->with('error', 'Interval slider harus 0 (nonaktif) atau 5–20 detik.');
+            $settings->set('Ppid.landing_hero_background', $background);
+            $settings->set('Ppid.landing_hero_slides', json_encode($slides, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+            $settings->set('Ppid.landing_hero_autoplay', (string) $autoplay);
+            (new AuditLogger())->record('ubah', 'setting', null, 'Memperbarui pengaturan Hero Landing Page');
+            return redirect()->back()->with('message', 'Pengaturan Hero berhasil disimpan.');
+        }
         $validated = [];
         foreach(self::SETTINGS[$group] as $key) {
             $value=$this->request->getPost($key);
