@@ -196,6 +196,7 @@ class HalamanController extends BaseController
 
         $now = date('Y-m-d H:i:s');
         $data['diubah_oleh'] = (int) auth()->user()->id;
+        $data['is_mockup'] = 0; // Saving editorial metadata converts a seeded placeholder into an operator-owned page.
         $data['updated_at'] = $now;
 
         $db->transBegin();
@@ -317,6 +318,7 @@ class HalamanController extends BaseController
         try {
             $db->table('halaman')->where('id', $id)->update([
                 'status' => $status,
+                'is_mockup' => $status === 'publish' ? 0 : (int) ($page['is_mockup'] ?? 0),
                 'diubah_oleh' => (int) auth()->user()->id,
                 'updated_at' => $now,
             ]);
