@@ -540,6 +540,14 @@ body.layout-landing main{width:min(1200px,calc(100% - 2rem));margin:1.4rem auto 
         @media(max-width:560px){.layout-landing .portal-services-slider{padding:0 2.2rem!important}.layout-landing .portal-services-track>.page-block-wrap{flex-basis:100%!important;width:100%!important}}
 
 
+/* Rich-text tables imported from Word must retain their grid structure. */
+.rich-content table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.92rem;line-height:1.5}
+.rich-content thead th{background:#edf4ef;color:#204b39;font-weight:700;text-align:left}
+.rich-content th,.rich-content td{padding:.65rem .75rem;border:1px solid #d9e4dc;vertical-align:top}
+.rich-content tbody tr:nth-child(even){background:#f8faf8}
+.rich-content th:first-child,.rich-content td:first-child{text-align:center}
+@media(max-width:700px){.rich-content table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;white-space:normal}.rich-content th,.rich-content td{min-width:7rem}}
+
 /* Hero media is an image element because CSP blocks inline style attributes. */
 .layout-landing .landing-hero{position:relative;isolation:isolate;overflow:hidden;background-image:linear-gradient(120deg,#123f32,#176b52)!important}
 .layout-landing .landing-hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(8,39,29,.78),rgba(8,39,29,.48))}
