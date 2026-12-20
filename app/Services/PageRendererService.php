@@ -321,7 +321,7 @@ class PageRendererService
                 if (($block['jenis_blok'] ?? '') !== 'teks_kaya') return true;
                 $marker = json_decode((string) ($block['konfigurasi_override'] ?? ''), true) ?: [];
                 return ! is_string($marker['_seed_key'] ?? null)
-                    || ! preg_match('/^(?:page\\.|landing\\.)/u', $marker['_seed_key']);
+                    || ! preg_match('/^(?:page\.|landing\.)/u', $marker['_seed_key']);
             }));
         }
         if (($page['rezim'] ?? '') === 'landing' && ! $preview) {
