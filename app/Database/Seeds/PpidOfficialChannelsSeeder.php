@@ -28,7 +28,14 @@ class PpidOfficialChannelsSeeder extends Seeder
         ];
 
         foreach ($official as $key => $value) {
-            $settings->set('Ppid.' . $key, $value);
+            $settingKey = 'Ppid.' . $key;
+            $current = $settings->get($settingKey);
+
+            // Official channel values are bootstrap defaults, not recurring
+            // overrides. Preserve every non-empty value already managed in CMA.
+            if ($current === null || (is_string($current) && trim($current) === '')) {
+                $settings->set($settingKey, $value);
+            }
         }
     }
 }
