@@ -265,8 +265,15 @@ body.layout-landing main{width:min(1200px,calc(100% - 2rem));margin:1.4rem auto 
 @media(prefers-reduced-motion:reduce){.layout-landing .landing-slide,.layout-landing .landing-btn{transition:none!important}}
     </style>
 </head>
+<?php
+$publicSettings = service('settings');
+$publicSiteName = trim((string) ($publicSettings->get('Ppid.nama_situs') ?? '')) ?: 'PPID MTsN 4 Jombang';
+$publicSchoolName = trim((string) ($publicSettings->get('Ppid.nama_madrasah') ?? '')) ?: 'MTsN 4 Jombang';
+$publicFooterText = trim((string) ($publicSettings->get('Ppid.footer_teks') ?? ''));
+$publicFooterCredit = trim((string) ($publicSettings->get('Ppid.footer_kredit') ?? ''));
+?>
 <body class="layout-<?= esc(($template ?? 'default'), 'attr') ?>">
-<header class="site-header"><div class="site-header-inner"><a class="site-brand" href="<?= site_url('/') ?>"><span class="site-brand-mark" aria-hidden="true">P</span><span class="site-brand-copy"><strong>PPID MTsN 4 Jombang</strong><small>Informasi, dokumentasi, dan layanan publik</small></span></a><span class="site-header-note">Portal Informasi Publik MTsN 4 Jombang</span></div></header>
+<header class="site-header"><div class="site-header-inner"><a class="site-brand" href="<?= site_url('/') ?>"><span class="site-brand-mark" aria-hidden="true"><?= esc(mb_substr($publicSiteName, 0, 1)) ?></span><span class="site-brand-copy"><strong><?= esc($publicSiteName) ?></strong><small><?= esc($publicSchoolName) ?></small></span></a><span class="site-header-note">Portal Informasi Publik <?= esc($publicSchoolName) ?></span></div></header>
 <?= view('public/navigation', ['navigation' => $navigation ?? []]) ?>
 <?php if (($template ?? '') === 'landing' && !empty($landingHero)): ?><?= $landingHero ?><?php endif ?>
 <main>
@@ -280,7 +287,7 @@ body.layout-landing main{width:min(1200px,calc(100% - 2rem));margin:1.4rem auto 
         <?= $content ?? '' ?>
     </article>
 </main>
-<footer>PPID MTsN 4 Jombang · Website Informasi Publik</footer>
+<footer><?= esc($publicFooterText !== '' ? $publicFooterText : $publicSiteName . ' · Website Informasi Publik') ?><?= $publicFooterCredit !== '' ? ' · ' . esc($publicFooterCredit) : '' ?></footer>
 <script>
 document.querySelectorAll('article figure.shape-left,article figure.shape-right').forEach(function(figure){
     const image=figure.querySelector('img');
