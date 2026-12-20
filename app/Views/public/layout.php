@@ -659,6 +659,31 @@ body.layout-landing main{width:min(1200px,calc(100% - 2rem));margin:1.4rem auto 
  .layout-landing .landing-contact{grid-template-columns:1fr!important;width:calc(100% - 1rem)!important}
 }
 
+
+/* Stable hero stacking: image, scrim and content occupy explicit layers. */
+.layout-landing .landing-hero{position:relative!important;isolation:isolate!important;overflow:hidden!important}
+.layout-landing .landing-hero>.landing-hero-background{z-index:0!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center 48%!important}
+.layout-landing .landing-hero::before{z-index:1!important;inset:0!important;background:linear-gradient(90deg,rgba(5,35,26,.88) 0%,rgba(5,45,32,.72) 48%,rgba(5,45,32,.5) 100%)!important}
+.layout-landing .landing-hero>.landing-hero-copy,.layout-landing .landing-hero>.landing-hero-sapa{z-index:2!important;position:relative!important}
+.layout-landing .landing-hero-sapa .sapa-dashboard{color:#26382f!important}
+.layout-landing .landing-hero-sapa .sapa-panel{min-width:0!important}
+.layout-landing .page-content>.page-block-wrap.is-cta .page-block{overflow:hidden}
+.layout-landing .page-content>.page-block-wrap.is-cta .public-cta-button{white-space:normal;text-align:center}
+.layout-landing .page-content>.page-block-wrap.is-news .news-card{display:flex;flex-direction:column}
+.layout-landing .page-content>.page-block-wrap.is-news .news-card-body{display:flex;flex:1;flex-direction:column}
+.layout-landing .page-content>.page-block-wrap.is-news .news-card-body>a:last-child{margin-top:auto}
+.layout-landing .page-content>.page-block-wrap.is-news .news-card h3{overflow-wrap:anywhere}
+.layout-landing .page-content>.page-block-wrap.is-news .news-card p{overflow-wrap:anywhere}
+.layout-landing .site-nav{position:sticky;top:0;z-index:100}
+.layout-landing .site-nav>.site-nav-inner>ul{justify-content:flex-start;gap:.35rem}
+.layout-landing .site-nav a,.layout-landing .site-nav summary{transition:background-color .18s ease,color .18s ease}
+.layout-landing .site-nav a[aria-current=page]{background:#e7efe8;color:#103d30}
+.layout-landing .landing-contact-copy>p:not(.landing-contact-eyebrow){display:none}
+@media(min-width:1100px){
+ .layout-landing .site-nav>.site-nav-inner>ul{flex-wrap:nowrap}
+ .layout-landing .page-content>.page-block-wrap.is-cta{grid-column:span 4!important}
+}
+
 /* PPID visual identity — editorial, restrained, consistent across public pages. */
 :root{--ppid-forest:#123f32;--ppid-forest-deep:#0a2d24;--ppid-leaf:#34785a;--ppid-gold:#b99a5c;--ppid-paper:#f5f5ef;--ppid-ink:#26382f;--ppid-muted:#68786e;--ppid-line:#e2e8e1}
 html{scroll-behavior:smooth;scroll-padding-top:6rem}
