@@ -83,6 +83,7 @@ $routes->group('manager/item-konten', ['filter' => ['session', 'ppidSession', 'g
 
 $routes->group('manager/master', ['filter' => ['session', 'ppidSession', 'group:superadmin,operator']], static function ($routes) {
     $routes->post('sync/(:segment)', 'Manager\\MasterController::syncIntegration/$1');
+    $routes->post('wp-image/(:num)', 'Manager\\MasterController::saveWordPressImage/$1');
     $routes->post('activity/purge', 'Manager\\MasterController::purgeActivity');
     $routes->get('(:segment)', 'Manager\\MasterController::index/$1');
     $routes->get('(:segment)/new', 'Manager\\MasterController::create/$1');
