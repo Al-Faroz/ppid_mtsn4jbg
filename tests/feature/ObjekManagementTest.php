@@ -558,6 +558,36 @@ final class ObjekManagementTest extends CIUnitTestCase
         $this->assertSame($payload['nama'], $row['nama']);
     }
 
+    public function testDeletedObjectBlockCannotBeRestoredWhenMasterTypeIsInactive(): void
+    {
+        $pageId = $this->createPage();
+        $objectId = $this->createObject();
+        $now = date('Y-m-d H:i:s');
+        $this->fixtureDb->table('halaman_blok')->insert([
+            'halaman_id' => $pageId,
+            'jenis_blok' => 'objek',
+            'objek_id' => $objectId,
+            'konten' => null,
+            'konfigurasi_override' => null,
+            'urutan' => 2,
+            'aktif' => 0,
+            'deleted_at' => $now,
+            'created_at' => $now,
+            'updated_at' => $now,
+        ]);
+        $blockId = (int) $this->fixtureDb->insertID();
+        $this->fixtureDb->table('jenis_objek')->where('id', $this->objectTypeId)->update(['aktif' => 0]);
+
+        $this->postWithCsrf('/manager/halaman/' . $pageId . '/editor', [
+            'action' => 'restore',
+            'block_id' => (string) $blockId,
+        ])->assertRedirectTo('manager/halaman/' . $pageId . '/editor');
+
+        $block = $this->fixtureDb->table('halaman_blok')->where('id', $blockId)->get()->getRowArray();
+        $this->assertNotNull($block['deleted_at']);
+        $this->assertSame(0, (int) $block['aktif']);
+    }
+
     public function testUnreferencedObjectCanBeSoftDeletedAndRestored(): void
     {
         $objectId = $this->createObject();
