@@ -51,23 +51,33 @@ class ObjekController extends BaseController
 
     public function store()
     {
-        $data = $this->validatedObject();
-        if ($data instanceof ResponseInterface) return $data;
-
-        $now = date('Y-m-d H:i:s');
-        $userId = (int) auth()->user()->id;
-        $data += [
-            'aktif' => $this->request->getPost('aktif') === '1' ? 1 : 0,
-            'is_mockup' => $this->request->getPost('is_mockup') === '1' ? 1 : 0,
-            'dibuat_oleh' => $userId,
-            'diubah_oleh' => $userId,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ];
+        $typeId = filter_var($this->request->getPost('jenis_objek_id'), FILTER_VALIDATE_INT);
+        if ($typeId === false || $typeId < 1) {
+            return redirect()->back()->withInput()->with('error', 'Pilih jenis Objek yang valid.');
+        }
 
         $db = db_connect();
         $db->transBegin();
         try {
+            // This row is the shared mutex with integration allowlist changes.
+            $this->lockObjectTypeRow($db, (int) $typeId);
+            $data = $this->validatedObject();
+            if ($data instanceof ResponseInterface) {
+                $db->transRollback();
+                return $data;
+            }
+
+            $now = date('Y-m-d H:i:s');
+            $userId = (int) auth()->user()->id;
+            $data += [
+                'aktif' => $this->request->getPost('aktif') === '1' ? 1 : 0,
+                'is_mockup' => $this->request->getPost('is_mockup') === '1' ? 1 : 0,
+                'dibuat_oleh' => $userId,
+                'diubah_oleh' => $userId,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ];
+
             $db->table('objek')->insert($data);
             $id = (int) $db->insertID();
             if ($id < 1) throw new \RuntimeException('Objek gagal dibuat.');
@@ -120,17 +130,27 @@ class ObjekController extends BaseController
         $current = $db->table('objek')->where('id', $id)->where('deleted_at', null)->get()->getRowArray();
         if (! $current) return $this->response->setStatusCode(404)->setBody('404 Not Found');
 
-        $data = $this->validatedObject((int) $current['jenis_objek_id']);
-        if ($data instanceof ResponseInterface) return $data;
-
-        $userId = (int) auth()->user()->id;
-        $data['aktif'] = $this->request->getPost('aktif') === '1' ? 1 : 0;
-        $data['is_mockup'] = $this->request->getPost('is_mockup') === '1' ? 1 : 0;
-        $data['diubah_oleh'] = $userId;
-        $data['updated_at'] = date('Y-m-d H:i:s');
-
         $db->transBegin();
         try {
+            $this->lockObjectTypeRow($db, (int) $current['jenis_objek_id']);
+            $lockedObject = $db->query(
+                'SELECT id FROM objek WHERE id = ? AND deleted_at IS NULL FOR UPDATE',
+                [$id]
+            )->getRowArray();
+            if (! $lockedObject) throw new \RuntimeException('Objek tidak ditemukan atau sudah dihapus.');
+
+            $data = $this->validatedObject((int) $current['jenis_objek_id']);
+            if ($data instanceof ResponseInterface) {
+                $db->transRollback();
+                return $data;
+            }
+
+            $userId = (int) auth()->user()->id;
+            $data['aktif'] = $this->request->getPost('aktif') === '1' ? 1 : 0;
+            $data['is_mockup'] = $this->request->getPost('is_mockup') === '1' ? 1 : 0;
+            $data['diubah_oleh'] = $userId;
+            $data['updated_at'] = date('Y-m-d H:i:s');
+
             $db->table('objek')->where('id', $id)->update($data);
             (new AuditLogger($db))->record('ubah', 'objek', $id, 'Memperbarui Objek');
             if ($db->transStatus() === false) throw new \RuntimeException('Transaksi perubahan Objek gagal.');
@@ -318,6 +338,22 @@ class ObjekController extends BaseController
             'data' => json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR),
             'konfigurasi' => json_encode($config, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR),
         ];
+    }
+
+    /**
+     * Lock the object type before reading trusted integration settings.
+     * Integration settings updates lock this same row before checking references.
+     */
+    private function lockObjectTypeRow($db, int $typeId): array
+    {
+        $row = $db->query(
+            'SELECT id, kode, aktif FROM jenis_objek WHERE id = ? FOR UPDATE',
+            [$typeId]
+        )->getRowArray();
+
+        if (! $row) throw new \RuntimeException('Jenis Objek tidak ditemukan.');
+
+        return $row;
     }
 
     private function typeDefinitions(): array
