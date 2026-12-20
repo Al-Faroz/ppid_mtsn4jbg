@@ -423,7 +423,6 @@ class MasterController extends BaseController
 
             $db->table('wp_cache_post')->where('id', (int) $post['id'])->update([
                 'gambar_path_lokal' => $mediaId === null ? null : '/media/' . $mediaId,
-                'updated_at' => date('Y-m-d H:i:s'),
             ]);
             (new AuditLogger($db))->record(
                 'ubah',
