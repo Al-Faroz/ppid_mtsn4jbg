@@ -526,6 +526,28 @@ final class PublicPageRenderingTest extends CIUnitTestCase
         $this->assertStringContainsString('max-width:760px', $body);
     }
 
+    public function testCanonicalBerandaRendersPublicLandingShellWhileStillBlankDraft(): void
+    {
+        $beranda = $this->db->table('halaman')
+            ->where('slug', 'beranda')
+            ->where('rezim', 'landing')
+            ->where('deleted_at', null)
+            ->get()->getRowArray();
+
+        $this->assertNotNull($beranda, 'Seeder must always prepare the canonical Beranda Landing Page.');
+        $this->assertSame('draft', $beranda['status']);
+        $this->assertSame('1', (string) $beranda['is_mockup']);
+
+        $renderer = new \\App\\Services\\PageRendererService($this->db);
+        $this->assertSame((int) $beranda['id'], (int) $renderer->findLandingPage()['id']);
+
+        $response = $this->get('/');
+        $response->assertOK();
+        $this->assertStringContainsString('layout-landing', $response->getBody());
+        $this->assertStringNotContainsString('Landing Page belum dikonfigurasi', $response->getBody());
+        $this->assertStringNotContainsString('Beranda sedang disiapkan', $response->getBody());
+    }
+
     public function testLandingPageUsesCuratedPresentationVariantAndSharedOrderedBlocks(): void
     {
         $this->db->table('halaman')->insert([
