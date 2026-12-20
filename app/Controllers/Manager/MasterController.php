@@ -10,7 +10,7 @@ use CodeIgniter\Shield\Models\UserModel;
 class MasterController extends BaseController
 {
     private const SETTINGS = [
-        'umum' => ['nama_situs','nama_madrasah','alamat','email','telepon','logo_path','footer_teks','footer_kredit'],
+        'umum' => ['nama_situs','nama_madrasah','alamat','email','telepon','logo_path','favicon_path','footer_teks','footer_kredit'],
         'sosial' => ['instagram','youtube','x','facebook','whatsapp'],
         'link' => ['link_sapa','link_permohonan','link_keberatan','link_pengaduan','link_kotak_lapor','link_buku_tamu','tampil_disclaimer_keluar'],
         'wp' => ['wp_base_url','wp_ttl','wp_timeout','wp_jumlah_beranda','wp_atribusi_teks','wp_atribusi_url'],
@@ -355,6 +355,21 @@ class MasterController extends BaseController
                     if ($validLogo !== 1) return redirect()->back()->withInput()->with('error', 'Logo tidak ditemukan di Media Library.');
                 }
                 $validated[$key] = $logoPath;
+                continue;
+            }
+            if ($key === 'favicon_path') {
+                $faviconPath = trim((string) $value);
+                if ($faviconPath !== '' && !preg_match('~^/media/[1-9][0-9]*$~D', $faviconPath)) {
+                    return redirect()->back()->withInput()->with('error', 'Favicon harus dipilih dari Media Library.');
+                }
+                if ($faviconPath !== '') {
+                    $faviconId = (int) substr($faviconPath, strlen('/media/'));
+                    $validFavicon = db_connect()->table('file')->where('id', $faviconId)->where('jenis', 'lokal')
+                        ->whereIn('mime_type', ['image/png', 'image/x-icon', 'image/vnd.microsoft.icon', 'image/svg+xml'])
+                        ->where('deleted_at', null)->countAllResults();
+                    if ($validFavicon !== 1) return redirect()->back()->withInput()->with('error', 'Favicon harus berupa PNG, ICO, atau SVG yang tersedia di Media Library.');
+                }
+                $validated[$key] = $faviconPath;
                 continue;
             }
             if ($key === 'wp_base_url' && $value !== '') {
