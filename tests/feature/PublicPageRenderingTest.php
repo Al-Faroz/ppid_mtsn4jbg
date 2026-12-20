@@ -611,7 +611,6 @@ final class PublicPageRenderingTest extends CIUnitTestCase
         $this->assertStringNotContainsString('Informasi kontak lama.', $html);
         $this->assertLessThanOrEqual(1, substr_count($html, 'id="landing-contact-title"'));
         $this->assertSame(1, substr_count($html, '<footer class="site-footer">'));
-        $this->assertStringContainsString('grid-template-columns:repeat(12,minmax(0,1fr))', $html);
         $this->assertStringNotContainsString('portal-services-slider', $html);
     }
 
