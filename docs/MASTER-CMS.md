@@ -363,3 +363,11 @@ Urutan row lock navigasi harus konsisten: Menu induk, Halaman tujuan, lalu Sub-m
 
 
 Catatan kompatibilitas data lama: Sub-menu yang sudah terhapus sebelum kolom `deleted_with_menu` tersedia akan memperoleh nilai default 0. Sistem sengaja tidak menebak kepemilikan cascade berdasarkan kesamaan timestamp karena berisiko memulihkan Sub-menu yang dahulu dihapus mandiri. Setelah Menu lama dipulihkan, Sub-menu lama yang tetap terhapus dapat dipulihkan satu per satu setelah Menu induk dan Halaman tujuannya aktif.
+
+
+### Konsistensi sumber integrasi dan referensi Objek
+
+- Perubahan allowlist Drive/Embed dan mutasi Objek memakai baris jenis_objek sebagai mutex bersama. Perubahan allowlist mengunci jenis Objek sebelum memeriksa seluruh referensi, termasuk Objek yang diarsipkan.
+- Pembuatan dan perubahan Objek mengunci baris jenis Objek sebelum membaca allowlist dan memvalidasi sumber_kode/path. Dengan demikian, perubahan sumber dan perubahan referensi berjalan berurutan, bukan saling mendahului.
+- Pemeriksaan dampak perubahan sumber dilakukan di dalam transaksi yang sama dengan penyimpanan Settings dan Audit Log. Jika sumber masih direferensikan dan identitas target berubah/dihapus, transaksi dibatalkan.
+- Kunci bersama menggunakan jenis album_foto_drive dan embed_internal; label sumber boleh diubah tanpa mengubah identitas folder/origin/path-prefix.
