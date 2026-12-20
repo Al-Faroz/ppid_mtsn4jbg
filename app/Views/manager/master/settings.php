@@ -8,7 +8,7 @@
 
 <?php if ($group === 'landing'): ?>
 <?php
-$slides = \\App\\Libraries\\LandingHeroSlides::decode($values['landing_hero_slides'] ?? null);
+$slides = \App\Libraries\LandingHeroSlides::decode($values['landing_hero_slides'] ?? null);
 $background = (string) ($values['landing_hero_background'] ?? '');
 ?>
 <div class="alert alert-info">Kelola Hero Landing Page di sini. Background tetap dipakai semua slide; konten slide dan dua tombol dapat diubah tanpa mengedit kode. Jika konten belum tersedia, Hero menampilkan empty state. Tambahkan slide hanya setelah naskah dan tujuan tombol terverifikasi.</div>
