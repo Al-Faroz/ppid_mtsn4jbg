@@ -371,6 +371,19 @@ class PpidPagesSeeder extends Seeder
                 $objectId = (int) $db->insertID();
             } else {
                 $objectId = (int) $object['id'];
+                // Reconcile only this seeder-owned instance; never overwrite operator-created objects.
+                $db->table('objek')->where('id', $objectId)->update([
+                    'jenis_objek_id' => (int) $type['id'],
+                    'data' => json_encode([
+                        'label' => $label,
+                        'url' => $url,
+                        'teks_aksesibilitas' => 'Buka ' . $label,
+                    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                    'konfigurasi' => json_encode(['gaya' => $index === 0 ? 'primary' : 'outline', 'buka_tab_baru' => false]),
+                    'aktif' => 1,
+                    'is_mockup' => 1,
+                    'updated_at' => $now,
+                ]);
             }
 
             $this->attachSeedObject($db, (int) $pageIds['1'], $objectId, 10 + $index, $now);
@@ -399,6 +412,19 @@ class PpidPagesSeeder extends Seeder
                 $objectId = (int) $db->insertID();
             } else {
                 $objectId = (int) $object['id'];
+                // Keep the starter program links aligned with the canonical seed definitions.
+                $db->table('objek')->where('id', $objectId)->update([
+                    'jenis_objek_id' => (int) $type['id'],
+                    'data' => json_encode([
+                        'label' => $label,
+                        'url' => $url,
+                        'teks_aksesibilitas' => 'Buka ' . $label,
+                    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                    'konfigurasi' => json_encode(['gaya' => 'outline', 'buka_tab_baru' => false]),
+                    'aktif' => 1,
+                    'is_mockup' => 1,
+                    'updated_at' => $now,
+                ]);
             }
             $this->attachSeedObject($db, (int) $pageIds['1'], $objectId, 30 + $index, $now);
         }
