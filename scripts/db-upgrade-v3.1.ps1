@@ -126,7 +126,7 @@ $driveLogMigration = "database/patches/008_drive_sync_log_folder_identity.sql"
 if (-not (Test-Path -LiteralPath $driveLogMigration -PathType Leaf)) {
     throw "Patch $driveLogMigration tidak ditemukan."
 }
-$driveLogMigrationPath = (Resolve-Path -LiteralPath $driveLogMigration).Path.Replace("\\", "/")
+$driveLogMigrationPath = (Resolve-Path -LiteralPath $driveLogMigration).Path.Replace("\", "/")
 Write-Host "Memastikan riwayat sinkronisasi Drive terikat pada identitas folder..." -ForegroundColor Yellow
 & $mysql @mysqlArgs $DatabaseName -e "source $driveLogMigrationPath"
 if ($LASTEXITCODE -ne 0) {
