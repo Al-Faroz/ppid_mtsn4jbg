@@ -492,7 +492,7 @@ final class PublicPageRenderingTest extends CIUnitTestCase
         ]);
         $this->db->table('objek')->where('id', $mockupId)->update(['is_mockup' => 1]);
         $page = $this->db->table('halaman')->where('id', $pageId)->get()->getRowArray();
-        $renderer = new \\App\\Services\\PageRendererService($this->db);
+        $renderer = new \App\Services\PageRendererService($this->db);
 
         $publicHtml = $renderer->renderPage($page);
         $this->assertStringContainsString('Jumlah Layanan Resmi ' . $this->suffix, $publicHtml);
