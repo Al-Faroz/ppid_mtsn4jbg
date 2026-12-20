@@ -6,8 +6,8 @@ foreach ($slides as $slide) {
     $fingerprint = hash('sha256', json_encode([
         trim((string) ($slide['judul'] ?? '')),
         trim((string) ($slide['deskripsi'] ?? '')),
-        trim((string) ($slide['portal_url'] ?? '/')),
-        trim((string) ($slide['manajemen_url'] ?? '/manager')),
+        trim((string) ($slide['portal_url'] ?? '')),
+        trim((string) ($slide['manajemen_url'] ?? '')),
     ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
     if (isset($seenSlides[$fingerprint])) continue;
     $seenSlides[$fingerprint] = true;
@@ -22,7 +22,7 @@ $resolveHeroUrl = static function (string $url): string {
     $url = trim($url);
     if (str_starts_with($url, '/') && !str_starts_with($url, '//') && !preg_match('/[\\x00-\\x20\\\\]/', $url)) return site_url(ltrim($url, '/'));
     if (preg_match('~^https://~i', $url)) return $url;
-    return site_url('/');
+    return '';
 };
 ?>
 <section class="landing-hero" aria-label="Informasi utama PPID">
@@ -34,12 +34,16 @@ $resolveHeroUrl = static function (string $url): string {
         <?php else: ?>
         <div class="landing-slides" data-autoplay="<?= (int) $autoplay ?>">
             <?php foreach ($slides as $index => $slide): ?>
+            <?php
+            $portalUrl = $resolveHeroUrl((string) $slide['portal_url']);
+            $managementUrl = $resolveHeroUrl((string) $slide['manajemen_url']);
+            ?>
             <div class="landing-slide<?= $index === 0 ? ' is-active' : '' ?>" data-slide="<?= (int) $index ?>"<?= $index === 0 ? '' : ' hidden' ?>>
                 <h1><?= esc((string) ($slide['judul'] ?? '')) ?></h1>
                 <?php if (trim((string) ($slide['deskripsi'] ?? '')) !== ''): ?><p><?= esc((string) $slide['deskripsi']) ?></p><?php endif ?>
                 <div class="landing-hero-actions">
-                    <a class="landing-btn landing-btn-primary" href="<?= esc($resolveHeroUrl((string) ($slide['portal_url'] ?? '/')), 'attr') ?>"><?= esc((string) ($slide['portal_label'] ?? 'Portal Utama')) ?></a>
-                    <a class="landing-btn landing-btn-secondary" href="<?= esc($resolveHeroUrl((string) ($slide['manajemen_url'] ?? '/manager')), 'attr') ?>"><?= esc((string) ($slide['manajemen_label'] ?? 'Manajemen')) ?></a>
+                    <?php if ($portalUrl !== ''): ?><a class="landing-btn landing-btn-primary" href="<?= esc($portalUrl, 'attr') ?>"><?= esc($slide['portal_label']) ?></a><?php endif ?>
+                    <?php if ($managementUrl !== ''): ?><a class="landing-btn landing-btn-secondary" href="<?= esc($managementUrl, 'attr') ?>"><?= esc($slide['manajemen_label']) ?></a><?php endif ?>
                 </div>
             </div>
             <?php endforeach ?>
