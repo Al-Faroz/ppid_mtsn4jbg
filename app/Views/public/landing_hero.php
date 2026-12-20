@@ -33,7 +33,7 @@ $resolveHeroUrl = static function (string $url): string {
             <?php foreach ($slides as $index => $slide): ?>
             <div class="landing-slide<?= $index === 0 ? ' is-active' : '' ?>" data-slide="<?= (int) $index ?>"<?= $index === 0 ? '' : ' hidden' ?>>
                 <h1><?= esc((string) ($slide['judul'] ?? '')) ?></h1>
-                <p><?= esc((string) ($slide['deskripsi'] ?? '')) ?></p>
+                <?php if (trim((string) ($slide['deskripsi'] ?? '')) !== ''): ?><p><?= esc((string) $slide['deskripsi']) ?></p><?php endif ?>
                 <div class="landing-hero-actions">
                     <a class="landing-btn landing-btn-primary" href="<?= esc($resolveHeroUrl((string) ($slide['portal_url'] ?? '/')), 'attr') ?>"><?= esc((string) ($slide['portal_label'] ?? 'Portal Utama')) ?></a>
                     <a class="landing-btn landing-btn-secondary" href="<?= esc($resolveHeroUrl((string) ($slide['manajemen_url'] ?? '/manager')), 'attr') ?>"><?= esc((string) ($slide['manajemen_label'] ?? 'Manajemen')) ?></a>
