@@ -292,7 +292,16 @@ class HalamanController extends BaseController
 
         $db->transBegin();
         try {
-            $db->table('halaman')->where('id', $id)->update([
+            // Serialize restore against another restore and page deletion.
+            $lockedPage = $db->query(
+                'SELECT id FROM halaman WHERE id = ? AND deleted_at IS NOT NULL FOR UPDATE',
+                [$id]
+            )->getRowArray();
+            if (! $lockedPage) {
+                throw new RuntimeException('Halaman tidak lagi tersedia pada daftar terhapus.');
+            }
+
+            $db->table('halaman')->where('id', $id)->where('deleted_at IS NOT NULL', null, false)->update([
                 'deleted_at' => null,
                 'status' => 'draft',
                 'updated_at' => date('Y-m-d H:i:s'),
