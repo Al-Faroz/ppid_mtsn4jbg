@@ -132,7 +132,7 @@ class ObjekController extends BaseController
 
         $db->transBegin();
         try {
-            $this->lockObjectTypeRow($db, (int) $current['jenis_objek_id']);
+            $lockedType = $this->lockObjectTypeRow($db, (int) $current['jenis_objek_id']);
             $lockedObject = $db->query(
                 'SELECT id FROM objek WHERE id = ? AND deleted_at IS NULL FOR UPDATE',
                 [$id]
@@ -146,7 +146,8 @@ class ObjekController extends BaseController
             }
 
             $userId = (int) auth()->user()->id;
-            $data['aktif'] = $this->request->getPost('aktif') === '1' ? 1 : 0;
+            // A disabled registry type must never have an active instance.
+            $data['aktif'] = (int) $lockedType['aktif'] === 1 && $this->request->getPost('aktif') === '1' ? 1 : 0;
             $data['is_mockup'] = $this->request->getPost('is_mockup') === '1' ? 1 : 0;
             $data['diubah_oleh'] = $userId;
             $data['updated_at'] = date('Y-m-d H:i:s');
