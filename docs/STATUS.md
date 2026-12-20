@@ -1,3 +1,28 @@
+# STATUS TERKINI — 20 Desember 2026 (penghentian konten simulasi)
+
+**Acuan normatif:** [MASTER-CMS.md](MASTER-CMS.md) v3.4 · **Branch:** `main`.
+
+## Keputusan
+Pemilik proyek menetapkan bahwa aplikasi tidak lagi membutuhkan konten simulasi. Seeder tidak boleh membuat naskah placeholder, CTA demo, tabel contoh, agenda contoh, prestasi contoh, atau angka statistik rekaan. Pengujian memakai fixture sintetis yang hanya berada di database tes.
+
+## Implementasi
+- `PpidPagesSeeder` kini menyiapkan kerangka halaman kosong dan tidak lagi memanggil seeder CTA demo, objek contoh, metrik contoh, teks pengantar placeholder, atau pengaturan Hero default.
+- Integrasi data nyata WordPress dan SAPA tetap disiapkan sebagai Objek berbasis sumber; hasil kosong ditampilkan sebagai empty state.
+- Renderer publik menolak halaman dan Objek dengan `is_mockup=1`, serta menyembunyikan blok Rich Text seed `page.*` dan `landing.*`. Preview tetap dapat meninjau konten lama.
+- Navigasi publik tidak menampilkan halaman mockup.
+- Saat operator menyimpan metadata atau secara eksplisit menerbitkan halaman seed, halaman dikonversi menjadi konten operator (`is_mockup=0`). Konten placeholder seed yang lama tetap disembunyikan; operator dapat menyusun konten baru.
+- Data lama tidak dihapus dari database. Tidak ada perubahan database lokal.
+
+## Perubahan kode
+- `PageRendererService.php`: filter halaman, Objek, Rich Text seed, dan navigasi.
+- `PpidPagesSeeder.php`: hentikan pembuatan konten demo.
+- `HalamanController.php`: konversi halaman seed saat disimpan/diterbitkan.
+- `PublicPageRenderingTest.php`: tes regresi untuk halaman/Objek mockup dan Rich Text placeholder.
+
+**Status CI:** menunggu hasil workflow untuk rangkaian commit ini. Jangan jalankan seeder pada database lokal sebelum hasil CI dan instruksi penerapan ditinjau.
+
+---
+
 # STATUS TERKINI — 20 Desember 2026 (integrasi SAPA dan WordPress)
 
 **Acuan normatif:** [MASTER-CMS.md](MASTER-CMS.md) v3.3 · **Branch:** `main`.
