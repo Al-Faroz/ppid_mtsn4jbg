@@ -1,5 +1,5 @@
 # MASTER DOKUMEN CMS PPID MTsN 4 Jombang
-## Spesifikasi Sistem v3.3 — 20 Desember 2026
+## Spesifikasi Sistem v3.4 — 20 Desember 2026
 
 > **DOKUMEN NORMATIF TUNGGAL.** Dokumen ini menggantikan menyeluruh spesifikasi CMS sebelumnya. Dokumen v2.4/v3.0, keputusan rapat, catatan status, dan rancangan teknis lama hanya bahan rekonsiliasi historis. Ketentuan lama yang tidak disalin secara eksplisit ke dokumen ini tidak berlaku sebagai requirement aktif.
 
@@ -35,7 +35,7 @@ Prinsip:
 4. Gambar dapat disisipkan langsung di dalam alur Teks Kaya.
 5. Komponen khusus dapat dibuat baru atau dipakai ulang dari Library.
 6. Konten, struktur, presentasi, dan media dipisahkan.
-7. Data dummy hanya untuk pengembangan/pengujian dan wajib ditandai.
+7. Konten dummy/simulasi tidak digunakan sebagai konten aplikasi. Pengujian memakai fixture terisolasi pada database tes, bukan konten seed yang dapat terbit.
 8. Tidak boleh mengarang data resmi, angka statistik, nama pejabat, dasar hukum, atau informasi kelembagaan.
 9. Pengerjaan linier; tahap berikutnya menunggu acceptance tahap sebelumnya.
 10. Kode dan database lama adalah objek audit, bukan sumber penentu kebutuhan baru.
@@ -48,16 +48,16 @@ Termasuk autentikasi/role, dashboard, Page Editor, Library Objek, media, integra
 ### 2.2 Rancangan isi website dan dokumen data
 Pemilik proyek telah memberikan struktur menu, submenu, inventaris halaman, bentuk konten, dan keterangan kebutuhan website. Struktur tersebut dicatat dalam dokumen turunan normatif [DATA-MENU-HALAMAN-SEED.md](DATA-MENU-HALAMAN-SEED.md).
 
-Dokumen data tersebut menjadi acuan aktif untuk navigasi, halaman default, slug, komposisi blok, contoh naskah sederhana, objek, dan seed konten. Contoh naskah hanya untuk pengembangan/pengujian dan wajib ditandai dummy; bukan fakta atau konten resmi untuk dipublikasikan.
+Dokumen data tersebut menjadi acuan aktif untuk navigasi, halaman default, slug, dan struktur halaman. Seeder hanya menyiapkan kerangka halaman kosong serta integrasi yang membaca sumber nyata; tidak membuat contoh naskah, angka, berita, agenda, prestasi, CTA, atau record konten simulasi.
 
 Master CMS tetap menentukan kemampuan sistem dan arsitektur. AI/implementer tidak boleh mengarang fakta resmi, angka, nama pejabat, dokumen legal, kontak, kredensial, atau isi final yang belum diberikan. Data resmi dan sumber eksternal yang belum tersedia dilengkapi pada fase pengisian website. Dokumen menu/halaman lama yang tidak secara eksplisit diadopsi dalam dokumen data baru tetap merupakan arsip historis.
 
 ## 3. Dua fase besar
 
 ### Fase 1 — Membangun fondasi CMS
-Fokus pada kemampuan sistem. Gunakan data dummy yang realistis dan diberi penanda untuk menguji modul, renderer, integrasi, dan tampilan.
+Fokus pada kemampuan sistem. Gunakan fixture sintetis hanya di database tes yang terisolasi; jangan memasukkan konten simulasi ke database aplikasi atau seed yang berpotensi dipublikasikan.
 
-Fase 1 **termasuk pembangunan template Landing Page**. Landing Page diuji dengan dummy agar layout, komponen, responsivitas, empty state, dan alur data dapat diuji. Ketika pengerjaan Landing Page membutuhkan data nyata, AI wajib meminta data tersebut kepada pemilik proyek. AI tidak boleh mengarangnya.
+Fase 1 **termasuk pembangunan template Landing Page**. Landing Page diuji dengan empty state dan fixture pada database tes terisolasi, bukan konten dummy di database aplikasi. Ketika membutuhkan data nyata, AI meminta data tersebut kepada pemilik proyek. AI tidak boleh mengarangnya.
 
 ### Fase 2 — Mengisi website
 Dilakukan setelah CMS diterima. Isi halaman dibuat berdasarkan dokumen rancangan konten pemilik proyek, lalu dimasukkan melalui CMS, ditautkan ke navigasi, dan diperiksa sebelum publikasi.
@@ -264,7 +264,7 @@ Tombol pergantian tampilan **Manajemen** pada portal lama juga harus dipertahank
 - Operator dapat mengubah seluruh konten dinamis, gambar, link, urutan dan visibilitas melalui backend tanpa mengubah kode.
 - Uji empty state, gambar gagal, dataset SAPA kosong/gagal, viewport ponsel, keyboard, serta role Admin dan Operator.
 
-Landing Page dibangun pada Fase 1 dan diuji menggunakan data dummy. Pemilik proyek telah memberi mandat implementasi langsung setelah audit; data nyata yang belum tersedia tidak boleh menghambat template dan CMS. Minta data/kredensial eksternal hanya ketika benar-benar dibutuhkan untuk integrasi atau publikasi.
+Landing Page dibangun pada Fase 1 dan diuji menggunakan empty state serta fixture terisolasi pada database tes. Konten simulasi tidak boleh dibuat atau ditampilkan di database aplikasi. Data nyata yang belum tersedia tidak menghambat template dan CMS: tampilkan empty state dan minta data/kredensial hanya ketika benar-benar dibutuhkan untuk integrasi atau publikasi.
 
 ## 9. Navigasi, publikasi, dan governance
 Navigasi berasal dari CMS, bukan hardcode. Halaman memiliki judul, slug, status, dan metadata. Draft tidak tampil publik. Publikasi mengikuti hak akses. Perubahan slug harus memiliki redirect tanpa loop. Soft delete/pulihkan harus aman; hapus permanen dibatasi Super Admin. Audit log mencatat siapa/kapan/aksi/entitas tanpa password, token, atau isi sensitif. Konten yang masih direferensikan tidak boleh hilang diam-diam. Preview harus sedekat mungkin dengan renderer publik.
@@ -328,6 +328,9 @@ Hanya informasi yang berada di luar kendali implementer yang diminta saat fitur 
 7. Tidak diperlukan tabel atau kolom baru; konfigurasi menggunakan CodeIgniter Settings dan tabel Media Library yang sudah tersedia.
 
 ## Riwayat versi
+
+### v3.4 — 20 Desember 2026
+Menetapkan penghentian konten simulasi pada aplikasi: seeder hanya menyiapkan kerangka halaman kosong dan integrasi sumber nyata; halaman/Objek mockup serta Rich Text placeholder tidak dirender publik; fixture sintetis hanya berada di database tes. Halaman seed menjadi halaman operator saat metadata disimpan atau saat diterbitkan.
 
 ### v3.3 — 20 Desember 2026
 Menetapkan pengelolaan logo madrasah dan favicon melalui Settings/Media Library; mengunci rancangan Landing Page hasil penggabungan mockup Opsi B dan identitas visual portal lama; menetapkan content slider Hero dengan background tetap, panel SAPA statis, dua CTA per slide, inventaris tombol portal lama, pengelolaan penuh melalui backend, dan acceptance responsif.
