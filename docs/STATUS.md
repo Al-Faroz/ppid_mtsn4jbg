@@ -1,3 +1,25 @@
+# STATUS TERKINI — 20 Desember 2026 (implementasi awal Landing Page v3.3)
+
+**Acuan:** Master CMS v3.3 · **Branch:** `main` · **Head:** `a031db133c43ffedab0d0a113ff70cb773b75b8e`.
+
+- Hero Landing Page kini memakai template khusus dengan komposisi dua kolom: content slider di kiri dan panel Statistik SAPA di kanan. Blok SAPA diambil dari Library Objek dan tidak diduplikasi di alur section.
+- Konfigurasi Hero disimpan di CodeIgniter Settings, bukan tabel/renderer konten paralel: background merujuk Media Library; daftar slide terstruktur; interval autoplay dapat dimatikan atau diatur 5–20 detik.
+- Super Admin dan Operator mendapat menu **Hero Landing Page** dan editor terstruktur untuk background, judul, deskripsi, dua CTA, URL, dan interval. Background hanya menerima gambar lokal aktif dari Media Library; URL tombol eksternal wajib HTTPS.
+- Hero menghormati `prefers-reduced-motion`, menyediakan navigasi manual, menghentikan autoplay saat interaksi/halaman tidak aktif, dan menumpuk panel SAPA pada layar kecil.
+- Header dan footer publik mulai mengambil identitas dari Settings, bukan teks identitas yang dikunci di view.
+- Seeder Beranda kini menyiapkan kelompok Portal Layanan Digital Madrasah dengan 11 tujuan portal lama, pengumuman simulasi, program, kabar WordPress, statistik madrasah simulasi, galeri Drive, dan kontak placeholder. Seed mempertahankan blok/konten yang telah ada; lima CTA lama yang dikenali sebagai seed saja dilepas dari penempatan Beranda.
+- Angka statistik madrasah contoh diberi `is_mockup=1` dan keterangan SIMULASI. URL portal berasal dari arsip portal lama dan masih harus diuji konektivitasnya.
+- Ditambahkan `LandingPageContractTest` untuk kontrak editor, validasi background, renderer, dan inventaris URL.
+- **Belum acceptance:** CI #1230 masih pending saat catatan ini dibuat. PHPUnit lokal dan uji browser belum dijalankan pada perubahan ini. Jangan jalankan seeder pada database lokal sebelum backup serta verifikasi target. Database lokal `ppid` tidak disentuh.
+
+## Rekonsiliasi database
+- Dump `ppid (8).sql` bertanggal 20 Desember 2026 adalah bukti kondisi lokal, bukan schema target.
+- Beranda id 41 tercatat publish/is_mockup tetapi tidak memiliki blok aktif pada dump. Seeder idempoten akan mengisi blok seed yang hilang; tidak ada reset database yang dilakukan.
+- Akun Shield, tabel Settings, dan identitas akun harus dipertahankan saat reset/rebuild. Dump berisi identitas email dan hash password; jangan menyalin secret/hash ke laporan, commit, atau output publik.
+- Patch Drive Album dan SAPA yang belum diterapkan pada dump tetap perlu direkonsiliasi sebelum acceptance database penuh.
+
+---
+
 # STATUS TERKINI — 20 Desember 2026 (integrasi SAPA dan enam kabar WordPress)
 
 - Adapter SAPA kini memvalidasi dan menyimpan total ulasan, rata-rata, distribusi 1–5 bintang, serta rata-rata dan jumlah ulasan per layanan dari payload publik `ulasanPublik`.
