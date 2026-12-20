@@ -44,6 +44,21 @@ final class MasterModuleConfigurationTest extends CIUnitTestCase
         $this->assertStringNotContainsString("->set('Ppid.", $source);
     }
 
+    public function testSettingsWriterSerializesConcurrentWritesAndAlwaysReleasesLock(): void
+    {
+        $source = file_get_contents(APPPATH . 'Controllers/Manager/MasterController.php');
+        $start = strpos($source, 'private function persistSettings');
+        $end = strpos($source, 'private function referencedIntegrationSourceChanges', $start);
+        $this->assertNotFalse($start);
+        $this->assertNotFalse($end);
+        $method = substr($source, $start, $end - $start);
+        $this->assertStringContainsString("GET_LOCK(?, 10)", $method);
+        $this->assertStringContainsString("RELEASE_LOCK(?)", $method);
+        $this->assertStringContainsString('$transactionStarted = false;', $method);
+        $this->assertLessThan(strpos($method, 'try {'), strpos($method, '$db->transBegin()'));
+        $this->assertStringContainsString('finally {', $method);
+    }
+
     public function testSuperAdminRemovalUsesRowLocksInsideTheMutationTransaction(): void
     {
         $source = file_get_contents(APPPATH . 'Controllers/Manager/MasterController.php');
