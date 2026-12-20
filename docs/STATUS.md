@@ -1,3 +1,16 @@
+# STATUS TERKINI — 20 Desember 2026 (penguatan validasi origin WordPress)
+
+**Acuan normatif:** [MASTER-CMS.md](MASTER-CMS.md) v3.3 · **Branch:** `main` · **Head kode:** `493324b8bdadb5424904e90243bac486f97535dd`.
+
+- Audit integrasi menemukan validasi URL dasar WordPress menerima port khusus dan path tambahan pada pengaturan, sementara service hanya membatasi host dan path tetapi belum menolak port.
+- Validasi pada `MasterController::saveSettings()` dan `WordPressNewsSyncService::assertBaseUrl()` kini konsisten: hanya origin HTTPS `matsafour.mtsn4jombang.sch.id` tanpa kredensial, port eksplisit, query, fragment, atau path tambahan yang diterima.
+- Tes regresi mencakup host asing, port khusus, path tambahan, query, dan fragment; tes konfigurasi memastikan aturan yang sama ada di controller.
+- **CI #1368 PASS** pada MariaDB 10.4 dan MySQL 5.7, termasuk PHP syntax check dan PHPUnit.
+- Tidak ada perubahan tabel/kolom, model data, atau isi database. Database aplikasi lokal `ppid` tidak disentuh.
+- Uji koneksi WordPress nyata dan acceptance browser tetap menunggu lingkungan lokal/hosting.
+
+---
+
 # STATUS TERKINI — 20 Desember 2026 (verifikasi CI #1361 dan audit akses Operator)
 
 **Acuan normatif:** [MASTER-CMS.md](MASTER-CMS.md) v3.3 · **Branch:** `main` · **Head kode:** `7a4705f29d5419c9ce1b25106a18c8988982d393`.
