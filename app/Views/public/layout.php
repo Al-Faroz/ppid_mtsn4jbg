@@ -513,6 +513,25 @@ body.layout-landing main{width:min(1200px,calc(100% - 2rem));margin:1.4rem auto 
             .layout-landing .landing-hero{grid-template-columns:minmax(0,.85fr) minmax(430px,1.15fr)!important}
         }
 
+
+        /* Portal carousel: reliable track sizing and polished controls */
+        .layout-landing .portal-services-slider{display:block!important;width:100%;box-sizing:border-box;padding:0 2.8rem!important;margin:.25rem 0 1rem!important}
+        .layout-landing .portal-services-track{display:flex!important;flex-wrap:nowrap!important;align-items:stretch!important;gap:1rem!important;width:100%;overflow-x:auto!important;overflow-y:hidden!important;scroll-snap-type:x mandatory!important;scroll-behavior:smooth!important;overscroll-behavior-inline:contain;padding:.4rem .15rem .9rem!important}
+        .layout-landing .portal-services-track>.page-block-wrap{display:block!important;flex:0 0 calc((100% - 2rem)/3)!important;width:calc((100% - 2rem)/3)!important;min-width:0!important;max-width:none!important;grid-column:auto!important;scroll-snap-align:start!important}
+        .layout-landing .portal-services-track>.page-block-wrap .page-block{height:100%!important;min-height:3.5rem!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:.7rem!important;margin:0!important;border:1px solid #dce9e1!important;border-radius:.8rem!important;background:#fff!important;box-shadow:0 5px 16px rgba(19,66,47,.045)!important}
+        .layout-landing .portal-services-track .public-cta-button{width:100%!important;min-height:2.7rem!important;margin:0!important;border-radius:.65rem!important}
+        .layout-landing .portal-services-controls{inset:50% 0 auto!important}
+        .layout-landing .portal-services-controls button{width:2.35rem!important;height:2.35rem!important;font-size:1.45rem!important;transition:background .18s ease,box-shadow .18s ease,transform .18s ease}
+        .layout-landing .portal-services-controls button:not(:disabled):hover{background:#eaf4ee!important;box-shadow:0 5px 16px rgba(19,66,47,.12)!important;transform:scale(1.04)}
+        .layout-landing .portal-services-slider:not(.is-overflowing) .portal-services-controls{display:none!important}
+        .layout-landing .news-card-image--empty{display:none!important}
+        .layout-landing .news-card-body{padding:1rem!important}
+        .layout-landing .news-card h3{line-height:1.4!important}
+        .layout-landing .page-content{row-gap:1.15rem!important}
+        .layout-landing .page-content>.page-block-wrap{margin-block:0!important}
+        @media(max-width:900px){.layout-landing .portal-services-track>.page-block-wrap{flex-basis:calc((100% - 1rem)/2)!important;width:calc((100% - 1rem)/2)!important}}
+        @media(max-width:560px){.layout-landing .portal-services-slider{padding:0 2.2rem!important}.layout-landing .portal-services-track>.page-block-wrap{flex-basis:100%!important;width:100%!important}}
+
 </style>
 </head>
 <?php
@@ -573,12 +592,14 @@ document.querySelectorAll('article figure.shape-left,article figure.shape-right'
  const content=document.querySelector('body.layout-landing .page-content');
  if(!content)return;
  const children=Array.from(content.children);
- let start=-1,group=[];
- for(let i=0;i<children.length;i++){
-   if(children[i].classList.contains('is-cta')){start=i;break;}
- }
+ const start=children.findIndex(el=>el.classList.contains('is-cta'));
  if(start<0)return;
- for(let i=start;i<children.length&&children[i].classList.contains('is-cta');i++)group.push(children[i]);
+ const group=[];
+ for(let i=start;i<children.length;i++){
+   const el=children[i];
+   if(!el.classList.contains('is-cta'))break;
+   group.push(el);
+ }
  if(group.length<4)return;
  const slider=document.createElement('section');
  slider.className='portal-services-slider';
@@ -596,14 +617,13 @@ document.querySelectorAll('article figure.shape-left,article figure.shape-right'
  controls.append(prev,next);slider.append(track,controls);
  content.insertBefore(slider,group[0]);
  group.forEach(item=>track.appendChild(item));
- const step=()=>{const item=track.querySelector('.page-block-wrap');return item?item.getBoundingClientRect().width+16:280};
- const update=()=>{prev.disabled=track.scrollLeft<=2;next.disabled=track.scrollLeft+track.clientWidth>=track.scrollWidth-2};
+ const step=()=>{const item=track.querySelector('.page-block-wrap');return item?item.getBoundingClientRect().width+16:300};
+ const update=()=>{const max=track.scrollWidth-track.clientWidth;prev.disabled=track.scrollLeft<=2;next.disabled=track.scrollLeft>=max-2;slider.classList.toggle('is-overflowing',max>2)};
  prev.addEventListener('click',()=>track.scrollBy({left:-step(),behavior:'smooth'}));
  next.addEventListener('click',()=>track.scrollBy({left:step(),behavior:'smooth'}));
  track.addEventListener('scroll',update,{passive:true});
  window.addEventListener('resize',update);
- update();
-})();
-</script>
+ requestAnimationFrame(()=>{update();requestAnimationFrame(update)});
+})();</script>
 </body>
 </html>
