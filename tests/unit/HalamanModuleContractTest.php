@@ -85,6 +85,19 @@ final class HalamanModuleContractTest extends CIUnitTestCase
         $this->assertStringContainsString("HalamanController::restore", $routes);
     }
 
+    public function testPageEditorBlockListQualifiesColumnsAfterJoiningObjects(): void
+    {
+        $service = file_get_contents(APPPATH . 'Services/PageBlockService.php');
+        $start = strpos($service, 'public function listForPage');
+        $end = strpos($service, 'public function createRichText', $start);
+        $this->assertNotFalse($start);
+        $this->assertNotFalse($end);
+        $query = substr($service, $start, $end - $start);
+        $this->assertStringContainsString("->where('halaman_blok.halaman_id', \$pageId)", $query);
+        $this->assertStringContainsString("->orderBy('halaman_blok.id', 'ASC')", $query);
+        $this->assertStringContainsString("->orderBy('halaman_blok.urutan', 'ASC')", $query);
+    }
+
     public function testPageModuleUsesRegistryAndAuditLogger(): void
     {
         $controller = file_get_contents(APPPATH . 'Controllers/Manager/HalamanController.php');
