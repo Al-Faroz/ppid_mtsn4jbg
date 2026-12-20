@@ -291,19 +291,20 @@ final class PublicPageRenderingTest extends CIUnitTestCase
         $response->assertDontSee('125');
     }
 
-    public function testMockupPagesAreNeverPublishedEvenIfTheirStatusIsPublish(): void
+    public function testPublishedPageRemainsPublicWhenLegacyMockupFlagIsSet(): void
     {
         $this->db->table('halaman')->insert([
-            'judul' => 'Halaman Mockup ' . $this->suffix,
-            'slug' => 'mockup-page-' . $this->suffix,
+            'judul' => 'Halaman Terbit ' . $this->suffix,
+            'slug' => 'published-legacy-flag-' . $this->suffix,
             'rezim' => 'dinamis',
             'template' => 'default',
             'status' => 'publish',
             'is_mockup' => 1,
         ]);
 
-        $response = $this->get('/mockup-page-' . $this->suffix);
-        $response->assertStatus(404);
+        $response = $this->get('/published-legacy-flag-' . $this->suffix);
+        $response->assertOK();
+        $response->assertSee('Halaman Terbit ' . $this->suffix);
     }
 
     public function testSeededPlaceholderRichTextIsNotPublishedAfterPageConversion(): void
@@ -511,10 +512,15 @@ final class PublicPageRenderingTest extends CIUnitTestCase
         $response->assertSee('Konten halaman bertingkat');
     }
 
-    public function testPublicNavigationReadsSeededMenuHierarchy(): void
+    public function testPublicNavigationReadsCompleteSeededMenuHierarchyWithoutChangingPageFlags(): void
     {
-        // Treat seeded starter pages as operator-approved pages for this navigation test.
-        $this->db->table('halaman')->where('is_mockup', 1)->update(['is_mockup' => 0, 'status' => 'publish']);
+        // Navigation must follow the real active menu/page relationships.
+        // Legacy is_mockup metadata must not silently erase published navigation.
+        $renderer = new \\App\\Services\\PageRendererService($this->db);
+        $navigation = $renderer->navigation();
+        $this->assertCount(7, $navigation);
+        $this->assertSame(29, array_sum(array_map(static fn (array $item): int => count($item['children']), $navigation)));
+
         $response = $this->get('/');
         $response->assertOK();
         $response->assertSee('Tentang Kami');
