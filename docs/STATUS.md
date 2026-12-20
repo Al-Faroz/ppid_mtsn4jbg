@@ -1,4 +1,12 @@
-# STATUS TERKINI — 20 Desember 2026 (hardening integrasi Drive dan SAPA; overview lima layanan teratas)
+# STATUS TERKINI — 20 Desember 2026 (SAPA lima teratas dan transaksi retensi Activity Log)
+
+**Acuan normatif:** [MASTER-CMS.md](MASTER-CMS.md) v3.3 · **Branch:** `main` · **Commit terbaru:** `14d70402f63117fc63dd910cf91c54b94bf96bad`.
+
+- SAPA: Landing Page menampilkan maksimal lima layanan teratas setelah pengurutan rating rata-rata dan jumlah ulasan. Snapshot tetap menyimpan seluruh data layanan valid; pembatasan hanya berlaku pada presentasi.
+- Activity Log: proses purge catatan berusia lebih dari satu tahun kini transaksional. Penghapusan dan pencatatan peristiwa retensi memakai koneksi/transaksi yang sama; kegagalan audit membatalkan purge.
+- Akses Operator: tes fitur menegaskan Operator tidak dapat membuka Activity Log penuh maupun menjalankan purge; pembatasan Super Admin tetap ditegakkan di controller.
+- Tes kontrak SAPA dan tes akses Activity Log diperbarui.
+- CI/PHPUnit untuk commit terbaru belum terkonfirmasi. Tidak ada perubahan schema, migration, SQL patch, seeder, atau database lokal `ppid`.
 
 **Acuan normatif:** [MASTER-CMS.md](MASTER-CMS.md) v3.3 · **Branch:** `main` · **Commit kode/tes terbaru:** `973379af992568e808ab83709b3326329561c84e` (kode SAPA lima teratas: `30237c8a8376852670f3fe48d652c673f8cce84a`).
 
