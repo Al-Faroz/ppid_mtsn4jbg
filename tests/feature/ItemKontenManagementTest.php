@@ -42,6 +42,7 @@ final class ItemKontenManagementTest extends CIUnitTestCase
 
         $this->assertSame(0, $this->fixtureDb->table('item_konten')
             ->where('objek_id', $this->objectId)->countAllResults());
+        $this->fixtureDb->table('jenis_objek')->where('id', $this->typeId)->update(['aktif' => 1]);
     }
 
     public function testOperatorCanCreateUpdateAndScopeItemsToOneObject(): void
