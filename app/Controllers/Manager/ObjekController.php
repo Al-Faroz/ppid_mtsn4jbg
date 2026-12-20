@@ -186,8 +186,13 @@ class ObjekController extends BaseController
     private function albumStatus(string $sourceKey): array
     {
         $db = db_connect();
-        $last = $sourceKey !== '' ? $db->table('drive_album_sync_log')->where('source_key', $sourceKey)->orderBy('id', 'DESC')->get(1)->getRowArray() : null;
-        $count = $sourceKey !== '' ? $db->table('drive_album_file')->where('source_key', $sourceKey)->where('available', 1)->where('public_readable', 1)->countAllResults() : 0;
+        $source = $sourceKey !== '' ? (TrustedSourceRegistry::driveSources()[$sourceKey] ?? null) : null;
+        if ($source === null) return ['last_sync' => null, 'photo_count' => 0];
+        $folderId = (string) $source['folder_id'];
+        $last = $db->table('drive_album_sync_log')->where('source_key', $sourceKey)
+            ->where('folder_id', $folderId)->orderBy('id', 'DESC')->get(1)->getRowArray();
+        $count = $db->table('drive_album_file')->where('source_key', $sourceKey)->where('folder_id', $folderId)
+            ->where('available', 1)->where('public_readable', 1)->countAllResults();
         return ['last_sync' => $last, 'photo_count' => (int) $count];
     }
     public function delete(int $id)
