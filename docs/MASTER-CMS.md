@@ -187,7 +187,58 @@ Kontrak aktual endpoint, autentikasi, format respons, dan batasan akses harus di
 ## 8. Landing Page
 Landing Page adalah halaman khusus secara fungsi/URL, bukan aplikasi mini dengan penyimpanan konten, slot, controller, atau renderer yang terpisah. Landing Page menggunakan model halaman, Page Editor, `halaman_blok`, Library Objek, preview, publikasi, dan renderer yang sama dengan halaman lain. Perbedaan tampilan ditangani melalui template/varian presentasi yang terkurasi, bukan jalur penyimpanan konten kedua.
 
-Landing Page dibangun pada Fase 1 dan diuji menggunakan data dummy. Komposisi hero, CTA, berita, statistik, layanan, dan kontak disusun sebagai blok/Objek sesuai kebutuhan; urutan ditentukan oleh `halaman_blok`, bukan slot hardcode. Dataset SAPA/WordPress dapat dipakai melalui lapisan Integrasi dan dikonsumsi komponen presentasi. Template harus responsif; data yang dapat dikelola tidak di-hardcode; dummy diberi penanda; empty/error state ditangani. Saat data nyata diperlukan, AI meminta data kepada pemilik proyek (teks hero, CTA/URL, identitas, statistik/sumber/tanggal, logo/foto, sosial media, berita, kontak/footer). Pemilik proyek menentukan isi dan data resmi, AI mengimplementasikan sistem dan tampilannya. Rancangan visual Opsi B pada v2.4 adalah referensi historis untuk dievaluasi, bukan spesifikasi yang tidak boleh diubah.
+### 8.1 Acuan desain yang disepakati
+Landing Page menggabungkan dua sumber visual yang diberikan pemilik proyek:
+1. **Opsi B — Hero split + panel statistik** (arsip `Opsi B — Hero split + panel statistik-html.zip`) menjadi acuan komposisi/layout.
+2. **mtsn4jombang-portal** (arsip `mtsn4jombang-portal.rar`) menjadi acuan bahasa visual/identitas: hijau tua dan emerald, aksen emas secukupnya, logo resmi, ikon outline, tipografi modern, kartu dengan radius moderat, bayangan halus, dan karakter institusional yang bersih serta ramah.
+3. Layout Opsi B dipertahankan; visual portal lama diterapkan konsisten. Jangan menyalin pola orbit/lingkaran portal lama atau menjadikan website publik menyerupai dashboard admin.
+4. Detail warna, tipografi, ukuran, jarak, border, radius, dan shadow mockup Opsi B direplikasi melalui sistem token/CSS aplikasi, bukan dengan menyalin markup ekspor mentah.
+
+### 8.2 Komposisi Hero split
+1. Hero memiliki dua kolom pada desktop: kolom kiri untuk pesan dan aksi; kolom kanan untuk panel **Statistik Layanan Publik** yang bersumber dari dataset SAPA.
+2. Panel SAPA tetap statis saat konten hero berganti. Statistik tidak boleh memakai angka contoh seolah data resmi; nilai dummy harus memiliki penanda dan sumber/tanggal sinkronisasi.
+3. **Background hero adalah satu gambar tetap** untuk seluruh slide. Gambar dipilih/diubah melalui Media Library dan pengaturan Landing Page, tidak di-hardcode.
+4. Hero memakai content slider, bukan image slider. Pergantian slide hanya mengganti satu paket konten: pesan (judul dan deskripsi), tombol **Portal Utama**, dan tombol **Manajemen**. Background, panel SAPA, dan elemen identitas tidak ikut bergeser.
+5. Setiap slide dapat dikelola di backend: urutan, aktif/nonaktif, judul, deskripsi, label/URL Portal Utama, label/URL Manajemen, dan status tampil. Admin/Operator mengelola konten sesuai kewenangan CMS; tidak perlu approval berlapis.
+6. Slider menyediakan navigasi manual dan indikator posisi. Autoplay dapat dinonaktifkan/dihentikan saat interaksi, menghormati `prefers-reduced-motion`, dan tidak boleh menyebabkan layout shift. Durasi awal 6–7 detik adalah default teknis yang dapat disetel; aksesibilitas dan kenyamanan lebih utama.
+7. Pada layar kecil hero berubah menjadi satu kolom dengan urutan pesan/aksi lalu panel statistik; tombol tetap mudah disentuh dan teks tidak tertutup gambar. Gambar memakai overlay/kontras yang cukup agar teks terbaca.
+8. Background tunggal tidak diganti otomatis. Jika gambar gagal dimuat, gunakan fallback warna/gradient identitas.
+
+### 8.3 Struktur section default
+Urutan default mengikuti `docs/GUIDELINE-LANDING-PAGE-DAN-TEMPLATING.md`:
+1. Header dan navigasi global.
+2. Hero split (content slider di kiri, panel Statistik Layanan Publik SAPA di kanan).
+3. Akses Layanan / quick links.
+4. Pengumuman dan informasi terbaru.
+5. Program Madrasah.
+6. Kabar dan Berita (dataset WordPress/Matsafour).
+7. Statistik Madrasah (terpisah dari statistik SAPA).
+8. Galeri dan dokumentasi.
+9. Kontak dan footer.
+
+Dashboard harus memungkinkan pengelola mengatur section yang didukung, urutan, status tampil, dan kontennya. Section tanpa konten valid dapat disembunyikan atau menampilkan empty state sesuai desain; jangan menampilkan kartu kosong. Jangan membuat section Statistik SAPA kedua di bawah hero.
+
+### 8.4 Portal dan tombol layanan dari portal lama
+Seluruh tombol/tautan yang tersedia pada website `mtsn4jombang-portal` wajib tetap dapat ditemukan dan digunakan pada Landing Page baru. Perubahan layout tidak boleh menghilangkan tujuan layanan lama. Tempatkan tautan tersebut dalam kelompok **Portal Layanan Digital Madrasah** yang dapat dikelola melalui CMS; tautan utama dan Manajemen juga tersedia pada content slider Hero sesuai konfigurasi. URL/label harus diambil dari inventaris arsip portal lama dan diverifikasi sebelum publikasi; jangan menebak URL. Jika ada tujuan yang belum tersedia, gunakan URL dummy yang jelas ditandai hanya pada lingkungan pengembangan.
+ 
+### 8.5 Pengelolaan konten dan data
+1. Tidak ada judul, deskripsi, tombol, URL, foto, logo, urutan section, statistik manual, kartu berita, kontak, sosial media, maupun isi footer yang boleh dikunci sebagai konten hardcode di view/controller.
+2. Konten disimpan melalui halaman/blok, instance Library, Media Library, pengaturan tampilan yang terstruktur, atau dataset integrasi yang sudah ditetapkan. `halaman_blok` tetap satu-satunya mekanisme penempatan konten dan objek pada halaman.
+3. Pengaturan presentasi (misalnya background hero dan daftar slide) harus menggunakan struktur CMS yang dapat divalidasi dan dipratinjau; bukan tabel/renderer paralel khusus Landing Page. Bila memerlukan model konfigurasi tambahan, jelaskan relasinya dengan halaman dan audit dampak schema terlebih dahulu.
+4. Data yang belum tersedia boleh diisi dummy realistis untuk pengembangan, tetapi setiap record/konten dummy diberi `is_mockup`/penanda yang sesuai dan label visual "Data simulasi" pada preview/publikasi pengembangan. Jangan menampilkan angka atau klaim dummy sebagai data resmi.
+5. Semua link eksternal divalidasi; gambar memiliki alt text; statistik menampilkan sumber dan tanggal; integrasi gagal memakai cache/empty/error state yang ramah.
+
+### 8.6 Responsive dan acceptance Landing Page
+- Desktop: dua kolom hero; statistik berada di kanan dan tidak ikut slider.
+- Tablet/mobile: satu kolom; urutan baca logis; tidak ada overflow horizontal.
+- Tombol memiliki target sentuh minimal 44px; navigasi keyboard dan fokus terlihat.
+- Slider dapat digunakan manual, berhenti saat interaksi, dan tidak memaksa animasi bagi pengguna yang meminta reduced motion.
+- Seluruh tombol portal lama tetap tersedia dan URL-nya tervalidasi.
+- Background hero tetap sama pada seluruh slide; hanya pesan dan dua tombol yang berubah.
+- Operator dapat mengubah seluruh konten dinamis, gambar, link, urutan dan visibilitas melalui backend tanpa mengubah kode.
+- Uji empty state, gambar gagal, dataset SAPA kosong/gagal, viewport ponsel, keyboard, serta role Admin dan Operator.
+
+Landing Page dibangun pada Fase 1 dan diuji menggunakan data dummy. Pemilik proyek telah memberi mandat implementasi langsung setelah audit; data nyata yang belum tersedia tidak boleh menghambat template dan CMS. Minta data/kredensial eksternal hanya ketika benar-benar dibutuhkan untuk integrasi atau publikasi.
 
 ## 9. Navigasi, publikasi, dan governance
 Navigasi berasal dari CMS, bukan hardcode. Halaman memiliki judul, slug, status, dan metadata. Draft tidak tampil publik. Publikasi mengikuti hak akses. Perubahan slug harus memiliki redirect tanpa loop. Soft delete/pulihkan harus aman; hapus permanen dibatasi Super Admin. Audit log mencatat siapa/kapan/aksi/entitas tanpa password, token, atau isi sensitif. Konten yang masih direferensikan tidak boleh hilang diam-diam. Preview harus sedekat mungkin dengan renderer publik.
@@ -241,6 +292,9 @@ Tahap implementasi diterima bila spesifikasi terpenuhi; PHPUnit terkait lulus; l
 Hanya informasi yang berada di luar kendali implementer yang diminta saat fitur terkait dikerjakan: folder Drive tepercaya dan izin publikasi foto; origin/subdomain/path yang boleh di-embed; kredensial serta endpoint WordPress/SAPA melalui kanal aman; naskah, identitas, angka resmi beserta sumbernya, foto, tautan, dan materi final website; serta informasi hosting saat persiapan deployment. Kekosongan data tersebut tidak boleh menunda refactoring fondasi, schema, Page Editor, Library, renderer, atau penghapusan struktur legacy.
 
 ## Riwayat versi
+
+### v3.3 — 20 Desember 2026
+Mengunci rancangan Landing Page hasil penggabungan mockup Opsi B dan identitas visual portal lama; menetapkan content slider Hero dengan background tetap, panel SAPA statis, dua CTA per slide, inventaris tombol portal lama, pengelolaan penuh melalui backend, dan acceptance responsif.
 
 ### v3.2 — 19 Desember 2026
 Memisahkan lapisan Integrasi/Dataset dari Objek presentasi; menetapkan cache pada batas sumber eksternal; menghilangkan ketergantungan Landing Page pada slot/controller/renderer khusus; dan memberi mandat implementasi refactoring langsung berdasarkan audit bertahap tanpa gerbang persetujuan plan yang menghambat mandat pemilik proyek.
