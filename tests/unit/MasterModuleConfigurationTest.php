@@ -311,8 +311,8 @@ final class MasterModuleConfigurationTest extends CIUnitTestCase
         $this->assertStringContainsString('manager/master/setting/integrasi', $layout);
         $this->assertStringContainsString('Sumber Tepercaya', $layout);
         $this->assertStringContainsString('anyone: reader', $settings);
-        $this->assertStringContainsString('\$canEditDriveSources', $settings);
-        $this->assertStringContainsString('\$canEditEmbedSources', $settings);
+        $this->assertStringContainsString('$canEditDriveSources', $settings);
+        $this->assertStringContainsString('$canEditEmbedSources', $settings);
         $this->assertStringContainsString('Hanya Super Admin yang dapat mengubah allowlist Embed Internal.', $settings);
     }
 
