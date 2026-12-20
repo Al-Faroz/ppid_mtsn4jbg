@@ -54,7 +54,7 @@ class PpidPagesSeeder extends Seeder
     ];
 
     private array $copy = [
-        '1' => '<p>Website ini dikembangkan sebagai sarana informasi, komunikasi, dan keterbukaan layanan bagi masyarakat. Pengunjung dapat menemukan profil madrasah, layanan publik, publikasi, program, dan kanal komunikasi melalui halaman ini.</p>',
+        '1' => '<section><h2>Pengantar</h2><p>Website ini dikembangkan sebagai sarana informasi, komunikasi, dan keterbukaan layanan bagi masyarakat. Pengunjung dapat menemukan profil madrasah, layanan publik, publikasi, program, dan kanal komunikasi melalui halaman ini.</p></section><section><h2>Program Madrasah</h2><p>Kenali program dan kegiatan madrasah melalui tautan pilihan berikut. Rincian program diperbarui oleh pengelola berdasarkan informasi resmi.</p></section><section><h2>Kontak dan Layanan</h2><p>Informasi alamat, nomor WhatsApp, dan kanal media sosial resmi akan ditampilkan setelah diverifikasi. Untuk sementara, gunakan menu navigasi website untuk menemukan halaman layanan dan kontak.</p></section>',
         '2_A' => '<p>Assalamu’alaikum warahmatullahi wabarakatuh.</p><p>Selamat datang di website MTsN 4 Jombang. Kami berharap website ini menjadi sarana informasi dan komunikasi yang bermanfaat bagi masyarakat. Kami berkomitmen meningkatkan mutu pendidikan, tata kelola, dan pelayanan madrasah.</p><p>Terima kasih atas dukungan seluruh pihak. Wassalamu’alaikum warahmatullahi wabarakatuh.</p><p><em>[CONTOH—GANTI: nama dan foto Kepala Madrasah setelah diverifikasi]</em></p>',
         '2_B' => '<p>MTsN 4 Jombang menyelenggarakan pendidikan pada jenjang Madrasah Tsanawiyah. Perjalanan madrasah dibangun melalui kontribusi para pendiri, pimpinan, pendidik, tenaga kependidikan, peserta didik, alumni, dan masyarakat.</p><p>Bagian ini memuat tonggak sejarah, perubahan status, dan perkembangan madrasah berdasarkan dokumen resmi. [CONTOH—GANTI: tahun dan peristiwa sejarah terverifikasi].</p>',
         '2_C' => '<p>Visi, misi, dan moto menjadi arah bersama dalam penyelenggaraan pendidikan dan pengembangan budaya madrasah. Seluruh program diarahkan untuk membentuk peserta didik yang berkarakter, berpengetahuan, berprestasi, dan peduli.</p><p><strong>Visi:</strong> [CONTOH—GANTI: rumusan visi resmi].</p><p><strong>Misi:</strong> [CONTOH—GANTI: daftar misi resmi].</p><p><strong>Moto:</strong> [CONTOH—GANTI: moto resmi].</p>',
@@ -349,6 +349,32 @@ class PpidPagesSeeder extends Seeder
             }
 
             $this->attachSeedObject($db, (int) $pageIds['1'], $objectId, 10 + $index, $now);
+        }
+
+        $programs = [
+            ['6_A', 'Program Madrasah', '/program-madrasah/program-madrasah'],
+            ['6_B', 'Kelas Unggulan', '/program-madrasah/kelas-unggulan'],
+            ['6_C', 'Sekolah Ramah Anak', '/program-madrasah/sra'],
+        ];
+        foreach ($programs as $index => [$code, $label, $url]) {
+            $name = 'SEED:1:Beranda:Program:' . $code;
+            $object = $db->table('objek')->where('nama', $name)->where('deleted_at', null)->get()->getRowArray();
+            if (! $object) {
+                $db->table('objek')->insert([
+                    'jenis_objek_id' => (int) $type['id'],
+                    'nama' => $name,
+                    'data' => json_encode(['label' => $label, 'url' => $url, 'teks_aksesibilitas' => 'Buka ' . $label], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                    'konfigurasi' => json_encode(['gaya' => 'outline', 'buka_tab_baru' => false]),
+                    'aktif' => 1,
+                    'is_mockup' => 1,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ]);
+                $objectId = (int) $db->insertID();
+            } else {
+                $objectId = (int) $object['id'];
+            }
+            $this->attachSeedObject($db, (int) $pageIds['1'], $objectId, 20 + $index, $now);
         }
     }
 
