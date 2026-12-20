@@ -98,6 +98,20 @@ final class HalamanModuleContractTest extends CIUnitTestCase
         $this->assertStringContainsString("->orderBy('halaman_blok.urutan', 'ASC')", $query);
     }
 
+    public function testPageMetadataAndPublicationLockActivePageRowsInsideTransactions(): void
+    {
+        $controller = file_get_contents(APPPATH . 'Controllers/Manager/HalamanController.php');
+        $this->assertStringContainsString(
+            'SELECT id, slug, rezim, template FROM halaman WHERE id = ? AND deleted_at IS NULL FOR UPDATE',
+            $controller
+        );
+        $this->assertStringContainsString(
+            'SELECT id, status, is_mockup FROM halaman WHERE id = ? AND deleted_at IS NULL FOR UPDATE',
+            $controller
+        );
+        $this->assertStringContainsString("->where('id', \$id)->where('deleted_at', null)->update([", $controller);
+    }
+
     public function testPageModuleUsesRegistryAndAuditLogger(): void
     {
         $controller = file_get_contents(APPPATH . 'Controllers/Manager/HalamanController.php');
