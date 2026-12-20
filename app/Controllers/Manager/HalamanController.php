@@ -201,8 +201,26 @@ class HalamanController extends BaseController
 
         $db->transBegin();
         try {
-            if ($current['slug'] !== $data['slug']) {
-                $oldPath = '/' . $current['slug'];
+            // Serialize metadata/slug changes against page deletion and other editors.
+            $lockedCurrent = $db->query(
+                'SELECT id, slug, rezim, template FROM halaman WHERE id = ? AND deleted_at IS NULL FOR UPDATE',
+                [$id]
+            )->getRowArray();
+            if (! $lockedCurrent) {
+                throw new RuntimeException('Halaman tidak ditemukan atau telah dihapus.');
+            }
+            if ($lockedCurrent['rezim'] === 'landing') {
+                $data['slug'] = $lockedCurrent['slug'];
+                $data['template'] = $lockedCurrent['template'];
+            } elseif (trim((string) ($this->request->getPost('template') ?? '')) === '') {
+                $data['template'] = $lockedCurrent['template'];
+            }
+            if ($this->slugExists($data['slug'], $id)) {
+                throw new RuntimeException('Slug sudah digunakan, termasuk oleh Halaman yang terhapus.');
+            }
+
+            if ($lockedCurrent['slug'] !== $data['slug']) {
+                $oldPath = '/' . $lockedCurrent['slug'];
                 $newPath = '/' . $data['slug'];
                 $db->table('redirect')->where('dari_path', $newPath)->delete();
                 $db->table('redirect')->where('ke_path', $oldPath)->update(['ke_path' => $newPath]);
@@ -316,9 +334,24 @@ class HalamanController extends BaseController
         $now = date('Y-m-d H:i:s');
         $db->transBegin();
         try {
-            $db->table('halaman')->where('id', $id)->update([
+            // Serialize publication against page deletion and concurrent status changes.
+            $lockedPage = $db->query(
+                'SELECT id, status, is_mockup FROM halaman WHERE id = ? AND deleted_at IS NULL FOR UPDATE',
+                [$id]
+            )->getRowArray();
+            if (! $lockedPage) {
+                throw new RuntimeException('Halaman tidak ditemukan atau telah dihapus.');
+            }
+            if ($lockedPage['status'] === $status
+                && ! ($status === 'publish' && (int) ($lockedPage['is_mockup'] ?? 0) === 1)) {
+                $db->transCommit();
+                return redirect()->to(site_url('manager/halaman/' . $id . '/editor'))
+                    ->with('message', $status === 'publish' ? 'Halaman sudah berstatus terbit.' : 'Halaman sudah berstatus draft.');
+            }
+
+            $db->table('halaman')->where('id', $id)->where('deleted_at', null)->update([
                 'status' => $status,
-                'is_mockup' => $status === 'publish' ? 0 : (int) ($page['is_mockup'] ?? 0),
+                'is_mockup' => $status === 'publish' ? 0 : (int) ($lockedPage['is_mockup'] ?? 0),
                 'diubah_oleh' => (int) auth()->user()->id,
                 'updated_at' => $now,
             ]);
