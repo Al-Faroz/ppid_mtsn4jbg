@@ -41,7 +41,7 @@
             $publicFaviconId = (int) substr($publicFaviconPath, strlen('/media/'));
             $publicFaviconMime = (string) (db_connect()->table('file')->select('mime_type')->where('id', $publicFaviconId)->where('deleted_at', null)->get()->getRow('mime_type') ?? '');
         }
-        $publicFaviconType = in_array($publicFaviconMime, ['image/png','image/svg+xml'], true) ? $publicFaviconMime : 'image/x-icon';
+        $publicFaviconType = $publicFaviconPath !== '' ? 'image/png' : 'image/x-icon';
         $publicFaviconUrl = $publicFaviconPath !== '' ? site_url(ltrim($publicFaviconPath, '/')) : base_url('favicon.ico');
     ?>
     <link rel="icon" href="<?= esc($publicFaviconUrl, 'attr') ?>" type="<?= esc($publicFaviconType, 'attr') ?>">
