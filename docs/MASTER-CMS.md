@@ -219,7 +219,23 @@ Urutan default mengikuti `docs/GUIDELINE-LANDING-PAGE-DAN-TEMPLATING.md`:
 Dashboard harus memungkinkan pengelola mengatur section yang didukung, urutan, status tampil, dan kontennya. Section tanpa konten valid dapat disembunyikan atau menampilkan empty state sesuai desain; jangan menampilkan kartu kosong. Jangan membuat section Statistik SAPA kedua di bawah hero.
 
 ### 8.4 Portal dan tombol layanan dari portal lama
-Seluruh tombol/tautan yang tersedia pada website `mtsn4jombang-portal` wajib tetap dapat ditemukan dan digunakan pada Landing Page baru. Perubahan layout tidak boleh menghilangkan tujuan layanan lama. Tempatkan tautan tersebut dalam kelompok **Portal Layanan Digital Madrasah** yang dapat dikelola melalui CMS; tautan utama dan Manajemen juga tersedia pada content slider Hero sesuai konfigurasi. URL/label harus diambil dari inventaris arsip portal lama dan diverifikasi sebelum publikasi; jangan menebak URL. Jika ada tujuan yang belum tersedia, gunakan URL dummy yang jelas ditandai hanya pada lingkungan pengembangan.
+Seluruh tombol/tautan yang tersedia pada website `mtsn4jombang-portal` wajib tetap dapat ditemukan dan digunakan pada Landing Page baru. Inventaris yang terbaca dari `index.html` arsip:
+
+| Kelompok | Tombol/tautan | URL arsip |
+|---|---|---|
+| Portal Utama | MATSAFOUR | `https://matsafour.mtsn4jombang.sch.id/` |
+| Portal Utama | SLA-SKS | `https://sla-sks.mtsn4jombang.sch.id/` |
+| Portal Utama | SAPA | `https://sapa.mtsn4jombang.sch.id/` |
+| Portal Utama | PENGUMUMAN | `https://pengumuman.mtsn4jombang.sch.id/` |
+| Portal Utama | CBT | `https://cbt.mtsn4jombang.sch.id/` |
+| Manajemen | SISFOUR | `https://sisfour.mtsn4jombang.sch.id/` |
+| Manajemen | PROGURU | `https://proguru.mtsn4jombang.sch.id/` |
+| Manajemen | SARPRAS | `https://sarpras.mtsn4jombang.sch.id/` |
+| Manajemen | KANTIN | `https://kantin.mtsn4jombang.sch.id/` |
+| Manajemen | RDM | `https://rdm.mtsn4jombang.sch.id/` |
+| Manajemen | KMP-RDM | `https://kmp-rdm.mtsn4jombang.sch.id/` |
+
+Tombol pergantian tampilan **Manajemen** pada portal lama juga harus dipertahankan sebagai akses ke kelompok layanan Manajemen. Tempatkan semua 11 tujuan dalam kelompok **Portal Layanan Digital Madrasah** yang dapat dikelola melalui CMS; CTA Portal Utama dan Manajemen juga tersedia pada setiap slide Hero sesuai konfigurasi. Label, URL, ikon, urutan, dan status tampil tidak boleh hardcode. URL di atas berasal dari arsip; tetap lakukan verifikasi konektivitas sebelum publikasi. Jangan menebak atau mengganti URL tanpa konfirmasi. Jika ada tujuan yang belum aktif, tampilkan status belum tersedia atau URL dummy yang jelas ditandai hanya pada lingkungan pengembangan.
  
 ### 8.5 Pengelolaan konten dan data
 1. Tidak ada judul, deskripsi, tombol, URL, foto, logo, urutan section, statistik manual, kartu berita, kontak, sosial media, maupun isi footer yang boleh dikunci sebagai konten hardcode di view/controller.
