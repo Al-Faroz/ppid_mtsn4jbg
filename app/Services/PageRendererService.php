@@ -295,13 +295,14 @@ class PageRendererService
     public function renderPage(array $page, bool $preview = false): string
     {
         $blocks = $this->blocksForPage((int) $page['id']);
-        if (($page['rezim'] ?? '') === 'landing') {
-            // Public landing pages must not expose starter/mockup content.
+        if (($page['rezim'] ?? '') === 'landing' && ! $preview) {
+            // Public landing pages hide starter/mockup content, but retain valid
+            // manually managed Statistik Madrasah objects. Preview keeps all blocks
+            // (including empty albums and mockups) so editors can review them.
             $blocks = array_values(array_filter($blocks, static function (array $block): bool {
                 $object = $block['object'] ?? null;
                 if (is_array($object)) {
-                    if (($object['kode'] ?? '') === 'statistik'
-                        && (($object['config']['dataset_kode'] ?? '') !== 'sapa.overview')) return false;
+                    if (($object['kode'] ?? '') === 'statistik' && ! empty($object['is_mockup'])) return false;
                     if (($object['kode'] ?? '') === 'album_foto_drive'
                         && empty($object['album_photos'])) return false;
                     if (($object['kode'] ?? '') === 'datatable'
@@ -351,21 +352,6 @@ class PageRendererService
             $blocks = array_values(array_filter($blocks, static function (array $block): bool {
                 return ($block['jenis_blok'] ?? '') !== 'teks_kaya'
                     || trim(strip_tags((string) ($block['konten'] ?? ''))) !== '';
-            }));
-        }
-        if (($page['rezim'] ?? '') === 'landing') {
-            // The starter announcement table is explicitly simulated; never publish it on the public homepage.
-            $blocks = array_values(array_filter($blocks, static function (array $block): bool {
-                $object = $block['object'] ?? null;
-                if (! is_array($object)) return true;
-                return ! (
-                    ($object['kode'] ?? '') === 'datatable'
-                    && (
-                        ! empty($object['is_mockup'])
-                        || str_contains((string) ($object['nama'] ?? ''), 'Pengumuman Simulasi')
-                        || str_contains((string) ($object['config']['pengantar'] ?? ''), 'Konten simulasi untuk pengujian')
-                    )
-                );
             }));
         }
         $landingHero = null;
