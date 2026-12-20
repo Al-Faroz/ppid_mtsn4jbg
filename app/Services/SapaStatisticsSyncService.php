@@ -95,11 +95,16 @@ class SapaStatisticsSyncService
                 }
             }
 
-            $db->table('sapa_ulasan')->where('id >', 0)->delete();
-            $this->assertDatabaseWrite($db, 'mengosongkan snapshot ulasan lama');
-            foreach ($reviews as $review) {
-                $db->table('sapa_ulasan')->insert($review + ['created_at' => $now, 'updated_at' => $now]);
-                $this->assertDatabaseWrite($db, 'menyimpan ulasan SAPA dengan urutan ' . $review['sumber_urut']);
+            // Review snapshots are an optional extension introduced by patch 005.
+            // Older local databases may have aggregate SAPA tables but not this table yet.
+            // Do not block the primary public aggregate snapshot on that optional table.
+            if ($db->tableExists('sapa_ulasan')) {
+                $db->table('sapa_ulasan')->where('id >', 0)->delete();
+                $this->assertDatabaseWrite($db, 'mengosongkan snapshot ulasan lama');
+                foreach ($reviews as $review) {
+                    $db->table('sapa_ulasan')->insert($review + ['created_at' => $now, 'updated_at' => $now]);
+                    $this->assertDatabaseWrite($db, 'menyimpan ulasan SAPA dengan urutan ' . $review['sumber_urut']);
+                }
             }
 
             $db->table('sapa_log_sinkron')->insert([
