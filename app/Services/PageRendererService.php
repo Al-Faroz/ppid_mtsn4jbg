@@ -360,6 +360,22 @@ class PageRendererService
                 return true;
             }));
 
+            // Repeated portal cards can exist in legacy landing data. Render one
+            // public card per destination while preserving distinct services.
+            $seenLandingCtas = [];
+            $blocks = array_values(array_filter($blocks, static function (array $block) use (&$seenLandingCtas): bool {
+                $object = $block['object'] ?? null;
+                if (($block['jenis_blok'] ?? '') !== 'objek' || ! is_array($object) || ($object['kode'] ?? '') !== 'tombol_cta') return true;
+                $data = is_array($object['data'] ?? null) ? $object['data'] : [];
+                $url = trim((string) ($data['url'] ?? ''));
+                $label = mb_strtolower(trim((string) ($data['label'] ?? '')));
+                if ($url === '' || $label === '') return true;
+                $key = mb_strtolower(rtrim($url, '/')) . '|' . $label;
+                if (isset($seenLandingCtas[$key])) return false;
+                $seenLandingCtas[$key] = true;
+                return true;
+            }));
+
             // Program content belongs to its own page. The homepage only gets one
             // CTA, and only when the canonical program page is publicly available.
             $programPage = $this->db->table('halaman')
@@ -417,7 +433,8 @@ class PageRendererService
                 $blocks = array_values(array_filter($blocks, static function (array $block): bool {
                     if (($block['jenis_blok'] ?? '') !== 'teks_kaya') return true;
                     $marker = json_decode((string) ($block['konfigurasi_override'] ?? ''), true) ?: [];
-                    return ($marker['_seed_key'] ?? '') !== 'landing.statistics_heading';
+                    if (($marker['_seed_key'] ?? '') === 'landing.statistics_heading') return false;
+                    return ! preg_match('~<h[1-6]\\b[^>]*>\\s*Statistik\\s+Madrasah\\s*</h[1-6]>~iu', (string) ($block['konten'] ?? ''));
                 }));
             }
 
@@ -426,7 +443,7 @@ class PageRendererService
                 if (($landingBlock['jenis_blok'] ?? '') !== 'teks_kaya') continue;
                 $marker = json_decode((string) ($landingBlock['konfigurasi_override'] ?? ''), true) ?: [];
                 if (($marker['_seed_key'] ?? '') === 'landing.contact_heading'
-                    || preg_match('~<h[1-6]\\b[^>]*>\\s*(?:Hubungi Kami|Informasi Kontak)\\s*</h[1-6]>~iu', (string) ($landingBlock['konten'] ?? ''))) {
+                    || preg_match('~(?:Hubungi(?:\s+MTsN\s+4\s+Jombang)?|Informasi\s+Kontak)~iu', strip_tags((string) ($landingBlock['konten'] ?? '')))) {
                     $landingBlock['konten'] = '';
                     continue;
                 }
