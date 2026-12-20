@@ -514,3 +514,14 @@ CI #1377 (commit normalisasi grafik) gagal pada dua ekspektasi tes, bukan pada P
 - Tes kontrak ditambahkan pada MasterModuleConfigurationTest dan ObjectRegistryContractTest. CI terbaru menunggu.
 - Perubahan belum diterapkan ke database lokal `ppid`; acceptance lokal/browser tetap pending.
 - Urutan lock diseragamkan menjadi Menu induk → Halaman tujuan → Sub-menu pada mutasi navigasi. Restore Sub-menu mengunci Menu dan Halaman sebelum row Sub-menu. Skrip upgrade juga diperbaiki agar normalisasi path Windows mengganti satu separator backslash, bukan dua.
+
+
+### Audit konsistensi sumber integrasi — 20 Desember 2026
+
+- CI run #1496 gagal pada PHP syntax check karena salah escape Throwable di MasterController.php; PHPUnit tidak sempat berjalan. Diperbaiki pada commit 070a6e4.
+- Audit menemukan race condition pada perubahan allowlist Drive/Embed: pemeriksaan referensi sebelumnya berlangsung sebelum transaksi, sedangkan mutasi Objek juga membaca allowlist sebelum transaksi.
+- Perubahan allowlist kini mengunci baris jenis Objek yang sesuai di dalam transaksi sebelum pemeriksaan referensi dan penyimpanan Settings.
+- Pembuatan/perubahan Objek kini mengunci baris jenis Objek yang sama sebelum membaca allowlist dan menyimpan data. Kunci bersama menyerialisasi dua jalur perubahan.
+- Tes kontrak ditambahkan untuk urutan penguncian dan perlindungan referensi.
+- Validasi CI untuk rangkaian perbaikan ini masih berjalan; jangan anggap lulus sampai kedua matriks MySQL 5.7 dan MariaDB 10.4 selesai.
+- Database lokal ppid tidak disentuh; acceptance browser tetap pending.
