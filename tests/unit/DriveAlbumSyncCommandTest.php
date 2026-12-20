@@ -34,6 +34,7 @@ final class DriveAlbumSyncCommandTest extends CIUnitTestCase
         $this->assertLessThan($settingRead, $typeLock);
         $this->assertLessThan($identityCheck, $settingRead);
         $this->assertLessThan($snapshotWrite, $identityCheck);
+        $this->assertStringContainsString("->orderBy('id', 'DESC')->get(1)", $source);
         $this->assertStringContainsString('SELECT RELEASE_LOCK(?)', $source);
         $this->assertStringContainsString('finally {', $source);
     }
