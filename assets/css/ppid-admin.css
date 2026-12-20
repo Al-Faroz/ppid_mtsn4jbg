@@ -17,7 +17,38 @@
     box-shadow: 0 3px 8px rgba(15, 74, 51, .2);
 }
 
-.ppid-brand-mark img {\n    display: block;\n    max-width: 100%;\n    max-height: 100%;\n    object-fit: contain;\n    border-radius: .45rem;\n    background: #fff;\n}\n\n.ppid-user-avatar {
+.ppid-brand-mark img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: 2.35rem;
+    max-height: 2.35rem;
+    object-fit: contain;
+    border-radius: .45rem;
+    background: #fff;
+}
+
+.ppid-brand-logo {
+    display: inline-flex !important;
+    flex: 0 0 2.5rem;
+    width: 2.5rem !important;
+    height: 2.5rem !important;
+    min-width: 2.5rem;
+    min-height: 2.5rem;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.ppid-brand-logo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: 2.5rem;
+    max-height: 2.5rem;
+    object-fit: contain;
+}
+.ppid-user-avatar {
     display: inline-flex;
     width: 2.35rem;
     height: 2.35rem;
