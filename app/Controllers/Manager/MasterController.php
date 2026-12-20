@@ -386,8 +386,8 @@ class MasterController extends BaseController
                 ->with('error', 'Sinkronisasi gagal: ' . (string) ($result['message'] ?? 'Kesalahan tidak diketahui.'));
         }
         $count = $source === 'sapa' ? (int) ($result['review_count'] ?? 0) : (int) ($result['count'] ?? 0);
-        (new AuditLogger())->record('sinkronisasi', 'integrasi_' . $source, null,
-            'Sinkronisasi ' . strtoupper($source) . ' berhasil; ' . $count . ($source === 'sapa' ? ' ulasan terbaru' : ' artikel'));
+        // The sync services write the audit event inside the snapshot transaction.
+        // Do not emit a second, non-atomic controller-level event here.
         return redirect()->to(site_url('manager/master/setting/' . $source))
             ->with('message', 'Sinkronisasi berhasil. ' . $count . ($source === 'sapa' ? ' ulasan terbaru tersimpan.' : ' artikel tersimpan.'));
     }
