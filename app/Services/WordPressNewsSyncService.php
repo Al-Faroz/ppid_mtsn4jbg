@@ -54,7 +54,7 @@ class WordPressNewsSyncService
 
             $normalized = [];
             foreach ($posts as $post) {
-                if (!is_array($post) || !isset($post['id'], $post['title']['rendered'], $post['link'])) {
+                if (! $this->hasValidPostShape($post)) {
                     continue;
                 }
                 $id = filter_var($post['id'], FILTER_VALIDATE_INT);
@@ -85,6 +85,10 @@ class WordPressNewsSyncService
             }
             if ($posts !== [] && count($normalized) !== count($posts)) {
                 throw new RuntimeException('Snapshot WordPress berisi artikel yang tidak valid; cache lama dipertahankan untuk mencegah penghapusan data parsial.');
+            }
+
+            if (! $this->hasUniquePostIds($normalized)) {
+                throw new RuntimeException('Snapshot WordPress memuat ID artikel duplikat; cache lama dipertahankan.');
             }
 
             $now = date('Y-m-d H:i:s');
@@ -170,6 +174,48 @@ class WordPressNewsSyncService
                 }
             }
         }
+    }
+
+    /**
+     * Validate the fields consumed by normalization before casting or parsing.
+     * A malformed article invalidates the whole non-empty snapshot upstream.
+     */
+    private function hasValidPostShape(mixed $post): bool
+    {
+        if (! is_array($post) || ! isset($post['id'])
+            || (! is_int($post['id']) && ! is_string($post['id']))) {
+            return false;
+        }
+
+        $title = $post['title'] ?? null;
+        if (! is_array($title) || ! isset($title['rendered']) || ! is_string($title['rendered'])) {
+            return false;
+        }
+
+        if (! isset($post['link']) || ! is_string($post['link'])) {
+            return false;
+        }
+
+        foreach (['excerpt', 'content'] as $field) {
+            if (isset($post[$field])
+                && (! is_array($post[$field])
+                    || ! isset($post[$field]['rendered'])
+                    || ! is_string($post[$field]['rendered']))) {
+                return false;
+            }
+        }
+
+        return ! (array_key_exists('date', $post)
+            && $post['date'] !== null
+            && ! is_string($post['date']));
+    }
+
+    /** Duplicate upstream IDs make a snapshot ambiguous and must be rejected. */
+    private function hasUniquePostIds(array $posts): bool
+    {
+        $ids = array_column($posts, 'wp_id');
+
+        return count($ids) === count(array_unique($ids));
     }
 
     /**

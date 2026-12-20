@@ -1,3 +1,9 @@
+## 20 Desember 2026 — Validasi struktur artikel WordPress sebelum publikasi snapshot
+- Audit menemukan normalisasi artikel masih meng-cast beberapa field API ke string tanpa memastikan tipe JSON aslinya. Respons dengan field title.rendered, excerpt.rendered, content.rendered, atau date berbentuk objek/array dapat menghasilkan teks rusak atau warning, tetapi tetap berpotensi lolos sebagai artikel valid.
+- Sinkronisasi kini memvalidasi tipe field yang dikonsumsi sebelum normalisasi. Artikel malformed membuat snapshot nonkosong ditolak sehingga cache sukses sebelumnya tetap dipertahankan.
+- ID artikel duplikat pada satu respons juga ditolak agar satu snapshot tidak meng-upsert record yang sama berulang dengan data ambigu.
+- Regression test mencakup field malformed dan ID duplikat. Verifikasi CI untuk commit audit ini belum dilakukan; database aplikasi tidak disentuh.
+
 ## 20 Desember 2026 — Penyelarasan urutan lock update Menu
 - Audit lintas jalur menemukan update Menu mengunci Halaman tujuan sebelum baris Menu, sedangkan delete/restore mengunci Menu sebelum Halaman. Dua transaksi bersamaan dapat membentuk deadlock.
 - Update Menu kini mengunci baris Menu terlebih dahulu, lalu Halaman tujuan. Update Sub-menu tetap mengikuti Menu induk → Halaman tujuan → baris Sub-menu.

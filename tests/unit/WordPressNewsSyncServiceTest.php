@@ -42,6 +42,44 @@ final class WordPressNewsSyncServiceTest extends CIUnitTestCase
         }
     }
 
+    public function testMalformedPostFieldsAndDuplicateIdsInvalidateTheSnapshot(): void
+    {
+        $service = new WordPressNewsSyncService();
+        $shape = new ReflectionMethod($service, 'hasValidPostShape');
+        $unique = new ReflectionMethod($service, 'hasUniquePostIds');
+
+        $valid = [
+            'id' => 42,
+            'title' => ['rendered' => 'Berita'],
+            'link' => 'https://matsafour.mtsn4jombang.sch.id/berita/',
+            'excerpt' => ['rendered' => '<p>Ringkasan</p>'],
+            'content' => ['rendered' => '<p>Isi</p>'],
+            'date' => '2026-12-20T08:00:00',
+        ];
+        $this->assertTrue($shape->invoke($service, $valid));
+
+        $invalidTitle = $valid;
+        $invalidTitle['title']['rendered'] = ['bukan', 'teks'];
+        $this->assertFalse($shape->invoke($service, $invalidTitle));
+
+        $invalidExcerpt = $valid;
+        $invalidExcerpt['excerpt']['rendered'] = ['bukan', 'teks'];
+        $this->assertFalse($shape->invoke($service, $invalidExcerpt));
+
+        $invalidDate = $valid;
+        $invalidDate['date'] = ['bukan', 'tanggal'];
+        $this->assertFalse($shape->invoke($service, $invalidDate));
+
+        $this->assertTrue($unique->invoke($service, [
+            ['wp_id' => 42],
+            ['wp_id' => 43],
+        ]));
+        $this->assertFalse($unique->invoke($service, [
+            ['wp_id' => 42],
+            ['wp_id' => 42],
+        ]));
+    }
+
     public function testWordPressSourceIsRestrictedToTheConfiguredMatsafourHttpsHost(): void
     {
         $service = new WordPressNewsSyncService();
