@@ -1,7 +1,7 @@
 ## 20 Desember 2026 — Validasi tipe field ulasan SAPA
 - Audit menemukan field teks ulasan nama, layanan, komentar, dan waktu langsung di-cast menjadi string. Payload array/objek dapat berubah menjadi teks generik dan lolos sebagian validasi.
 - Sinkronisasi kini menolak tipe non-string untuk field teks wajib dan opsional yang dikirim. Snapshot lama tetap dilindungi oleh alur validasi sebelum transaksi.
-- Regression test mencakup keempat field. CI untuk perubahan ini menunggu; database aplikasi tidak disentuh.
+- Regression test mencakup keempat field. CI run 50633606692 lulus pada MySQL 5.7 dan MariaDB 10.4: masing-masing 293 tes / 1.612 assertions; pemeriksaan sintaks PHP dan seed assertions juga lulus. Database aplikasi tidak disentuh.
 
 ## 20 Desember 2026 — Penghapusan konten contoh bawaan Hero Landing Page
 - Audit menemukan contoh slide Hero masih dibuat oleh Settings Seeder, fallback Controller, fallback Renderer, dan fallback view publik; form juga memaksa minimal satu slide dan mengisi label/URL tombol contoh.
