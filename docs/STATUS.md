@@ -634,3 +634,13 @@ CI #1377 (commit normalisasi grafik) gagal pada dua ekspektasi tes, bukan pada P
 - Renderer Grafik, Statistik, dan Album Foto diselaraskan dengan CSP tanpa inline style attributes. Page Editor media picker juga tidak lagi memodifikasi `element.style`.
 - Embed Internal mempertahankan tautan buka-tab secara default untuk konfigurasi legacy; opsi `tampilkan_tautan` tetap dapat mematikannya secara eksplisit.
 - CI commit `3ff9801435202f904ca05849011c8209df7c18f7` lulus pada MySQL 5.7 dan MariaDB 10.4, termasuk PHP syntax check dan PHPUnit.
+
+
+### Audit integrasi ke renderer publik — 20 Desember 2026
+
+- Dataset SAPA kini mempertahankan jumlah layanan valid sebelum pemotongan lima peringkat teratas. Tampilan dapat menyebutkan dengan benar bahwa lima layanan teratas ditampilkan dari total layanan, tanpa mengubah batas lima data publik.
+- Panel SAPA pada Beranda dan Datatable WordPress kini menampilkan sumber, waktu snapshot sukses, serta peringatan ketika sinkronisasi terakhir gagal atau snapshot mungkin kedaluwarsa. Snapshot sukses sebelumnya tetap dipakai saat percobaan sinkronisasi gagal.
+- Pemeriksaan konteks halaman: `renderPage()` meneruskan array Halaman ke `public/page`, lalu setiap view Objek menerima `page` beserta `object`, `items`, dan `pagination`. Kontrak rezim Landing Page/dinamis sudah dipenuhi; tidak diperlukan perubahan jalur renderer.
+- Unit test kontrak ditambahkan untuk total layanan SAPA dan indikator freshness pada tampilan publik.
+- Commit: `7686347`, `40047bd`, `52776bb`, `6462b9b`. CI push #50616590164 sedang berjalan pada MySQL 5.7 dan MariaDB 10.4; syntax check dan PHPUnit belum selesai saat catatan ini dibuat.
+- Database lokal dan sinkronisasi endpoint eksternal tidak disentuh.
