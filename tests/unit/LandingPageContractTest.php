@@ -43,6 +43,26 @@ final class LandingPageContractTest extends CIUnitTestCase
         $this->assertStringContainsString('<?= $landingHero ?>', $layout);
     }
 
+
+    public function testLandingDeduplicatesHeroSlidesAndSapaPanels(): void
+    {
+        $hero = file_get_contents(APPPATH . 'Views/public/landing_hero.php');
+        $renderer = file_get_contents(APPPATH . 'Services/PageRendererService.php');
+
+        $this->assertStringContainsString('$seenSlides[$fingerprint]', $hero);
+        $this->assertStringContainsString('$sapaPanelSeen', $renderer);
+        $this->assertStringContainsString('continue;', $renderer);
+    }
+
+    public function testLandingDoesNotRenderAnEmptyMainContainer(): void
+    {
+        $renderer = file_get_contents(APPPATH . 'Services/PageRendererService.php');
+        $layout = file_get_contents(APPPATH . 'Views/public/layout.php');
+
+        $this->assertStringContainsString("'hasPageContent' => $blocks !== []", $renderer);
+        $this->assertStringContainsString('!empty($hasPageContent)', $layout);
+    }
+
     public function testLandingSeedRetainsEveryLegacyPortalServiceDestination(): void
     {
         $seed = file_get_contents(APPPATH . 'Database/Seeds/PpidPagesSeeder.php');
