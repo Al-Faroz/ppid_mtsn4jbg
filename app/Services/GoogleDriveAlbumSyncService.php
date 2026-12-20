@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Libraries\AuditLogger;
 use CodeIgniter\Database\BaseConnection;
 use RuntimeException;
 use Throwable;
@@ -147,6 +148,14 @@ class GoogleDriveAlbumSyncService
                 'durasi_ms' => (int) round((microtime(true) - $started) * 1000),
                 'created_at' => $now,
             ]);
+            // Keep the audit event atomic with the snapshot and sync log. This
+            // also covers scheduled runs, where no controller is involved.
+            (new AuditLogger($this->db))->record(
+                'sinkronisasi',
+                'integrasi_drive',
+                null,
+                'Sinkronisasi album Google Drive [' . $sourceKey . ']: ' . count($files) . ' foto'
+            );
             if ($this->db->transStatus() === false) {
                 throw new RuntimeException('Penyimpanan snapshot Google Drive gagal.');
             }
