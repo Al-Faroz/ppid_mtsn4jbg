@@ -1,3 +1,13 @@
+## 20 Desember 2026 — Perbaikan audit akun dan konsistensi tautan Datatable
+
+- Memperbaiki tes hitung Super Admin agar membandingkan jumlah tambahan terhadap baseline seeder, bukan mengasumsikan database kosong.
+- Menambahkan token CSRF pada tes akses Operator untuk memastikan pemeriksaan otorisasi controller benar-benar diuji.
+- Menerapkan batas minimal 12 karakter untuk password baru dan reset password akun lama.
+- Menutup gap skema Datatable: menambahkan kolom `item_konten.tautan`, input form, validasi path internal/HTTPS, serta patch upgrade idempoten.
+- Memperbarui tes keamanan renderer untuk tautan lokal agar berjalan pada skema yang benar.
+- CI baru menunggu hasil; database lokal tidak disentuh.
+
+
 ## 20 Desember 2026 — Validasi bentuk snapshot ulasan SAPA
 
 - Memeriksa tipe kontainer JSON sebelum associative decoding; field `terbaru` wajib berupa JSON list.
