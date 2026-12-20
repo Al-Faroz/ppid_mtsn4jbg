@@ -1,3 +1,9 @@
+## 20 Desember 2026 — Rekonsiliasi skema Album Foto Google Drive
+- Membandingkan dump database lokal `ppid` dengan `database/schema.sql` dan pemakaian tabel oleh service sinkronisasi, controller Library Objek, serta renderer publik.
+- Menemukan bahwa `drive_album_file` dan `drive_album_sync_log` diperlukan runtime tetapi belum ada pada dump lokal.
+- Menambahkan `database/patches/004_google_drive_album_snapshot.sql` dengan `CREATE TABLE IF NOT EXISTS`, mengikuti definisi skema utama.
+- Patch belum dieksekusi; database lokal tidak diubah. Perlu backup terverifikasi sebelum patch diterapkan.
+
 ## 20 Desember 2026 — Audit dan perbaikan Dashboard Admin serta Sidebar
 - Memperbaiki batas tinggi sidebar desktop/mobile agar area `.menu-inner` dapat di-scroll di dalam viewport.
 - Memuat stylesheet PerfectScrollbar yang sebelumnya belum disertakan pada layout admin.
