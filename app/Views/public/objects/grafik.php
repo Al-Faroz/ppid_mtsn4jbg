@@ -15,6 +15,7 @@ foreach ($labels as $index => $label) {
 $labels = array_column($validPairs, 'label');
 $values = array_column($validPairs, 'value');
 $kind = in_array($data['jenis'] ?? '', ['bar', 'line', 'pie'], true) ? $data['jenis'] : 'bar';
+$chartHeight = max(200, min(2000, (int) ($config['tinggi'] ?? 300)));
 // Normalize finite inputs before geometry and pie calculations. Two individually
 // finite floats can still overflow when subtracted or summed (for example ±1.7e308).
 $absoluteMax = max(array_merge([1.0], array_map(static fn ($v) => abs((float) $v), $values)));
@@ -46,7 +47,7 @@ foreach ($values as $index => $value) {
 }
 $zeroY = 20 + ($maxValue / $valueRange * 180);
 ?>
-<section class="page-block object-card">
+<section class="page-block object-card" style="--chart-height: <?= $chartHeight ?>px">
     <h2><?= esc($data['judul'] ?? $object['nama']) ?></h2>
     <?php if (!empty($data['legenda'])): ?><p class="muted"><?= esc($data['legenda']) ?></p><?php endif ?>
     <?php if ($validPairs === []): ?>
@@ -60,14 +61,14 @@ $zeroY = 20 + ($maxValue / $valueRange * 180);
             <ul class="chart-legend"><?php foreach ($labels as $i => $label): ?><li><?= esc($label) ?>: <?= esc((string) $values[$i]) ?></li><?php endforeach ?></ul>
         <?php endif ?>
     <?php elseif ($kind === 'line'): ?>
-        <div style="overflow-x:auto"><svg viewBox="0 0 600 240" role="img" aria-label="<?= esc($data['judul'] ?? 'Grafik garis', 'attr') ?>" style="width:100%;min-width:320px;height:auto">
+        <div style="overflow-x:auto"><svg height="<?= $chartHeight ?>" viewBox="0 0 600 240" role="img" aria-label="<?= esc($data['judul'] ?? 'Grafik garis', 'attr') ?>" style="width:100%;min-width:320px;height:<?= $chartHeight ?>px">
             <line x1="20" y1="<?= esc((string) round($zeroY, 2), 'attr') ?>" x2="580" y2="<?= esc((string) round($zeroY, 2), 'attr') ?>" stroke="#cbd5d1" stroke-width="2"/>
             <polyline points="<?= esc(implode(' ', $points), 'attr') ?>" fill="none" stroke="<?= esc($color, 'attr') ?>" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
             <?php foreach ($points as $point): [$x,$y] = array_map('floatval', explode(',', $point)); ?><circle cx="<?= esc((string)$x, 'attr') ?>" cy="<?= esc((string)$y, 'attr') ?>" r="5" fill="<?= esc($color, 'attr') ?>"/><?php endforeach ?>
         </svg></div>
         <ul><?php foreach ($labels as $i => $label): ?><li><?= esc($label) ?>: <?= esc((string) $values[$i]) ?></li><?php endforeach ?></ul>
     <?php else: ?>
-        <div class="chart-list"><?php foreach ($labels as $i => $label): ?><?php $barValue = $values[$i]; $barWidth = abs((float) $barValue) / $absoluteMax * 50; $barLeft = $barValue < 0 ? 50 - $barWidth : 50; ?><div class="chart-row"><span><?= esc($label) ?></span><div class="chart-track"><div class="chart-bar" style="left:<?= esc((string) $barLeft, 'attr') ?>%;width:<?= esc((string) $barWidth, 'attr') ?>%;background:<?= esc($color, 'attr') ?>"></div></div><strong><?= esc((string) $barValue) ?></strong></div><?php endforeach ?></div>
+        <div class="chart-list" style="min-height:<?= $chartHeight ?>px"><?php foreach ($labels as $i => $label): ?><?php $barValue = $values[$i]; $barWidth = abs((float) $barValue) / $absoluteMax * 50; $barLeft = $barValue < 0 ? 50 - $barWidth : 50; ?><div class="chart-row"><span><?= esc($label) ?></span><div class="chart-track"><div class="chart-bar" style="left:<?= esc((string) $barLeft, 'attr') ?>%;width:<?= esc((string) $barWidth, 'attr') ?>%;background:<?= esc($color, 'attr') ?>"></div></div><strong><?= esc((string) $barValue) ?></strong></div><?php endforeach ?></div>
     <?php endif ?>
     <?php if (!empty($object['is_mockup'])): ?><span class="mockup-note">Data simulasi</span><?php endif ?>
 </section>
