@@ -230,7 +230,7 @@ class SapaStatisticsSyncService
                 throw new RuntimeException('Data per layanan SAPA tidak valid.');
             }
             $serviceId = trim((string) $serviceId);
-            $label = ctype_digit($serviceId) ? 'Layanan ' . $serviceId : trim(strip_tags($serviceId));
+            $label = ctype_digit($serviceId) ? 'Layanan ' . $serviceId : ucwords(str_replace(['-', '_'], ' ', trim(strip_tags($serviceId))));
             $rating = filter_var($service['rata'] ?? null, FILTER_VALIDATE_FLOAT);
             $count = filter_var($service['jumlah'] ?? null, FILTER_VALIDATE_INT);
             if ($label === '' || strlen($serviceId) > 80 || $rating === false || $rating < 0 || $rating > 5 || $count === false || $count < 0) {
