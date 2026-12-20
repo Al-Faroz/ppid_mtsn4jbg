@@ -343,7 +343,7 @@ class MasterController extends BaseController
                     return redirect()->back()->withInput()->with('error', 'Judul, deskripsi, dan label setiap slide wajib diisi; panjang teks harus wajar.');
                 }
                 foreach (['portal_url','manajemen_url'] as $urlKey) {
-                    if (!$this->isAllowedSettingUrl($slide[$urlKey]) || str_starts_with($slide[$urlKey], 'http://')) {
+                    if (!$this->isAllowedSettingUrl($slide[$urlKey]) || (parse_url($slide[$urlKey], PHP_URL_SCHEME) !== null && strtolower((string) parse_url($slide[$urlKey], PHP_URL_SCHEME)) !== 'https')) {
                         return redirect()->back()->withInput()->with('error', 'URL tombol slide harus HTTPS atau path internal yang valid.');
                     }
                 }
