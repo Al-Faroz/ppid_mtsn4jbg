@@ -1,3 +1,14 @@
+# STATUS TERKINI — 20 Desember 2026 (integrasi SAPA dan enam kabar WordPress)
+
+- Adapter SAPA kini memvalidasi dan menyimpan total ulasan, rata-rata, distribusi 1–5 bintang, serta rata-rata dan jumlah ulasan per layanan dari payload publik `ulasanPublik`.
+- Dataset SAPA menyediakan satu ringkasan untuk renderer Statistik. Tampilan menampilkan dua metrik utama, distribusi bintang, dan maksimal enam layanan agar tetap ringkas; rincian selebihnya tetap tersimpan pada snapshot.
+- Landing Page kini memiliki instance Statistik SAPA yang membaca snapshot lokal. Renderer publik tidak melakukan panggilan API eksternal.
+- Kabar Terbaru dikonfigurasi untuk enam artikel dari cache WordPress Matsafour. Sinkronisasi mengambil minimal enam artikel dan tetap memvalidasi host/HTTPS.
+- Seeder memperbarui konfigurasi instance seed Kabar Terbaru dan menambahkan instance SAPA; perubahan seed belum diterapkan pada database lokal.
+- Belum dilakukan sinkronisasi eksternal, PHPUnit, CI, atau acceptance browser untuk perubahan ini. Database lokal `ppid` tidak disentuh.
+
+---
+
 # STATUS TERKINI — 20 Desember 2026 (penyusunan blok Beranda)
 
 - Seeder Beranda memakai mekanisme bersama `halaman_blok` dan Library Objek: Teks Kaya untuk pengantar/kontak, lima CTA navigasi, tiga CTA program, Datatable pengumuman simulasi, dan Datatable kabar dari dataset `wordpress.berita`.
