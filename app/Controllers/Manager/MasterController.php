@@ -514,19 +514,11 @@ class MasterController extends BaseController
                 if (count(TrustedSourceRegistry::driveSources((string) $value)) !== count($lines)) {
                     return redirect()->back()->withInput()->with('error', 'Daftar folder Drive tidak valid. Gunakan format kode|nama|folder_id, satu sumber per baris.');
                 }
-                $changed = $this->referencedIntegrationSourceChanges('drive_album_sources', (string) $value);
-                if ($changed !== []) {
-                    return redirect()->back()->withInput()->with('error', 'Folder Drive tidak dapat dihapus atau dialihkan karena masih dipakai Objek: ' . $this->formatSourceImpact($changed));
-                }
             }
             if ($key === 'embed_internal_sources') {
                 $lines = array_values(array_filter(array_map('trim', preg_split('/\R/u', (string) $value) ?: []), static fn ($line) => $line !== '' && ! str_starts_with($line, '#')));
                 if (count(TrustedSourceRegistry::embedSources((string) $value)) !== count($lines)) {
                     return redirect()->back()->withInput()->with('error', 'Daftar Embed Internal tidak valid. Gunakan format kode|nama|https://origin|/path-prefix, satu sumber per baris.');
-                }
-                $changed = $this->referencedIntegrationSourceChanges('embed_internal_sources', (string) $value);
-                if ($changed !== []) {
-                    return redirect()->back()->withInput()->with('error', 'Sumber Embed Internal tidak dapat dihapus atau dialihkan karena masih dipakai Objek: ' . $this->formatSourceImpact($changed));
                 }
             }
             $limits = [
@@ -563,6 +555,31 @@ class MasterController extends BaseController
         $db->transBegin();
 
         try {
+            // Serialize allowlist changes with object creation, update, and restore.
+            // Object mutations lock the same jenis_objek row before reading the allowlist.
+            $sourceLocks = [
+                'drive_album_sources' => 'album_foto_drive',
+                'embed_internal_sources' => 'embed_internal',
+            ];
+            foreach ($sourceLocks as $settingKey => $objectCode) {
+                if (! array_key_exists($settingKey, $values)) continue;
+
+                $lockedType = $db->query(
+                    'SELECT id FROM jenis_objek WHERE kode = ? FOR UPDATE',
+                    [$objectCode]
+                )->getRowArray();
+                if (! $lockedType) throw new \RuntimeException('Jenis Objek integrasi tidak ditemukan.');
+
+                $changed = $this->referencedIntegrationSourceChanges($settingKey, (string) $values[$settingKey]);
+                if ($changed !== []) {
+                    $db->transRollback();
+                    $message = $settingKey === 'drive_album_sources'
+                        ? 'Folder Drive tidak dapat dihapus atau dialihkan karena masih dipakai Objek: '
+                        : 'Sumber Embed Internal tidak dapat dihapus atau dialihkan karena masih dipakai Objek: ';
+                    return redirect()->back()->withInput()->with('error', $message . $this->formatSourceImpact($changed));
+                }
+            }
+
             $settings = [];
             foreach ($values as $key => $value) {
                 $settings['Ppid.' . $key] = $value;
