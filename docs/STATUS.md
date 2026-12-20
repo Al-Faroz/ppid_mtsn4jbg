@@ -1,3 +1,14 @@
+# STATUS TERKINI — 20 Desember 2026 (perbaikan hero background CSP)
+
+- Akar masalah background Hero: website memakai CSP `style-src-attr 'self'`, sehingga browser memblokir atribut `style="background-image:..."` yang dibuat oleh view. URL/path media bukan penyebab utamanya.
+- Hero kini merender background sebagai elemen `<img>` internal dengan lapisan overlay CSS. Tidak lagi memakai inline style attribute.
+- CSS menjaga gambar memenuhi hero dengan `object-fit: cover`, sementara teks dan panel SAPA berada di atas gambar.
+- Ditambahkan regression test untuk memastikan Hero menggunakan elemen gambar dan tidak menghasilkan inline style attribute.
+- Perubahan ini masuk ke `main`; CI belum diverifikasi selesai. Browser lokal tetap perlu hard refresh setelah pull.
+- Database `ppid` tidak disentuh.
+
+---
+
 # STATUS TERKINI — 20 Desember 2026 (branding dashboard dan audit repository)
 
 **Master:** CMS v3.3 · **Branch:** `main` · **CI:** pending untuk perbaikan logo dan background Hero.
