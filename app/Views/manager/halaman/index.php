@@ -10,6 +10,15 @@
 </div>
 <?php if (session('message')): ?><div class="alert alert-success"><?= esc(session('message')) ?></div><?php endif ?>
 <?php if (session('error')): ?><div class="alert alert-danger"><?= esc(session('error')) ?></div><?php endif ?>
+<?php if (!$showDeleted): ?>
+<form method="get" action="<?= site_url('manager/halaman') ?>" class="card card-body mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-7"><label class="form-label" for="page-search">Cari halaman</label><input id="page-search" class="form-control" type="search" name="q" value="<?= esc($query ?? '') ?>" placeholder="Judul atau slug halaman"></div>
+        <div class="col-md-3"><label class="form-label" for="page-status">Status</label><select id="page-status" class="form-select" name="status"><option value="">Semua status</option><option value="draft" <?= ($selectedStatus ?? '') === 'draft' ? 'selected' : '' ?>>Draft</option><option value="publish" <?= ($selectedStatus ?? '') === 'publish' ? 'selected' : '' ?>>Terbit</option></select></div>
+        <div class="col-md-2 d-flex gap-2"><button class="btn btn-outline-primary flex-grow-1">Filter</button><a class="btn btn-outline-secondary" href="<?= site_url('manager/halaman') ?>">Reset</a></div>
+    </div>
+</form>
+<?php endif ?>
 <div class="card">
     <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
         <strong><?= $showDeleted ? 'Halaman terhapus' : 'Daftar Halaman aktif' ?></strong>
@@ -23,7 +32,7 @@
                 <tr>
                     <td><strong><?= esc($row['judul']) ?></strong><?php if ($row['rezim'] === 'landing'): ?><span class="badge bg-label-info ms-1">Landing</span><?php endif ?></td>
                     <td><code>/<?= esc($row['slug']) ?></code></td>
-                    <td><?= $row['deleted_at'] ? 'Terhapus' : esc(ucfirst($row['status'])) ?></td>
+                    <td><?php if ($row['deleted_at']): ?>Terhapus<?php elseif ($row['status'] === 'publish'): ?><span class="badge bg-label-success">Terbit</span><?php else: ?><span class="badge bg-label-warning">Draft</span><?php endif ?></td>
                     <td><?= $row['is_mockup'] ? 'Ya' : 'Tidak' ?></td>
                     <td class="text-nowrap">
                     <?php if ($row['deleted_at']): ?>
