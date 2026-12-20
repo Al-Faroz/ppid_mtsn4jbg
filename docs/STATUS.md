@@ -1,3 +1,24 @@
+# STATUS TERKINI — 20 Desember 2026 (integrasi SAPA dan WordPress)
+
+**Acuan normatif:** [MASTER-CMS.md](MASTER-CMS.md) v3.3 · **Branch:** `main`.
+
+## Pemeriksaan dan perbaikan integrasi
+
+- SAPA: snapshot metrik/ulasan, log sukses, waktu sinkronisasi terakhir, dan Audit Log kini ditulis dalam transaksi yang sama. Kegagalan audit membatalkan publikasi snapshot.
+- WordPress: cache artikel, penghapusan artikel stale, log sukses, dan Audit Log kini satu transaksi. Kegagalan audit membatalkan seluruh perubahan cache.
+- SAPA dan WordPress: ditambahkan MySQL advisory lock terpisah agar sinkronisasi manual/terjadwal yang tumpang tindih tidak saling menimpa snapshot dengan hasil respons yang lebih lama.
+- Dataset WordPress sebelumnya mempertahankan `gambar_path_lokal` saat refresh, tetapi tidak pernah menggunakannya ketika menyusun dataset untuk renderer. Dataset sekarang memprioritaskan override lokal yang tervalidasi di bawah `uploads/`, lalu fallback ke gambar HTTPS Matsafour. Kontrak field gambar diperjelas menjadi `url|null`.
+- Ditambahkan regression test untuk validasi jalur gambar lokal. Tes yang sudah ada tetap mencakup pembatasan host WordPress, validasi respons JSON, dan lima layanan SAPA teratas.
+- SAPA tetap membatasi daftar layanan publik menjadi lima peringkat teratas; snapshot lengkap tidak dipotong saat penyimpanan. Ulasan terbaru tetap dibatasi sesuai parameter dataset.
+
+## Status verifikasi
+
+- Perubahan kode berada di `main`; tidak ada permintaan HTTP eksternal, sinkronisasi, atau mutasi database lokal yang dilakukan dalam pemeriksaan ini.
+- PHPUnit dan CI untuk commit terbaru **belum dijalankan/dikonfirmasi**. Regression test sudah ditambahkan tetapi perlu dieksekusi pada lingkungan lokal.
+- Kontrak endpoint WordPress Matsafour dan SAPA tetap memerlukan verifikasi koneksi aktual dari lingkungan aplikasi; dokumentasi WordPress sebelumnya sudah mencatat batasan tersebut.
+
+---
+
 # STATUS TERKINI — 20 Desember 2026 (atomisitas audit sinkronisasi Google Drive)
 
 **Acuan normatif:** [MASTER-CMS.md](MASTER-CMS.md) v3.3 · **Branch:** `main` · **Commit kode:** `abfd088038e30c6b627ee5ebec665b72a4028bc7`, `9767581f2251c7d8d15452a56abf8cd5051a5615`.
