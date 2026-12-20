@@ -1,3 +1,15 @@
+# STATUS TERKINI — 20 Desember 2026 (atomisitas audit sinkronisasi Google Drive)
+
+**Acuan normatif:** [MASTER-CMS.md](MASTER-CMS.md) v3.3 · **Branch:** `main` · **Commit kode:** `abfd088038e30c6b627ee5ebec665b72a4028bc7`, `9767581f2251c7d8d15452a56abf8cd5051a5615`.
+
+- Audit menemukan snapshot `drive_album_file` dan `drive_album_sync_log` sudah ditulis dalam satu transaksi, tetapi Audit Log manual ditulis controller setelah transaksi snapshot selesai. Kegagalan Audit Log dapat meninggalkan snapshot yang sudah berubah tanpa peristiwa audit.
+- Pencatatan Audit Log dipindahkan ke dalam transaksi snapshot di `GoogleDriveAlbumSyncService`. Kegagalan audit kini menggagalkan dan me-rollback publikasi snapshot beserta log sukses.
+- Event audit kini juga tercatat untuk sinkronisasi otomatis yang memanggil service tanpa melalui controller. Pencatatan audit lama di controller dihapus agar tidak terjadi duplikasi.
+- Kegagalan sinkronisasi tetap dicatat sebagai log gagal terpisah setelah rollback; tidak dibuat event audit sukses.
+- **Pengujian PHPUnit/CI belum dijalankan atau dikonfirmasi untuk commit ini.** Tidak ada sinkronisasi eksternal maupun perubahan database lokal yang dijalankan.
+
+---
+
 # STATUS TERKINI — 20 Desember 2026 (validasi tautan kartu berita WordPress)
 
 **Acuan normatif:** [MASTER-CMS.md](MASTER-CMS.md) v3.3 · **Branch:** `main` · **Commit kode:** `63e8beb112b40da54ba0bf74c12b6dc22763e301`.
