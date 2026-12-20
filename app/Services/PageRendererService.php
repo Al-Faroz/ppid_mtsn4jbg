@@ -27,12 +27,18 @@ class PageRendererService
         // The canonical homepage is the seeded "beranda" page. Older installations
         // may contain legacy landing rows with smaller IDs; never let those shadow
         // the page whose content is managed through the current block editor.
+        // Beranda is the site's canonical Landing Page, not an optional
+        // published content page. Keep its shell reachable even while it is
+        // still draft/seed-owned; renderPage() independently suppresses all
+        // mockup Objects and seeded placeholder copy on public requests.
         $canonical = $this->db->table('halaman')
             ->where('slug', 'beranda')->where('rezim', 'landing')
-            ->where('status', 'publish')->where('is_mockup', 0)->where('deleted_at', null)
+            ->where('deleted_at', null)
             ->get()->getRowArray();
         if ($canonical) return $canonical;
 
+        // Only use a different Landing Page as a fallback when it is genuinely
+        // published and operator-owned. Never expose a draft/mockup fallback.
         return $this->db->table('halaman')
             ->where('rezim', 'landing')->where('status', 'publish')
             ->where('is_mockup', 0)->where('deleted_at', null)->orderBy('id', 'ASC')
