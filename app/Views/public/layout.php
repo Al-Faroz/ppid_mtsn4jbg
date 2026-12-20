@@ -115,6 +115,7 @@ th,td{padding:.75rem .85rem;border-bottom:1px solid #e8eeea}th{background:#f3f7f
 .layout-landing .page-content>.page-block-wrap>.object-card{border-radius:1rem}
 footer{width:min(1200px,calc(100% - 2rem));margin:0 auto;padding:1.5rem 0 2.5rem;color:#738178;font-size:.88rem}
 @media(max-width:700px){
+body.layout-landing main,body.layout-article main,body.layout-wide main{width:calc(100% - 1rem);margin:1rem auto 1.5rem;padding:1rem;border-radius:.85rem}
 .site-header-inner{align-items:flex-start;flex-direction:column;gap:.55rem;padding:1rem 0}.site-header-note{text-align:left}
 main,.layout-article main,.layout-wide main,.layout-landing main{width:calc(100% - 1rem);margin:1rem auto 1.5rem;padding:1rem;border-radius:.85rem}
 .layout-landing .page-heading{padding:1.35rem}.layout-landing .page-heading h1{font-size:clamp(2.2rem,11vw,3.3rem)}
