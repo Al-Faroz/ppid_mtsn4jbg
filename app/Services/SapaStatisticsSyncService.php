@@ -349,13 +349,20 @@ class SapaStatisticsSyncService
         }
         $reviews = [];
         foreach (array_slice($recent, 0, 20) as $review) {
-            if (!is_array($review)) throw new RuntimeException('Format ulasan SAPA tidak valid.');
-            $name = trim(strip_tags((string) ($review['nama'] ?? '')));
-            $service = trim(strip_tags((string) ($review['layanan'] ?? '')));
-            $comment = trim(strip_tags((string) ($review['komentar'] ?? '')));
+            if (!is_array($review)
+                || ! is_string($review['nama'] ?? null)
+                || ! is_string($review['layanan'] ?? null)
+                || (isset($review['komentar']) && ! is_string($review['komentar']))
+                || (isset($review['waktu']) && ! is_string($review['waktu']))
+            ) {
+                throw new RuntimeException('Format atau tipe field ulasan SAPA tidak valid.');
+            }
+            $name = trim(strip_tags($review['nama']));
+            $service = trim(strip_tags($review['layanan']));
+            $comment = trim(strip_tags($review['komentar'] ?? ''));
             $stars = filter_var($review['bintang'] ?? null, FILTER_VALIDATE_INT);
             $sort = filter_var($review['urut'] ?? null, FILTER_VALIDATE_INT);
-            $date = trim(strip_tags((string) ($review['waktu'] ?? '')));
+            $date = trim(strip_tags($review['waktu'] ?? ''));
             if ($name === '' || $service === '' || $stars === false || $stars < 1 || $stars > 5
                 || $sort === false || $sort < 0 || strlen($name) > 120 || strlen($service) > 255
                 || strlen($date) > 80 || strlen($comment) > 10000) {

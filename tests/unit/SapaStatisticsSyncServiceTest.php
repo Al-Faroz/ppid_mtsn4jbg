@@ -58,6 +58,47 @@ final class SapaStatisticsSyncServiceTest extends CIUnitTestCase
         }
     }
 
+    public function testMalformedReviewTextFieldsAreRejectedInsteadOfStringCoerced(): void
+    {
+        $service = new SapaStatisticsSyncService();
+        $method = new ReflectionMethod($service, 'normalizePayload');
+        $base = [
+            'success' => true,
+            'jumlah' => 1,
+            'rata' => 5,
+            'sebaran' => [0, 0, 0, 0, 1],
+            'perLayanan' => ['layanan' => ['jumlah' => 1, 'rata' => 5]],
+            'terbaru' => [[
+                'nama' => 'Nama',
+                'layanan' => 'Layanan',
+                'bintang' => 5,
+                'urut' => 1,
+                'komentar' => 'Komentar',
+                'waktu' => '20 Dec 2026',
+            ]],
+        ];
+
+        foreach ([
+            ['nama' => ['bukan', 'teks']],
+            ['layanan' => ['bukan', 'teks']],
+            ['komentar' => ['bukan', 'teks']],
+            ['waktu' => ['bukan', 'teks']],
+        ] as $malformed) {
+            $payload = $base;
+            $payload['terbaru'][0] = array_merge($payload['terbaru'][0], $malformed);
+
+            try {
+                $method->invoke($service, $payload);
+                $this->fail('Field ulasan non-string tidak boleh dipaksakan menjadi teks.');
+            } catch (ReflectionException $exception) {
+                throw $exception;
+            } catch (Throwable $exception) {
+                $this->assertInstanceOf(RuntimeException::class, $exception->getPrevious() ?? $exception);
+                $this->assertStringContainsString('tipe field ulasan', $exception->getMessage());
+            }
+        }
+    }
+
     public function testRejectsInconsistentAggregateTotals(): void
     {
         $service = new SapaStatisticsSyncService();
