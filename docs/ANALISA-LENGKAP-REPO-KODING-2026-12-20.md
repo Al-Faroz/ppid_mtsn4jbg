@@ -267,7 +267,11 @@ Rekomendasi aset:
 
 ---
 
-## 10. Batas audit dan hal yang belum diklaim
+## 10. Temuan tambahan setelah audit — background Hero
+
+Akar bug background Hero yang tetap berupa gradient adalah kebijakan CSP pada konfigurasi aplikasi: atribut style inline diblokir oleh `style-src-attr`. View sebelumnya menyisipkan `background-image` melalui atribut `style`, sehingga browser mengabaikannya. Perbaikan yang diterapkan adalah merender gambar sebagai elemen `img` biasa (same-origin melalui route Media Library), lalu memakai CSS stylesheet untuk overlay, posisi, dan layering. Dengan demikian tidak perlu melonggarkan CSP.
+
+## 11. Batas audit dan hal yang belum diklaim
 
 - Audit ini memeriksa tree repository dan jalur kode inti, bukan menjalankan aplikasi lokal milik pemilik proyek.
 - Tidak ada koneksi langsung ke database lokal `ppid` pada proses audit ini.
