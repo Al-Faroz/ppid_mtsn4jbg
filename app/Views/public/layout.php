@@ -81,8 +81,8 @@ body{background:#f4f7f5;color:#24332c}
 .site-header{background:linear-gradient(110deg,#103d30,#1e5b43);color:#fff}
 .site-header-inner{width:min(1200px,calc(100% - 2rem));min-height:82px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:1.5rem;padding:1rem 0}
 .site-brand{display:inline-flex;align-items:center;gap:.8rem;color:#fff;text-decoration:none}
-.site-brand-mark{display:grid;place-items:center;width:2.8rem;height:2.8rem;border:1px solid #ffffff55;border-radius:.85rem;background:#ffffff16;font-size:1.05rem;font-weight:800}
-.site-brand-copy{display:grid;line-height:1.3}.site-brand-copy strong{font-size:1.04rem}.site-brand-copy small{margin-top:.2rem;color:#d2e6dc;font-size:.78rem}
+.site-brand-mark{display:grid;place-items:center;overflow:hidden;width:2.8rem;height:2.8rem;border:1px solid #ffffff55;border-radius:.85rem;background:#ffffff16;font-size:1.05rem;font-weight:800}
+.site-brand-mark img{display:block;width:100%;height:100%;object-fit:contain;background:#fff;padding:.2rem;border-radius:.65rem}.site-brand-copy{display:grid;line-height:1.3}.site-brand-copy strong{font-size:1.04rem}.site-brand-copy small{margin-top:.2rem;color:#d2e6dc;font-size:.78rem}
 .site-header-note{color:#d2e6dc;font-size:.86rem;text-align:right}
 main{width:min(1120px,calc(100% - 2rem));margin:2rem auto 3rem;padding:clamp(1.35rem,4vw,3.2rem);border:1px solid #e7ede9;border-radius:1.15rem;background:#fff;box-shadow:0 14px 42px rgba(23,51,38,.055);min-height:50vh}
 .page-heading{max-width:78ch;margin:0 0 2.25rem;padding-bottom:1.5rem;border-bottom:1px solid #edf1ee}
@@ -272,11 +272,13 @@ body.layout-landing main{width:min(1200px,calc(100% - 2rem));margin:1.4rem auto 
 $publicSettings = service('settings');
 $publicSiteName = trim((string) ($publicSettings->get('Ppid.nama_situs') ?? '')) ?: 'PPID MTsN 4 Jombang';
 $publicSchoolName = trim((string) ($publicSettings->get('Ppid.nama_madrasah') ?? '')) ?: 'MTsN 4 Jombang';
+$publicLogoPath = trim((string) ($publicSettings->get('Ppid.logo_path') ?? ''));
+if (!preg_match('~^/media/[1-9][0-9]*$~D', $publicLogoPath)) $publicLogoPath = '';
 $publicFooterText = trim((string) ($publicSettings->get('Ppid.footer_teks') ?? ''));
 $publicFooterCredit = trim((string) ($publicSettings->get('Ppid.footer_kredit') ?? ''));
 ?>
 <body class="layout-<?= esc(($template ?? 'default'), 'attr') ?>">
-<header class="site-header"><div class="site-header-inner"><a class="site-brand" href="<?= site_url('/') ?>"><span class="site-brand-mark" aria-hidden="true"><?= esc(mb_substr($publicSiteName, 0, 1)) ?></span><span class="site-brand-copy"><strong><?= esc($publicSiteName) ?></strong><small><?= esc($publicSchoolName) ?></small></span></a><span class="site-header-note">Portal Informasi Publik <?= esc($publicSchoolName) ?></span></div></header>
+<header class="site-header"><div class="site-header-inner"><a class="site-brand" href="<?= site_url('/') ?>"><span class="site-brand-mark" aria-hidden="true"><?php if ($publicLogoPath !== ''): ?><img src="<?= esc(site_url(ltrim($publicLogoPath, '/')), 'attr') ?>" alt=""><?php else: ?><?= esc(mb_substr($publicSiteName, 0, 1)) ?><?php endif ?></span><span class="site-brand-copy"><strong><?= esc($publicSiteName) ?></strong><small><?= esc($publicSchoolName) ?></small></span></a><span class="site-header-note">Portal Informasi Publik <?= esc($publicSchoolName) ?></span></div></header>
 <?= view('public/navigation', ['navigation' => $navigation ?? []]) ?>
 <?php if (($template ?? '') === 'landing' && !empty($landingHero)): ?><?= $landingHero ?><?php endif ?>
 <main>
