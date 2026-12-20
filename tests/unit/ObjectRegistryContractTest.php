@@ -109,6 +109,9 @@ final class ObjectRegistryContractTest extends CIUnitTestCase
         $this->assertLessThan($objectLock, $typeLock);
         $this->assertLessThan($blockLock, $objectLock);
         $this->assertLessThan($blockLock, $activationCheck);
+        $this->assertStringContainsString('$this->db->transBegin()', $restore);
+        $this->assertStringContainsString('$this->db->transCommit()', $restore);
+        $this->assertStringContainsString('$this->db->transRollback()', $restore);
     }
 
     public function testObjectRestoreLocksTypeBeforeObjectAndTrustedSourceValidation(): void
