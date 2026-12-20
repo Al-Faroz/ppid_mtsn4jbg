@@ -76,6 +76,71 @@ final class GoogleDriveAlbumSyncServiceTest extends CIUnitTestCase
         $this->assertSame(0, (int) $row['available']);
     }
 
+    public function testPermissionOnLaterPageMakesPhotoPublicInAlbumSnapshot(): void
+    {
+        $id = 'AbCdEfGhIjKlMnOpQrStUvWx';
+        $token = new class implements DriveAccessTokenProviderInterface {
+            public function accessToken(): string { return 'unit-test-token'; }
+        };
+        $permissionRequests = 0;
+        $client = new GoogleDriveApiClient($token, static function (string $url, array $options) use (&$permissionRequests, $id): array {
+            if (str_contains($url, '/permissions?')) {
+                $permissionRequests++;
+                return [
+                    'status' => 200,
+                    'body' => $permissionRequests === 1
+                        ? '{"nextPageToken":"permissions-page-2","permissions":[{"type":"user","role":"writer"}]}'
+                        : '{"permissions":[{"type":"anyone","role":"reader"}]}',
+                ];
+            }
+            return [
+                'status' => 200,
+                'body' => json_encode(['files' => [[
+                    'id' => $id, 'name' => 'Foto publik.jpg', 'mimeType' => 'image/jpeg',
+                ]]], JSON_THROW_ON_ERROR),
+            ];
+        });
+
+        $db = Database::connect('tests');
+        $service = new GoogleDriveAlbumSyncService($client, $db);
+        $result = $service->sync('test-album', self::FOLDER);
+
+        $this->assertTrue($result['success']);
+        $this->assertSame(2, $permissionRequests);
+        $row = $db->table('drive_album_file')->where('source_key', 'test-album')
+            ->where('drive_file_id', $id)->get()->getRowArray();
+        $this->assertSame(1, (int) $row['public_readable']);
+        $this->assertSame(1, (int) $row['available']);
+    }
+
+    public function testPermissionApiFailurePreservesPreviousAlbumSnapshot(): void
+    {
+        $db = Database::connect('tests');
+        $id = 'AbCdEfGhIjKlMnOpQrStUvWx';
+        $db->table('drive_album_file')->insert([
+            'source_key' => 'test-album', 'folder_id' => self::FOLDER, 'drive_file_id' => $id,
+            'nama_file' => 'Foto lama.jpg', 'mime_type' => 'image/jpeg',
+            'available' => 1, 'public_readable' => 1, 'synced_at' => date('Y-m-d H:i:s'),
+        ]);
+        $token = new class implements DriveAccessTokenProviderInterface {
+            public function accessToken(): string { return 'unit-test-token'; }
+        };
+        $client = new GoogleDriveApiClient($token, static function (string $url, array $options): array {
+            if (str_contains($url, '/permissions?')) {
+                return ['status' => 503, 'body' => '{}'];
+            }
+            return ['status' => 200, 'body' => '{"files":[{"id":"AbCdEfGhIjKlMnOpQrStUvWx","name":"Foto baru.jpg","mimeType":"image/jpeg"}]}'];
+        });
+
+        $service = new GoogleDriveAlbumSyncService($client, $db);
+        $this->assertFalse($service->sync('test-album', self::FOLDER)['success']);
+        $row = $db->table('drive_album_file')->where('source_key', 'test-album')
+            ->where('drive_file_id', $id)->get()->getRowArray();
+        $this->assertSame('Foto lama.jpg', $row['nama_file']);
+        $this->assertSame(1, (int) $row['available']);
+        $this->assertSame(1, (int) $row['public_readable']);
+    }
+
     public function testApiFailurePreservesPreviousSnapshot(): void
     {
         $db = Database::connect('tests');
