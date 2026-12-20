@@ -1,3 +1,10 @@
+## 20 Desember 2026 — Penguatan seed Beranda
+- Menambahkan blok Datatable Pengumuman Terbaru berisi tiga baris simulasi, lima CTA navigasi, tiga CTA program, dan Datatable Kabar Terbaru berbasis dataset WordPress.
+- Menambahkan bagian Pengantar serta Kontak placeholder pada Teks Kaya Beranda tanpa mengarang informasi resmi.
+- Seeder mengisi ringkasan hanya jika halaman masih berstatus mockup dan ringkasannya kosong; konten yang telah diedit tidak ditimpa.
+- CI untuk commit kode awal dibatalkan oleh push lanjutan; belum ada hasil CI untuk commit kode terakhir. PHPUnit lokal/browser belum dilakukan dan database lokal tidak disentuh.
+- `item_konten` tetap menjadi dependensi runtime Datatable lokal/Kalender; belum dihapus.
+
 ## 20 Desember 2026 — Penyusunan blok Beranda melalui CMS bersama
 - Memperluas `PpidPagesSeeder` agar Beranda memakai Page Editor, `halaman_blok`, Library Objek, dan renderer publik yang sama dengan halaman lain.
 - Menambahkan Datatable Pengumuman Terbaru dengan tiga baris simulasi yang diberi penanda SIMULASI.
