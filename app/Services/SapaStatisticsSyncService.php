@@ -57,7 +57,9 @@ class SapaStatisticsSyncService
                 throw new RuntimeException('Respons SAPA bukan JSON yang valid.', 0, $exception);
             }
 
-            $metrics = $this->normalizePayload($payload);
+            $normalized = $this->normalizePayload($payload);
+            $metrics = $normalized['metrics'];
+            $reviews = $normalized['reviews'];
             $now = date('Y-m-d H:i:s');
             $db->transBegin();
             $transactionStarted = true;
@@ -90,6 +92,11 @@ class SapaStatisticsSyncService
                 }
             }
 
+            $db->table('sapa_ulasan')->emptyTable();
+            foreach ($reviews as $review) {
+                $db->table('sapa_ulasan')->insert($review + ['created_at' => $now, 'updated_at' => $now]);
+            }
+
             $db->table('sapa_log_sinkron')->insert([
                 'pemicu' => $trigger === 'otomatis' ? 'otomatis' : 'manual',
                 'status' => 'sukses',
@@ -106,7 +113,7 @@ class SapaStatisticsSyncService
             $transactionStarted = false;
             $settings->set('Ppid.sapa_terakhir_sinkron', $now);
 
-            return ['success' => true, 'count' => count($metrics), 'synced_at' => $now, 'metrics' => $metrics];
+            return ['success' => true, 'count' => count($metrics), 'review_count' => count($reviews), 'synced_at' => $now, 'metrics' => $metrics];
         } catch (Throwable $exception) {
             if ($transactionStarted) {
                 $db->transRollback();
@@ -246,6 +253,34 @@ class SapaStatisticsSyncService
             ];
         }
 
-        return $normalized;
+        $recent = $payload['terbaru'] ?? [];
+        if (!is_array($recent) || ($recent !== [] && !array_is_list($recent))) {
+            throw new RuntimeException('Daftar ulasan terbaru SAPA tidak valid.');
+        }
+        $reviews = [];
+        foreach (array_slice($recent, 0, 20) as $review) {
+            if (!is_array($review)) throw new RuntimeException('Format ulasan SAPA tidak valid.');
+            $name = trim(strip_tags((string) ($review['nama'] ?? '')));
+            $service = trim(strip_tags((string) ($review['layanan'] ?? '')));
+            $comment = trim(strip_tags((string) ($review['komentar'] ?? '')));
+            $stars = filter_var($review['bintang'] ?? null, FILTER_VALIDATE_INT);
+            $sort = filter_var($review['urut'] ?? null, FILTER_VALIDATE_INT);
+            $date = trim(strip_tags((string) ($review['waktu'] ?? '')));
+            if ($name === '' || $service === '' || $stars === false || $stars < 1 || $stars > 5
+                || $sort === false || $sort < 0 || strlen($name) > 120 || strlen($service) > 255
+                || strlen($date) > 80 || strlen($comment) > 10000) {
+                throw new RuntimeException('Isi ulasan terbaru SAPA tidak lolos validasi.');
+            }
+            $reviews[] = [
+                'sumber_urut' => $sort,
+                'nama' => mb_substr($name, 0, 120),
+                'layanan' => mb_substr($service, 0, 255),
+                'bintang' => $stars,
+                'komentar' => mb_substr($comment, 0, 10000),
+                'waktu_label' => mb_substr($date, 0, 80),
+            ];
+        }
+
+        return ['metrics' => $normalized, 'reviews' => $reviews];
     }
 }
