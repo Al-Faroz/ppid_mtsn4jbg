@@ -1,0 +1,55 @@
+<?php
+$slides = array_values(array_filter($slides ?? [], static fn ($slide) => is_array($slide) && trim((string) ($slide['judul'] ?? '')) !== ''));
+if ($slides === []) $slides = [['judul'=>'Selamat Datang','deskripsi'=>'Portal informasi publik dan layanan madrasah.','portal_label'=>'Portal Utama','portal_url'=>'/','manajemen_label'=>'Manajemen','manajemen_url'=>'/manager']];
+$backgroundStyle = $background !== '' ? "background-image:linear-gradient(90deg,rgba(8,39,29,.88),rgba(8,39,29,.62)),url('" . esc($background, 'attr') . "')" : '';
+$resolveHeroUrl = static function (string $url): string {
+    $url = trim($url);
+    if (str_starts_with($url, '/')) return site_url(ltrim($url, '/'));
+    if (preg_match('~^https://~i', $url)) return $url;
+    return site_url('/');
+};
+?>
+<section class="landing-hero"<?= $backgroundStyle !== '' ? ' style="' . esc($backgroundStyle, 'attr') . '"' : '' ?> aria-label="Informasi utama PPID">
+    <div class="landing-hero-copy">
+        <?php if ($isMockup): ?><span class="landing-simulation">Konten simulasi</span><?php endif ?>
+        <div class="landing-slides" data-autoplay="<?= (int) $autoplay ?>">
+            <?php foreach ($slides as $index => $slide): ?>
+            <div class="landing-slide<?= $index === 0 ? ' is-active' : '' ?>" data-slide="<?= (int) $index ?>"<?= $index === 0 ? '' : ' hidden' ?>>
+                <h1><?= esc((string) ($slide['judul'] ?? '')) ?></h1>
+                <p><?= esc((string) ($slide['deskripsi'] ?? '')) ?></p>
+                <div class="landing-hero-actions">
+                    <a class="landing-btn landing-btn-primary" href="<?= esc($resolveHeroUrl((string) ($slide['portal_url'] ?? '/')), 'attr') ?>"><?= esc((string) ($slide['portal_label'] ?? 'Portal Utama')) ?></a>
+                    <a class="landing-btn landing-btn-secondary" href="<?= esc($resolveHeroUrl((string) ($slide['manajemen_url'] ?? '/manager')), 'attr') ?>"><?= esc((string) ($slide['manajemen_label'] ?? 'Manajemen')) ?></a>
+                </div>
+            </div>
+            <?php endforeach ?>
+            <?php if (count($slides) > 1): ?>
+            <div class="landing-slider-controls" aria-label="Navigasi slide">
+                <button type="button" class="landing-slide-prev" aria-label="Slide sebelumnya">‹</button>
+                <div class="landing-slide-dots">
+                    <?php foreach ($slides as $index => $slide): ?><button type="button" data-go-slide="<?= (int) $index ?>" aria-label="Tampilkan slide <?= (int) $index + 1 ?>" aria-current="<?= $index === 0 ? 'true' : 'false' ?>"></button><?php endforeach ?>
+                </div>
+                <button type="button" class="landing-slide-next" aria-label="Slide berikutnya">›</button>
+            </div>
+            <?php endif ?>
+        </div>
+    </div>
+    <aside class="landing-hero-sapa" aria-label="Statistik Layanan Publik SAPA">
+        <?= $sapaContent !== '' ? $sapaContent : '<div class="sapa-dashboard"><h2>Statistik Layanan Publik</h2><p class="muted">Data SAPA belum tersedia. Sinkronkan sumber SAPA melalui Dashboard.</p></div>' ?>
+    </aside>
+</section>
+<script>
+(function(){
+ const root=document.querySelector('.landing-slides');if(!root)return;
+ const slides=Array.from(root.querySelectorAll('[data-slide]'));if(slides.length<2)return;
+ const dots=Array.from(root.querySelectorAll('[data-go-slide]'));let current=0,timer=null;
+ const show=(index)=>{current=(index+slides.length)%slides.length;slides.forEach((el,i)=>{el.hidden=i!==current;el.classList.toggle('is-active',i===current)});dots.forEach((el,i)=>el.setAttribute('aria-current',i===current?'true':'false'));};
+ const stop=()=>{if(timer!==null){window.clearInterval(timer);timer=null}};
+ const start=()=>{stop();const seconds=Number(root.dataset.autoplay||0);if(seconds>=5&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches)timer=window.setInterval(()=>show(current+1),seconds*1000)};
+ root.querySelector('.landing-slide-prev')?.addEventListener('click',()=>{show(current-1);start()});
+ root.querySelector('.landing-slide-next')?.addEventListener('click',()=>{show(current+1);start()});
+ dots.forEach((dot)=>dot.addEventListener('click',()=>{show(Number(dot.dataset.goSlide));start()}));
+ root.addEventListener('mouseenter',stop);root.addEventListener('mouseleave',start);root.addEventListener('focusin',stop);root.addEventListener('focusout',start);
+ document.addEventListener('visibilitychange',()=>document.hidden?stop():start());start();
+})();
+</script>
