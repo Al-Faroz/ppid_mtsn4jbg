@@ -95,6 +95,16 @@ final class MasterModuleConfigurationTest extends CIUnitTestCase
         $this->assertStringContainsString('deleted_with_menu TINYINT(1) NOT NULL DEFAULT 0', $schema);
         $this->assertStringContainsString('information_schema.columns', $patch);
         $this->assertStringContainsString('deleted_with_menu', $patch);
+        $updateStart = strpos($source, 'public function update(string $resource, int $id)');
+        $updateEnd = strpos($source, 'public function delete(string $resource, int $id)', $updateStart);
+        $this->assertNotFalse($updateStart);
+        $this->assertNotFalse($updateEnd);
+        $update = substr($source, $updateStart, $updateEnd - $updateStart);
+        $this->assertLessThan(
+            strpos($update, '$lockedRecord'),
+            strpos($update, '$this->lockNavigationReferences'),
+            'Navigation parent/page locks must be acquired before the submenu row lock.'
+        );
     }
 
     public function testNavigationMutationsAndPageDeletionSerializeOnReferencedRows(): void
