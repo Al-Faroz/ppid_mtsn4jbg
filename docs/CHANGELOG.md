@@ -605,4 +605,4 @@ Master Dokumen asli (file 01–10).
 - Panel integrasi menampilkan status percobaan terakhir, waktu sinkronisasi sukses terakhir, serta pesan kegagalan.
 - CI #1179 dibatalkan saat Composer install; lint dan PHPUnit belum dijalankan.
 
-- Koreksi CI: ekspektasi jumlah tabel dan jumlah objek/blok seed diselaraskan dengan tabel snapshot ulasan SAPA serta objek SAPA Beranda. Ditambahkan output diagnostik jumlah seed; verifikasi ulang berjalan pada CI #1185.
+- Audit CI #1187 menemukan hitungan ekspektasi objek/blok belum mencakup seluruh spesifikasi seeder. Rekonsiliasi `PpidPagesSeeder` menghasilkan 45 objek dan 80 blok (35 Teks Kaya + 45 Objek). Workflow kini membandingkan jumlah baris setelah seed pertama dan kedua untuk membuktikan idempotensi, kemudian memeriksa hitungan final. Commit `50a887e`; hasil CI baru masih menunggu.
