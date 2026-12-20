@@ -70,7 +70,13 @@ class PpidNavigationSeeder extends Seeder
 
             foreach ($this->menus as $code => [$label, $pageCode, $order, $children]) {
                 $pageId = $pageCode !== null ? $this->pageId($db, $pageCode) : null;
-                $menu = $db->table('menu')->where('kode', $code)->where('deleted_at', null)->get()->getRowArray();
+                // Match by stable code including soft-deleted rows. Re-seeding
+                // must not create a duplicate active record that silently revives
+                // a Menu intentionally removed by an administrator.
+                $menu = $db->table('menu')->where('kode', $code)->orderBy('id', 'ASC')->get()->getRowArray();
+                if ($menu && $menu['deleted_at'] !== null) {
+                    continue;
+                }
 
                 $data = [
                     'kode' => $code,
@@ -92,9 +98,14 @@ class PpidNavigationSeeder extends Seeder
 
                 foreach ($children as $index => $childCode) {
                     $childPageId = $this->pageId($db, $childCode);
+                    // Preserve independently deleted Sub-menus as well; a
+                    // seeder run must never create a second row for the same code.
                     $child = $db->table('sub_menu')
-                        ->where('kode', $childCode)->where('deleted_at', null)
+                        ->where('kode', $childCode)
                         ->orderBy('id', 'ASC')->get()->getRowArray();
+                    if ($child && $child['deleted_at'] !== null) {
+                        continue;
+                    }
                     $childData = [
                         'menu_id' => $menuId,
                         'kode' => $childCode,
