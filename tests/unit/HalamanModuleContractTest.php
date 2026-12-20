@@ -168,8 +168,9 @@ final class HalamanModuleContractTest extends CIUnitTestCase
     public function testBarAndLineChartsRenderNegativeValuesOnAZeroCenteredScale(): void
     {
         $chart = file_get_contents(APPPATH . 'Views/public/objects/grafik.php');
-        $this->assertStringContainsString('$minValue = $numericValues === [] ? 0.0 : min(array_merge([0.0], $numericValues));', $chart);
-        $this->assertStringContainsString('$maxValue = $numericValues === [] ? 1.0 : max(array_merge([0.0], $numericValues));', $chart);
+        $this->assertStringContainsString('$scaledValues = array_map(static fn ($value): float => (float) $value / $absoluteMax, $values);', $chart);
+        $this->assertStringContainsString('$minValue = $scaledValues === [] ? 0.0 : min(array_merge([0.0], $scaledValues));', $chart);
+        $this->assertStringContainsString('$maxValue = $scaledValues === [] ? 1.0 : max(array_merge([0.0], $scaledValues));', $chart);
         $this->assertStringContainsString('$zeroY = 20 + ($maxValue / $valueRange * 180);', $chart);
         $this->assertStringContainsString('$barLeft = $barValue < 0 ? 50 - $barWidth : 50;', $chart);
         $this->assertStringContainsString('width:<?= esc((string) $barWidth', $chart);
