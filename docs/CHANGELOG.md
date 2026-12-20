@@ -684,3 +684,10 @@ Master Dokumen asli (file 01–10).
 - Purge Activity Log kini menghapus catatan lama dan mencatat peristiwa retensi dalam satu transaksi. Jika pencatatan audit gagal, penghapusan dibatalkan.
 - Tes akses Operator memastikan Activity Log penuh dan aksi purge hanya dapat dilakukan Super Admin.
 - CI/PHPUnit belum dikonfirmasi untuk rangkaian perubahan ini.
+
+## 20 Desember 2026 — Koreksi penghitungan Super Admin
+
+- Mengganti join penghitungan Super Admin agar sesuai skema CodeIgniter Shield yang dipakai proyek: `auth_groups_users.group`, bukan tabel `auth_groups`/kolom `group_id`.
+- Hanya akun aktif dan belum soft-delete yang dihitung sebagai Super Admin aktif.
+- Menambahkan tes regresi dengan akun aktif, nonaktif, dan soft-deleted.
+- CI/PHPUnit belum dikonfirmasi untuk commit ini.
