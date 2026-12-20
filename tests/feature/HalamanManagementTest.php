@@ -798,6 +798,16 @@ final class HalamanManagementTest extends CIUnitTestCase
     }
 
 
+    public function testStoreRejectsSlugDeeperThanFourSegmentsSupportedByPublicRoutes(): void
+    {
+        $input = $this->pageInput('nested-limit');
+        $input['slug'] = 'one/two/three/four/five-' . $this->suffix;
+
+        $this->postWithCsrf('/manager/halaman', $input)->assertRedirect();
+
+        $this->assertSame(0, $this->fixtureDb->table('halaman')->where('slug', $input['slug'])->countAllResults());
+    }
+
     public function testStoreRejectsAReservedSlugFromASoftDeletedPage(): void
     {
         $pageId = $this->createPage('reserved');
