@@ -189,6 +189,9 @@ class PpidPagesSeeder extends Seeder
                 $name = 'SEED:' . $parentCode . ':' . $childCode . ':CTA';
                 $object = $db->table('objek')->where('nama', $name)->get()->getRowArray();
             if ($object && $object['deleted_at'] !== null) continue;
+            if ($object && $object['deleted_at'] !== null) continue;
+            if ($object && $object['deleted_at'] !== null) continue;
+            if ($object && $object['deleted_at'] !== null) continue;
                 if ($object && $object['deleted_at'] !== null) continue;
                 if (! $object) {
                     $db->table('objek')->insert([
