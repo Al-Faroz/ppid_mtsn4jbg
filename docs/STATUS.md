@@ -14,6 +14,7 @@
 - Settings: seluruh nilai dalam satu grup kini disimpan melalui `setMany()` di dalam transaksi yang sama dengan Audit Log; kegagalan salah satu tahap membatalkan seluruh perubahan.
 - Akun: penghapusan/penurunan peran Super Admin aktif kini mengunci roster dengan `SELECT ... FOR UPDATE` di dalam transaksi, mencegah dua permintaan bersamaan menghapus Super Admin terakhir.
 - Objek: pemasangan Objek ke Halaman dan soft-delete Objek kini mengunci baris Objek yang sama; pemeriksaan referensi dilakukan setelah lock sehingga tidak ada race attach-versus-delete.
+- Renderer: konteks Halaman kini diteruskan ke renderer Objek; tautan Datatable eksternal yang tersimpan hanya dirender jika menggunakan HTTPS. Validasi URL Hero juga tidak dapat dilewati dengan variasi huruf pada skema `HTTP://`.
 - CI sebelumnya berhenti pada PHP Parse Error di tes akses akun; namespace sudah diperbaiki. CI pascaperbaikan masih harus diverifikasi.
 
 **Acuan normatif:** [MASTER-CMS.md](MASTER-CMS.md) v3.3 · **Branch:** `main` · **Commit terbaru:** `14d70402f63117fc63dd910cf91c54b94bf96bad`.
