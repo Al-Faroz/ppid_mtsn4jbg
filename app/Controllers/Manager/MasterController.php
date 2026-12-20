@@ -306,7 +306,6 @@ class MasterController extends BaseController
         }
         if (! isset(self::SETTINGS[$group])) return $this->response->setStatusCode(404);
         if (! in_array($group, ['beranda', 'integrasi', 'landing'], true) && ! $this->isSuperAdmin()) return $this->forbidden();
-        $settings=service('settings');
         if ($group === 'landing') {
             $background = trim((string) $this->request->getPost('landing_hero_background'));
             if ($background !== '' && ! preg_match('~^/media/[1-9][0-9]*$~D', $background)) {
@@ -350,11 +349,11 @@ class MasterController extends BaseController
             }
             $autoplay = (int) $this->request->getPost('landing_hero_autoplay');
             if ($autoplay !== 0 && ($autoplay < 5 || $autoplay > 20)) return redirect()->back()->withInput()->with('error', 'Interval slider harus 0 (nonaktif) atau 5–20 detik.');
-            $settings->set('Ppid.landing_hero_background', $background);
-            $settings->set('Ppid.landing_hero_slides', json_encode($slides, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
-            $settings->set('Ppid.landing_hero_autoplay', (string) $autoplay);
-            (new AuditLogger())->record('ubah', 'setting', null, 'Memperbarui pengaturan Hero Landing Page');
-            return redirect()->back()->with('message', 'Pengaturan Hero berhasil disimpan.');
+            return $this->persistSettings([
+                'landing_hero_background' => $background,
+                'landing_hero_slides' => json_encode($slides, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                'landing_hero_autoplay' => (string) $autoplay,
+            ], 'Memperbarui pengaturan Hero Landing Page', 'Pengaturan Hero berhasil disimpan.');
         }
         $validated = [];
         foreach(self::SETTINGS[$group] as $key) {
@@ -449,9 +448,44 @@ class MasterController extends BaseController
             }
             $validated[$key] = $value ?? '';
         }
-        foreach ($validated as $key => $value) $settings->set('Ppid.'.$key, $value);
-        (new AuditLogger())->record('ubah','setting',null,'Memperbarui pengaturan '.$group);
-        return redirect()->back()->with('message','Pengaturan berhasil disimpan.');
+        return $this->persistSettings(
+            $validated,
+            'Memperbarui pengaturan ' . $group,
+            'Pengaturan berhasil disimpan.'
+        );
+    }
+
+    /**
+     * Persist a settings group and its audit event as one database transaction.
+     * The Settings database handler shares the default connection and supports
+     * setMany(), so a failed upsert or audit insert rolls back the entire group.
+     */
+    private function persistSettings(array $values, string $auditSummary, string $successMessage)
+    {
+        $db = db_connect();
+        $db->transBegin();
+
+        try {
+            $settings = [];
+            foreach ($values as $key => $value) {
+                $settings['Ppid.' . $key] = $value;
+            }
+
+            service('settings')->setMany($settings);
+            (new AuditLogger($db))->record('ubah', 'setting', null, $auditSummary);
+
+            if ($db->transStatus() === false) {
+                throw new \\RuntimeException('Transaksi penyimpanan pengaturan gagal.');
+            }
+
+            $db->transCommit();
+        } catch (\\Throwable $exception) {
+            $db->transRollback();
+            log_message('error', 'Penyimpanan pengaturan gagal: {message}', ['message' => $exception->getMessage()]);
+            return redirect()->back()->withInput()->with('error', 'Pengaturan gagal disimpan. Tidak ada perubahan yang disimpan.');
+        }
+
+        return redirect()->back()->with('message', $successMessage);
     }
 
     /**
