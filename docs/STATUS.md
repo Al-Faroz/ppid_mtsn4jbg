@@ -534,3 +534,11 @@ CI #1377 (commit normalisasi grafik) gagal pada dua ekspektasi tes, bukan pada P
 - Setelah remote API selesai, proses mengunci jenis Objek album, membaca ulang allowlist dari tabel Settings, dan memastikan folder ID belum berubah sebelum menerbitkan snapshot. Snapshot ditolak jika identitas sumber berubah selama pengambilan data.
 - Tes ditambahkan untuk source/folder mismatch, advisory lock, dan urutan lock restore.
 - Validasi CI untuk rangkaian ini belum dikonfirmasi. Database lokal ppid dan pengujian browser tidak disentuh.
+
+
+### Audit konsistensi menyeluruh Objek — tambahan 20 Desember 2026
+
+- Ditemukan dan diperbaiki ketidakselarasan status aktif Master Jenis Objek: renderer publik kini hanya memuat jenis aktif; Page Editor mengunci dan memeriksa jenis aktif saat attach; form edit tidak dapat mengaktifkan instance ketika jenisnya nonaktif.
+- Restore blok Objek pada Page Editor kini transaksional dan mengunci referensi dalam urutan halaman → jenis → instance → blok. Restore ditolak bila jenis atau instance tidak aktif.
+- Riwayat sinkronisasi Album Foto kini menyimpan folder ID. Panel operator hanya menghitung foto dan mengambil riwayat untuk folder yang saat ini dikonfigurasi, sehingga cache/log dari folder lama tidak disajikan sebagai status folder baru.
+- Patch 008 idempotent ditambahkan ke skrip upgrade. CI untuk perubahan tambahan ini masih menunggu.
