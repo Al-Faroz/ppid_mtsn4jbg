@@ -562,7 +562,6 @@ class PageBlockService
         }
     }
 
-    /** @return list<int> One entry per image occurrence, including repeated use. */
     /** Lock all active local image rows referenced by rich text content. */
     private function lockInlineMediaFiles(array $mediaIds): void
     {
@@ -588,6 +587,7 @@ class PageBlockService
         }
     }
 
+    /** @return list<int> One entry per image occurrence, including repeated use. */
     private function inlineMediaIds(string $html): array
     {
         $ids = [];
