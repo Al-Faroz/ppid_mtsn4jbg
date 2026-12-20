@@ -17,7 +17,7 @@ Perubahan berikut sudah dikirim ke `main` sebagai implementasi awal dan harus di
 
 ## Status verifikasi batch
 
-- CI GitHub Actions **#1097** pada commit `ee50a225e27a9514a318e1d464b5110d4eb60540`: **PASS MySQL 5.7 dan MariaDB 10.4**.
+- CI GitHub Actions **#1096** pada commit `ee50a225e27a9514a318e1d464b5110d4eb60540`: **PASS MySQL 5.7 dan MariaDB 10.4**.
 - Kedua mesin menjalankan **198 tests / 1.015 assertions, 0 failure, 0 error**. Termasuk pengujian seluruh template (`default`, `article`, `wide`) dan navigasi publik yang memastikan label submenu aktual dirender tanpa placeholder generik.
 - PHPUnit lokal pada commit sebelumnya `72e529eb0c73bbee86c5a36989ed0b4dc3066744` lulus 197 tes / 1.001 assertions. Perubahan navigasi dan penguatan tes terakhir sudah lulus CI; pull lokal terbaru masih diperlukan.
 - **Belum dinyatakan diterima:** acceptance browser desktop/mobile untuk Super Admin dan Operator.
