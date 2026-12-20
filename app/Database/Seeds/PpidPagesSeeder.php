@@ -176,6 +176,7 @@ class PpidPagesSeeder extends Seeder
             $this->seedLandingCtas($db, $pageIds, $now);
             $this->seedLandingNews($db, $pageIds, $now);
             $this->seedLandingSapa($db, $pageIds, $now);
+            $this->seedLandingSupplementary($db, $pageIds, $now);
 
             if ($db->transStatus() === false) {
                 throw new RuntimeException('Transaksi seed halaman gagal.');
@@ -492,6 +493,51 @@ class PpidPagesSeeder extends Seeder
         }
 
         $this->attachSeedObject($db, (int) $pageIds['1'], $objectId, 2, $now);
+    }
+
+
+    private function seedLandingSupplementary($db, array $pageIds, string $now): void
+    {
+        $this->ensureLandingTextBlock(
+            $db, (int) $pageIds['1'], 45,
+            '<h2>Statistik Madrasah</h2><p>Ringkasan profil kelembagaan. Seluruh angka di bawah adalah data simulasi untuk pengembangan, bukan data resmi.</p>',
+            $now
+        );
+
+        $type = $db->table('jenis_objek')->where('kode', 'statistik')->where('aktif', 1)->get()->getRowArray();
+        if (!$type) throw new RuntimeException('Registry statistik belum tersedia.');
+        $metrics = [
+            ['Peserta Didik', '1.234', 'orang', 'SIMULASI — ganti dengan rekap peserta didik terverifikasi.'],
+            ['Pendidik dan Tenaga Kependidikan', '85', 'orang', 'SIMULASI — ganti dengan data GTK terverifikasi.'],
+            ['Rombongan Belajar', '36', 'rombel', 'SIMULASI — ganti dengan data rombel terverifikasi.'],
+            ['Ruang dan Fasilitas', '42', 'unit', 'SIMULASI — ganti dengan inventaris sarana prasarana.'],
+        ];
+        foreach ($metrics as $index => [$label, $value, $unit, $note]) {
+            $name = 'SEED:1:Statistik Madrasah:' . ($index + 1);
+            $object = $db->table('objek')->where('nama', $name)->where('deleted_at', null)->get()->getRowArray();
+            if (!$object) {
+                $db->table('objek')->insert([
+                    'jenis_objek_id' => (int) $type['id'],
+                    'nama' => $name,
+                    'data' => json_encode(['label' => $label, 'nilai' => $value, 'satuan' => $unit, 'keterangan' => $note], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                    'konfigurasi' => json_encode(['warna' => 'forest']),
+                    'aktif' => 1, 'is_mockup' => 1,
+                    'created_at' => $now, 'updated_at' => $now,
+                ]);
+                $objectId = (int) $db->insertID();
+            } else {
+                $objectId = (int) $object['id'];
+            }
+            $this->attachSeedObject($db, (int) $pageIds['1'], $objectId, 46 + $index, $now);
+        }
+
+        $this->ensureLandingTextBlock(
+            $db, (int) $pageIds['1'], 55,
+            '<h2>Galeri dan Dokumentasi</h2><p>Dokumentasi kegiatan madrasah dari album foto yang dikelola melalui Library Objek. Sumber album akan tampil setelah folder Drive tepercaya dikonfigurasi.</p>',
+            $now
+        );
+        $gallery = $db->table('objek')->where('nama', 'SEED:5_D:Galeri — Google Drive')->where('deleted_at', null)->get()->getRowArray();
+        if ($gallery) $this->attachSeedObject($db, (int) $pageIds['1'], (int) $gallery['id'], 56, $now);
     }
 
     private function attachSeedObject($db, int $pageId, int $objectId, int $order, string $now): void
