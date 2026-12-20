@@ -528,6 +528,36 @@ final class ObjekManagementTest extends CIUnitTestCase
         $this->assertSame(0, $this->fixtureDb->table('halaman_blok')->where('halaman_id',$pageId)->where('objek_id',$objectId)->countAllResults());
     }
 
+    public function testPageEditorRejectsObjectWhoseMasterTypeIsInactive(): void
+    {
+        $pageId = $this->createPage();
+        $objectId = $this->createObject();
+        $this->fixtureDb->table('jenis_objek')->where('id', $this->objectTypeId)->update(['aktif' => 0]);
+
+        $this->postWithCsrf('/manager/halaman/' . $pageId . '/editor', [
+            'action' => 'attach_object',
+            'objek_id' => (string) $objectId,
+        ])->assertRedirect();
+
+        $this->assertSame(0, $this->fixtureDb->table('halaman_blok')
+            ->where('halaman_id', $pageId)->where('objek_id', $objectId)->countAllResults());
+    }
+
+    public function testEditingObjectCannotReactivateItWhenMasterTypeIsInactive(): void
+    {
+        $objectId = $this->createObject();
+        $this->fixtureDb->table('jenis_objek')->where('id', $this->objectTypeId)->update(['aktif' => 0]);
+
+        $payload = $this->input();
+        $payload['aktif'] = '1';
+        $payload['nama'] = 'Objek tipe nonaktif ' . $this->suffix;
+        $this->postWithCsrf('/manager/objek/' . $objectId, $payload)->assertRedirectTo('manager/objek');
+
+        $row = $this->fixtureDb->table('objek')->where('id', $objectId)->get()->getRowArray();
+        $this->assertSame(0, (int) $row['aktif']);
+        $this->assertSame($payload['nama'], $row['nama']);
+    }
+
     public function testUnreferencedObjectCanBeSoftDeletedAndRestored(): void
     {
         $objectId = $this->createObject();
