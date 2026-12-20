@@ -1,3 +1,9 @@
+## 20 Desember 2026 — Penghapusan konten contoh bawaan Hero Landing Page
+- Audit menemukan contoh slide Hero masih dibuat oleh Settings Seeder, fallback Controller, fallback Renderer, dan fallback view publik; form juga memaksa minimal satu slide dan mengisi label/URL tombol contoh.
+- Semua fallback konten contoh dihapus. Hero tanpa konfigurasi kini menampilkan empty state; form dapat menyimpan nol slide dan slide baru dimulai dengan field kosong.
+- Helper normalisasi menekan hanya dua slide simulasi legacy yang identitas judul/deskripsinya cocok dengan data contoh lama, tanpa menghapus atau menimpa konfigurasi Settings yang tersimpan. Slide operator lain dipertahankan.
+- Regression test menutup empty/malformed config, data simulasi legacy, dan preservasi slide operator. CI untuk perubahan ini menunggu. Database aplikasi tidak diubah.
+
 ## 20 Desember 2026 — Rekonsiliasi kontrak skema snapshot ulasan SAPA
 - Audit membandingkan `database/schema.sql` dengan `FoundationSchemaTest` dan menemukan tabel `sapa_ulasan` sudah menjadi bagian skema, tetapi belum tercantum dalam daftar tabel wajib pada tes fondasi.
 - Menambahkan `sapa_ulasan` ke kontrak skema agar penghapusan/ketidakhadiran tabel snapshot ulasan terdeteksi pada CI database bersih.
