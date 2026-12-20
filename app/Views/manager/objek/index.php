@@ -28,7 +28,7 @@
                     <td><strong><?= esc($row['nama']) ?></strong></td>
                     <td><?= esc($row['jenis_objek_nama']) ?> <small class="text-muted">(<?= esc($row['jenis_objek_kode']) ?>)</small></td>
                     <td><?= (int) $row['jumlah_halaman'] ?> Halaman<?php if ((int) ($row['jumlah_item'] ?? 0) > 0): ?><br><small class="text-muted"><?= (int) $row['jumlah_item'] ?> item konten</small><?php endif ?></td>
-                    <td><?= $row['deleted_at'] ? 'Terhapus' : ($row['aktif'] ? 'Aktif' : 'Nonaktif') ?></td>
+                    <td><?php if ($row['deleted_at']): ?>Terhapus<?php elseif ((int) $row['jenis_objek_aktif'] !== 1): ?>Nonaktif <small class="text-muted">(Jenis Objek dinonaktifkan)</small><?php else: ?><?= (int) $row['aktif'] === 1 ? 'Aktif' : 'Nonaktif' ?><?php endif ?></td>
                     <td><?= $row['is_mockup'] ? 'Ya' : 'Tidak' ?></td>
                     <td class="text-nowrap">
                     <?php if ($row['deleted_at']): ?>
