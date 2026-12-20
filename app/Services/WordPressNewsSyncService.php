@@ -39,12 +39,9 @@ class WordPressNewsSyncService
             }
 
             try {
-                $posts = json_decode($response->getBody(), true, 512, JSON_THROW_ON_ERROR);
-            } catch (Throwable $exception) {
+                $posts = $this->decodePostList($response->getBody());
+            } catch (\\JsonException $exception) {
                 throw new RuntimeException('Respons WordPress bukan JSON yang valid.', 0, $exception);
-            }
-            if (!is_array($posts) || ($posts !== [] && array_is_list($posts) === false)) {
-                throw new RuntimeException('Struktur daftar artikel WordPress tidak valid.');
             }
 
             $normalized = [];
@@ -145,6 +142,21 @@ class WordPressNewsSyncService
             log_message('warning', 'Sinkronisasi WordPress gagal: {message}', ['message' => $message]);
             return ['success' => false, 'message' => $message];
         }
+    }
+
+    /**
+     * Decode only a top-level JSON list. Associative decoding alone makes both
+     * an empty list ([]) and an empty object ({}) look like an empty PHP array;
+     * accepting the latter could incorrectly erase the last successful cache.
+     */
+    private function decodePostList(string $body): array
+    {
+        $decoded = json_decode($body, false, 512, JSON_THROW_ON_ERROR);
+        if (! is_array($decoded)) {
+            throw new RuntimeException('Struktur daftar artikel WordPress tidak valid.');
+        }
+
+        return json_decode($body, true, 512, JSON_THROW_ON_ERROR);
     }
 
     /**
