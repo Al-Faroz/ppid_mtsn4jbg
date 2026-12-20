@@ -54,6 +54,7 @@ class MasterController extends BaseController
         if (! $table) return $this->response->setStatusCode(404);
         $db->transBegin();
         try {
+            $this->lockNavigationReferences($db, $resource, $data);
             $db->table($table)->insert($data);
             $id = (int) $db->insertID();
             (new AuditLogger($db))->record('buat',$resource,$id,'Membuat data '.$resource);
@@ -88,6 +89,7 @@ class MasterController extends BaseController
         $data['updated_at'] = date('Y-m-d H:i:s');
         $db->transBegin();
         try {
+            $this->lockNavigationReferences($db, $resource, $data);
             $db->table($table)->where('id',$id)->update($data);
             (new AuditLogger($db))->record('ubah',$resource,$id,'Memperbarui data '.$resource);
             if ($db->transStatus() === false) throw new \RuntimeException('Transaksi perubahan data gagal.');
@@ -736,6 +738,34 @@ class MasterController extends BaseController
         }
 
         return redirect()->back()->withInput()->with('error', 'Resource tidak didukung.');
+    }
+
+    private function lockNavigationReferences($db, string $resource, array $data): void
+    {
+        if (! in_array($resource, ['menu', 'submenu'], true)) return;
+
+        if ($resource === 'submenu') {
+            $parent = $db->query(
+                'SELECT id FROM menu WHERE id = ? AND deleted_at IS NULL FOR UPDATE',
+                [(int) ($data['menu_id'] ?? 0)]
+            )->getRowArray();
+            if (! $parent) throw new \\RuntimeException('Menu induk tidak ditemukan atau sudah dihapus.');
+        }
+
+        $pageId = (int) ($data['halaman_id'] ?? 0);
+        if ($pageId < 1) {
+            if ($resource === 'submenu') throw new \\RuntimeException('Sub-menu wajib memiliki Halaman tujuan.');
+            return;
+        }
+
+        $regimes = $resource === 'menu' ? ['dinamis', 'landing'] : ['dinamis'];
+        $placeholders = implode(',', array_fill(0, count($regimes), '?'));
+        $bindings = array_merge([$pageId], $regimes);
+        $page = $db->query(
+            'SELECT id FROM halaman WHERE id = ? AND rezim IN (' . $placeholders . ') AND deleted_at IS NULL FOR UPDATE',
+            $bindings
+        )->getRowArray();
+        if (! $page) throw new \\RuntimeException('Halaman tujuan tidak ditemukan, sudah dihapus, atau tidak sesuai jenis navigasi.');
     }
 
     private function pageReferenceExists(int $pageId, array $allowedRegimes): bool
