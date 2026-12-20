@@ -143,7 +143,7 @@ final class LandingPageContractTest extends CIUnitTestCase
         $this->assertStringContainsString("if ($code === 'album_foto_drive') return false;", $renderer);
         $this->assertStringContainsString("where('slug', 'program-madrasah')", $renderer);
         $this->assertStringContainsString("'label' => 'Lihat Program Madrasah'", $renderer);
-        $this->assertStringContainsString("str_contains((string) ($object['data']['url'] ?? ''), '/program-madrasah')", $renderer);
+        $this->assertStringContainsString('str_contains((string) ($object[\'data\'][\'url\'] ?? \'\'), \'/program-madrasah\')', $renderer);
     }
 
     public function testLandingFooterUsesSavedContactSettingsInsteadOfDuplicatedContactCopy(): void
