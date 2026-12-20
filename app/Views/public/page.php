@@ -17,7 +17,7 @@
         </div>
     <?php elseif ($block['jenis_blok'] === 'objek' && $object !== []): ?>
         <div class="page-block-wrap<?= $blockClass ?>" data-block-type="objek" data-object-type="<?= esc($objectCode, 'attr') ?>">
-            <?= view('public/objects/' . $objectCode, ['object' => $object, 'items' => $block['items'] ?? [], 'pagination' => $block['pagination'] ?? []]) ?>
+            <?= view('public/objects/' . $objectCode, ['page' => $page, 'object' => $object, 'items' => $block['items'] ?? [], 'pagination' => $block['pagination'] ?? []]) ?>
         </div>
     <?php endif ?>
 <?php endforeach ?>
