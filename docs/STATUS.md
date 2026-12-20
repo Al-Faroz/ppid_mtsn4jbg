@@ -1,3 +1,14 @@
+# STATUS TERKINI — 20 Desember 2026 (validasi tautan kartu berita WordPress)
+
+**Acuan normatif:** [MASTER-CMS.md](MASTER-CMS.md) v3.3 · **Branch:** `main` · **Commit kode:** `63e8beb112b40da54ba0bf74c12b6dc22763e301`.
+
+- Audit renderer menemukan jalur kartu berita WordPress pada Datatable menggunakan nilai `tautan` langsung untuk gambar, judul, dan tombol baca. Escape atribut saja tidak menolak skema URL aktif seperti `javascript:`.
+- Renderer kini menggunakan validator URL yang sama dengan tabel Datatable: hanya path internal yang aman atau URL HTTPS. Jika tautan tidak valid, judul tetap ditampilkan sebagai teks dan elemen tautan tidak dibuat.
+- Validasi saat render tetap menjadi pertahanan kedua terhadap data lama atau perubahan data yang melewati validasi form.
+- **Pengujian PHPUnit/CI belum dijalankan atau dikonfirmasi untuk commit ini.** Database lokal tidak disentuh.
+
+---
+
 # STATUS TERKINI — 20 Desember 2026 (integritas pemulihan navigasi dan idempotensi seeder)
 
 **Acuan normatif:** [MASTER-CMS.md](MASTER-CMS.md) v3.3 · **Branch:** `main` · **Commit kode:** `4278adfa8c45dff9a257e92908a54a9a084d608a` (seeder), `ad746a1f56c2d4e172848266f7a5d365581d9c09` (pemulihan Menu).
