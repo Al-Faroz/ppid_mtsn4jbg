@@ -9,7 +9,6 @@ if ($address !== '' || $email !== '' || $phone !== ''):
     <div class="landing-contact-copy">
         <p class="landing-contact-eyebrow">Informasi Kontak</p>
         <h2 id="landing-contact-title">Hubungi MTsN 4 Jombang</h2>
-        <p>Silakan gunakan informasi resmi berikut untuk menghubungi madrasah.</p>
     </div>
     <div class="landing-contact-details">
         <?php if ($address !== ''): ?>
