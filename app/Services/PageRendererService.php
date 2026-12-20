@@ -18,7 +18,7 @@ class PageRendererService
     {
         return $this->db->table('halaman')
             ->where('slug', $slug)->where('rezim', 'dinamis')
-            ->where('status', 'publish')->where('is_mockup', 0)->where('deleted_at', null)
+            ->where('status', 'publish')->where('deleted_at', null)
             ->get()->getRowArray() ?: null;
     }
 
@@ -280,7 +280,7 @@ class PageRendererService
 
         $navigation = [];
         foreach ($menus as $menu) {
-            if (!empty($menu['halaman_id']) && ($menu['status'] !== 'publish' || (int) ($menu['is_mockup'] ?? 0) === 1 || $menu['deleted_at'] !== null)) {
+            if (!empty($menu['halaman_id']) && ($menu['status'] !== 'publish' || $menu['deleted_at'] !== null)) {
                 continue;
             }
 
@@ -296,7 +296,7 @@ class PageRendererService
                 ->join('halaman h', 'h.id=sm.halaman_id')
                 ->where('sm.menu_id', (int) $menu['id'])
                 ->where('sm.aktif', 1)->where('sm.deleted_at', null)
-                ->where('h.status', 'publish')->where('h.is_mockup', 0)->where('h.deleted_at', null)
+                ->where('h.status', 'publish')->where('h.deleted_at', null)
                 ->orderBy('sm.urutan', 'ASC')->orderBy('sm.id', 'ASC')
                 ->get()->getResultArray();
 
@@ -362,7 +362,7 @@ class PageRendererService
             // CTA, and only when the canonical program page is publicly available.
             $programPage = $this->db->table('halaman')
                 ->where('slug', 'program-madrasah')->where('rezim', 'dinamis')
-                ->where('status', 'publish')->where('is_mockup', 0)->where('deleted_at', null)
+                ->where('status', 'publish')->where('deleted_at', null)
                 ->get()->getRowArray();
             if ($programPage) {
                 $programCta = [
@@ -471,6 +471,12 @@ class PageRendererService
         foreach ($blocks as $block) {
             if (! empty($block['object']['is_mockup'])) $hasMockupObject = true;
             if (! empty($block['embed_origin'])) $embedOrigins[] = $block['embed_origin'];
+        }
+        if (! $preview && ($page['rezim'] ?? '') !== 'landing' && ($page['status'] ?? '') === 'publish' && ! $hasMockupObject) {
+            // Legacy seeded pages can contain verified operator copy while the
+            // old mockup flag remains set. The public renderer has already
+            // removed explicit placeholders; do not hide the real page.
+            $page['is_mockup'] = 0;
         }
         $page['has_mockup_content'] = $hasMockupObject;
         $page['embed_frame_origins'] = array_values(array_unique($embedOrigins));
