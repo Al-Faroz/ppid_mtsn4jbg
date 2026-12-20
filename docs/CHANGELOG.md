@@ -1,3 +1,11 @@
+## 20 Desember 2026 — Perbaikan logo dashboard dan background Hero
+
+- Memperbaiki CSS logo dashboard yang sebelumnya memiliki karakter newline literal sehingga browser mengabaikan aturan ukuran gambar.
+- Mengganti wrapper logo dashboard dengan wadah berukuran tetap 40×40 px dan membatasi gambar agar tidak dapat meluber ke area konten.
+- URL background Hero kini di-resolve melalui `site_url()`, sehingga mendukung aplikasi yang dipasang pada subfolder/baseURL non-root.
+- Menambahkan regression test untuk URL media background Hero.
+- CI dan verifikasi browser masih menunggu; database aplikasi tidak disentuh.
+
 ## 20 Desember 2026 — Logo madrasah, favicon, dan audit repository
 
 - Menambahkan pilihan Logo Madrasah dan Favicon pada Dashboard → Pengaturan → Umum.
