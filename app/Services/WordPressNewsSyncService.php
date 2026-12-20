@@ -40,7 +40,7 @@ class WordPressNewsSyncService
 
             try {
                 $posts = $this->decodePostList($response->getBody());
-            } catch (\\JsonException $exception) {
+            } catch (\JsonException $exception) {
                 throw new RuntimeException('Respons WordPress bukan JSON yang valid.', 0, $exception);
             }
 
