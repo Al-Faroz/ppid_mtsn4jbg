@@ -698,8 +698,16 @@ class MasterController extends BaseController
         if ($definition === null) return [];
 
         [$objectCode, $identityFields] = $definition;
-        $settings = service('settings');
-        $currentRaw = (string) ($settings->get('Ppid.' . $settingKey) ?? '');
+        // Settings hydrates rows without ORDER BY. Read the persisted current
+        // value deterministically so legacy duplicates cannot change the
+        // trusted-source comparison based on database row order.
+        $currentRow = db_connect()->query(
+            'SELECT value FROM settings
+             WHERE class = ? AND `key` = ? AND context IS NULL
+             ORDER BY id DESC LIMIT 1 FOR UPDATE',
+            ['Ppid', $settingKey]
+        )->getRowArray();
+        $currentRaw = (string) ($currentRow['value'] ?? '');
         $current = $settingKey === 'drive_album_sources'
             ? TrustedSourceRegistry::driveSources($currentRaw)
             : TrustedSourceRegistry::embedSources($currentRaw);
