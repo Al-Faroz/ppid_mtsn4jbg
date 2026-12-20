@@ -756,7 +756,15 @@ Master Dokumen asli (file 01–10).
 
 ## 20 Desember 2026 — Penyelarasan konfigurasi Jenis Objek
 
-- Datatable mendapat opsi tampilan tabel/kartu untuk berita WordPress; konfigurasi legacy yang tidak dipakai renderer dibersihkan dari default/editor.
+- Datatable mendapat opsi tampilan tabel/kartu untuk berita WordPress; konfigurasi legacy `mode_aksi` dan `sumber` yang tidak dipakai dibersihkan dari default/editor; `profil_dokumen` dipertahankan karena dipakai modul Item Konten.
 - Album Foto menerapkan jumlah kolom grid dan tidak lagi menampilkan opsi cache yang belum diimplementasikan.
 - Grafik menerapkan tinggi visual; Embed Internal mematuhi opsi tampilkan tautan.
 - Tes ditambahkan untuk konfigurasi Datatable dan kontrak editor-renderer.
+
+
+## 20 Desember 2026 — Serialisasi Item Konten dan Media Library
+
+- Item Konten mengunci jenis dan instance Objek sebelum mutasi; pengelolaan ditolak untuk jenis Objek nonaktif.
+- Lampiran Item dikunci sebelum insert/update/restore, dan Item dikunci saat perubahan statusnya.
+- Media Library mengunci file sebelum pemeriksaan referensi; Rich Text dan pengaturan logo/favicon memakai lock file yang sama saat menambah referensi.
+- Mempertahankan `profil_dokumen` sebagai kontrak aktif Item Konten; hanya opsi Datatable yang benar-benar tidak digunakan yang dibersihkan.
