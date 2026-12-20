@@ -52,5 +52,4 @@ $searchUrl = $baseUrl . '?' . http_build_query(array_merge(service('request')->g
                 <?php endfor ?>
             </nav>
         <?php endif ?>
-    <?php endif ?>
 </section>
