@@ -193,6 +193,7 @@ final class ObjectRegistryContractTest extends CIUnitTestCase
         $this->assertStringContainsString('$this->db->transBegin()', $restore);
         $this->assertStringContainsString('$this->db->transCommit()', $restore);
         $this->assertStringContainsString('$this->db->transRollback()', $restore);
+        $this->assertStringContainsString('$this->lockInlineMediaFiles($this->inlineMediaIds', $restore);
     }
 
     public function testObjectRestoreLocksTypeBeforeObjectAndTrustedSourceValidation(): void
