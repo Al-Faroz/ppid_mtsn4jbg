@@ -156,7 +156,7 @@ class MasterController extends BaseController
                     'SELECT id, halaman_id FROM menu WHERE id = ? AND deleted_at IS NULL FOR UPDATE',
                     [$id]
                 )->getRowArray();
-                if (! $lockedMenu) throw new \\RuntimeException('Menu tidak ditemukan atau sudah dihapus.');
+                if (! $lockedMenu) throw new \RuntimeException('Menu tidak ditemukan atau sudah dihapus.');
 
                 // Canonical navigation lock order: Menu -> all target Pages -> Sub-menu rows.
                 $pageIds = [];
@@ -194,25 +194,25 @@ class MasterController extends BaseController
                 // Match update/restore lock order: parent Menu -> target Page -> Sub-menu.
                 $candidate = $db->table('sub_menu')->select('menu_id, halaman_id')
                     ->where('id', $id)->where('deleted_at', null)->get()->getRowArray();
-                if (! $candidate) throw new \\RuntimeException('Sub-menu tidak ditemukan atau sudah dihapus.');
+                if (! $candidate) throw new \RuntimeException('Sub-menu tidak ditemukan atau sudah dihapus.');
 
                 $parent = $db->query(
                     'SELECT id FROM menu WHERE id = ? AND deleted_at IS NULL FOR UPDATE',
                     [(int) $candidate['menu_id']]
                 )->getRowArray();
-                if (! $parent) throw new \\RuntimeException('Menu induk tidak ditemukan atau sudah dihapus.');
+                if (! $parent) throw new \RuntimeException('Menu induk tidak ditemukan atau sudah dihapus.');
 
                 $page = $db->query(
                     "SELECT id FROM halaman WHERE id = ? AND rezim = 'dinamis' AND deleted_at IS NULL FOR UPDATE",
                     [(int) $candidate['halaman_id']]
                 )->getRowArray();
-                if (! $page) throw new \\RuntimeException('Halaman tujuan Sub-menu tidak ditemukan atau sudah dihapus.');
+                if (! $page) throw new \RuntimeException('Halaman tujuan Sub-menu tidak ditemukan atau sudah dihapus.');
 
                 $lockedSubmenu = $db->query(
                     'SELECT id FROM sub_menu WHERE id = ? AND menu_id = ? AND halaman_id = ? AND deleted_at IS NULL FOR UPDATE',
                     [$id, (int) $candidate['menu_id'], (int) $candidate['halaman_id']]
                 )->getRowArray();
-                if (! $lockedSubmenu) throw new \\RuntimeException('Sub-menu berubah selama proses penghapusan.');
+                if (! $lockedSubmenu) throw new \RuntimeException('Sub-menu berubah selama proses penghapusan.');
             }
             $db->table($table)->where('id',$id)->update(['deleted_at'=>$deletedAt,'updated_at'=>$deletedAt]);
             (new AuditLogger($db))->record('hapus',$resource,$id,'Menghapus (soft delete) '.$resource);
