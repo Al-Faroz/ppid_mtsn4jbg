@@ -69,11 +69,8 @@ document.addEventListener('DOMContentLoaded', function () {
     menuInnerShadow = document.getElementsByClassName('menu-inner-shadow')[0];
   if (menuInnerContainer.length > 0 && menuInnerShadow) {
     menuInnerContainer[0].addEventListener('ps-scroll-y', function () {
-      if (this.querySelector('.ps__thumb-y').offsetTop) {
-        menuInnerShadow.style.display = 'block';
-      } else {
-        menuInnerShadow.style.display = 'none';
-      }
+      const scrollbarThumb = this.querySelector('.ps__thumb-y');
+      menuInnerShadow.style.display = scrollbarThumb && scrollbarThumb.offsetTop > 0 ? 'block' : 'none';
     });
   }
 
