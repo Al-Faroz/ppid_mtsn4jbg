@@ -252,7 +252,7 @@ class MediaController extends BaseController
             // Read the latest persisted values directly after taking the file
             // lock; do not rely on a possibly stale in-request Settings cache.
             $settingRows = $db->table('settings')->select('key,value')
-                ->where('class', 'Ppid')->whereIn('key', ['logo_path', 'favicon_path'])
+                ->where('class', 'Ppid')->whereIn('key', ['logo_path', 'favicon_path', 'landing_hero_background', 'seo_og_default'])
                 ->where('context', null)->orderBy('id', 'DESC')->get()->getResultArray();
             $settingValues = [];
             foreach ($settingRows as $settingRow) {
@@ -263,11 +263,13 @@ class MediaController extends BaseController
             $mediaPath = '/media/' . $id;
             $usedAsLogo = ($settingValues['logo_path'] ?? '') === $mediaPath;
             $usedAsFavicon = ($settingValues['favicon_path'] ?? '') === $mediaPath;
+            $usedAsLandingBackground = ($settingValues['landing_hero_background'] ?? '') === $mediaPath;
+            $usedAsOgImage = ($settingValues['seo_og_default'] ?? '') === $mediaPath;
 
-            if ($usedByBlocks + $usedAsOg + $usedByItems + $usedByOrganization > 0 || $usedAsLogo || $usedAsFavicon) {
+            if ($usedByBlocks + $usedAsOg + $usedByItems + $usedByOrganization > 0 || $usedAsLogo || $usedAsFavicon || $usedAsLandingBackground || $usedAsOgImage) {
                 $db->transRollback();
                 return redirect()->to(site_url('manager/media'))
-                    ->with('error', 'Gambar masih digunakan oleh konten atau identitas situs (logo/favicon). Lepaskan seluruh referensi sebelum menghapusnya.');
+                    ->with('error', 'Gambar masih digunakan oleh konten atau identitas situs (logo, favicon, Hero, atau Open Graph). Lepaskan seluruh referensi sebelum menghapusnya.');
             }
 
             $now = date('Y-m-d H:i:s');
