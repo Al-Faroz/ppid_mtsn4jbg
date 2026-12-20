@@ -82,6 +82,9 @@ class PageBlockService
     {
         $this->assertEditablePage($pageId);
         $builder = $this->db->table('halaman_blok')
+            ->select('halaman_blok.*, o.nama AS objek_nama, jo.nama AS jenis_objek_nama, jo.aktif AS jenis_objek_aktif')
+            ->join('objek o', 'o.id = halaman_blok.objek_id', 'left')
+            ->join('jenis_objek jo', 'jo.id = o.jenis_objek_id', 'left')
             ->where('halaman_id', $pageId)
             ->orderBy('urutan', 'ASC')
             ->orderBy('id', 'ASC');
