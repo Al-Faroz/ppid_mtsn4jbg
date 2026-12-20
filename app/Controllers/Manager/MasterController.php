@@ -628,29 +628,24 @@ class MasterController extends BaseController
             // The upstream Settings table has no unique key for nullable
             // contexts. Clean legacy duplicates for the keys being written,
             // retaining the newest row, before the package performs its upsert.
-            $settingKeys = array_values(array_map('strval', array_keys($values)));
-            if ($settingKeys !== []) {
-                $keyPlaceholders = implode(',', array_fill(0, count($settingKeys), '?'));
-                $existingRows = $db->query(
-                    'SELECT id, `key` FROM settings
-                     WHERE class = ? AND `key` IN (' . $keyPlaceholders . ')
-                       AND context IS NULL
-                     ORDER BY id DESC FOR UPDATE',
-                    array_merge(['Ppid'], $settingKeys)
-                )->getResultArray();
-                $seenSettingKeys = [];
-                $duplicateSettingIds = [];
-                foreach ($existingRows as $existingRow) {
-                    $existingKey = (string) $existingRow['key'];
-                    if (isset($seenSettingKeys[$existingKey])) {
-                        $duplicateSettingIds[] = (int) $existingRow['id'];
-                    } else {
-                        $seenSettingKeys[$existingKey] = true;
-                    }
+            $existingRows = $db->query(
+                'SELECT id, `key` FROM settings
+                 WHERE class = ? AND context IS NULL
+                 ORDER BY id DESC FOR UPDATE',
+                ['Ppid']
+            )->getResultArray();
+            $seenSettingKeys = [];
+            $duplicateSettingIds = [];
+            foreach ($existingRows as $existingRow) {
+                $existingKey = (string) $existingRow['key'];
+                if (isset($seenSettingKeys[$existingKey])) {
+                    $duplicateSettingIds[] = (int) $existingRow['id'];
+                } else {
+                    $seenSettingKeys[$existingKey] = true;
                 }
-                if ($duplicateSettingIds !== []) {
-                    $db->table('settings')->whereIn('id', $duplicateSettingIds)->delete();
-                }
+            }
+            if ($duplicateSettingIds !== []) {
+                $db->table('settings')->whereIn('id', $duplicateSettingIds)->delete();
             }
 
             $settings = [];
