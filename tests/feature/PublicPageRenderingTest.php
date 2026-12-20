@@ -18,6 +18,7 @@ final class PublicPageRenderingTest extends CIUnitTestCase
     private array $objectIds = [];
     private array $typeIds = [];
     private array $driveAlbumFileIds = [];
+    private array $driveAlbumSyncLogIds = [];
 
     protected function setUp(): void
     {
@@ -32,6 +33,7 @@ final class PublicPageRenderingTest extends CIUnitTestCase
         if ($this->itemIds !== []) $this->db->table('item_konten')->whereIn('id', $this->itemIds)->delete();
         if ($this->fileIds !== []) $this->db->table('file')->whereIn('id', $this->fileIds)->delete();
         if ($this->driveAlbumFileIds !== []) $this->db->table('drive_album_file')->whereIn('id', $this->driveAlbumFileIds)->delete();
+        if ($this->driveAlbumSyncLogIds !== []) $this->db->table('drive_album_sync_log')->whereIn('id', $this->driveAlbumSyncLogIds)->delete();
         if ($this->pageIds !== []) $this->db->table('halaman')->whereIn('id', $this->pageIds)->delete();
         if ($this->objectIds !== []) $this->db->table('objek')->whereIn('id', $this->objectIds)->delete();
         if ($this->typeIds !== []) $this->db->table('jenis_objek')->whereIn('id', $this->typeIds)->delete();
@@ -615,6 +617,22 @@ final class PublicPageRenderingTest extends CIUnitTestCase
             $this->driveAlbumFileIds[] = (int) $this->db->insertID();
             $this->db->table('drive_album_file')->insert(array_merge($base, ['drive_file_id'=>'OtherFolderPhoto123','folder_id'=>'9ZyXwVuTsRqPoNmLkJiHgFeDcBa','nama_file'=>'Foto Folder Lain.jpg','public_readable'=>1,'thumbnail_url'=>'https://lh3.googleusercontent.com/d/OtherFolderPhoto123','web_view_url'=>'https://drive.google.com/file/d/OtherFolderPhoto123/view']));
             $this->driveAlbumFileIds[] = (int) $this->db->insertID();
+            foreach ([
+                ['status' => 'sukses', 'created_at' => '2026-12-19 10:00:00', 'pesan' => 'Snapshot berhasil.'],
+                ['status' => 'gagal', 'created_at' => '2026-12-20 10:00:00', 'pesan' => 'Simulasi kegagalan sinkronisasi.'],
+            ] as $syncLog) {
+                $this->db->table('drive_album_sync_log')->insert([
+                    'source_key' => 'album_utama',
+                    'folder_id' => '1AbCdEfGhIjKlMnOpQrStUvWx',
+                    'pemicu' => 'manual',
+                    'status' => $syncLog['status'],
+                    'jumlah_file' => $syncLog['status'] === 'sukses' ? 1 : 0,
+                    'pesan' => $syncLog['pesan'],
+                    'durasi_ms' => 10,
+                    'created_at' => $syncLog['created_at'],
+                ]);
+                $this->driveAlbumSyncLogIds[] = (int) $this->db->insertID();
+            }
             $response = $this->get('/album-public-' . $this->suffix);
             $response->assertOK();
             $body = $response->getBody();
@@ -628,6 +646,8 @@ final class PublicPageRenderingTest extends CIUnitTestCase
             $this->assertStringContainsString('data-album-photo', $body);
             $this->assertStringContainsString('showModal()', $body);
             $this->assertStringContainsString('Lihat file di Google Drive', $body);
+            $this->assertStringContainsString('Sinkronisasi berhasil: 2026-12-19 10:00:00', $body);
+            $this->assertStringContainsString('Sinkronisasi terakhir gagal; snapshot foto sebelumnya tetap digunakan.', $body);
             $this->assertStringNotContainsString('Foto Privat.jpg', $body);
             $this->assertStringNotContainsString('Foto Folder Lain.jpg', $body);
         } finally {
