@@ -16,7 +16,7 @@ class WordPressNewsSyncService
         $settings = service('settings');
         $baseUrl = rtrim(trim((string) ($settings->get('Ppid.wp_base_url') ?? '')) ?: self::DEFAULT_BASE_URL, '/');
         $timeout = max(1, min(60, (int) ($settings->get('Ppid.wp_timeout') ?? 10)));
-        $limit = max(6, min(24, (int) ($settings->get('Ppid.wp_jumlah_beranda') ?? 6)));
+        $limit = max(1, min(24, (int) ($settings->get('Ppid.wp_jumlah_beranda') ?? 6)));
 
         $transactionStarted = false;
         try {
