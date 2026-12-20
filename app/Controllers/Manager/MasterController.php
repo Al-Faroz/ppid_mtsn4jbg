@@ -221,11 +221,11 @@ class MasterController extends BaseController
             );
 
             if ($db->transStatus() === false) {
-                throw new \\RuntimeException('Transaksi retensi Activity Log gagal.');
+                throw new \RuntimeException('Transaksi retensi Activity Log gagal.');
             }
 
             $db->transCommit();
-        } catch (\\Throwable $exception) {
+        } catch (\Throwable $exception) {
             $db->transRollback();
             log_message('error', 'Purge Activity Log gagal: {message}', ['message' => $exception->getMessage()]);
             return redirect()->to(site_url('manager/master/activity'))
