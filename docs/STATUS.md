@@ -1,3 +1,39 @@
+# STATUS TERKINI — 20 Desember 2026
+
+**Acuan normatif tunggal:** `docs/MASTER-CMS.md` v3.2. **Branch:** `main` (main-only, tanpa force push).
+**Commit implementasi terakhir sebelum pembaruan status:** `c049bff701715cfd9b1ffe06a50212d076be4afa`.
+
+## Batch pengembangan prioritas 1–7
+
+Perubahan berikut sudah dikirim ke `main` sebagai implementasi awal dan harus diverifikasi sebelum dinyatakan diterima:
+
+1. **Dashboard CMS:** ringkasan halaman/terbit/draft, Library Objek, Media Library, Item Konten, menu/submenu, data mockup, status sinkronisasi WordPress/SAPA, aktivitas terbaru, serta pintasan ke modul utama.
+2. **Page Editor dan workflow:** Page Editor yang sudah ada tetap menjadi pusat penyusunan blok; ditambahkan aksi eksplisit Terbitkan/Tarik Publikasi dari editor. Preview tetap privat, no-store, dan noindex.
+3. **Media Library:** modul yang sudah tersedia menyediakan unggah tervalidasi, pencarian, preview, metadata, pagination, arsip/pemulihan, dan perlindungan referensi media.
+4. **Library Objek:** modul yang sudah tersedia menyediakan filter tujuh tipe, pencarian, status, usage count, serta peringatan dampak perubahan instance reusable.
+5. **Template halaman:** halaman dinamis kini dapat memilih varian presentasi `default` (Standar), `article` (kolom baca), atau `wide` (konten lebar). Landing Page tetap memakai varian khusus dan penyimpanan blok bersama.
+6. **Manajemen navigasi:** CRUD Menu/Sub-menu tetap berada di bawah kewenangan Super Admin sesuai Master; tautan Kategori Data yang sudah dipensiunkan dan Pengaturan Beranda legacy dihapus dari sidebar.
+7. **Daftar halaman:** pencarian judul/slug dan filter status Draft/Terbit ditambahkan.
+
+## Status verifikasi batch
+
+- Pemilik proyek sebelumnya melaporkan PHPUnit lokal pada commit `6259dbc85ebf5cddf655c236ec2dc711c4387b82`: **193 tests / 977 assertions, 0 failure, 0 error**. Hasil tersebut adalah baseline sebelum perubahan batch ini, bukan bukti kelulusan perubahan terbaru.
+- CI GitHub Actions untuk commit antara selama pengiriman berurutan dibatalkan oleh mekanisme concurrency. Verifikasi final harus mengacu pada run untuk commit terbaru setelah dokumen status ini diperbarui.
+- **Belum dinyatakan diterima:** PHPUnit terbaru, CI MySQL 5.7/MariaDB 10.4, serta acceptance browser desktop/mobile untuk Super Admin dan Operator.
+
+## Langkah acceptance berikutnya
+
+1. Pastikan CI final untuk commit terbaru lulus.
+2. Pemilik proyek pull `main` dan menjalankan PHPUnit lokal.
+3. Acceptance browser: Dashboard, buat/edit halaman, Teks Kaya, gambar inline, pemilihan template, preview draft, terbitkan/tarik publikasi, Media Library, seluruh tujuh tipe Library Objek, Menu/Sub-menu, dan tampilan publik pada desktop/mobile.
+4. Catat bug hasil acceptance dan perbaiki sebelum menyatakan prioritas 1–7 selesai.
+
+## Perlindungan lingkungan
+
+Database aplikasi lokal `ppid` tidak disentuh. Tidak ada reset, upgrade, atau seeder terhadap database aplikasi. Pengujian database tetap memakai database tes terpisah.
+
+---
+
 # STATUS TERKINI — 19 Desember 2026
 
 **Acuan normatif tunggal: Master CMS v3.2** (`docs/MASTER-CMS.md`). Branch kerja: `main`; perubahan dilakukan langsung pada main tanpa force push.
