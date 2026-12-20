@@ -255,7 +255,7 @@ class MasterController extends BaseController
             }
 
             (new AuditLogger($db))->record('pulihkan', $resource, $id, 'Memulihkan '.$resource);
-            if ($db->transStatus() === false) throw new \\RuntimeException('Transaksi pemulihan data gagal.');
+            if ($db->transStatus() === false) throw new \RuntimeException('Transaksi pemulihan data gagal.');
             $db->transCommit();
         } catch (\\Throwable $exception) {
             $db->transRollback();
@@ -749,12 +749,12 @@ class MasterController extends BaseController
                 'SELECT id FROM menu WHERE id = ? AND deleted_at IS NULL FOR UPDATE',
                 [(int) ($data['menu_id'] ?? 0)]
             )->getRowArray();
-            if (! $parent) throw new \\RuntimeException('Menu induk tidak ditemukan atau sudah dihapus.');
+            if (! $parent) throw new \RuntimeException('Menu induk tidak ditemukan atau sudah dihapus.');
         }
 
         $pageId = (int) ($data['halaman_id'] ?? 0);
         if ($pageId < 1) {
-            if ($resource === 'submenu') throw new \\RuntimeException('Sub-menu wajib memiliki Halaman tujuan.');
+            if ($resource === 'submenu') throw new \RuntimeException('Sub-menu wajib memiliki Halaman tujuan.');
             return;
         }
 
@@ -765,7 +765,7 @@ class MasterController extends BaseController
             'SELECT id FROM halaman WHERE id = ? AND rezim IN (' . $placeholders . ') AND deleted_at IS NULL FOR UPDATE',
             $bindings
         )->getRowArray();
-        if (! $page) throw new \\RuntimeException('Halaman tujuan tidak ditemukan, sudah dihapus, atau tidak sesuai jenis navigasi.');
+        if (! $page) throw new \RuntimeException('Halaman tujuan tidak ditemukan, sudah dihapus, atau tidak sesuai jenis navigasi.');
     }
 
     private function pageReferenceExists(int $pageId, array $allowedRegimes): bool
