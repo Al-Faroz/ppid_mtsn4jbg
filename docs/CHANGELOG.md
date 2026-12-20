@@ -768,3 +768,10 @@ Master Dokumen asli (file 01–10).
 - Lampiran Item dikunci sebelum insert/update/restore, dan Item dikunci saat perubahan statusnya.
 - Media Library mengunci file sebelum pemeriksaan referensi; Rich Text dan pengaturan logo/favicon memakai lock file yang sama saat menambah referensi.
 - Mempertahankan `profil_dokumen` sebagai kontrak aktif Item Konten; hanya opsi Datatable yang benar-benar tidak digunakan yang dibersihkan.
+
+
+## 20 Desember 2026 — Penutupan referensi Media Library
+
+- Penghapusan media kini melindungi referensi Settings logo, favicon, background Hero Landing Page, dan Open Graph.
+- Settings mengunci file ketika menambah referensi; SEO Open Graph mendukung URL HTTP(S) atau media lokal `/media/ID`.
+- Menyamakan dukungan MIME pada picker, validasi, renderer, dan restore: JPEG, PNG, GIF, WebP; favicon PNG.
