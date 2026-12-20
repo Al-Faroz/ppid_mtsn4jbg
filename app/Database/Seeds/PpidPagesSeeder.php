@@ -187,7 +187,9 @@ class PpidPagesSeeder extends Seeder
             foreach ($children as $index => $childCode) {
                 $page = $this->pages[$childCode];
                 $name = 'SEED:' . $parentCode . ':' . $childCode . ':CTA';
-                $object = $db->table('objek')->where('nama', $name)->where('deleted_at', null)->get()->getRowArray();
+                $object = $db->table('objek')->where('nama', $name)->get()->getRowArray();
+            if ($object && $object['deleted_at'] !== null) continue;
+                if ($object && $object['deleted_at'] !== null) continue;
                 if (! $object) {
                     $db->table('objek')->insert([
                         'jenis_objek_id' => (int) $type['id'],
@@ -265,7 +267,7 @@ class PpidPagesSeeder extends Seeder
             $type = $db->table('jenis_objek')->where('kode', $typeCode)->where('aktif', 1)->get()->getRowArray();
             if (! $type) throw new RuntimeException('Jenis objek belum tersedia: ' . $typeCode);
             $name = 'SEED:' . $pageCode . ':' . $label;
-            $object = $db->table('objek')->where('nama', $name)->where('deleted_at', null)->get()->getRowArray();
+            $object = $db->table('objek')->where('nama', $name)->get()->getRowArray();
             if (! $object) {
                 $db->table('objek')->insert([
                     'jenis_objek_id' => (int) $type['id'],
@@ -367,7 +369,7 @@ class PpidPagesSeeder extends Seeder
 
         foreach ($links as $index => [$code, $label, $url]) {
             $name = 'SEED:1:Beranda:CTA:' . $code;
-            $object = $db->table('objek')->where('nama', $name)->where('deleted_at', null)->get()->getRowArray();
+            $object = $db->table('objek')->where('nama', $name)->get()->getRowArray();
             if (! $object) {
                 $db->table('objek')->insert([
                     'jenis_objek_id' => (int) $type['id'],
@@ -412,7 +414,7 @@ class PpidPagesSeeder extends Seeder
         ];
         foreach ($programs as $index => [$code, $label, $url]) {
             $name = 'SEED:1:Beranda:Program:' . $code;
-            $object = $db->table('objek')->where('nama', $name)->where('deleted_at', null)->get()->getRowArray();
+            $object = $db->table('objek')->where('nama', $name)->get()->getRowArray();
             if (! $object) {
                 $db->table('objek')->insert([
                     'jenis_objek_id' => (int) $type['id'],
@@ -504,7 +506,8 @@ class PpidPagesSeeder extends Seeder
         if (! $type) throw new RuntimeException('Registry datatable belum tersedia.');
 
         $name = 'SEED:1:Beranda — Kabar Terbaru WordPress';
-        $object = $db->table('objek')->where('nama', $name)->where('deleted_at', null)->get()->getRowArray();
+        $object = $db->table('objek')->where('nama', $name)->get()->getRowArray();
+        if ($object && $object['deleted_at'] !== null) return;
         if (! $object) {
             $db->table('objek')->insert([
                 'jenis_objek_id' => (int) $type['id'],
@@ -551,7 +554,8 @@ class PpidPagesSeeder extends Seeder
         if (! $type) throw new RuntimeException('Registry statistik belum tersedia.');
 
         $name = 'SEED:1:Beranda — Statistik SAPA';
-        $object = $db->table('objek')->where('nama', $name)->where('deleted_at', null)->get()->getRowArray();
+        $object = $db->table('objek')->where('nama', $name)->get()->getRowArray();
+        if ($object && $object['deleted_at'] !== null) return;
         if (! $object) {
             $db->table('objek')->insert([
                 'jenis_objek_id' => (int) $type['id'],
@@ -597,7 +601,7 @@ class PpidPagesSeeder extends Seeder
         ];
         foreach ($metrics as $index => [$label, $value, $unit, $note]) {
             $name = 'SEED:1:Statistik Madrasah:' . ($index + 1);
-            $object = $db->table('objek')->where('nama', $name)->where('deleted_at', null)->get()->getRowArray();
+            $object = $db->table('objek')->where('nama', $name)->get()->getRowArray();
             if (!$object) {
                 $db->table('objek')->insert([
                     'jenis_objek_id' => (int) $type['id'],
@@ -619,7 +623,8 @@ class PpidPagesSeeder extends Seeder
             '<h2>Galeri dan Dokumentasi</h2><p>Dokumentasi kegiatan madrasah dari album foto yang dikelola melalui Library Objek. Sumber album akan tampil setelah folder Drive tepercaya dikonfigurasi.</p>',
             $now
         );
-        $gallery = $db->table('objek')->where('nama', 'SEED:5_D:Galeri — Google Drive')->where('deleted_at', null)->get()->getRowArray();
+        $gallery = $db->table('objek')->where('nama', 'SEED:5_D:Galeri — Google Drive')->get()->getRowArray();
+        if ($gallery && $gallery['deleted_at'] !== null) $gallery = null;
         if ($gallery) $this->attachSeedObject($db, (int) $pageIds['1'], (int) $gallery['id'], 56, $now);
         $this->ensureLandingTextBlock(
             $db, (int) $pageIds['1'], 60, 'landing.contact_heading',
