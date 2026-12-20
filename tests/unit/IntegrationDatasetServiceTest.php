@@ -22,6 +22,8 @@ final class IntegrationDatasetServiceTest extends CIUnitTestCase
 
         $this->assertStringContainsString('usort($services', $source);
         $this->assertStringContainsString('$services = array_slice($services, 0, 5);', $source);
+        $this->assertStringContainsString('$totalServiceCount = count($services);', $source);
+        $this->assertStringContainsString("'jumlah_layanan_total' => \$totalServiceCount", $source);
         $this->assertStringContainsString('$serviceCount = count($services);', $source);
         $this->assertStringNotContainsString('array_slice($services, 0, 6)', $source);
     }
@@ -69,6 +71,21 @@ final class IntegrationDatasetServiceTest extends CIUnitTestCase
         $this->assertStringContainsString('.layout-landing .sapa-dashboard', $layout);
     }
 
+
+    public function testPublicIntegrationViewsExposeSnapshotFreshnessAndCorrectSapaLimit(): void
+    {
+        $sapaView = file_get_contents(APPPATH . 'Views/public/objects/statistik.php');
+        $wordpressView = file_get_contents(APPPATH . 'Views/public/objects/datatable.php');
+
+        $this->assertStringContainsString('jumlah_layanan_total', $sapaView);
+        $this->assertStringContainsString('Menampilkan ', $sapaView);
+        $this->assertStringNotContainsString('Menampilkan 6 dari', $sapaView);
+        $this->assertStringContainsString('Sinkronisasi terakhir gagal; snapshot sebelumnya tetap digunakan.', $sapaView);
+        $this->assertStringContainsString('Data mungkin kedaluwarsa.', $sapaView);
+        $this->assertStringContainsString('WordPress Matsafour', $wordpressView);
+        $this->assertStringContainsString('Sinkronisasi terakhir gagal; snapshot sebelumnya tetap digunakan.', $wordpressView);
+        $this->assertStringContainsString('Data mungkin kedaluwarsa.', $wordpressView);
+    }
 
     public function testLocalWordPressImageOverrideIsRestrictedToUploadsImages(): void
     {
