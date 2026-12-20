@@ -54,7 +54,7 @@ class PpidPagesSeeder extends Seeder
     ];
 
     private array $copy = [
-        '1' => '<section><h2>Pengantar</h2><p>Website ini dikembangkan sebagai sarana informasi, komunikasi, dan keterbukaan layanan bagi masyarakat. Pengunjung dapat menemukan profil madrasah, layanan publik, publikasi, program, dan kanal komunikasi melalui halaman ini.</p></section><section><h2>Program Madrasah</h2><p>Kenali program dan kegiatan madrasah melalui tautan pilihan berikut. Rincian program diperbarui oleh pengelola berdasarkan informasi resmi.</p></section><section><h2>Kontak dan Layanan</h2><p>Informasi alamat, nomor WhatsApp, dan kanal media sosial resmi akan ditampilkan setelah diverifikasi. Untuk sementara, gunakan menu navigasi website untuk menemukan halaman layanan dan kontak.</p></section>',
+        '1' => '<h2>Selamat Datang</h2><p>Website PPID MTsN 4 Jombang menjadi pintu masuk untuk menemukan informasi publik, dokumentasi, layanan, program, dan kanal komunikasi madrasah. Naskah ini merupakan konten simulasi yang dapat diperbarui melalui Page Editor.</p>',
         '2_A' => '<p>Assalamu’alaikum warahmatullahi wabarakatuh.</p><p>Selamat datang di website MTsN 4 Jombang. Kami berharap website ini menjadi sarana informasi dan komunikasi yang bermanfaat bagi masyarakat. Kami berkomitmen meningkatkan mutu pendidikan, tata kelola, dan pelayanan madrasah.</p><p>Terima kasih atas dukungan seluruh pihak. Wassalamu’alaikum warahmatullahi wabarakatuh.</p><p><em>[CONTOH—GANTI: nama dan foto Kepala Madrasah setelah diverifikasi]</em></p>',
         '2_B' => '<p>MTsN 4 Jombang menyelenggarakan pendidikan pada jenjang Madrasah Tsanawiyah. Perjalanan madrasah dibangun melalui kontribusi para pendiri, pimpinan, pendidik, tenaga kependidikan, peserta didik, alumni, dan masyarakat.</p><p>Bagian ini memuat tonggak sejarah, perubahan status, dan perkembangan madrasah berdasarkan dokumen resmi. [CONTOH—GANTI: tahun dan peristiwa sejarah terverifikasi].</p>',
         '2_C' => '<p>Visi, misi, dan moto menjadi arah bersama dalam penyelenggaraan pendidikan dan pengembangan budaya madrasah. Seluruh program diarahkan untuk membentuk peserta didik yang berkarakter, berpengetahuan, berprestasi, dan peduli.</p><p><strong>Visi:</strong> [CONTOH—GANTI: rumusan visi resmi].</p><p><strong>Misi:</strong> [CONTOH—GANTI: daftar misi resmi].</p><p><strong>Moto:</strong> [CONTOH—GANTI: moto resmi].</p>',
@@ -334,6 +334,18 @@ class PpidPagesSeeder extends Seeder
             ['MANAJEMEN_RDM', 'RDM', 'https://rdm.mtsn4jombang.sch.id/'],
             ['MANAJEMEN_KMP_RDM', 'KMP-RDM', 'https://kmp-rdm.mtsn4jombang.sch.id/'],
         ];
+
+        // Retire only the five known legacy seed CTA placements; keep reusable instances intact.
+        $legacyNames = ['SEED:1:Beranda:CTA:3','SEED:1:Beranda:CTA:4','SEED:1:Beranda:CTA:5','SEED:1:Beranda:CTA:6','SEED:1:Beranda:CTA:7'];
+        $legacyIds = array_map('intval', array_column(
+            $db->table('objek')->select('id')->whereIn('nama', $legacyNames)->get()->getResultArray(),
+            'id'
+        ));
+        if ($legacyIds !== []) {
+            $db->table('halaman_blok')->where('halaman_id', (int) $pageIds['1'])
+                ->whereIn('objek_id', $legacyIds)->where('deleted_at', null)
+                ->update(['deleted_at' => $now, 'updated_at' => $now]);
+        }
 
         $this->ensureLandingTextBlock($db, (int) $pageIds['1'], 9, '<h2>Portal Layanan Digital Madrasah</h2><p>Seluruh portal layanan dan sistem manajemen madrasah dalam satu tempat. Tautan awal ini perlu diverifikasi sebelum publikasi.</p>', $now);\n\n        foreach ($links as $index => [$code, $label, $url]) {
             $name = 'SEED:1:Beranda:CTA:' . $code;
