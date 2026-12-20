@@ -100,6 +100,17 @@ if ($legacyTables -eq 3 -and $legacyColumns -eq 2) {
     throw "Skema legacy terdeteksi dalam kondisi parsial (tabel=$legacyTables, kolom=$legacyColumns). Jangan lanjutkan; pulihkan backup atau audit manual."
 }
 
+$tautanMigration = "database/patches/006_item_konten_tautan.sql"
+if (-not (Test-Path -LiteralPath $tautanMigration -PathType Leaf)) {
+    throw "Patch $tautanMigration tidak ditemukan."
+}
+$tautanMigrationPath = (Resolve-Path -LiteralPath $tautanMigration).Path.Replace("\\", "/")
+Write-Host "Memastikan kolom tautan item konten tersedia..." -ForegroundColor Yellow
+& $mysql @mysqlArgs $DatabaseName -e "source $tautanMigrationPath"
+if ($LASTEXITCODE -ne 0) {
+    throw "Migrasi kolom tautan gagal. Gunakan backup $backupPath untuk pemulihan bila diperlukan."
+}
+
 Write-Host "Menjalankan seeder halaman, navigasi, objek, dan konten simulasi..." -ForegroundColor Yellow
 php spark db:seed DatabaseSeeder
 if ($LASTEXITCODE -ne 0) {
