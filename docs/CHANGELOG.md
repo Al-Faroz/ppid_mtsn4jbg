@@ -1,3 +1,9 @@
+## 20 Desember 2026 — Koreksi assertion CI Landing Page
+- CI pada HEAD `47100071f4648a391d0835e1a6794f40298b5f56` berhasil melewati pemeriksaan sintaks, tetapi PHPUnit menemukan satu kegagalan dari 285 tes (1.552 assertion) pada `PublicPageRenderingTest`.
+- Akar masalah: tes memeriksa ketiadaan teks `portal-services-slider` di seluruh dokumen HTML, sehingga definisi CSS yang masih valid ikut dianggap sebagai markup slider.
+- Assertion diperketat agar hanya gagal bila elemen HTML memiliki token kelas `portal-services-slider`; tidak menghapus CSS responsif atau mengubah renderer/data halaman.
+- Hasil CI setelah koreksi masih menunggu workflow baru. Browser acceptance visual belum dilakukan; database aplikasi tidak disentuh.
+
 ## 20 Desember 2026 — Koreksi visual Landing Page berdasarkan screenshot desktop
 - Memperbaiki heading panel kontak agar tidak bertumpuk: reset efek heading turunan, pseudo-element, transform, shadow, dan line-height; grid detail kontak tetap responsif.
 - Merapikan keterangan snapshot SAPA menjadi catatan kecil di dalam panel.
