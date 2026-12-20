@@ -20,7 +20,14 @@ class SapaStatisticsSyncService
         $endpoint = trim((string) ($settings->get('Ppid.sapa_url_sumber') ?? '')) ?: self::DEFAULT_ENDPOINT;
 
         $transactionStarted = false;
+        $syncLockAcquired = false;
+        $lockName = 'ppid_sync_sapa';
         try {
+            $lockRow = $db->query('SELECT GET_LOCK(?, 0) AS acquired', [$lockName])->getRowArray();
+            if ((int) ($lockRow['acquired'] ?? 0) !== 1) {
+                throw new RuntimeException('Sinkronisasi sedang berjalan. Coba lagi setelah proses sebelumnya selesai.');
+            }
+            $syncLockAcquired = true;
             $this->assertEndpoint($endpoint);
             /** @var CURLRequest $client */
             $client = service('curlrequest');
@@ -154,6 +161,14 @@ class SapaStatisticsSyncService
             log_message('warning', 'Sinkronisasi statistik SAPA gagal: {message}', ['message' => $message]);
 
             return ['success' => false, 'message' => $message];
+        } finally {
+            if ($syncLockAcquired) {
+                try {
+                    $db->query('SELECT RELEASE_LOCK(?)', [$lockName]);
+                } catch (Throwable $releaseException) {
+                    log_message('error', 'Gagal melepas lock sinkronisasi: {message}', ['message' => $releaseException->getMessage()]);
+                }
+            }
         }
     }
 
