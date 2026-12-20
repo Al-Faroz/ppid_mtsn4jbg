@@ -719,3 +719,6 @@ Master Dokumen asli (file 01–10).
 - Hanya akun aktif dan belum soft-delete yang dihitung sebagai Super Admin aktif.
 - Menambahkan tes regresi dengan akun aktif, nonaktif, dan soft-deleted.
 - CI/PHPUnit belum dikonfirmasi untuk commit ini.
+
+
+- 20 Desember 2026: mencegah race condition pemasangan Objek terhadap penghapusan Halaman dengan row lock pada Halaman dalam transaksi; tes kontrak ditambahkan. Menunggu CI terbaru.
