@@ -215,6 +215,14 @@ final class ObjectRegistryContractTest extends CIUnitTestCase
         $this->assertLessThan($sourceValidation, $objectLock);
     }
 
+    public function testObjectListUsesMasterTypeStatusAsEffectiveStatus(): void
+    {
+        $controller = file_get_contents(APPPATH . 'Controllers/Manager/ObjekController.php');
+        $view = file_get_contents(APPPATH . 'Views/manager/objek/index.php');
+        $this->assertStringContainsString('jo.aktif AS jenis_objek_aktif', $controller);
+        $this->assertStringContainsString('Jenis Objek dinonaktifkan', $view);
+    }
+
     public function testAllSevenMasterObjectTypesHaveValidRegistrySchemaDefaultsAndRenderer(): void
     {
         $db = Database::connect('tests');
