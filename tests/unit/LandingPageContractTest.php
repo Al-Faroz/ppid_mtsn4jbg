@@ -33,7 +33,12 @@ final class LandingPageContractTest extends CIUnitTestCase
         $renderer = file_get_contents(APPPATH . 'Services/PageRendererService.php');
 
         $this->assertStringContainsString("->where('slug', 'beranda')->where('rezim', 'landing')", $renderer);
+        $this->assertStringContainsString("->where('deleted_at', null)", $renderer);
         $this->assertStringContainsString('if ($canonical) return $canonical;', $renderer);
+        $canonicalLookup = substr($renderer, strpos($renderer, '$canonical ='), strpos($renderer, 'if ($canonical)') - strpos($renderer, '$canonical ='));
+        $this->assertStringNotContainsString("->where('status', 'publish')", $canonicalLookup);
+        $this->assertStringNotContainsString("->where('is_mockup', 0)", $canonicalLookup);
+        $this->assertStringContainsString('renderPage() independently suppresses all', $renderer);
     }
 
     public function testLandingRendererUsesDedicatedHeroAndExtractsSapaPanel(): void
