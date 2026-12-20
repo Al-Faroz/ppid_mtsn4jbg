@@ -72,9 +72,9 @@ final class AdminAccessTest extends CIUnitTestCase
             ]);
         }
 
-        $controller = (new \\ReflectionClass(\\App\\Controllers\\Manager\\MasterController::class))
+        $controller = (new \ReflectionClass(\App\Controllers\Manager\MasterController::class))
             ->newInstanceWithoutConstructor();
-        $method = new \\ReflectionMethod($controller, 'countSuperAdmins');
+        $method = new \ReflectionMethod($controller, 'countSuperAdmins');
         $this->assertSame(1, $method->invoke($controller));
     }
 
