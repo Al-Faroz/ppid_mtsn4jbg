@@ -95,12 +95,12 @@ $currentAsset = (string) ($values[$key] ?? '');
 <select class="form-select" id="<?= esc($key) ?>" name="<?= esc($key) ?>" <?= $locked ?>>
 <option value=""> <?= $isFavicon ? 'Gunakan favicon bawaan' : 'Gunakan monogram nama situs' ?> </option>
 <?php foreach (($mediaFiles ?? []) as $media): ?>
-<?php if (!$isFavicon || in_array($media['mime_type'] ?? '', ['image/png','image/x-icon','image/vnd.microsoft.icon','image/svg+xml'], true)): ?>
+<?php if (!$isFavicon || ($media['mime_type'] ?? '') === 'image/png'): ?>
 <option value="/media/<?= (int)$media['id'] ?>" <?= $currentAsset === '/media/'.(int)$media['id'] ? 'selected' : '' ?>><?= esc($media['judul']) ?> (<?= esc($media['mime_type'] ?? 'gambar') ?>)</option>
 <?php endif ?>
 <?php endforeach ?>
 </select>
-<div class="form-text">Unggah aset melalui <a href="<?= site_url('manager/media') ?>" target="_blank" rel="noopener">Media Library</a>, lalu pilih di sini. <?= $isFavicon ? 'Disarankan PNG persegi 32×32 atau 48×48, atau file ICO.' : 'Gunakan PNG transparan atau SVG dengan ruang kosong yang cukup.' ?></div>
+<div class="form-text">Unggah aset melalui <a href="<?= site_url('manager/media') ?>" target="_blank" rel="noopener">Media Library</a>, lalu pilih di sini. <?= $isFavicon ? 'Gunakan PNG persegi 32×32 atau 48×48.' : 'Gunakan PNG transparan atau SVG dengan ruang kosong yang cukup.' ?></div>
 <?php elseif (in_array($key, ['drive_album_sources', 'embed_internal_sources'], true)): ?>
 <textarea class="form-control font-monospace" id="<?= esc($key) ?>" name="<?= esc($key) ?>" rows="6" <?= $locked ?>><?= esc((string) $values[$key]) ?></textarea>
 <div class="form-text"><?php if ($key === 'drive_album_sources'): ?>Satu folder per baris: kode|nama|folder_id. Super Admin dan Operator dapat mengelola sumber. Folder harus dibagikan kepada siapa saja yang memiliki link dengan izin Viewer (anyone: reader); foto publik tersedia setelah sinkronisasi.<?php else: ?>Satu sumber per baris: kode|nama|https://subdomain.example|/path-awalan. Hanya origin HTTPS dan path yang diizinkan.<?php endif ?></div>
