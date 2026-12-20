@@ -574,7 +574,9 @@ class MasterController extends BaseController
 
         $transactionStarted = false;
         try {
-            $db->transBegin();
+            if (! $db->transBegin()) {
+                throw new \\RuntimeException('Transaksi penyimpanan pengaturan tidak dapat dimulai.');
+            }
             $transactionStarted = true;
             // Serialize allowlist changes with object creation, update, and restore.
             // Object mutations lock the same jenis_objek row before reading the allowlist.
