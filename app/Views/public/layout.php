@@ -276,6 +276,14 @@ body.layout-landing main{width:min(1200px,calc(100% - 2rem));margin:1.4rem auto 
 @media(max-width:560px){.layout-landing .page-content>.page-block-wrap.is-cta,.layout-landing .page-content>.page-block-wrap.is-statistic{grid-column:1/-1}}
 @media(max-width:560px){.layout-landing .landing-hero{width:calc(100% - 1rem);margin:1rem auto 1.5rem;padding:1.1rem;gap:1rem;border-radius:1rem}.layout-landing .landing-slide h1{font-size:clamp(2rem,10vw,2.8rem)}.layout-landing .landing-hero-actions{display:grid;grid-template-columns:1fr}.layout-landing .landing-hero-sapa .sapa-detail-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.layout-landing .landing-slide,.layout-landing .landing-btn{transition:none!important}}
+
+.site-footer{display:grid;gap:1rem}.site-footer p{margin:0}
+.site-footer-channels{display:flex;flex-wrap:wrap;gap:.55rem .8rem;padding:0;margin:0;list-style:none}
+.site-footer-channels a{display:inline-flex;align-items:center;min-height:2.25rem;padding:.35rem .65rem;border:1px solid #dce8e0;border-radius:999px;background:#fff;color:#245440;text-decoration:none;font-size:.88rem;font-weight:650}
+@media(max-width:860px){.layout-landing .landing-hero{grid-template-columns:minmax(0,1fr);min-height:0}.layout-landing .page-content>.page-block-wrap.is-cta,.layout-landing .page-content>.page-block-wrap.is-statistic{grid-column:span 6}}
+@media(max-width:700px){.layout-landing .page-content>.page-block-wrap.is-news .news-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.layout-landing .landing-hero{width:calc(100% - 1rem);margin:1rem auto 1.25rem;padding:1rem}.layout-landing .landing-hero-sapa .sapa-detail-grid{grid-template-columns:1fr}.layout-landing .page-content>.page-block-wrap.is-cta,.layout-landing .page-content>.page-block-wrap.is-statistic{grid-column:1/-1}.layout-landing .page-content>.page-block-wrap.is-news .news-card-grid{grid-template-columns:1fr}.site-footer-channels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.site-footer-channels a{justify-content:center;text-align:center}}
+
     </style>
 </head>
 <?php
@@ -304,7 +312,16 @@ $publicFooterCredit = trim((string) ($publicSettings->get('Ppid.footer_kredit') 
     </article>
 </main>
 <?php endif ?>
-<footer><?= esc($publicFooterText !== '' ? $publicFooterText : $publicSiteName . ' · Website Informasi Publik') ?><?= $publicFooterCredit !== '' ? ' · ' . esc($publicFooterCredit) : '' ?></footer>
+<?php $officialChannels = [
+['Website','https://mtsn4jombang.sch.id'],['Instagram','https://www.instagram.com/mtsn4jombang/'],
+['TikTok','https://www.tiktok.com/@mtsn4jombang'],['Facebook','https://www.facebook.com/KabarMatsaFour'],
+['YouTube','https://www.youtube.com/@MTsN4JBG'],['WhatsApp','https://wa.me/6285646409921'],
+['Email','mailto:mtsnegeri4jombang@gmail.com'],['Telepon','tel:+62321862263'],
+]; ?>
+<footer class="site-footer">
+<p><?= esc($publicFooterText !== '' ? $publicFooterText : $publicSiteName . ' · Website Informasi Publik') ?><?= $publicFooterCredit !== '' ? ' · ' . esc($publicFooterCredit) : '' ?></p>
+<nav aria-label="Kanal resmi madrasah"><ul class="site-footer-channels"><?php foreach ($officialChannels as [$label,$url]): ?><li><a href="<?= esc($url, 'attr') ?>"<?= str_starts_with($url, 'https://') ? ' target="_blank" rel="noopener noreferrer"' : '' ?>><?= esc($label) ?></a></li><?php endforeach ?></ul></nav>
+</footer>
 <script>
 document.querySelectorAll('article figure.shape-left,article figure.shape-right').forEach(function(figure){
     const image=figure.querySelector('img');
