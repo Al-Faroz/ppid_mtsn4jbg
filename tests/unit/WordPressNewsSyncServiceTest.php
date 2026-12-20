@@ -113,8 +113,8 @@ final class WordPressNewsSyncServiceTest extends CIUnitTestCase
         $method = new ReflectionMethod($service, 'cacheValues');
         $post = ['wp_id' => 42, 'judul' => 'Judul terbaru', 'gambar_url_asli' => 'https://matsafour.mtsn4jombang.sch.id/foto.jpg'];
 
-        $updated = $method->invoke($service, $post, ['id' => 7, 'gambar_path_lokal' => 'uploads/berita/lokal.jpg'], '2026-12-19 10:00:00');
-        $this->assertSame('uploads/berita/lokal.jpg', $updated['gambar_path_lokal']);
+        $updated = $method->invoke($service, $post, ['id' => 7, 'gambar_path_lokal' => '/media/7'], '2026-12-19 10:00:00');
+        $this->assertSame('/media/7', $updated['gambar_path_lokal']);
         $this->assertSame('Judul terbaru', $updated['judul']);
 
         $inserted = $method->invoke($service, $post, null, '2026-12-19 10:00:00');
@@ -132,7 +132,7 @@ final class WordPressNewsSyncServiceTest extends CIUnitTestCase
         $this->assertStringContainsString('whereNotIn(\'wp_id\', $currentIds)->delete()', $source);
         $this->assertStringContainsString('if ($posts !== [] && $normalized === [])', $source);
         $this->assertStringContainsString('latest successful public snapshot', $source);
-        $this->assertStringContainsString("select('id,gambar_path_lokal')", $source);
+        $this->assertStringContainsString('SELECT id,gambar_path_lokal FROM wp_cache_post WHERE wp_id = ? FOR UPDATE', $source);
         $this->assertStringContainsString('cacheValues($post, $existing, $now)', $source);
         $this->assertStringContainsString('count($normalized) !== count($posts)', $source);
         $this->assertStringContainsString('decodePostList($response->getBody())', $source);
