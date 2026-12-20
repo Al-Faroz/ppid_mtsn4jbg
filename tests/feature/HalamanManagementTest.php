@@ -132,7 +132,7 @@ final class HalamanManagementTest extends CIUnitTestCase
         $this->fixtureDb->table('halaman')->where('id', (int) $page['id'])->update(['status' => 'publish']);
         $public = $this->get('/article-template-' . $this->suffix);
         $public->assertOK();
-        $public->assertSee('body class="layout-article"', false);
+        $this->assertStringContainsString('body class="layout-article"', (string) $public->response()->getBody());
     }
 
     public function testOperatorCanPreviewDraftWithoutPublishingOrCachingIt(): void
