@@ -248,6 +248,7 @@ class MediaController extends BaseController
             $usedAsOg = $db->table('halaman')->where('og_file_id', $id)->countAllResults();
             $usedByItems = $db->table('item_konten')->where('file_id', $id)->countAllResults();
             $usedByOrganization = $db->table('struktur_organisasi')->where('foto_file_id', $id)->countAllResults();
+            $usedByWordPress = $db->table('wp_cache_post')->where('gambar_path_lokal', '/media/' . $id)->countAllResults();
 
             // Read the latest persisted values directly after taking the file
             // lock; do not rely on a possibly stale in-request Settings cache.
@@ -266,10 +267,10 @@ class MediaController extends BaseController
             $usedAsLandingBackground = ($settingValues['landing_hero_background'] ?? '') === $mediaPath;
             $usedAsOgImage = ($settingValues['seo_og_default'] ?? '') === $mediaPath;
 
-            if ($usedByBlocks + $usedAsOg + $usedByItems + $usedByOrganization > 0 || $usedAsLogo || $usedAsFavicon || $usedAsLandingBackground || $usedAsOgImage) {
+            if ($usedByBlocks + $usedAsOg + $usedByItems + $usedByOrganization + $usedByWordPress > 0 || $usedAsLogo || $usedAsFavicon || $usedAsLandingBackground || $usedAsOgImage) {
                 $db->transRollback();
                 return redirect()->to(site_url('manager/media'))
-                    ->with('error', 'Gambar masih digunakan oleh konten atau identitas situs (logo, favicon, Hero, atau Open Graph). Lepaskan seluruh referensi sebelum menghapusnya.');
+                    ->with('error', 'Gambar masih digunakan oleh konten, berita WordPress, atau identitas situs (logo, favicon, Hero, atau Open Graph). Lepaskan seluruh referensi sebelum menghapusnya.');
             }
 
             $now = date('Y-m-d H:i:s');
