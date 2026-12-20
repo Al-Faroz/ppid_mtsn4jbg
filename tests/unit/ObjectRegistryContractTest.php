@@ -215,6 +215,16 @@ final class ObjectRegistryContractTest extends CIUnitTestCase
         $this->assertLessThan($sourceValidation, $objectLock);
     }
 
+    public function testPageEditorPickerExcludesObjectsWithInactiveMasterTypes(): void
+    {
+        $controller = file_get_contents(APPPATH . 'Controllers/Manager/HalamanController.php');
+        $this->assertStringContainsString("->where('jo.aktif',1)", $controller);
+        $service = file_get_contents(APPPATH . 'Services/PageBlockService.php');
+        $this->assertStringContainsString('jo.aktif AS jenis_objek_aktif', $service);
+        $view = file_get_contents(APPPATH . 'Views/manager/halaman/editor.php');
+        $this->assertStringContainsString('Jenis Objek ini dinonaktifkan', $view);
+    }
+
     public function testObjectListUsesMasterTypeStatusAsEffectiveStatus(): void
     {
         $controller = file_get_contents(APPPATH . 'Controllers/Manager/ObjekController.php');
