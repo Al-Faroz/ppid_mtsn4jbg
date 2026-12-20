@@ -103,7 +103,7 @@ class IntegrationDatasetService
     public function wordpressNews(int $limit = 100): array
     {
         $rows = $this->db->table('wp_cache_post')
-            ->select('wp_id,judul,ringkasan,tautan,tanggal_terbit')
+            ->select('wp_id,judul,ringkasan,tautan,tanggal_terbit,gambar_url_asli')
             ->orderBy('tanggal_terbit','DESC')->orderBy('wp_id','DESC')
             ->limit(max(1,min(100,$limit)))->get()->getResultArray();
         $items = [];
@@ -116,12 +116,13 @@ class IntegrationDatasetService
                 'ringkasan'=>(string)($row['ringkasan'] ?? ''),
                 'tanggal'=>$row['tanggal_terbit'] ?? null,
                 'tautan'=>$url,
+                'gambar'=>$this->safeMatsafourUrl((string)($row['gambar_url_asli'] ?? '')),
             ];
         }
         return [
             'code'=>'wordpress.berita',
             'source'=>'WordPress Matsafour',
-            'fields'=>['judul'=>'string','ringkasan'=>'string','tanggal'=>'datetime|null','tautan'=>'https-url'],
+            'fields'=>['judul'=>'string','ringkasan'=>'string','tanggal'=>'datetime|null','tautan'=>'https-url','gambar'=>'https-url|null'],
             'rows'=>$items,
             'meta'=>$this->syncMetadata('wp_log_sinkron','wp_ttl'),
         ];
