@@ -38,10 +38,13 @@ final class ObjekV3RegistryContractTest extends CIUnitTestCase
         $this->assertStringContainsString('profil_dokumen', file_get_contents(APPPATH . 'Controllers/Manager/ItemKontenController.php'));
         $this->assertStringContainsString("(\$config['tampilan'] ?? '') === 'kartu'", $datatable);
         $this->assertStringContainsString("'tampilan' => 'tabel'", $seeder);
-        $this->assertStringContainsString('style="--album-columns: <?= $columns ?>"', $album);
-        $this->assertStringContainsString('var(--album-columns,4)', $albumLayout);
+        $this->assertStringContainsString('album-columns-<?= $columns ?>', $album);
+        $this->assertStringContainsString('.album-photo-grid.album-columns-6', $albumLayout);
         $this->assertStringContainsString('$chartHeight', $chart);
         $this->assertStringContainsString("!empty(\$object['config']['tampilkan_tautan'])", $embed);
+        $this->assertStringNotContainsString('style=', $album);
+        $this->assertStringNotContainsString('style=', $chart);
+        $this->assertStringNotContainsString('style=', $embed);
         $this->assertStringNotContainsString('cache_menit', $controller);
     }
 
