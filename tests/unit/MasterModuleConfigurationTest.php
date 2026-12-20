@@ -255,6 +255,18 @@ final class MasterModuleConfigurationTest extends CIUnitTestCase
         $this->assertStringContainsString("type=" . '"number"', $view);
     }
 
+    public function testGeneralSettingsUrlPolicyRejectsEmbeddedCredentials(): void
+    {
+        $source = file_get_contents(APPPATH . 'Controllers/Manager/MasterController.php');
+        $start = strpos($source, 'private function isAllowedSettingUrl');
+        $end = strpos($source, 'private function table', $start);
+        $this->assertNotFalse($start);
+        $this->assertNotFalse($end);
+        $policy = substr($source, $start, $end - $start);
+        $this->assertStringContainsString("! isset($parts['user'])", $policy);
+        $this->assertStringContainsString("! isset($parts['pass'])", $policy);
+    }
+
     public function testWordPressBaseUrlSettingsRejectNonOriginUrlsAndCustomPorts(): void
     {
         $source = file_get_contents(APPPATH . 'Controllers/Manager/MasterController.php');
