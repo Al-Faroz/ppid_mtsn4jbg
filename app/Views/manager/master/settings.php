@@ -73,6 +73,38 @@ $background = (string) ($values['landing_hero_background'] ?? '');
     <p class="text-muted mb-0">Ambil data terbaru dan perbarui snapshot lokal yang dibaca Landing Page.</p></div>
     <form method="post" action="<?= site_url('manager/master/sync/' . $group) ?>"><?= csrf_field() ?><button class="btn btn-primary" type="submit">Sinkronkan Sekarang</button></form>
 </div></div>
+<?php if ($group === 'wp'): ?>
+<div class="card mb-4">
+    <div class="card-header"><strong>Gambar berita WordPress</strong></div>
+    <div class="card-body">
+        <p class="small text-muted">Pilih gambar pengganti dari Media Library untuk setiap artikel. Pilihan ini tetap tersimpan saat sinkronisasi berikutnya dan dapat dikembalikan ke gambar asli WordPress.</p>
+        <?php if (empty($wpPosts)): ?><div class="text-muted">Belum ada artikel di cache. Jalankan sinkronisasi terlebih dahulu.</div><?php else: ?>
+        <div class="table-responsive"><table class="table align-middle">
+            <thead><tr><th>Artikel</th><th>Gambar saat ini</th><th>Gambar lokal</th><th>Aksi</th></tr></thead>
+            <tbody><?php foreach ($wpPosts as $post): ?>
+            <tr>
+                <td style="min-width:220px"><strong><?= esc($post['judul']) ?></strong><div class="small text-muted"><?= esc($post['tanggal_terbit'] ?? '') ?></div></td>
+                <td class="small"><?= !empty($post['gambar_path_lokal']) ? 'Media Library' : (!empty($post['gambar_url_asli']) ? 'WordPress' : 'Tidak ada') ?></td>
+                <td style="min-width:240px">
+                    <form method="post" action="<?= site_url('manager/master/wp-image/' . (int) $post['wp_id']) ?>" class="d-flex gap-2 align-items-center">
+                        <?= csrf_field() ?>
+                        <select class="form-select form-select-sm" name="gambar_path_lokal">
+                            <option value="">Gunakan gambar asli WordPress</option>
+                            <?php foreach ($mediaFiles as $media): ?>
+                            <option value="/media/<?= (int) $media['id'] ?>" <?= ($post['gambar_path_lokal'] ?? '') === '/media/' . (int) $media['id'] ? 'selected' : '' ?>><?= esc($media['judul']) ?></option>
+                            <?php endforeach ?>
+                        </select>
+                        <button class="btn btn-sm btn-primary" type="submit">Simpan</button>
+                    </form>
+                </td>
+                <td><a class="btn btn-sm btn-outline-secondary" href="<?= site_url('manager/media') ?>" target="_blank" rel="noopener">Media Library</a></td>
+            </tr>
+            <?php endforeach ?></tbody>
+        </table></div>
+        <?php endif ?>
+    </div>
+</div>
+<?php endif ?>
 <?php endif ?>
 
 <form method="post" class="card">
