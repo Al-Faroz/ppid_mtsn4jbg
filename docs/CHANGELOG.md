@@ -1,3 +1,10 @@
+## 20 Desember 2026 — Penguncian transaksi metadata dan publikasi Halaman
+- Audit terhadap Master CMS v3.4 menemukan bahwa Page Editor dan penghapusan Halaman telah mengunci baris induk, tetapi perubahan metadata/slug dan perubahan status publikasi belum secara eksplisit mengambil lock baris Halaman aktif.
+- Menambahkan `SELECT ... FOR UPDATE` di dalam transaksi untuk kedua jalur tersebut. Setelah lock diperoleh, status terhapus diperiksa ulang; publikasi juga memeriksa ulang status terkini agar dua permintaan berurutan tidak membuat audit/mutasi redundan.
+- Perubahan slug dan redirect dihitung dari baris terkunci, dan pemeriksaan slug diulang di dalam transaksi. Unique index `uq_halaman_slug` tetap menjadi perlindungan terakhir terhadap benturan slug antar-Halaman.
+- Menambahkan kontrak tes untuk memastikan kedua jalur mengambil lock pada Halaman aktif.
+- Verifikasi kode menunggu CI pada MySQL 5.7 dan MariaDB 10.4. Database aplikasi tidak disentuh.
+
 ## 20 Desember 2026 — Koreksi assertion CI Landing Page
 - CI pada HEAD `47100071f4648a391d0835e1a6794f40298b5f56` berhasil melewati pemeriksaan sintaks, tetapi PHPUnit menemukan satu kegagalan dari 285 tes (1.552 assertion) pada `PublicPageRenderingTest`.
 - Akar masalah: tes memeriksa ketiadaan teks `portal-services-slider` di seluruh dokumen HTML, sehingga definisi CSS yang masih valid ikut dianggap sebagai markup slider.
