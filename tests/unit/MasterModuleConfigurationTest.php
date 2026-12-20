@@ -100,16 +100,15 @@ final class MasterModuleConfigurationTest extends CIUnitTestCase
         $this->assertStringNotContainsString("disiapkan untuk pengelolaan", $source);
     }
 
-    public function testDriveSourcesAreManageableByBothRolesWhileEmbedSourcesRemainSuperAdminOnly(): void
+    public function testTrustedDriveAndEmbedSourcesAreManageableByBothRoles(): void
     {
         $controller = file_get_contents(APPPATH . 'Controllers/Manager/MasterController.php');
         $layout = file_get_contents(APPPATH . 'Views/manager/layout.php');
         $settings = file_get_contents(APPPATH . 'Views/manager/master/settings.php');
-        $this->assertStringContainsString("'integrasi' => ['drive_album_sources']", $controller);
-        $this->assertStringContainsString("'embed' => ['embed_internal_sources']", $controller);
+        $this->assertStringContainsString("'integrasi' => ['drive_album_sources','embed_internal_sources']", $controller);
         $this->assertSame(2, substr_count($controller, "! in_array(\$group, ['beranda', 'integrasi'], true)"));
         $this->assertStringContainsString('manager/master/setting/integrasi', $layout);
-        $this->assertStringContainsString("'embed'=>'Embed Internal'", $layout);
+        $this->assertStringContainsString('Sumber Tepercaya', $layout);
         $this->assertStringContainsString('anyone: reader', $settings);
     }
 
