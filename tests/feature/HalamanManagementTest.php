@@ -176,7 +176,7 @@ final class HalamanManagementTest extends CIUnitTestCase
         $response->assertOK();
         $response->assertSee('Menu Pengelompokan ' . $this->suffix);
         $response->assertSee('Nama Submenu Aktual ' . $this->suffix);
-        $response->assertDontSee('<summary>Submenu</summary>', false);
+        $this->assertStringNotContainsString('<summary>Submenu</summary>', (string) $response->response()->getBody());
     }
 
     public function testOperatorCanPreviewDraftWithoutPublishingOrCachingIt(): void
