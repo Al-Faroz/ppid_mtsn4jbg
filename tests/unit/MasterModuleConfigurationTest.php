@@ -197,10 +197,27 @@ final class MasterModuleConfigurationTest extends CIUnitTestCase
         $this->assertNotFalse($updateStart);
         $this->assertNotFalse($updateEnd);
         $update = substr($source, $updateStart, $updateEnd - $updateStart);
+        $menuRecordLock = strpos($update, 'SELECT id FROM menu WHERE id = ? AND deleted_at IS NULL FOR UPDATE');
+        $menuPageLock = strpos($update, '$this->lockNavigationReferences');
+        $this->assertNotFalse($menuRecordLock);
+        $this->assertNotFalse($menuPageLock);
         $this->assertLessThan(
-            strpos($update, '$lockedRecord'),
-            strpos($update, '$this->lockNavigationReferences'),
-            'Navigation parent/page locks must be acquired before the submenu row lock.'
+            $menuPageLock,
+            $menuRecordLock,
+            'Menu update must lock its own parent row before its target Page.'
+        );
+
+        $submenuBranchStart = strpos($update, "} elseif (\$resource === 'submenu') {");
+        $this->assertNotFalse($submenuBranchStart);
+        $submenuUpdate = substr($update, $submenuBranchStart);
+        $submenuReferencesLock = strpos($submenuUpdate, '$this->lockNavigationReferences');
+        $submenuRecordLock = strpos($submenuUpdate, 'SELECT id FROM sub_menu WHERE id = ? AND deleted_at IS NULL FOR UPDATE');
+        $this->assertNotFalse($submenuReferencesLock);
+        $this->assertNotFalse($submenuRecordLock);
+        $this->assertLessThan(
+            $submenuRecordLock,
+            $submenuReferencesLock,
+            'Sub-menu update must lock parent Menu and target Page before its own row.'
         );
     }
 
