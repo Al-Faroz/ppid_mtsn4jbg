@@ -11,7 +11,7 @@
 - Halaman dinamis mendukung varian presentasi Standar, Artikel (kolom baca), dan Lebar; konten tetap menggunakan `halaman_blok` dan renderer bersama. Landing Page tetap memakai varian presentasi khusus.
 - Page Editor menyediakan aksi Terbitkan dan Tarik Publikasi dengan pencatatan Activity Log. Preview tetap privat dan noindex.
 - Daftar halaman menyediakan pencarian judul/slug dan filter status Draft/Terbit.
-- Tes feature ditambahkan untuk alur publikasi Operator dan penerapan template. Hasil CI dan PHPUnit untuk commit final masih menunggu verifikasi; jangan menyatakan batch diterima sebelum keduanya lulus dan acceptance browser selesai.
+- Tes feature ditambahkan untuk alur publikasi Operator dan penerapan template. CI #1088 kemudian lulus pada MySQL 5.7 dan MariaDB 10.4 (197 tes / 1.001 assertions per engine); acceptance browser tetap diperlukan.
 
 ## 19 Desember 2026 — Integrasi berita WordPress dan statistik agregat SAPA
 - Menambahkan service sinkronisasi berita WordPress Matsafour melalui REST API publik, cache lokal, log sinkronisasi, validasi host HTTPS, dan sanitasi teks.
