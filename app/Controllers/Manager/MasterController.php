@@ -376,8 +376,10 @@ class MasterController extends BaseController
                 $parts = parse_url((string) $value);
                 if (!is_array($parts) || strtolower((string) ($parts['scheme'] ?? '')) !== 'https'
                     || strtolower((string) ($parts['host'] ?? '')) !== 'matsafour.mtsn4jombang.sch.id'
-                    || isset($parts['user']) || isset($parts['pass'])) {
-                    return redirect()->back()->withInput()->with('error','URL WordPress harus menggunakan HTTPS pada domain Matsafour yang ditetapkan.');
+                    || isset($parts['user']) || isset($parts['pass']) || isset($parts['port'])
+                    || isset($parts['query']) || isset($parts['fragment'])
+                    || (isset($parts['path']) && ! in_array($parts['path'], ['', '/'], true))) {
+                    return redirect()->back()->withInput()->with('error','URL WordPress harus berupa origin HTTPS domain Matsafour tanpa port atau path tambahan.');
                 }
             }
             if ($key === 'sapa_url_sumber' && $value !== '') {
