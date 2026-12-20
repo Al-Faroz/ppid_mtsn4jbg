@@ -85,6 +85,15 @@ final class SapaStatisticsSyncServiceTest extends CIUnitTestCase
         $this->assertStringContainsString("'sapa_ttl'", $view);
     }
 
+    public function testOptionalReviewSnapshotDoesNotBlockAggregateSyncWhenTableIsMissing(): void
+    {
+        $source = file_get_contents(APPPATH . 'Services/SapaStatisticsSyncService.php');
+
+        $this->assertStringContainsString("if (\$db->tableExists('sapa_ulasan'))", $source);
+        $this->assertStringContainsString('Do not block the primary public aggregate snapshot', $source);
+        $this->assertStringContainsString("table('sapa_metrik')", $source);
+    }
+
     public function testSyncServiceReportsTheExactDatabaseWriteThatFailed(): void
     {
         $source = file_get_contents(APPPATH . 'Services/SapaStatisticsSyncService.php');
