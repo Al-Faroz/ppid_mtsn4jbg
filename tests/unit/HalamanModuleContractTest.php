@@ -172,8 +172,9 @@ final class HalamanModuleContractTest extends CIUnitTestCase
         $this->assertStringContainsString('$minValue = $scaledValues === [] ? 0.0 : min(array_merge([0.0], $scaledValues));', $chart);
         $this->assertStringContainsString('$maxValue = $scaledValues === [] ? 1.0 : max(array_merge([0.0], $scaledValues));', $chart);
         $this->assertStringContainsString('$zeroY = 20 + ($maxValue / $valueRange * 180);', $chart);
-        $this->assertStringContainsString('$barLeft = $barValue < 0 ? 50 - $barWidth : 50;', $chart);
-        $this->assertStringContainsString('width:<?= esc((string) $barWidth', $chart);
+        $this->assertStringContainsString('$barLeft = $barValue < 0 ? 400 - $barWidth : 400;', $chart);
+        $this->assertStringContainsString('<rect x="<?= esc((string) $barLeft', $chart);
+        $this->assertStringNotContainsString('style=', $chart);
     }
 
 
