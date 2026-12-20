@@ -157,35 +157,51 @@ class PageBlockService
     public function attachObject(int $pageId, int $objectId, ?string $override = null): int
     {
         $this->assertEditablePage($pageId);
-        $object = $this->db->table('objek o')
-            ->select('o.id, o.aktif, jo.kode')
-            ->join('jenis_objek jo', 'jo.id = o.jenis_objek_id')
-            ->where('o.id', $objectId)
-            ->where('o.deleted_at', null)
-            ->get()->getRowArray();
-
-        if (! $object || (int) $object['aktif'] !== 1 || ! in_array($object['kode'], self::OBJECT_TYPES, true)) {
-            throw new RuntimeException('Objek tidak aktif atau bukan jenis Objek CMS yang didukung.');
-        }
 
         if ($override !== null && json_decode($override, true) === null && trim($override) !== 'null') {
             throw new RuntimeException('Konfigurasi override harus berupa JSON valid.');
         }
 
-        $now = date('Y-m-d H:i:s');
-        $this->db->table('halaman_blok')->insert([
-            'halaman_id' => $pageId,
-            'jenis_blok' => 'objek',
-            'objek_id' => $objectId,
-            'konten' => null,
-            'konfigurasi_override' => $override,
-            'urutan' => $this->nextOrder($pageId),
-            'aktif' => 1,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
+        $this->db->transBegin();
+        try {
+            // Match ObjekController::delete() lock order to serialize attach/delete.
+            $object = $this->db->query(
+                'SELECT o.id, o.aktif, jo.kode
+                 FROM objek AS o
+                 INNER JOIN jenis_objek AS jo ON jo.id = o.jenis_objek_id
+                 WHERE o.id = ? AND o.deleted_at IS NULL
+                 FOR UPDATE',
+                [$objectId]
+            )->getRowArray();
 
-        return (int) $this->db->insertID();
+            if (! $object || (int) $object['aktif'] !== 1 || ! in_array($object['kode'], self::OBJECT_TYPES, true)) {
+                throw new RuntimeException('Objek tidak aktif atau bukan jenis Objek CMS yang didukung.');
+            }
+
+            $now = date('Y-m-d H:i:s');
+            $this->db->table('halaman_blok')->insert([
+                'halaman_id' => $pageId,
+                'jenis_blok' => 'objek',
+                'konten' => null,
+                'objek_id' => $objectId,
+                'konfigurasi_override' => $override,
+                'urutan' => $this->nextOrder($pageId),
+                'aktif' => 1,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]);
+            $blockId = (int) $this->db->insertID();
+
+            if ($blockId < 1 || $this->db->transStatus() === false) {
+                throw new RuntimeException('Referensi Objek gagal ditambahkan ke Halaman.');
+            }
+
+            $this->db->transCommit();
+            return $blockId;
+        } catch (Throwable $exception) {
+            $this->db->transRollback();
+            throw $exception;
+        }
     }
 
     /** Reorder all active blocks; IDs must belong to the requested page exactly once. */
