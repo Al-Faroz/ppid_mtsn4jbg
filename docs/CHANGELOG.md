@@ -1,3 +1,10 @@
+## 20 Desember 2026 — Verifikasi Dashboard dan perlindungan Media Library
+- Dashboard menghitung hanya Objek, Menu, dan Sub-menu yang berstatus aktif; halaman, media, dan item tetap menghitung record yang tidak terhapus.
+- Tes feature memastikan Operator dapat membuka Dashboard dan melihat ringkasan ruang kerja CMS.
+- Media Library kini mencegah soft-delete gambar yang masih direferensikan sebagai foto Struktur Organisasi, selain referensi Teks Kaya, OG image, dan lampiran Item Konten.
+- Tes regresi baru memastikan gambar profil Struktur Organisasi tidak dapat dihapus saat masih direferensikan.
+- CI #1088 lulus pada MySQL 5.7 dan MariaDB 10.4: 197 tes / 1.001 assertions per engine.
+
 ## 20 Desember 2026 — Penguatan Dashboard, Page Editor, Template, dan Publikasi
 - Dashboard CMA menampilkan ringkasan halaman, status publikasi, objek, media, item konten, struktur navigasi, data mockup, status sinkronisasi WordPress/SAPA, aktivitas terbaru, dan pintasan modul.
 - Sidebar admin menghapus tautan Kategori Data yang sudah dipensiunkan serta Pengaturan Beranda legacy yang kini dialihkan ke Page Editor.
