@@ -785,3 +785,15 @@ Master Dokumen asli (file 01–10).
 - Renderer Grafik, Statistik, Album Foto, dan Page Editor media picker diselaraskan dengan CSP tanpa inline style attributes.
 - Embed Internal mempertahankan tautan buka-tab untuk konfigurasi legacy yang belum memiliki `tampilkan_tautan`.
 - CI MySQL 5.7 dan MariaDB 10.4 lulus pada commit `3ff9801435202f904ca05849011c8209df7c18f7`.
+
+
+## 20 Desember 2026 — Perbaikan section kosong dan kartu CTA Landing Page
+
+- Renderer menghapus heading Program Madrasah jika halaman tujuan belum publish dan bukan mockup.
+- Renderer menyaring kartu Statistik Madrasah tanpa nilai atau dengan keterangan simulasi/dummy/placeholder; heading ikut dihilangkan bila tidak ada kartu valid.
+- Heading/konten kontak lama pada Rich Text tidak lagi diduplikasi dengan section kontak dari Settings.
+- Wrapper CTA diberi kelas `object-card` agar selector stylesheet Landing Page cocok dengan markup.
+- Regression assertion ditambahkan untuk kontrak wrapper CTA.
+- File: `app/Services/PageRendererService.php`, `app/Views/public/objects/tombol_cta.php`, `tests/feature/PublicPageRenderingTest.php`.
+- Commit: `af0b07df105ddbdaa727fcfd5ce76aca0f664bf3`, `2a1add4fd82b560cefb9b9b2b3724041209d3e48`, `4e7a0eb6ccd7d6b134436c7c9edebcb80e7acffa`.
+- PHPUnit, CI, browser acceptance belum dikonfirmasi; database aplikasi tidak disentuh.
