@@ -680,3 +680,12 @@ CI #1377 (commit normalisasi grafik) gagal pada dua ekspektasi tes, bukan pada P
 - CI pertama mengungkap dua assertion kontrak usang. Tes diperbarui untuk menguji pemilih Media Library dan query row-lock aktual. CI final untuk commit `f282f74` lulus pada MySQL 5.7 dan MariaDB 10.4: **275 tests, 1509 assertions** pada masing-masing engine.
 - Perubahan implementasi utama: `f17452a`, `69c6d0c`, `c482952`, `d1c3e60`, `4ad9a8b`, `631c39e`, `98561eb`, `220113a`, `4c07ecc`, `9ff31ce`, `7c38bc7`, `911e837`. Koreksi tes: `9aa28ec`, `f282f74`.
 - Database lokal tidak diubah dan sinkronisasi ke endpoint eksternal belum dijalankan.
+
+
+### Acceptance lintas referensi Media Library–WordPress — 20 Desember 2026
+
+- Pengujian feature menelusuri alur Operator memilih gambar lokal untuk artikel WordPress, verifikasi nilai `/media/{id}`, penolakan penghapusan selama referensi masih aktif, pelepasan override, lalu soft-delete media setelah tidak lagi dipakai.
+- Fixture dan Audit Log dibersihkan oleh teardown agar pengujian tidak meninggalkan data antar-run.
+- CI setelah penambahan pengujian lulus pada kedua engine: MySQL 5.7 dan MariaDB 10.4, masing-masing **276 tests, 1521 assertions**. Workflow: `50618401507`; commit kode/tes: `94b86ee`.
+- Audit jalur referensi juga memeriksa urutan lock pada Page Editor (Halaman → Jenis Objek/Objek → blok/media), pemasangan/penghapusan Objek, navigasi Menu/Sub-menu ke Halaman, dan penolakan penghapusan media yang masih direferensikan. Tidak ditemukan perubahan kode tambahan yang diperlukan pada jalur-jalur tersebut dalam pemeriksaan ini.
+- Tidak ada reset atau mutasi database lokal dan tidak ada sinkronisasi endpoint eksternal.
