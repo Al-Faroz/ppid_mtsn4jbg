@@ -165,6 +165,7 @@ CREATE TABLE IF NOT EXISTS sub_menu (
     created_at DATETIME NULL,
     updated_at DATETIME NULL,
     deleted_at DATETIME NULL,
+    deleted_with_menu TINYINT(1) NOT NULL DEFAULT 0,
     PRIMARY KEY (id),
     KEY idx_sub_menu_parent (menu_id, aktif, deleted_at, urutan),
     KEY idx_sub_menu_halaman (halaman_id),
