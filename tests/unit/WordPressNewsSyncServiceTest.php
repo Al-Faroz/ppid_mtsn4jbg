@@ -59,6 +59,12 @@ final class WordPressNewsSyncServiceTest extends CIUnitTestCase
             $method->invoke($service, $trusted)
         );
 
+        $inline = ['content' => ['rendered' => '<p>Berita</p><figure><img src="https://matsafour.mtsn4jombang.sch.id/wp-content/uploads/2026/12/inline.jpg"></figure>']];
+        $this->assertSame(
+            'https://matsafour.mtsn4jombang.sch.id/wp-content/uploads/2026/12/inline.jpg',
+            $method->invoke($service, $inline)
+        );
+
         $untrusted = ['_embedded' => ['wp:featuredmedia' => [[
             'source_url' => 'https://cdn.attacker.example/foto.jpg',
         ]]]];
@@ -83,7 +89,7 @@ final class WordPressNewsSyncServiceTest extends CIUnitTestCase
     {
         $source = file_get_contents(APPPATH . 'Services/WordPressNewsSyncService.php');
         $this->assertStringContainsString('/wp-json/wp/v2/posts', $source);
-        $this->assertStringContainsString('_fields=id,date,title,excerpt,link,_embedded', $source);
+        $this->assertStringContainsString('_fields=id,date,title,excerpt,link,content,_embedded', $source);
         $this->assertStringContainsString('featuredImageUrl', $source);
         $this->assertStringContainsString("table('wp_cache_post')", $source);
         $this->assertStringContainsString("table('wp_log_sinkron')", $source);
