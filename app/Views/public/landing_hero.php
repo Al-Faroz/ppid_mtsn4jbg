@@ -14,7 +14,7 @@ foreach ($slides as $slide) {
     $uniqueSlides[] = $slide;
 }
 $slides = $uniqueSlides;
-if ($slides === []) $slides = [['judul'=>'Selamat Datang','deskripsi'=>'Portal informasi publik dan layanan madrasah.','portal_label'=>'Portal Utama','portal_url'=>'/','manajemen_label'=>'Manajemen','manajemen_url'=>'/manager']];
+
 $backgroundUrl = $background !== '' ? site_url(ltrim($background, '/')) : '';
 // Render the hero photograph as an <img>, not an inline style attribute.
 // The site's CSP intentionally blocks style-src-attr, so inline background-image is discarded by browsers.
@@ -29,6 +29,9 @@ $resolveHeroUrl = static function (string $url): string {
     <?php if ($backgroundUrl !== ''): ?><img class="landing-hero-background" src="<?= esc($backgroundUrl, 'attr') ?>" alt="" aria-hidden="true" fetchpriority="high" decoding="async"><?php endif ?>
     <div class="landing-hero-copy">
         <?php if ($isMockup): ?><span class="landing-simulation">Konten simulasi</span><?php endif ?>
+        <?php if ($slides === []): ?>
+            <div class="landing-hero-empty" role="status">Konten Hero belum tersedia.</div>
+        <?php else: ?>
         <div class="landing-slides" data-autoplay="<?= (int) $autoplay ?>">
             <?php foreach ($slides as $index => $slide): ?>
             <div class="landing-slide<?= $index === 0 ? ' is-active' : '' ?>" data-slide="<?= (int) $index ?>"<?= $index === 0 ? '' : ' hidden' ?>>
@@ -50,6 +53,7 @@ $resolveHeroUrl = static function (string $url): string {
             </div>
             <?php endif ?>
         </div>
+        <?php endif ?>
     </div>
     <aside class="landing-hero-sapa" aria-label="Statistik Layanan Publik SAPA">
         <?= $sapaContent !== '' ? $sapaContent : '<div class="sapa-dashboard"><h2>Statistik Layanan Publik</h2><p class="muted">Data SAPA belum tersedia. Sinkronkan sumber SAPA melalui Dashboard.</p></div>' ?>
