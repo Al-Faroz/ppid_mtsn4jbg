@@ -91,16 +91,21 @@ final class IntegrationDatasetServiceTest extends CIUnitTestCase
         $this->assertStringContainsString('Data mungkin kedaluwarsa.', $wordpressView);
     }
 
-    public function testLocalWordPressImageOverrideIsRestrictedToUploadsImages(): void
+    public function testLocalWordPressImageOverrideRequiresMediaLibraryReference(): void
     {
         $service = new IntegrationDatasetService();
         $method = new ReflectionMethod($service, 'safeLocalImagePath');
 
-        $this->assertNotNull($method->invoke($service, 'uploads/berita/lokal.jpg'));
+        $this->assertNull($method->invoke($service, 'uploads/berita/lokal.jpg'));
         $this->assertNull($method->invoke($service, '../config/database.php'));
-        $this->assertNull($method->invoke($service, 'uploads/berita/../../secret.jpg'));
+        $this->assertNull($method->invoke($service, '/media/0'));
+        $this->assertNull($method->invoke($service, '/media/not-a-number'));
         $this->assertNull($method->invoke($service, 'https://attacker.example/image.jpg'));
-        $this->assertNull($method->invoke($service, 'uploads/berita/script.php'));
+        $this->assertNull($method->invoke($service, '/media/1.jpg'));
+        $source = file_get_contents(APPPATH . 'Services/IntegrationDatasetService.php');
+        $this->assertStringContainsString("where('jenis', 'lokal')", $source);
+        $this->assertStringContainsString("where('deleted_at', null)", $source);
+        $this->assertStringContainsString("site_url('media/' . \$id)", $source);
     }
 
 
