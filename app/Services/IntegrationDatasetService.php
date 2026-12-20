@@ -150,15 +150,21 @@ class IntegrationDatasetService
     }
 
     /**
-     * Local editorial image overrides take precedence over the remote
-     * WordPress thumbnail. Only relative image files under uploads/ are valid.
+     * Local editorial image overrides reference an active Media Library record.
+     * Files live under WRITEPATH and must be served through the validated
+     * /media/{id} controller, never by constructing a public uploads URL.
      */
     private function safeLocalImagePath(string $path): ?string
     {
-        $path = ltrim(trim($path), '/');
-        if ($path === '' || str_contains($path, '\\\\') || preg_match('~(?:^|/)\\.\\.(?:/|$)~', $path)) return null;
-        if (! preg_match('~^uploads/[A-Za-z0-9_./-]+\\.(?:jpe?g|png|gif|webp)$~iD', $path)) return null;
-        return base_url($path);
+        if (! preg_match('~^/media/([1-9][0-9]*)$~D', trim($path), $match)) return null;
+
+        $id = (int) $match[1];
+        $media = $this->db->table('file')->select('id')
+            ->where('id', $id)->where('jenis', 'lokal')->where('deleted_at', null)
+            ->whereIn('mime_type', ['image/jpeg', 'image/png', 'image/gif', 'image/webp'])
+            ->get()->getRowArray();
+
+        return $media ? site_url('media/' . $id) : null;
     }
 
     private function safeMatsafourUrl(string $url): ?string
