@@ -12,6 +12,8 @@ $columns = max(2, min(6, (int) ($object['config']['kolom'] ?? 4)));
 <section class="page-block object-card album-foto-drive">
     <h2><?= esc($data['judul'] ?? $object['nama']) ?></h2>
     <?php if (!empty($data['deskripsi'])): ?><p><?= esc($data['deskripsi']) ?></p><?php endif ?>
+    <?php $syncMeta = is_array($object['album_sync_meta'] ?? null) ? $object['album_sync_meta'] : []; ?>
+    <p class="muted small">Sumber: Google Drive<?php if (!empty($syncMeta['last_success'])): ?> · Sinkronisasi berhasil: <?= esc($syncMeta['last_success']) ?><?php endif ?><?php if (($syncMeta['status'] ?? '') === 'gagal'): ?> · Sinkronisasi terakhir gagal; snapshot foto sebelumnya tetap digunakan.<?php elseif (empty($syncMeta['last_success'])): ?> · Belum ada snapshot sinkronisasi yang berhasil.<?php endif ?></p>
     <?php if ($photos): ?>
         <div class="album-photo-grid album-columns-<?= $columns ?>">
             <?php foreach ($photos as $photo): ?>
