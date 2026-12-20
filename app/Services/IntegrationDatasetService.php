@@ -83,9 +83,20 @@ class IntegrationDatasetService
             'rata_rata' => $summary['rata_ulasan'],
             'sebaran_bintang' => $distribution,
             'per_layanan' => $services,
+            'ulasan_terbaru' => $this->sapaRecentReviews(6),
             'meta' => $this->syncMetadata('sapa_log_sinkron', 'sapa_ttl'),
             'available' => $summary['jumlah_ulasan'] !== null && $summary['rata_ulasan'] !== null,
         ];
+    }
+
+
+    public function sapaRecentReviews(int $limit = 6): array
+    {
+        return $this->db->table('sapa_ulasan')
+            ->select('nama,layanan,bintang,komentar,waktu_label')
+            ->orderBy('sumber_urut', 'DESC')
+            ->limit(max(1, min(20, $limit)))
+            ->get()->getResultArray();
     }
 
     public function wordpressNews(int $limit = 100): array
