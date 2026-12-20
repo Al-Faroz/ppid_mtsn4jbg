@@ -23,17 +23,12 @@ final class BrandingSettingsTest extends CIUnitTestCase
         $this->assertStringContainsString('$usedAsFavicon', $media);
     }
 
-    public function testHeroBackgroundUsesApplicationBaseUrlForMediaAssets(): void
+    public function testHeroBackgroundUsesApplicationBaseUrlAndCspSafeImageElement(): void
     {
         $hero = file_get_contents(APPPATH . 'Views/public/landing_hero.php');
         $this->assertStringContainsString('site_url(ltrim($background,', $hero);
-        $this->assertStringContainsString('background-image:', $hero);
-    }
-
-    public function testLandingHeroUsesImageElementInsteadOfCspBlockedInlineBackgroundStyle(): void
-    {
-        $hero = file_get_contents(APPPATH . 'Views/public/landing_hero.php');
         $this->assertStringContainsString('class="landing-hero-background"', $hero);
+        $this->assertStringContainsString('src="<?= esc($backgroundUrl,', $hero);
         $this->assertStringNotContainsString('style="', $hero);
     }
 
