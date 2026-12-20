@@ -1,3 +1,12 @@
+## 20 Desember 2026 — Integrasi SAPA lengkap dan enam kabar WordPress
+
+- Menyelaraskan adapter SAPA dengan kontrak payload publik `ulasanPublik`: total, rata-rata, distribusi bintang, dan rincian per layanan.
+- Snapshot per layanan disimpan pada tabel metrik SAPA yang sudah ada; layanan yang tidak lagi muncul pada sinkronisasi berikutnya dinonaktifkan tanpa menghapus histori baris.
+- Menambahkan dataset `sapa.overview` dan renderer Statistik yang menampilkan ringkasan, grafik distribusi bintang, serta maksimal enam layanan dengan nilai terbaik.
+- Landing Page menambahkan instance Statistik SAPA dan menampilkan enam artikel terbaru WordPress dari cache lokal.
+- Sinkronisasi WordPress disetel mengambil minimal enam artikel; sumber tetap dibatasi pada domain HTTPS Matsafour.
+- Belum ada hasil PHPUnit/CI/browser untuk perubahan ini. Tidak ada perubahan database lokal.
+
 ## 20 Desember 2026 — Penguatan seed Beranda
 - Menambahkan blok Datatable Pengumuman Terbaru berisi tiga baris simulasi, lima CTA navigasi, tiga CTA program, dan Datatable Kabar Terbaru berbasis dataset WordPress.
 - Menambahkan bagian Pengantar serta Kontak placeholder pada Teks Kaya Beranda tanpa mengarang informasi resmi.
