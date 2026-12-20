@@ -225,8 +225,8 @@ class MasterController extends BaseController
             return $this->forbidden();
         }
         $serviceClass = match ($source) {
-            'wp' => \\App\\Services\\WordPressNewsSyncService::class,
-            'sapa' => \\App\\Services\\SapaStatisticsSyncService::class,
+            'wp' => \App\Services\WordPressNewsSyncService::class,
+            'sapa' => \App\Services\SapaStatisticsSyncService::class,
             default => null,
         };
         if ($serviceClass === null) return $this->response->setStatusCode(404);
