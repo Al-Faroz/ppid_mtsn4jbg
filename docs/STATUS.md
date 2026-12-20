@@ -1,6 +1,6 @@
 # STATUS TERKINI — 20 Desember 2026 (branding dashboard dan audit repository)
 
-**Master:** CMS v3.3 · **Branch:** `main` · **CI:** pending saat perubahan dikirim.
+**Master:** CMS v3.3 · **Branch:** `main` · **CI:** pending untuk perbaikan logo dan background Hero.
 
 - Dashboard Pengaturan Umum kini menyediakan pemilihan Logo Madrasah dan Favicon dari Media Library.
 - Logo tampil pada header publik dan sidebar dashboard; monogram digunakan bila logo belum dipilih.
@@ -10,6 +10,8 @@
 - Analisa repository dan audit koding disimpan di `docs/ANALISA-LENGKAP-REPO-KODING-2026-12-20.md`.
 - Inventaris saat audit: 339 file terlacak, 10 controller, 8 service, 41 view, 47 config, 36 file tes PHP.
 - Temuan dokumentasi: AGENTS/README/Master/STATUS sebelumnya menyebut versi Master berbeda; AGENTS dan README kini diselaraskan ke Master v3.3.
+- Perbaikan lanjutan berdasarkan screenshot: CSS logo dashboard sebelumnya berisi literal `\\n` sehingga rule gambar invalid; aturan ukuran logo telah diperbaiki dan wrapper dashboard sekarang dikunci 40×40 px. URL background Hero sekarang dibangun dengan `site_url()` agar mengikuti baseURL aplikasi.
+- Ditambahkan regression test untuk kontrak URL background Hero.
 - Belum ada klaim CI/PHPUnit/browser lulus. CI untuk commit terakhir masih pending. Pengujian browser dan pemilihan aset logo/favicon tetap perlu dilakukan pada localhost.
 - Database aplikasi `ppid` tidak disentuh.
 
