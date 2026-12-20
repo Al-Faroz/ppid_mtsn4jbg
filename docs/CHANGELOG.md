@@ -579,3 +579,12 @@ Master Dokumen asli (file 01–10).
 - Ditambahkan skema fresh dan patch aditif 005. Database lokal tidak diubah dan patch belum dijalankan.
 - Konfigurasi berita WordPress tetap 6 posting terbaru dari semua kategori.
 - PHPUnit/CI dan acceptance browser belum diverifikasi untuk perubahan ini.
+
+
+## 20 Desember 2026 — Akses sinkronisasi untuk Operator dan pengelolaan sumber tepercaya
+
+- Menambahkan aksi POST sinkronisasi manual WordPress Matsafour dan SAPA yang dapat dijalankan Super Admin maupun Operator.
+- Halaman pengaturan WordPress/SAPA dapat dibuka Operator dalam mode baca-saja; tombol sinkronisasi tetap aktif. Perubahan endpoint dan parameter integrasi tetap dibatasi untuk Super Admin.
+- Menggabungkan registry sumber Google Drive dan Embed Internal dalam halaman Sumber Tepercaya yang dapat dikelola Super Admin dan Operator.
+- Menambahkan tautan navigasi sinkronisasi untuk Operator dan dokumentasi batas kewenangan.
+- CI/acceptance browser belum dinyatakan lulus.
