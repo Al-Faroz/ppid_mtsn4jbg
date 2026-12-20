@@ -1,3 +1,8 @@
+## 20 Desember 2026 — Penguncian pemulihan Halaman
+- Audit lanjutan menemukan jalur restore Halaman belum mengambil lock baris terhapus secara eksplisit; dua permintaan restore dapat sama-sama mencatat audit meski hanya satu transisi yang valid.
+- Restore kini mengunci baris Halaman yang masih terhapus dengan `SELECT ... FOR UPDATE`, lalu memperbarui hanya jika status terhapus masih berlaku. Audit Log tetap satu transaksi dengan perubahan.
+- Regression contract ditambah untuk mengunci persyaratan tersebut. CI final menunggu hasil pada MySQL 5.7 dan MariaDB 10.4.
+
 ## 20 Desember 2026 — Finalisasi serialisasi publikasi Halaman
 - Menghapus pemeriksaan status publikasi yang sebelumnya berjalan sebelum transaksi. Pemeriksaan status yang menentukan no-op kini hanya dilakukan setelah lock baris Halaman aktif diperoleh, sehingga permintaan publish/unpublish yang menunggu operasi lain tidak memakai status basi.
 - Menambahkan assertion urutan untuk memastikan pemeriksaan status terjadi setelah `SELECT ... FOR UPDATE`.
