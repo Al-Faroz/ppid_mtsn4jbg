@@ -410,3 +410,8 @@ Pemeriksaan renderer Datatable menemukan bahwa kolom `tautan` pada item konten b
 Renderer kini memvalidasi ulang tautan saat output: hanya URL absolut HTTP/HTTPS tanpa kredensial atau rute internal root-relative yang aman yang dijadikan tautan. Skema lain, path traversal, backslash, dan separator/control yang di-encode ditampilkan sebagai tanda kosong, bukan tautan. Tes feature mencakup URL javascript, URL HTTPS aman, dan rute internal.
 
 Tidak ada perubahan schema, migration, patch SQL, atau database lokal. Verifikasi CI dicatat setelah workflow commit terbaru selesai.
+
+
+### Catatan koreksi verifikasi grafik dan Datatable
+
+CI #1377 (commit normalisasi grafik) gagal pada dua ekspektasi tes, bukan pada PHP syntax: tes feature memeriksa substring `INF` di seluruh HTML sehingga cocok dengan teks halaman/CSS yang tidak terkait geometri SVG; tes kontrak unit masih mengunci rumus lama sebelum normalisasi. Kedua tes diperbaiki agar memeriksa atribut geometri grafik saja dan kontrak mengikuti rumus normalisasi baru. Perbaikan keamanan tautan Datatable juga menambahkan validasi ulang URL tersimpan saat render. CI untuk rangkaian koreksi terbaru masih menunggu hasil.
