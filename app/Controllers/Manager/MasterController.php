@@ -110,12 +110,14 @@ class MasterController extends BaseController
             if ((int) $target->id === (int) auth()->user()->id) {
                 return redirect()->back()->with('error','Akun yang sedang digunakan tidak boleh menghapus dirinya sendiri.');
             }
-            if ($target->inGroup('superadmin') && $this->countSuperAdmins() <= 1) {
-                return redirect()->back()->with('error','Super Admin terakhir tidak boleh dihapus.');
-            }
             $db = db_connect();
             $db->transBegin();
             try {
+                $activeSuperAdmins = $this->lockActiveSuperAdminIds($db);
+                if (in_array($id, $activeSuperAdmins, true) && count($activeSuperAdmins) <= 1) {
+                    $db->transRollback();
+                    return redirect()->back()->with('error','Super Admin terakhir tidak boleh dihapus.');
+                }
                 $model->delete($id);
                 (new AuditLogger($db))->record('hapus','user',$id,'Menghapus akun pengguna (soft delete)');
                 if ($db->transStatus() === false) throw new \RuntimeException('Transaksi penghapusan akun gagal.');
@@ -556,12 +558,16 @@ class MasterController extends BaseController
         if ($user && (int) $user->id === (int) auth()->user()->id && $group !== 'superadmin') {
             return redirect()->back()->withInput()->with('error','Akun Super Admin yang sedang digunakan tidak boleh menurunkan hak akses dirinya sendiri.');
         }
-        if ($user && $user->inGroup('superadmin') && $group !== 'superadmin' && $this->countSuperAdmins() <= 1) {
-            return redirect()->back()->withInput()->with('error','Super Admin terakhir tidak boleh diturunkan hak aksesnya.');
-        }
         $db = db_connect();
         $db->transBegin();
         try {
+            if ($user && $group !== 'superadmin') {
+                $activeSuperAdmins = $this->lockActiveSuperAdminIds($db);
+                if (in_array((int) $user->id, $activeSuperAdmins, true) && count($activeSuperAdmins) <= 1) {
+                    $db->transRollback();
+                    return redirect()->back()->withInput()->with('error','Super Admin terakhir tidak boleh diturunkan hak aksesnya.');
+                }
+            }
             if ($user) {
                 $user->username = $username;
                 $user->setEmail($email);
@@ -677,6 +683,26 @@ class MasterController extends BaseController
             ->where('id', $menuId)
             ->where('deleted_at', null)
             ->countAllResults() === 1;
+    }
+
+    /**
+     * Serialize role-removal operations by locking every currently active
+     * Super Admin row until the surrounding transaction commits or rolls back.
+     * A second request must re-read the roster after the first change commits.
+     *
+     * @return list<int>
+     */
+    private function lockActiveSuperAdminIds($db): array
+    {
+        $rows = $db->query(
+            'SELECT u.id FROM users AS u
+             INNER JOIN auth_groups_users AS agu ON agu.user_id = u.id
+             WHERE agu.group = ? AND u.deleted_at IS NULL AND u.active = 1
+             ORDER BY u.id ASC FOR UPDATE',
+            ['superadmin']
+        )->getResultArray();
+
+        return array_map('intval', array_column($rows, 'id'));
     }
 
     private function countSuperAdmins(): int
