@@ -59,7 +59,7 @@ final class LandingPageContractTest extends CIUnitTestCase
         $renderer = file_get_contents(APPPATH . 'Services/PageRendererService.php');
         $layout = file_get_contents(APPPATH . 'Views/public/layout.php');
 
-        $this->assertStringContainsString("'hasPageContent' => $blocks !== []", $renderer);
+        $this->assertStringContainsString("'hasPageContent' => \$blocks !== []", $renderer);
         $this->assertStringContainsString('!empty($hasPageContent)', $layout);
     }
 
