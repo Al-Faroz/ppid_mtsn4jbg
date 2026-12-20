@@ -557,7 +557,8 @@ final class PublicPageRenderingTest extends CIUnitTestCase
             $response->assertOK();
             $body = $response->getBody();
             $this->assertStringContainsString('src="https://dashboard.madrasah.example/ppid-view/rekap"', $body);
-            $this->assertStringContainsString('height: 760px', $body);
+            $this->assertStringContainsString('height="760"', $body);
+            $this->assertStringNotContainsString('style="height: 760px', $body);
             $this->assertStringContainsString('sandbox="allow-forms allow-scripts allow-same-origin"', $body);
             $this->assertStringContainsString('Buka di tab baru', $body);
             $this->assertStringContainsString("frame-src 'self' https://dashboard.madrasah.example", $body);
