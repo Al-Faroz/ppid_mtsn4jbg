@@ -26,7 +26,7 @@ Perubahan berikut sudah dikirim ke `main` sebagai implementasi awal dan harus di
 
 1. Pemilik proyek pull `main` dan menjalankan PHPUnit lokal.
 2. Acceptance browser: Dashboard, buat/edit halaman, Teks Kaya, gambar inline, pemilihan template, preview draft, terbitkan/tarik publikasi, Media Library, seluruh tujuh tipe Library Objek, Menu/Sub-menu, dan tampilan publik pada desktop/mobile.
-4. Catat bug hasil acceptance dan perbaiki sebelum menyatakan prioritas 1–7 selesai.
+3. Catat bug hasil acceptance dan perbaiki sebelum menyatakan prioritas 1–7 selesai.
 
 ## Perlindungan lingkungan
 
