@@ -502,3 +502,14 @@ CI #1377 (commit normalisasi grafik) gagal pada dua ekspektasi tes, bukan pada P
 - Perubahan terbaru: commit `35ddd2d` (implementasi) dan `0ec0503` (tes). CI untuk rangkaian perubahan terbaru masih menunggu.
 - Database lokal `ppid` tidak disentuh; belum ada acceptance browser.
 - Penguncian diperluas ke seluruh aksi Page Editor: controller mengunci baris Halaman sebelum dispatch aksi blok. Tes kontrak memeriksa lock terjadi sebelum switch aksi. Implementasi commit `a48c0d4`, tes commit `81ac535`; CI untuk HEAD terbaru menunggu.
+
+
+### Audit pemulihan navigasi dan referensi Objek — 20 Desember 2026
+
+- Menu/Sub-menu: penanda `deleted_with_menu` membedakan cascade delete dari penghapusan mandiri, menghindari restore anak yang salah akibat timestamp sama.
+- Restore Menu/Sub-menu mengunci parent dan target page serta memvalidasi status/rezim tujuan. Anak cascade yang target halamannya belum aktif tetap diarsipkan.
+- Store/update navigasi mengunci referensi Menu dan Halaman. Soft-delete Halaman ditolak jika masih direferensikan Menu/Sub-menu.
+- Objek: restore kini mengunci row, memvalidasi JSON dan source key/path Drive/Embed, serta memaksa status nonaktif jika jenis registry nonaktif.
+- Skema menambah `sub_menu.deleted_with_menu`; patch idempotent `database/patches/007_submenu_restore_ownership.sql` ditambahkan ke `scripts/db-upgrade-v3.1.ps1`.
+- Tes kontrak ditambahkan pada MasterModuleConfigurationTest dan ObjectRegistryContractTest. CI terbaru menunggu.
+- Perubahan belum diterapkan ke database lokal `ppid`; acceptance lokal/browser tetap pending.
