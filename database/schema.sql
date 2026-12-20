@@ -113,6 +113,7 @@ CREATE TABLE IF NOT EXISTS item_konten (
     slug VARCHAR(255) NOT NULL,
     ringkasan TEXT NULL,
     isi MEDIUMTEXT NULL,
+    tautan VARCHAR(2048) NULL,
     file_id INT UNSIGNED NULL,
     tanggal DATE NULL,
     waktu_mulai TIME NULL,
