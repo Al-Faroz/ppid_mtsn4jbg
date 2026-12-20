@@ -345,3 +345,6 @@ Versi pendahulu yang digantikan oleh v3.1.
 ### Penguncian referensi Halaman saat memasang Objek
 
 Pemasangan Objek ke Halaman harus mengunci baris Halaman dengan `SELECT ... FOR UPDATE` di dalam transaksi sebelum mengunci baris Objek. Penghapusan Halaman memperbarui baris induk yang sama di dalam transaksi. Dengan demikian, jika penghapusan Halaman lebih dahulu memperoleh lock, pemasangan Objek akan membaca status terhapus dan dibatalkan; jika pemasangan lebih dahulu, penghapusan menunggu transaksi pemasangan selesai. Tujuannya mencegah blok baru tertaut ke Halaman yang sudah dihapus akibat race condition.
+
+
+Page Editor wajib mengunci baris induk Halaman dengan `SELECT ... FOR UPDATE` di dalam transaksi sebelum menjalankan aksi apa pun (buat/perbarui/nonaktifkan/hapus/pulihkan/urutkan blok). Penghapusan Halaman memperbarui baris induk yang sama di dalam transaksi. Lock ini mencegah operasi editor yang berjalan bersamaan membuat atau mengubah blok setelah Halaman dinyatakan terhapus.
