@@ -1,5 +1,5 @@
 <?= $this->extend('manager/layout') ?>
-<?= $this->section('title') ?>Pengaturan <?= esc($group) ?><?php endif ?>
+<?= $this->section('title') ?>Pengaturan <?= esc($group) ?><?= $this->endSection() ?>
 <?= $this->endSection() ?>
 <?= $this->section('content') ?>
 <?php $canEdit = (bool) ($canEdit ?? false); $locked = $canEdit ? '' : 'disabled'; ?>
@@ -107,4 +107,5 @@ $background = (string) ($values['landing_hero_background'] ?? '');
 <?php else: ?><div class="col-12"><p class="text-muted mb-0">Pengaturan sumber hanya dapat diubah Super Admin. Operator dapat menjalankan sinkronisasi menggunakan tombol di atas.</p></div><?php endif ?>
 </div>
 </form>
+<?php endif ?>
 <?= $this->endSection() ?>
