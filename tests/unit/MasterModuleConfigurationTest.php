@@ -90,8 +90,8 @@ final class MasterModuleConfigurationTest extends CIUnitTestCase
         $this->assertStringContainsString("'deleted_with_menu' => 1", $source);
         $this->assertStringContainsString("'deleted_with_menu' => 0", $source);
         $this->assertStringContainsString('deleted_with_menu = 1 FOR UPDATE', $source);
-        $this->assertStringContainsString("pageReferenceExists((int) \$row['halaman_id'], ['dinamis'])", $source);
-        $this->assertStringContainsString("pageReferenceExists((int) \$row['halaman_id'], ['dinamis', 'landing'])", $source);
+        $this->assertStringContainsString('$this->lockNavigationReferences($db, $resource, $row)', $source);
+        $this->assertStringContainsString("['dinamis', 'landing'] : ['dinamis']", $source);
         $this->assertStringContainsString('deleted_with_menu TINYINT(1) NOT NULL DEFAULT 0', $schema);
         $this->assertStringContainsString('information_schema.columns', $patch);
         $this->assertStringContainsString('deleted_with_menu', $patch);
