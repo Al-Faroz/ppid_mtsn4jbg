@@ -136,6 +136,34 @@ final class MasterModuleConfigurationTest extends CIUnitTestCase
         $this->assertStringContainsString('SELECT id, kode, aktif FROM jenis_objek WHERE id = ? FOR UPDATE', $objects);
     }
 
+    public function testMenuAndSubmenuDeletionLockParentPagesAndChildRowsInCanonicalOrder(): void
+    {
+        $source = file_get_contents(APPPATH . 'Controllers/Manager/MasterController.php');
+        $start = strpos($source, 'public function delete(string $resource, int $id)');
+        $end = strpos($source, 'public function restore(string $resource, int $id)', $start);
+        $this->assertNotFalse($start);
+        $this->assertNotFalse($end);
+        $delete = substr($source, $start, $end - $start);
+
+        $menuLock = strpos($delete, 'SELECT id, halaman_id FROM menu WHERE id = ? AND deleted_at IS NULL FOR UPDATE');
+        $pageLock = strpos($delete, 'SELECT id FROM halaman WHERE id = ? FOR UPDATE');
+        $childLock = strpos($delete, 'SELECT id FROM sub_menu WHERE menu_id = ? AND deleted_at IS NULL ORDER BY id ASC FOR UPDATE');
+        $this->assertNotFalse($menuLock);
+        $this->assertNotFalse($pageLock);
+        $this->assertNotFalse($childLock);
+        $this->assertLessThan($pageLock, $menuLock, 'Menu must be locked before referenced pages.');
+        $this->assertLessThan($childLock, $pageLock, 'Referenced pages must be locked before submenu rows.');
+
+        $submenuParentLock = strpos($delete, 'SELECT id FROM menu WHERE id = ? AND deleted_at IS NULL FOR UPDATE');
+        $submenuPageLock = strpos($delete, "SELECT id FROM halaman WHERE id = ? AND rezim = 'dinamis' AND deleted_at IS NULL FOR UPDATE");
+        $submenuRowLock = strpos($delete, 'SELECT id FROM sub_menu WHERE id = ? AND menu_id = ? AND halaman_id = ? AND deleted_at IS NULL FOR UPDATE');
+        $this->assertNotFalse($submenuParentLock);
+        $this->assertNotFalse($submenuPageLock);
+        $this->assertNotFalse($submenuRowLock);
+        $this->assertLessThan($submenuPageLock, $submenuParentLock, 'Submenu deletion must lock its parent Menu before its target Page.');
+        $this->assertLessThan($submenuRowLock, $submenuPageLock, 'Submenu deletion must lock its target Page before its own row.');
+    }
+
     public function testMenuAndSubmenuReferencesAreValidatedAgainstStoredPageRegime(): void
     {
         $source = file_get_contents(APPPATH . 'Controllers/Manager/MasterController.php');
