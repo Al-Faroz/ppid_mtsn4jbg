@@ -110,6 +110,19 @@ final class LandingPageContractTest extends CIUnitTestCase
         $this->assertStringNotContainsString('seedLandingCtas', $seed);
     }
 
+    public function testLandingSeederNeverDowngradesOrRewritesExistingPublishedPages(): void
+    {
+        $seed = file_get_contents(APPPATH . 'Database/Seeds/PpidPagesSeeder.php');
+        $start = strpos($seed, 'if ($existing) {');
+        $end = strpos($seed, '} else {', $start);
+        $existingBranch = substr($seed, $start, $end - $start);
+
+        $this->assertStringContainsString("$pageId = (int) $existing['id'];", $existingBranch);
+        $this->assertStringNotContainsString("'status' => 'draft'", $existingBranch);
+        $this->assertStringNotContainsString("'is_mockup'", $existingBranch);
+        $this->assertStringNotContainsString("->update(", $existingBranch);
+    }
+
     public function testPublicPagesLoadSharedResponsiveStylesAndProvideSkipNavigation(): void
     {
         $layout = file_get_contents(APPPATH . 'Views/public/layout.php');

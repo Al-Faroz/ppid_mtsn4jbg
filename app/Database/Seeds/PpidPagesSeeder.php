@@ -65,23 +65,11 @@ class PpidPagesSeeder extends Seeder
                 $existing = $db->table('halaman')->where('slug', $slug)->where('deleted_at', null)->get()->getRowArray();
 
                 if ($existing) {
+                    // Existing database rows are authoritative, including rows
+                    // whose legacy is_mockup flag is still 1. Never downgrade a
+                    // published page, rewrite its metadata, or touch editorial
+                    // content during an idempotent seed run.
                     $pageId = (int) $existing['id'];
-                    // Reconcile only pages still owned by the mockup seeder.
-                    // Once an operator converts a page to real content, later
-                    // database seeding must not rewrite its regime/template/status.
-                    if ((int) ($existing['is_mockup'] ?? 0) === 1) {
-                        $reconcile = [
-                            'kode' => $code,
-                            'rezim' => $regime,
-                            'template' => $regime === 'landing' ? 'landing' : 'default',
-                            'status' => 'draft',
-                            'updated_at' => $now,
-                        ];
-                        if (trim((string) ($existing['ringkasan'] ?? '')) === '') {
-                            $reconcile['ringkasan'] = $summary;
-                        }
-                        $db->table('halaman')->where('id', $pageId)->update($reconcile);
-                    }
                 } else {
                     $db->table('halaman')->insert([
                         'kode' => $code,
