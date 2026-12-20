@@ -315,6 +315,14 @@ final class MasterModuleConfigurationTest extends CIUnitTestCase
         $this->assertStringContainsString('$afterSettings -lt $beforeSettings', $script);
         $this->assertStringNotContainsString('$afterSettings -ne $beforeSettings', $script);
         $this->assertStringContainsString('PpidSettingsSeeder only inserts missing keys.', $script);
+        $drivePatch = strpos($script, '004_google_drive_album_snapshot.sql');
+        $sapaPatch = strpos($script, '005_sapa_public_reviews_snapshot.sql');
+        $folderPatch = strpos($script, '008_drive_sync_log_folder_identity.sql');
+        $this->assertNotFalse($drivePatch);
+        $this->assertNotFalse($sapaPatch);
+        $this->assertNotFalse($folderPatch);
+        $this->assertLessThan($folderPatch, $drivePatch);
+        $this->assertLessThan($folderPatch, $sapaPatch);
     }
 
     public function testShieldFiltersRemainRegistered(): void
