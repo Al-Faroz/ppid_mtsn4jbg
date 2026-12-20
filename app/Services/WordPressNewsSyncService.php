@@ -241,7 +241,8 @@ class WordPressNewsSyncService
         if (!is_array($parts)
             || strtolower((string) ($parts['scheme'] ?? '')) !== 'https'
             || strtolower((string) ($parts['host'] ?? '')) !== 'matsafour.mtsn4jombang.sch.id'
-            || isset($parts['user']) || isset($parts['pass']) || isset($parts['query']) || isset($parts['fragment'])
+            || isset($parts['user']) || isset($parts['pass']) || isset($parts['port'])
+            || isset($parts['query']) || isset($parts['fragment'])
             || (isset($parts['path']) && !in_array($parts['path'], ['', '/'], true))
         ) {
             throw new RuntimeException('URL WordPress harus menggunakan HTTPS pada domain Matsafour yang ditetapkan.');
