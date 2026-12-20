@@ -26,6 +26,8 @@ final class IntegrationDatasetServiceTest extends CIUnitTestCase
         $this->assertStringContainsString("'jumlah_layanan_total' => \$totalServiceCount", $source);
         $this->assertStringContainsString('$serviceCount = count($services);', $source);
         $this->assertStringNotContainsString('array_slice($services, 0, 6)', $source);
+        $this->assertStringContainsString("'ulasan_terbaru' => \$this->sapaRecentReviews(5)", $source);
+        $this->assertStringContainsString('public function sapaRecentReviews(int $limit = 5)', $source);
     }
 
     public function testDatasetFacadeReadsSnapshotsAndNeverCallsRemoteApis(): void
