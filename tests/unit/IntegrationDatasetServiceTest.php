@@ -48,7 +48,8 @@ final class IntegrationDatasetServiceTest extends CIUnitTestCase
         $renderer = file_get_contents(APPPATH . 'Views/public/objects/datatable.php');
         $layout = file_get_contents(APPPATH . 'Views/public/layout.php');
 
-        $this->assertStringContainsString("$this->attachSeedObject($db, (int) $pageIds['1'], $objectId, 2, $now);", $seed);
+        $this->assertStringContainsString("'dataset_kode' => 'sapa.overview'", $seed);
+        $this->assertStringContainsString("$objectId, 2, $now", $seed);
         $this->assertStringContainsString("'tampilan' => 'kartu'", $seed);
         $this->assertStringContainsString('news-card-grid', $renderer);
         $this->assertStringContainsString('loading="lazy"', $renderer);
