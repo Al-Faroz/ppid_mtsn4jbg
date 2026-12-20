@@ -48,6 +48,14 @@ final class ObjekV3RegistryContractTest extends CIUnitTestCase
         $this->assertStringNotContainsString('cache_menit', $controller);
     }
 
+    public function testPublicObjectViewsDoNotUseInlineStyleAttributesUnderCsp(): void
+    {
+        foreach (['tombol_cta', 'datatable', 'grafik', 'statistik', 'kalender', 'album_foto_drive', 'embed_internal'] as $code) {
+            $view = file_get_contents(APPPATH . 'Views/public/objects/' . $code . '.php');
+            $this->assertStringNotContainsString('style=', $view, $code . ' must use CSP-safe classes or SVG attributes.');
+        }
+    }
+
     public function testDriveAndEmbedTrustedSourceSettingsAreSharedAcrossBothRoles(): void
     {
         $controller = file_get_contents(APPPATH . 'Controllers/Manager/MasterController.php');
