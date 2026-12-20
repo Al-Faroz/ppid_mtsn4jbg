@@ -86,9 +86,12 @@ class GoogleDriveAlbumSyncService
                 throw new RuntimeException('Jenis Objek Album Foto Drive tidak tersedia.');
             }
 
+            // If a legacy database contains duplicate Settings rows, prefer
+            // the newest persisted row, matching the Settings handler's
+            // last-hydrated value rather than an arbitrary first match.
             $settingRow = $this->db->table('settings')->select('value')
                 ->where('class', 'Ppid')->where('key', 'drive_album_sources')
-                ->where('context', null)->get()->getRowArray();
+                ->where('context', null)->orderBy('id', 'DESC')->get(1)->getRowArray();
             $configuredSources = \App\Libraries\TrustedSourceRegistry::driveSources((string) ($settingRow['value'] ?? ''));
             if (! isset($configuredSources[$sourceKey])
                 || ! hash_equals((string) $configuredSources[$sourceKey]['folder_id'], $folderId)
