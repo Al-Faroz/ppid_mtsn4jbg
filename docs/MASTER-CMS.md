@@ -1,5 +1,5 @@
 # MASTER DOKUMEN CMS PPID MTsN 4 Jombang
-## Spesifikasi Sistem v3.2 — 19 Desember 2026
+## Spesifikasi Sistem v3.3 — 20 Desember 2026
 
 > **DOKUMEN NORMATIF TUNGGAL.** Dokumen ini menggantikan menyeluruh spesifikasi CMS sebelumnya. Dokumen v2.4/v3.0, keputusan rapat, catatan status, dan rancangan teknis lama hanya bahan rekonsiliasi historis. Ketentuan lama yang tidak disalin secara eksplisit ke dokumen ini tidak berlaku sebagai requirement aktif.
 
@@ -309,10 +309,20 @@ Tahap implementasi diterima bila spesifikasi terpenuhi; PHPUnit terkait lulus; l
 
 Hanya informasi yang berada di luar kendali implementer yang diminta saat fitur terkait dikerjakan: folder Drive tepercaya dan izin publikasi foto; origin/subdomain/path yang boleh di-embed; kredensial serta endpoint WordPress/SAPA melalui kanal aman; naskah, identitas, angka resmi beserta sumbernya, foto, tautan, dan materi final website; serta informasi hosting saat persiapan deployment. Kekosongan data tersebut tidak boleh menunda refactoring fondasi, schema, Page Editor, Library, renderer, atau penghapusan struktur legacy.
 
+## 16. Identitas visual, logo, dan favicon
+
+1. Logo madrasah dan favicon dikelola melalui **Dashboard → Pengaturan → Umum**, bukan path hardcode pada view.
+2. Aset dipilih dari Media Library yang aktif; nilai Settings menyimpan referensi internal `/media/{id}`, bukan URL eksternal.
+3. Logo yang dipilih digunakan pada header website publik dan identitas sidebar dashboard. Jika belum dipilih, tampilkan monogram nama situs sebagai fallback.
+4. Favicon yang dipilih digunakan pada website publik dan dashboard. Untuk jalur Media Library saat ini, format yang didukung adalah PNG; rekomendasi 32×32 atau 48×48 piksel. Jika kosong, gunakan favicon bawaan aplikasi.
+5. Pengubahan identitas sistem mengikuti hak akses Pengaturan Umum (Super Admin). Operator tetap dapat mengelola media/konten sesuai haknya, tetapi tidak mengubah identitas sistem.
+6. Validasi server wajib memastikan record media aktif, jenis lokal, MIME yang didukung, dan ID valid. Soft delete media yang sedang dipakai sebagai logo/favicon harus dicegah atau ditangani dengan fallback aman.
+7. Tidak diperlukan tabel atau kolom baru; konfigurasi menggunakan CodeIgniter Settings dan tabel Media Library yang sudah tersedia.
+
 ## Riwayat versi
 
 ### v3.3 — 20 Desember 2026
-Mengunci rancangan Landing Page hasil penggabungan mockup Opsi B dan identitas visual portal lama; menetapkan content slider Hero dengan background tetap, panel SAPA statis, dua CTA per slide, inventaris tombol portal lama, pengelolaan penuh melalui backend, dan acceptance responsif.
+Menetapkan pengelolaan logo madrasah dan favicon melalui Settings/Media Library; mengunci rancangan Landing Page hasil penggabungan mockup Opsi B dan identitas visual portal lama; menetapkan content slider Hero dengan background tetap, panel SAPA statis, dua CTA per slide, inventaris tombol portal lama, pengelolaan penuh melalui backend, dan acceptance responsif.
 
 ### v3.2 — 19 Desember 2026
 Memisahkan lapisan Integrasi/Dataset dari Objek presentasi; menetapkan cache pada batas sumber eksternal; menghilangkan ketergantungan Landing Page pada slot/controller/renderer khusus; dan memberi mandat implementasi refactoring langsung berdasarkan audit bertahap tanpa gerbang persetujuan plan yang menghambat mandat pemilik proyek.
