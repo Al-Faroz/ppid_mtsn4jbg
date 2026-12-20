@@ -372,6 +372,31 @@ final class PublicPageRenderingTest extends CIUnitTestCase
         $this->assertLessThan(strpos($body, 'Tanpa tanggal ' . $this->suffix), strpos($body, 'Tanggal lama ' . $this->suffix));
     }
 
+    public function testDatatableDoesNotRenderUnsafeStoredLinksAsExecutableHrefs(): void
+    {
+        $pageId = $this->createPage('datatable-unsafe-link', 'publish');
+        $objectId = $this->createObjectBlock($pageId, 'datatable', [
+            'judul_tabel' => 'Tautan Dokumen',
+            'kolom' => [['field' => 'tautan', 'label' => 'Tautan']],
+        ]);
+        $this->createItem($objectId, 'Tautan berbahaya ' . $this->suffix, 'publish', [
+            'tautan' => 'javascript:alert(1)',
+        ]);
+        $this->createItem($objectId, 'Tautan aman ' . $this->suffix, 'publish', [
+            'tautan' => 'https://example.com/dokumen',
+        ]);
+        $this->createItem($objectId, 'Tautan internal ' . $this->suffix, 'publish', [
+            'tautan' => '/layanan/informasi',
+        ]);
+
+        $response = $this->get('/datatable-unsafe-link-' . $this->suffix);
+        $response->assertOK();
+        $body = $response->getBody();
+        $this->assertStringNotContainsString('javascript:', $body);
+        $this->assertStringContainsString('href="https://example.com/dokumen"', $body);
+        $this->assertStringContainsString('href="' . site_url('layanan/informasi') . '"', $body);
+    }
+
     public function testDatatableShowsAttachmentAvailabilityOnlyForVerifiedNonDeletedFiles(): void
     {
         $pageId = $this->createPage('datatable-files', 'publish');
