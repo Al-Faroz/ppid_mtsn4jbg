@@ -209,21 +209,8 @@ class MasterController extends BaseController
                 return $this->response->setStatusCode(404);
             }
 
-            if ($resource === 'menu' && ! empty($row['halaman_id'])
-                && ! $this->pageReferenceExists((int) $row['halaman_id'], ['dinamis', 'landing'])) {
-                $db->transRollback();
-                return redirect()->back()->with('error', 'Menu belum dapat dipulihkan karena halaman tujuannya sudah dihapus. Pulihkan Halaman terlebih dahulu.');
-            }
-
-            if ($resource === 'submenu') {
-                $parent = $db->query(
-                    'SELECT id FROM menu WHERE id = ? AND deleted_at IS NULL FOR UPDATE',
-                    [(int) $row['menu_id']]
-                )->getRowArray();
-                if (! $parent || ! $this->pageReferenceExists((int) $row['halaman_id'], ['dinamis'])) {
-                    $db->transRollback();
-                    return redirect()->back()->with('error', 'Sub-menu belum dapat dipulihkan. Pastikan Menu induk dan Halaman dinamis tujuannya sudah aktif.');
-                }
+            if (in_array($resource, ['menu', 'submenu'], true)) {
+                $this->lockNavigationReferences($db, $resource, $row);
             }
 
             $db->table($table)->where('id', $id)->update([
