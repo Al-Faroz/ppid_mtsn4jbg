@@ -34,4 +34,26 @@ final class IntegrationDatasetServiceTest extends CIUnitTestCase
         $this->assertStringContainsString('sapaMetric(', $renderer);
         $this->assertStringContainsString('new IntegrationDatasetService($this->db)', $renderer);
     }
+    public function testWordPressDatasetExposesOnlyTrustedFeaturedImageUrls(): void
+    {
+        $source = file_get_contents(APPPATH . 'Services/IntegrationDatasetService.php');
+        $this->assertStringContainsString('gambar_url_asli', $source);
+        $this->assertStringContainsString("'gambar'=>$this->safeMatsafourUrl", $source);
+        $this->assertStringContainsString("'gambar'=>'https-url|null'", $source);
+    }
+
+    public function testLandingPresentationUsesSapaAsSecondBlockAndWordPressCards(): void
+    {
+        $seed = file_get_contents(APPPATH . 'Database/Seeds/PpidPagesSeeder.php');
+        $renderer = file_get_contents(APPPATH . 'Views/public/objects/datatable.php');
+        $layout = file_get_contents(APPPATH . 'Views/public/layout.php');
+
+        $this->assertStringContainsString("$this->attachSeedObject($db, (int) $pageIds['1'], $objectId, 2, $now);", $seed);
+        $this->assertStringContainsString("'tampilan' => 'kartu'", $seed);
+        $this->assertStringContainsString('news-card-grid', $renderer);
+        $this->assertStringContainsString('loading="lazy"', $renderer);
+        $this->assertStringContainsString('.layout-landing .page-content{display:grid', $layout);
+        $this->assertStringContainsString('.layout-landing .sapa-dashboard', $layout);
+    }
+
 }
