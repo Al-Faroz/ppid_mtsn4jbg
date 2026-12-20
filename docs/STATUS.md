@@ -1,3 +1,9 @@
+## 20 Desember 2026 — Penguncian penghapusan Menu dan Sub-menu
+- Audit silang terhadap invarian navigasi Master CMS v3.4 menemukan penghapusan Sub-menu belum mengunci Menu induk dan Halaman tujuan sebelum mengubah baris Sub-menu. Penghapusan Menu juga melakukan cascade tanpa mengunci seluruh Halaman tujuan dan baris anak terlebih dahulu.
+- Penghapusan Sub-menu kini mengikuti urutan Menu induk → Halaman dinamis tujuan → baris Sub-menu, lalu memeriksa ulang referensi sebelum soft delete.
+- Penghapusan Menu kini mengunci Menu → seluruh Halaman tujuan (urut ID) → seluruh Sub-menu aktif sebelum cascade. Penanda `deleted_with_menu` tetap hanya diberikan kepada anak yang ikut terhapus oleh cascade.
+- Menambahkan regression contract yang memeriksa urutan lock kedua jalur. CI untuk HEAD terbaru masih menunggu; belum mengklaim lulus.
+
 ## 20 Desember 2026 — Penguncian pemulihan Halaman
 - Audit lanjutan menemukan jalur restore Halaman belum mengambil lock baris terhapus secara eksplisit; dua permintaan restore dapat sama-sama mencatat audit meski hanya satu transisi yang valid.
 - Restore kini mengunci baris Halaman yang masih terhapus dengan `SELECT ... FOR UPDATE`, lalu memperbarui hanya jika status terhapus masih berlaku. Audit Log tetap satu transaksi dengan perubahan.
