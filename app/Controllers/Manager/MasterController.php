@@ -365,9 +365,9 @@ class MasterController extends BaseController
                 if ($faviconPath !== '') {
                     $faviconId = (int) substr($faviconPath, strlen('/media/'));
                     $validFavicon = db_connect()->table('file')->where('id', $faviconId)->where('jenis', 'lokal')
-                        ->whereIn('mime_type', ['image/png', 'image/x-icon', 'image/vnd.microsoft.icon', 'image/svg+xml'])
+                        ->where('mime_type', 'image/png')
                         ->where('deleted_at', null)->countAllResults();
-                    if ($validFavicon !== 1) return redirect()->back()->withInput()->with('error', 'Favicon harus berupa PNG, ICO, atau SVG yang tersedia di Media Library.');
+                    if ($validFavicon !== 1) return redirect()->back()->withInput()->with('error', 'Favicon harus berupa PNG yang tersedia di Media Library.');
                 }
                 $validated[$key] = $faviconPath;
                 continue;
