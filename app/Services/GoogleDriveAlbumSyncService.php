@@ -26,6 +26,7 @@ class GoogleDriveAlbumSyncService
     {
         $started = microtime(true);
         $transactionStarted = false;
+        $syncLockAcquired = false;
         try {
             if (! preg_match('/^[a-z0-9][a-z0-9_-]{1,49}$/', $sourceKey)) {
                 throw new RuntimeException('Kunci sumber album Google Drive tidak valid.');
@@ -33,6 +34,15 @@ class GoogleDriveAlbumSyncService
             if (! preg_match('/^[A-Za-z0-9_-]{10,200}$/', $folderId)) {
                 throw new RuntimeException('ID folder Google Drive tidak valid.');
             }
+
+            // Prevent overlapping scheduled/manual syncs from committing an
+            // older, slower remote snapshot after a newer one for this source.
+            $lockName = 'ppid_drive_' . substr(hash('sha256', $sourceKey), 0, 48);
+            $lockRow = $this->db->query('SELECT GET_LOCK(?, 0) AS acquired', [$lockName])->getRowArray();
+            if ((int) ($lockRow['acquired'] ?? 0) !== 1) {
+                throw new RuntimeException('Sinkronisasi sumber ini sedang berjalan. Coba lagi setelah proses sebelumnya selesai.');
+            }
+            $syncLockAcquired = true;
 
             // Complete all remote reads before opening a DB transaction. A
             // failed/partial API snapshot must never mark cached files missing.
@@ -64,6 +74,28 @@ class GoogleDriveAlbumSyncService
             $now = date('Y-m-d H:i:s');
             $this->db->transBegin();
             $transactionStarted = true;
+
+            // Serialize snapshot publication with allowlist changes. The
+            // settings writer locks this same object-type row before changing
+            // the configured folder identity.
+            $typeRow = $this->db->query(
+                'SELECT id FROM jenis_objek WHERE kode = ? FOR UPDATE',
+                ['album_foto_drive']
+            )->getRowArray();
+            if (! $typeRow) {
+                throw new RuntimeException('Jenis Objek Album Foto Drive tidak tersedia.');
+            }
+
+            $settingRow = $this->db->table('settings')->select('value')
+                ->where('class', 'Ppid')->where('key', 'drive_album_sources')
+                ->where('context', null)->get()->getRowArray();
+            $configuredSources = \\App\\Libraries\\TrustedSourceRegistry::driveSources((string) ($settingRow['value'] ?? ''));
+            if (! isset($configuredSources[$sourceKey])
+                || ! hash_equals((string) $configuredSources[$sourceKey]['folder_id'], $folderId)
+            ) {
+                throw new RuntimeException('Sumber atau folder Drive berubah selama sinkronisasi. Snapshot tidak diterapkan; jalankan sinkronisasi ulang.');
+            }
+
             $currentIds = array_keys($files);
 
             foreach ($files as $fileId => $file) {
@@ -138,6 +170,14 @@ class GoogleDriveAlbumSyncService
             }
             log_message('warning', 'Sinkronisasi album Drive gagal: {message}', ['message' => $message]);
             return ['success' => false, 'message' => $message];
+        } finally {
+            if ($syncLockAcquired) {
+                try {
+                    $this->db->query('SELECT RELEASE_LOCK(?)', [$lockName]);
+                } catch (Throwable $releaseException) {
+                    log_message('error', 'Gagal melepas lock sinkronisasi Drive: {message}', ['message' => $releaseException->getMessage()]);
+                }
+            }
         }
     }
 }
