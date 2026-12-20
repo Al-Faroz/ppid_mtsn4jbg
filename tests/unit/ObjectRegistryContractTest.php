@@ -129,6 +129,13 @@ final class ObjectRegistryContractTest extends CIUnitTestCase
         $rich = substr($blocks, $richStart, $richEnd - $richStart);
         $this->assertStringContainsString('ORDER BY id ASC FOR UPDATE', $rich);
         $this->assertStringContainsString("->table('halaman_blok_media')->insert", $rich);
+        $createStart = strpos($blocks, 'public function createRichText');
+        $createEnd = strpos($blocks, 'public function updateRichText', $createStart);
+        $this->assertNotFalse($createStart);
+        $this->assertNotFalse($createEnd);
+        $create = substr($blocks, $createStart, $createEnd - $createStart);
+        $this->assertStringContainsString('ORDER BY id ASC FOR UPDATE', $create);
+        $this->assertStringContainsString("->table('halaman_blok_media')->insert", $create);
 
         $persistStart = strpos($master, 'private function persistSettings');
         $persistEnd = strpos($master, 'private function referencedIntegrationSourceChanges', $persistStart);
