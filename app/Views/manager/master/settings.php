@@ -8,11 +8,10 @@
 
 <?php if ($group === 'landing'): ?>
 <?php
-$slides = json_decode((string) ($values['landing_hero_slides'] ?? ''), true);
-if (!is_array($slides) || $slides === []) $slides = [['judul'=>'','deskripsi'=>'','portal_label'=>'Portal Utama','portal_url'=>'/','manajemen_label'=>'Manajemen','manajemen_url'=>'/manager']];
+$slides = \\App\\Libraries\\LandingHeroSlides::decode($values['landing_hero_slides'] ?? null);
 $background = (string) ($values['landing_hero_background'] ?? '');
 ?>
-<div class="alert alert-info">Kelola Hero Landing Page di sini. Background tetap dipakai semua slide; konten slide dan dua tombol dapat diubah tanpa mengedit kode. Data awal bertanda simulasi.</div>
+<div class="alert alert-info">Kelola Hero Landing Page di sini. Background tetap dipakai semua slide; konten slide dan dua tombol dapat diubah tanpa mengedit kode. Jika konten belum tersedia, Hero menampilkan empty state. Tambahkan slide hanya setelah naskah dan tujuan tombol terverifikasi.</div>
 <form method="post" class="card">
 <div class="card-body">
 <?= csrf_field() ?>
@@ -35,6 +34,7 @@ $background = (string) ($values['landing_hero_background'] ?? '');
 </select>
 </div>
 <div class="d-flex justify-content-between align-items-center mb-3"><h5 class="mb-0">Konten slide Hero</h5><button type="button" class="btn btn-sm btn-outline-primary" id="landing-add-slide">＋ Tambah slide</button></div>
+<div id="landing-empty-slides" class="alert alert-secondary" <?= $slides !== [] ? 'hidden' : '' ?>>Belum ada konten Hero. Tambahkan slide setelah judul, deskripsi, dan tujuan tombol siap digunakan.</div>
 <div id="landing-slides" class="d-grid gap-3">
 <?php foreach ($slides as $i=>$slide): ?>
 <div class="border rounded p-3 landing-slide">
@@ -43,18 +43,18 @@ $background = (string) ($values['landing_hero_background'] ?? '');
 <div class="mb-3"><label class="form-label">Deskripsi</label><textarea class="form-control" name="slide_deskripsi[]" rows="3" maxlength="500" required><?= esc($slide['deskripsi'] ?? '') ?></textarea></div>
 <div class="row g-3">
 <div class="col-md-6"><label class="form-label">Tombol Portal Utama — label</label><input class="form-control" name="slide_portal_label[]" maxlength="80" required value="<?= esc($slide['portal_label'] ?? '') ?>"></div>
-<div class="col-md-6"><label class="form-label">Tombol Portal Utama — URL</label><input class="form-control" name="slide_portal_url[]" required value="<?= esc($slide['portal_url'] ?? '/') ?>"></div>
+<div class="col-md-6"><label class="form-label">Tombol Portal Utama — URL</label><input class="form-control" name="slide_portal_url[]" required value="<?= esc($slide['portal_url'] ?? '') ?>"></div>
 <div class="col-md-6"><label class="form-label">Tombol Manajemen — label</label><input class="form-control" name="slide_manajemen_label[]" maxlength="80" required value="<?= esc($slide['manajemen_label'] ?? '') ?>"></div>
-<div class="col-md-6"><label class="form-label">Tombol Manajemen — URL</label><input class="form-control" name="slide_manajemen_url[]" required value="<?= esc($slide['manajemen_url'] ?? '/manager') ?>"></div>
+<div class="col-md-6"><label class="form-label">Tombol Manajemen — URL</label><input class="form-control" name="slide_manajemen_url[]" required value="<?= esc($slide['manajemen_url'] ?? '') ?>"></div>
 </div>
 </div>
 <?php endforeach ?>
 </div>
 <div class="mt-4"><button class="btn btn-primary" type="submit">Simpan Pengaturan Hero</button></div>
 </div></form>
-<template id="landing-slide-template"><div class="border rounded p-3 landing-slide"><div class="d-flex justify-content-between align-items-center mb-3"><strong>Slide baru</strong><button type="button" class="btn btn-sm btn-outline-danger landing-remove-slide">Hapus</button></div><div class="mb-2"><label class="form-label">Judul pesan</label><input class="form-control" name="slide_judul[]" maxlength="160" required></div><div class="mb-3"><label class="form-label">Deskripsi</label><textarea class="form-control" name="slide_deskripsi[]" rows="3" maxlength="500" required></textarea></div><div class="row g-3"><div class="col-md-6"><label class="form-label">Tombol Portal Utama — label</label><input class="form-control" name="slide_portal_label[]" value="Portal Utama" required></div><div class="col-md-6"><label class="form-label">Tombol Portal Utama — URL</label><input class="form-control" name="slide_portal_url[]" value="/" required></div><div class="col-md-6"><label class="form-label">Tombol Manajemen — label</label><input class="form-control" name="slide_manajemen_label[]" value="Manajemen" required></div><div class="col-md-6"><label class="form-label">Tombol Manajemen — URL</label><input class="form-control" name="slide_manajemen_url[]" value="/manager" required></div></div></div></template>
+<template id="landing-slide-template"><div class="border rounded p-3 landing-slide"><div class="d-flex justify-content-between align-items-center mb-3"><strong>Slide baru</strong><button type="button" class="btn btn-sm btn-outline-danger landing-remove-slide">Hapus</button></div><div class="mb-2"><label class="form-label">Judul pesan</label><input class="form-control" name="slide_judul[]" maxlength="160" required></div><div class="mb-3"><label class="form-label">Deskripsi</label><textarea class="form-control" name="slide_deskripsi[]" rows="3" maxlength="500" required></textarea></div><div class="row g-3"><div class="col-md-6"><label class="form-label">Tombol Portal Utama — label</label><input class="form-control" name="slide_portal_label[]" value="" required></div><div class="col-md-6"><label class="form-label">Tombol Portal Utama — URL</label><input class="form-control" name="slide_portal_url[]" value="" required></div><div class="col-md-6"><label class="form-label">Tombol Manajemen — label</label><input class="form-control" name="slide_manajemen_label[]" value="" required></div><div class="col-md-6"><label class="form-label">Tombol Manajemen — URL</label><input class="form-control" name="slide_manajemen_url[]" value="" required></div></div></div></template>
 <script>
-(function(){const list=document.getElementById('landing-slides');if(!list)return;const renumber=()=>{list.querySelectorAll('.landing-slide').forEach((el,i)=>{el.querySelector('strong').textContent='Slide '+(i+1);el.querySelector('.landing-remove-slide').disabled=list.children.length===1;});};document.getElementById('landing-add-slide').addEventListener('click',()=>{if(list.children.length>=8)return;list.appendChild(document.getElementById('landing-slide-template').content.cloneNode(true));renumber();});list.addEventListener('click',e=>{if(e.target.closest('.landing-remove-slide')&&list.children.length>1){e.target.closest('.landing-slide').remove();renumber();}});renumber();})();
+(function(){const list=document.getElementById('landing-slides');if(!list)return;const empty=document.getElementById('landing-empty-slides');const renumber=()=>{list.querySelectorAll('.landing-slide').forEach((el,i)=>{el.querySelector('strong').textContent='Slide '+(i+1);});if(empty)empty.hidden=list.children.length!==0;};document.getElementById('landing-add-slide').addEventListener('click',()=>{if(list.children.length>=8)return;list.appendChild(document.getElementById('landing-slide-template').content.cloneNode(true));renumber();});list.addEventListener('click',e=>{if(e.target.closest('.landing-remove-slide')){e.target.closest('.landing-slide').remove();renumber();}});renumber();})();
 </script>
 <?php else: ?>
 <?php if (in_array($group, ['wp', 'sapa'], true)): ?>
