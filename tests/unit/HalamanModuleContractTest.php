@@ -109,6 +109,11 @@ final class HalamanModuleContractTest extends CIUnitTestCase
             'SELECT id, status, is_mockup FROM halaman WHERE id = ? AND deleted_at IS NULL FOR UPDATE',
             $controller
         );
+        $publicationLock = strpos($controller, 'SELECT id, status, is_mockup FROM halaman WHERE id = ? AND deleted_at IS NULL FOR UPDATE');
+        $publicationStatusCheck = strpos($controller, "if (\$lockedPage['status'] === \$status");
+        $this->assertNotFalse($publicationLock);
+        $this->assertNotFalse($publicationStatusCheck);
+        $this->assertLessThan($publicationStatusCheck, $publicationLock, 'Publication state must be rechecked only after the active page row is locked.');
         $this->assertStringContainsString("->where('id', \$id)->where('deleted_at', null)->update([", $controller);
     }
 
