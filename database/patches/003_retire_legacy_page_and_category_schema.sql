@@ -1,12 +1,10 @@
 -- PPID CMS v3.1 — retire legacy page-object and category/content-type taxonomy
 -- RUN ONCE after a verified full database backup.
--- WARNING: MySQL/MariaDB DDL implicitly commits. This patch is NOT atomic;
--- a failure after an ALTER/DROP may leave a partially upgraded schema.
--- Use scripts/db-upgrade-v3.1.ps1 and follow the documented restore procedure.
 -- This migration preserves legacy page-object placements by moving them into
 -- halaman_blok, and preserves category labels as plain item descriptions before
 -- removing the obsolete category relation. It does not touch users/auth/settings.
 
+START TRANSACTION;
 
 -- Migrate any remaining legacy object placements into the single block mechanism.
 INSERT INTO halaman_blok
@@ -56,3 +54,4 @@ DROP TABLE halaman_objek;
 DROP TABLE jenis_konten;
 DROP TABLE kategori_data;
 
+COMMIT;
