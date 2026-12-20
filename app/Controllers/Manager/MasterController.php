@@ -252,7 +252,15 @@ class MasterController extends BaseController
         if (! isset(self::SETTINGS[$group])) return $this->response->setStatusCode(404);
         if (! in_array($group, ['beranda', 'integrasi', 'wp', 'sapa'], true) && ! $this->isSuperAdmin()) return $this->forbidden();
         $values=[]; foreach(self::SETTINGS[$group] as $key) $values[$key]=service('settings')->get('Ppid.'.$key);
-        return view('manager/master/settings',['group'=>$group,'keys'=>self::SETTINGS[$group],'values'=>$values,'canEdit'=>$this->isSuperAdmin() || $group === 'integrasi']);
+        $syncStatus = null;
+        if (in_array($group, ['wp', 'sapa'], true)) {
+            $table = $group === 'wp' ? 'wp_log_sinkron' : 'sapa_log_sinkron';
+            $syncStatus = [
+                'latest' => db_connect()->table($table)->orderBy('id', 'DESC')->get(1)->getRowArray(),
+                'success' => db_connect()->table($table)->where('status', 'sukses')->orderBy('id', 'DESC')->get(1)->getRowArray(),
+            ];
+        }
+        return view('manager/master/settings',['group'=>$group,'keys'=>self::SETTINGS[$group],'values'=>$values,'canEdit'=>$this->isSuperAdmin() || $group === 'integrasi','syncStatus'=>$syncStatus]);
     }
 
     public function saveSettings(string $group)
