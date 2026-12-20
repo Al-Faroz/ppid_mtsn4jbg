@@ -1,3 +1,11 @@
+## 20 Desember 2026 — Penguatan Dashboard, Page Editor, Template, dan Publikasi
+- Dashboard CMA menampilkan ringkasan halaman, status publikasi, objek, media, item konten, struktur navigasi, data mockup, status sinkronisasi WordPress/SAPA, aktivitas terbaru, dan pintasan modul.
+- Sidebar admin menghapus tautan Kategori Data yang sudah dipensiunkan serta Pengaturan Beranda legacy yang kini dialihkan ke Page Editor.
+- Halaman dinamis mendukung varian presentasi Standar, Artikel (kolom baca), dan Lebar; konten tetap menggunakan `halaman_blok` dan renderer bersama. Landing Page tetap memakai varian presentasi khusus.
+- Page Editor menyediakan aksi Terbitkan dan Tarik Publikasi dengan pencatatan Activity Log. Preview tetap privat dan noindex.
+- Daftar halaman menyediakan pencarian judul/slug dan filter status Draft/Terbit.
+- Tes feature ditambahkan untuk alur publikasi Operator dan penerapan template. Hasil CI dan PHPUnit untuk commit final masih menunggu verifikasi; jangan menyatakan batch diterima sebelum keduanya lulus dan acceptance browser selesai.
+
 ## 19 Desember 2026 — Integrasi berita WordPress dan statistik agregat SAPA
 - Menambahkan service sinkronisasi berita WordPress Matsafour melalui REST API publik, cache lokal, log sinkronisasi, validasi host HTTPS, dan sanitasi teks.
 - Menambahkan service sinkronisasi statistik SAPA yang hanya menyimpan total ulasan, rata-rata, dan sebaran bintang 1–5; data ulasan individual tidak disimpan.
