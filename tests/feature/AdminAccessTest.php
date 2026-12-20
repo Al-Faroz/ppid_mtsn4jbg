@@ -109,6 +109,8 @@ final class AdminAccessTest extends CIUnitTestCase
         $this->get('/manager/master/users')->assertStatus(403);
         $this->get('/manager/master/users/new')->assertStatus(403);
         $this->get('/manager/master/menu/new')->assertStatus(403);
+        $this->get('/manager/master/activity')->assertStatus(403);
+        $this->post('/manager/master/activity/purge')->assertStatus(403);
         $this->get('/manager/system')->assertStatus(403);
         $this->get('/manager/master/setting/integrasi')->assertOK();
         $settingsResponse = $this->get('/manager/master/setting/wp');
