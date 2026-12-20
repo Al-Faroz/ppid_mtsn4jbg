@@ -93,8 +93,8 @@ final class LandingPageContractTest extends CIUnitTestCase
         $seed = file_get_contents(APPPATH . 'Database/Seeds/PpidPagesSeeder.php');
 
         $this->assertStringContainsString("'landing.portal_heading'", $seed);
-        $this->assertStringContainsString("'_seed_key' => $seedKey", $seed);
-        $this->assertStringContainsString("where('konfigurasi_override', $marker)", $seed);
+        $this->assertStringContainsString("'_seed_key' => \$seedKey", $seed);
+        $this->assertStringContainsString("where('konfigurasi_override', \$marker)", $seed);
         $this->assertStringContainsString('Never claim an operator block merely because it occupies the seed\'s old order.', $seed);
         $this->assertStringContainsString('if ($existing) return;', $seed);
         $this->assertStringNotContainsString("'urutan' => $order, 'aktif' => 1, 'updated_at' => $now", $seed);
