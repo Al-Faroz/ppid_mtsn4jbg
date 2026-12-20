@@ -957,6 +957,8 @@ class MasterController extends BaseController
         $parts = parse_url($value);
         return is_array($parts)
             && isset($parts['scheme'], $parts['host'])
+            && ! isset($parts['user'])
+            && ! isset($parts['pass'])
             && in_array(strtolower($parts['scheme']), ['http', 'https'], true);
     }
 
