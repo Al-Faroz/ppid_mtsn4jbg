@@ -24,6 +24,15 @@ class PageRendererService
 
     public function findLandingPage(): ?array
     {
+        // The canonical homepage is the seeded "beranda" page. Older installations
+        // may contain legacy landing rows with smaller IDs; never let those shadow
+        // the page whose content is managed through the current block editor.
+        $canonical = $this->db->table('halaman')
+            ->where('slug', 'beranda')->where('rezim', 'landing')
+            ->where('status', 'publish')->where('deleted_at', null)
+            ->get()->getRowArray();
+        if ($canonical) return $canonical;
+
         return $this->db->table('halaman')
             ->where('rezim', 'landing')->where('status', 'publish')
             ->where('deleted_at', null)->orderBy('id', 'ASC')
