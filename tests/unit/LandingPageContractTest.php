@@ -140,7 +140,7 @@ final class LandingPageContractTest extends CIUnitTestCase
     public function testLandingSeparatesProgramPageFromSingleHomepageCtaAndNeverShowsGallery(): void
     {
         $renderer = file_get_contents(APPPATH . 'Services/PageRendererService.php');
-        $this->assertStringContainsString("if ($code === 'album_foto_drive') return false;", $renderer);
+        $this->assertStringContainsString('if ($code === \'album_foto_drive\') return false;', $renderer);
         $this->assertStringContainsString("where('slug', 'program-madrasah')", $renderer);
         $this->assertStringContainsString("'label' => 'Lihat Program Madrasah'", $renderer);
         $this->assertStringContainsString('str_contains((string) ($object[\'data\'][\'url\'] ?? \'\'), \'/program-madrasah\')', $renderer);
