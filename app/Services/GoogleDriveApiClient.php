@@ -71,12 +71,20 @@ class GoogleDriveApiClient
         }
 
         $normalized = [];
+        $allowedImageTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/avif'];
         foreach ($files as $file) {
             if (! is_array($file)
                 || ! preg_match('/^[A-Za-z0-9_-]{10,200}$/', (string) ($file['id'] ?? ''))
                 || ! is_string($file['name'] ?? null)
-                || ! str_starts_with((string) ($file['mimeType'] ?? ''), 'image/')
-                || ($file['trashed'] ?? false) === true
+                || trim($file['name']) === ''
+                || ! is_string($file['mimeType'] ?? null)
+                || ! str_starts_with(strtolower($file['mimeType']), 'image/')
+                || (isset($file['trashed']) && ! is_bool($file['trashed']))
+            ) {
+                throw new RuntimeException('Metadata file Google Drive tidak lengkap atau tidak valid; snapshot dibatalkan.');
+            }
+            if (($file['trashed'] ?? false) === true
+                || ! in_array(strtolower($file['mimeType']), $allowedImageTypes, true)
             ) {
                 continue;
             }
