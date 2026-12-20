@@ -55,7 +55,7 @@ final class MasterModuleConfigurationTest extends CIUnitTestCase
         $this->assertStringContainsString("GET_LOCK(?, 10)", $method);
         $this->assertStringContainsString("RELEASE_LOCK(?)", $method);
         $this->assertStringContainsString('$transactionStarted = false;', $method);
-        $this->assertLessThan(strpos($method, 'try {'), strpos($method, '$db->transBegin()'));
+        $this->assertLessThan(strpos($method, '$db->transBegin()'), strpos($method, 'try {'));
         $this->assertStringContainsString('finally {', $method);
     }
 
