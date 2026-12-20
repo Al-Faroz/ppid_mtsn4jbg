@@ -140,6 +140,19 @@ final class ObjectRegistryContractTest extends CIUnitTestCase
         $this->assertLessThan(strpos($persist, "service('settings')->setMany"), strpos($persist, 'SELECT id FROM file WHERE id = ?'));
     }
 
+    public function testMediaRestoreAndSiteIdentityUseDeliverableImageTypes(): void
+    {
+        $media = file_get_contents(APPPATH . 'Controllers/Manager/MediaController.php');
+        $master = file_get_contents(APPPATH . 'Controllers/Manager/MasterController.php');
+        $objects = file_get_contents(APPPATH . 'Controllers/Manager/ObjekController.php');
+        $this->assertStringContainsString('SELECT id FROM file WHERE id = ? AND jenis = ? AND deleted_at IS NULL FOR UPDATE', $media);
+        $this->assertStringContainsString('SELECT * FROM file WHERE id = ? AND jenis = ? AND deleted_at IS NOT NULL FOR UPDATE', $media);
+        $this->assertStringContainsString("whereIn('mime_type', ['image/jpeg', 'image/png', 'image/gif', 'image/webp'])", $master);
+        $this->assertStringContainsString("mime_type IN ('image/jpeg', 'image/png', 'image/gif', 'image/webp')", $master);
+        $this->assertStringContainsString("whereIn('mime_type',['image/jpeg','image/png','image/gif','image/webp'])", $objects);
+        $this->assertStringContainsString("where('mime_type', 'image/png')", $master);
+    }
+
     public function testPageBlockRestoreLocksAndValidatesTypeBeforeRestoringReference(): void
     {
         $service = file_get_contents(APPPATH . 'Services/PageBlockService.php');
