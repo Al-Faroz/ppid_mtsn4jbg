@@ -580,6 +580,24 @@ class MasterController extends BaseController
                 }
             }
 
+            // Serialize logo/favicon assignment with Media Library deletion.
+            // MediaController::delete locks the same file row before checking usage.
+            foreach (['logo_path' => 'image', 'favicon_path' => 'png'] as $settingKey => $mediaType) {
+                if (! array_key_exists($settingKey, $values)) continue;
+                $mediaPath = trim((string) $values[$settingKey]);
+                if ($mediaPath === '') continue;
+                if (! preg_match('~^/media/([1-9][0-9]*)$~D', $mediaPath, $match)) {
+                    throw new \\RuntimeException('Referensi Media Library tidak valid.');
+                }
+                $mediaId = (int) $match[1];
+                $mimeCondition = $mediaType === 'png' ? "mime_type = 'image/png'" : "mime_type LIKE 'image/%'";
+                $media = $db->query(
+                    'SELECT id FROM file WHERE id = ? AND jenis = ? AND deleted_at IS NULL AND ' . $mimeCondition . ' FOR UPDATE',
+                    [$mediaId, 'lokal']
+                )->getRowArray();
+                if (! $media) throw new \\RuntimeException('Gambar Media Library tidak lagi tersedia.');
+            }
+
             $settings = [];
             foreach ($values as $key => $value) {
                 $settings['Ppid.' . $key] = $value;
