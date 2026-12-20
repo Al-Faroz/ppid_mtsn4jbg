@@ -439,7 +439,7 @@ Landing Page menggunakan susunan terkurasi, bukan salinan penuh isi halaman lain
 - Pengumuman dan berita terbaru dari sumber yang tersinkron.
 - Program Madrasah hanya pengantar ringkas dan satu CTA menuju halaman Program Madrasah setelah halaman tujuan berstatus publish dan bukan mockup; daftar dan uraian program tetap berada di halaman tersebut. Jangan membuat CTA menuju halaman yang masih ditandai mockup karena rute publik akan menolaknya.
 - Statistik Madrasah menggunakan objek statistik terverifikasi yang sudah dikelola; tidak memakai angka contoh atau statistik SAPA sebagai pengganti.
-- Kontak dibaca dari Pengaturan Umum (alamat, email, telepon) dan kanal resmi yang sudah dikonfigurasi.
+- Landing Page menampilkan ringkasan kontak (alamat, telepon, email) langsung dari Pengaturan Umum; field kosong tidak dibuat-buat dan email hanya ditautkan jika formatnya valid. Kanal resmi tetap mengikuti konfigurasi yang tersedia.
 - Galeri tidak menjadi section Landing Page; galeri tetap pada halaman khusus.
 
 Flag `is_mockup` pada halaman lama tidak boleh otomatis menghilangkan seluruh halaman/konten operator. Renderer publik menyaring placeholder eksplisit dan objek simulasi, tetapi mempertahankan naskah operator yang nyata. Tidak ada perubahan database atau reset data dalam koreksi ini.
