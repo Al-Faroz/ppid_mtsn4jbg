@@ -10,7 +10,7 @@ $statColor = $palette[$object['config']['warna'] ?? 'emerald'] ?? $palette['emer
 <?php if ($overview !== null): ?>
 <section class="page-block object-card sapa-dashboard" aria-labelledby="sapa-title-<?= (int) $object['id'] ?>">
     <div class="sapa-heading">
-        <div><p class="sapa-eyebrow">Survei Aspirasi dan Pelayanan</p><h2 id="sapa-title-<?= (int) $object['id'] ?>">Penilaian Layanan SAPA</h2><p class="muted">Ringkasan ulasan publik yang tercatat pada sistem SAPA.</p></div>
+        <div><p class="sapa-eyebrow">Survei Aspirasi dan Pelayanan</p><h2 id="sapa-title-<?= (int) $object['id'] ?>">Penilaian Layanan SAPA</h2></div>
         <span class="sapa-source">Data SAPA</span>
     </div>
     <?php if (empty($overview['available'])): ?>
@@ -50,7 +50,7 @@ $statColor = $palette[$object['config']['warna'] ?? 'emerald'] ?? $palette['emer
                 <?php endforeach ?>
             </section>
         <?php endif ?>
-        <p class="muted small sapa-footnote">Sumber: SAPA · Snapshot terakhir: <?= esc($overview['meta']['last_success'] ?? 'belum tersedia') ?><?php if (!empty($overview['meta']['stale'])): ?> · Data mungkin kedaluwarsa<?php endif ?></p>
+
     <?php endif ?>
     <?php if (!empty($object['is_mockup'])): ?><span class="mockup-note">Data simulasi</span><?php endif ?>
 </section>
