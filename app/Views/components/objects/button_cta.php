@@ -14,7 +14,7 @@ $config = is_array($config ?? null) ? $config : [];
 $label = trim((string) ($data['label'] ?? ''));
 $destination = trim((string) ($data['url'] ?? ''));
 $accessibleText = trim((string) ($data['teks_aksesibilitas'] ?? ''));
-$styleClass = ($config['gaya'] ?? 'primary') === 'outline' ? 'btn-outline-primary' : 'btn-primary';
+$styleClass = ($config['gaya'] ?? 'primary') === 'outline' ? 'btn-outline-primary public-cta-button--outline' : 'btn-primary public-cta-button--primary';
 $newTab = ($config['buka_tab_baru'] ?? false) === true;
 
 // Revalidate at render time as stored rows may predate current validation or
@@ -43,7 +43,7 @@ $href = $destination !== '' && str_starts_with($destination, '/')
 ?>
 <?php if ($label !== '' && $destination !== ''): ?>
 <a
-    class="btn <?= esc($styleClass, 'attr') ?>"
+    class="btn public-cta-button <?= esc($styleClass, 'attr') ?>"
     href="<?= esc($href, 'attr') ?>"
     <?= $accessibleText !== '' ? 'aria-label="' . esc($accessibleText, 'attr') . '"' : '' ?>
     <?= $newTab ? 'target="_blank" rel="noopener noreferrer"' : '' ?>
