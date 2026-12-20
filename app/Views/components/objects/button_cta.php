@@ -43,7 +43,7 @@ $href = $destination !== '' && str_starts_with($destination, '/')
 ?>
 <?php if ($label !== '' && $destination !== ''): ?>
 <a
-    class="btn public-cta-button <?= esc($styleClass, 'attr') ?>"
+    class="btn <?= esc($styleClass, 'attr') ?> public-cta-button"
     href="<?= esc($href, 'attr') ?>"
     <?= $accessibleText !== '' ? 'aria-label="' . esc($accessibleText, 'attr') . '"' : '' ?>
     <?= $newTab ? 'target="_blank" rel="noopener noreferrer"' : '' ?>
