@@ -615,6 +615,31 @@ final class PublicPageRenderingTest extends CIUnitTestCase
         $this->assertStringNotContainsString('portal-services-slider', $html);
     }
 
+    public function testLandingDeduplicatesRepeatedRichTextSections(): void
+    {
+        $this->db->table('halaman')->insert([
+            'judul' => 'Landing Rich Text Duplikat ' . $this->suffix,
+            'slug' => 'landing-rich-duplicate-' . $this->suffix,
+            'rezim' => 'landing',
+            'template' => 'default',
+            'status' => 'publish',
+            'is_mockup' => 0,
+        ]);
+        $pageId = (int) $this->db->insertID();
+        $this->pageIds[] = $pageId;
+        $copy = '<section><h2>Portal Layanan Digital Madrasah</h2><p>Seluruh portal layanan dan sistem manajemen madrasah dalam satu tempat.</p></section>';
+        $this->createTextBlock($pageId, $copy, 1, 1);
+        $this->createTextBlock($pageId, $copy, 2, 1);
+        $page = $this->db->table('halaman')->where('id', $pageId)->get()->getRowArray();
+
+        $html = (new \\App\\Services\\PageRendererService($this->db))->renderPage($page);
+
+        $this->assertSame(1, substr_count($html, 'Portal Layanan Digital Madrasah'));
+        $this->assertSame(1, substr_count($html, 'landing-contact-title'));
+        $this->assertSame(1, substr_count($html, '<footer class="site-footer">'));
+        $this->assertStringContainsString('grid-template-columns:minmax(0,1fr) minmax(0,1fr)', $html);
+    }
+
     public function testLandingKeepsRealManualStatisticsAndPreviewShowsMockupObjects(): void
     {
         $this->db->table('halaman')->insert([
