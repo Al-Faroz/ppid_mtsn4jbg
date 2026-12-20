@@ -150,25 +150,14 @@ class PpidPagesSeeder extends Seeder
                 }
                 $pageIds[$code] = $pageId;
 
-                {
-                    $textBlock = $db->table('halaman_blok')
-                        ->where('halaman_id', $pageId)
-                        ->where('jenis_blok', 'teks_kaya')
-                        ->where('urutan', 1)
-                        ->where('deleted_at', null)
-                        ->get()->getRowArray();
-                    if (! $textBlock) {
-                        $db->table('halaman_blok')->insert([
-                            'halaman_id' => $pageId,
-                            'jenis_blok' => 'teks_kaya',
-                            'konten' => $this->copy[$code] ?? '',
-                            'urutan' => 1,
-                            'aktif' => 1,
-                            'created_at' => $now,
-                            'updated_at' => $now,
-                        ]);
-                    }
-                }
+                $this->ensureLandingTextBlock(
+                    $db,
+                    $pageId,
+                    1,
+                    'page.' . $code . '.intro',
+                    $this->copy[$code] ?? '',
+                    $now
+                );
             }
 
             $this->seedIndexButtons($db, $pageIds, $now);
@@ -383,7 +372,7 @@ class PpidPagesSeeder extends Seeder
                 ->update(['deleted_at' => $now, 'updated_at' => $now]);
         }
 
-        $this->ensureLandingTextBlock($db, (int) $pageIds['1'], 9, '<h2>Portal Layanan Digital Madrasah</h2><p>Seluruh portal layanan dan sistem manajemen madrasah dalam satu tempat. Tautan awal ini perlu diverifikasi sebelum publikasi.</p>', $now);
+        $this->ensureLandingTextBlock($db, (int) $pageIds['1'], 9, 'landing.portal_heading', '<h2>Portal Layanan Digital Madrasah</h2><p>Seluruh portal layanan dan sistem manajemen madrasah dalam satu tempat. Tautan awal ini perlu diverifikasi sebelum publikasi.</p>', $now);
 
         foreach ($links as $index => [$code, $label, $url]) {
             $name = 'SEED:1:Beranda:CTA:' . $code;
@@ -424,7 +413,7 @@ class PpidPagesSeeder extends Seeder
             $this->attachSeedObject($db, (int) $pageIds['1'], $objectId, 10 + $index, $now);
         }
 
-        $this->ensureLandingTextBlock($db, (int) $pageIds['1'], 29, '<h2>Program Madrasah</h2><p>Berikut beberapa program madrasah. Seluruh keterangan awal merupakan konten simulasi dan dapat diperbarui melalui CMS.</p>', $now);
+        $this->ensureLandingTextBlock($db, (int) $pageIds['1'], 29, 'landing.program_heading', '<h2>Program Madrasah</h2><p>Berikut beberapa program madrasah. Seluruh keterangan awal merupakan konten simulasi dan dapat diperbarui melalui CMS.</p>', $now);
         $programs = [
             ['6_A', 'Program Madrasah', '/program-madrasah/program-madrasah'],
             ['6_B', 'Kelas Unggulan', '/program-madrasah/kelas-unggulan'],
@@ -466,21 +455,55 @@ class PpidPagesSeeder extends Seeder
     }
 
 
-    private function ensureLandingTextBlock($db, int $pageId, int $order, string $content, string $now): void
+    private function ensureLandingTextBlock($db, int $pageId, int $order, string $seedKey, string $content, string $now): void
     {
-        $existing = $db->table('halaman_blok')->where('halaman_id', $pageId)
-            ->where('jenis_blok', 'teks_kaya')->where('urutan', $order)
-            ->where('deleted_at', null)->get()->getRowArray();
-        if ($existing) {
-            $db->table('halaman_blok')->where('id', (int) $existing['id'])->update([
-                'urutan' => $order, 'aktif' => 1, 'updated_at' => $now,
+        $marker = json_encode(['_seed_key' => $seedKey], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        $existing = $db->table('halaman_blok')
+            ->where('halaman_id', $pageId)
+            ->where('jenis_blok', 'teks_kaya')
+            ->where('konfigurasi_override', $marker)
+            ->where('deleted_at', null)
+            ->get()->getRowArray();
+
+        if ($existing) return;
+
+        // Adopt an untouched legacy seed block without changing operator edits.
+        $legacy = $db->table('halaman_blok')
+            ->where('halaman_id', $pageId)
+            ->where('jenis_blok', 'teks_kaya')
+            ->where('konten', $content)
+            ->where('deleted_at', null)
+            ->get()->getRowArray();
+        if ($legacy) {
+            $db->table('halaman_blok')->where('id', (int) $legacy['id'])->update([
+                'konfigurasi_override' => $marker,
+                'updated_at' => $now,
             ]);
             return;
         }
+
+        // Never claim an operator block merely because it occupies the seed's old order.
+        $occupied = $db->table('halaman_blok')
+            ->where('halaman_id', $pageId)
+            ->where('urutan', $order)
+            ->where('deleted_at', null)
+            ->countAllResults();
+        if ($occupied > 0) {
+            $maxOrder = (int) ($db->table('halaman_blok')
+                ->selectMax('urutan')->where('halaman_id', $pageId)
+                ->where('deleted_at', null)->get()->getRow('urutan') ?? 0);
+            $order = $maxOrder + 1;
+        }
+
         $db->table('halaman_blok')->insert([
-            'halaman_id' => $pageId, 'jenis_blok' => 'teks_kaya',
-            'konten' => $content, 'urutan' => $order, 'aktif' => 1,
-            'created_at' => $now, 'updated_at' => $now,
+            'halaman_id' => $pageId,
+            'jenis_blok' => 'teks_kaya',
+            'konten' => $content,
+            'konfigurasi_override' => $marker,
+            'urutan' => $order,
+            'aktif' => 1,
+            'created_at' => $now,
+            'updated_at' => $now,
         ]);
     }
 
@@ -568,7 +591,7 @@ class PpidPagesSeeder extends Seeder
     private function seedLandingSupplementary($db, array $pageIds, string $now): void
     {
         $this->ensureLandingTextBlock(
-            $db, (int) $pageIds['1'], 45,
+            $db, (int) $pageIds['1'], 45, 'landing.statistics_heading',
             '<h2>Statistik Madrasah</h2><p>Ringkasan profil kelembagaan. Seluruh angka di bawah adalah data simulasi untuk pengembangan, bukan data resmi.</p>',
             $now
         );
@@ -601,14 +624,14 @@ class PpidPagesSeeder extends Seeder
         }
 
         $this->ensureLandingTextBlock(
-            $db, (int) $pageIds['1'], 55,
+            $db, (int) $pageIds['1'], 55, 'landing.gallery_heading',
             '<h2>Galeri dan Dokumentasi</h2><p>Dokumentasi kegiatan madrasah dari album foto yang dikelola melalui Library Objek. Sumber album akan tampil setelah folder Drive tepercaya dikonfigurasi.</p>',
             $now
         );
         $gallery = $db->table('objek')->where('nama', 'SEED:5_D:Galeri — Google Drive')->where('deleted_at', null)->get()->getRowArray();
         if ($gallery) $this->attachSeedObject($db, (int) $pageIds['1'], (int) $gallery['id'], 56, $now);
         $this->ensureLandingTextBlock(
-            $db, (int) $pageIds['1'], 60,
+            $db, (int) $pageIds['1'], 60, 'landing.contact_heading',
             '<h2>Kontak dan Kanal Resmi</h2><p>Alamat: [SIMULASI—GANTI dengan alamat resmi]. Email: [SIMULASI—GANTI]. Telepon: [SIMULASI—GANTI]. Perbarui informasi kontak dan tautan media sosial melalui Pengaturan Umum dan Sosial Media sebelum publikasi.</p>',
             $now
         );
@@ -619,12 +642,9 @@ class PpidPagesSeeder extends Seeder
         $existing = $db->table('halaman_blok')
             ->where('halaman_id', $pageId)->where('jenis_blok', 'objek')
             ->where('objek_id', $objectId)->where('deleted_at', null)->get()->getRowArray();
-        if ($existing) {
-            $db->table('halaman_blok')->where('id', (int) $existing['id'])->update([
-                'urutan' => $order, 'aktif' => 1, 'updated_at' => $now,
-            ]);
-            return;
-        }
+        // Existing placements are operator-owned once created: preserve order,
+        // active/hidden state and per-placement overrides on every seed rerun.
+        if ($existing) return;
 
         $db->table('halaman_blok')->insert([
             'halaman_id' => $pageId, 'jenis_blok' => 'objek', 'objek_id' => $objectId,
