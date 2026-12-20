@@ -309,6 +309,14 @@ final class MasterModuleConfigurationTest extends CIUnitTestCase
         $this->assertStringContainsString('Hapus Log di Atas 1 Tahun', $view);
     }
 
+    public function testDatabaseUpgradeAllowsMissingDefaultSettingsToBeSeededWithoutLosingExistingRows(): void
+    {
+        $script = file_get_contents(ROOTPATH . 'scripts/db-upgrade-v3.1.ps1');
+        $this->assertStringContainsString('$afterSettings -lt $beforeSettings', $script);
+        $this->assertStringNotContainsString('$afterSettings -ne $beforeSettings', $script);
+        $this->assertStringContainsString('PpidSettingsSeeder only inserts missing keys.', $script);
+    }
+
     public function testShieldFiltersRemainRegistered(): void
     {
         $filters=new Filters();
