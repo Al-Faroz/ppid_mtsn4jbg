@@ -90,7 +90,7 @@ class PageBlockService
             ->orderBy('id', 'ASC');
 
         if (! $includeDeleted) {
-            $builder->where('deleted_at', null);
+            $builder->where('halaman_blok.deleted_at', null);
         }
 
         return $builder->get()->getResultArray();
