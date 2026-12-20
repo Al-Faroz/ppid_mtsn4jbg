@@ -644,3 +644,12 @@ CI #1377 (commit normalisasi grafik) gagal pada dua ekspektasi tes, bukan pada P
 - Unit test kontrak ditambahkan untuk total layanan SAPA dan indikator freshness pada tampilan publik.
 - Commit: `7686347`, `40047bd`, `52776bb`, `6462b9b`. CI push #50616590164 sedang berjalan pada MySQL 5.7 dan MariaDB 10.4; syntax check dan PHPUnit belum selesai saat catatan ini dibuat.
 - Database lokal dan sinkronisasi endpoint eksternal tidak disentuh.
+
+
+### Audit status snapshot Album Foto Google Drive — 20 Desember 2026
+
+- Renderer Album Foto kini membaca log sinkronisasi berdasarkan pasangan sumber dan folder aktif yang sama dengan snapshot foto. Metadata menampilkan waktu sinkronisasi sukses terakhir dan status percobaan terakhir.
+- Halaman publik memberi tahu pengunjung ketika sinkronisasi terbaru gagal, sambil tetap menampilkan foto dari snapshot sukses sebelumnya. Pesan error teknis internal tidak diekspos ke publik.
+- Tes feature ditambahkan untuk skenario sinkronisasi sukses diikuti kegagalan, memastikan foto lama tetap tampil dan statusnya dijelaskan.
+- Commit: `8ad97e1`, `b4e3c60`, `00f51cb`. CI untuk rangkaian perubahan ini masih menunggu.
+- Database lokal dan API Google Drive tidak disentuh.
