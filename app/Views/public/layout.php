@@ -582,7 +582,7 @@ body.layout-landing main{width:min(1200px,calc(100% - 2rem));margin:1.4rem auto 
 .layout-landing .page-content>.page-block-wrap.is-news{grid-column:1/-1}
 .layout-landing .page-content>.page-block-wrap.is-statistic{grid-column:span 4}
 .layout-landing .page-content>.page-block-wrap.is-news .page-block{margin:0}
-.layout-landing .page-content>.page-block-wrap.is-news .news-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:1.25rem}
+.layout-landing .page-content>.page-block-wrap.is-news .news-card-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:1.25rem}
 .layout-landing .page-content>.page-block-wrap.is-news .news-card{height:100%;border-radius:.25rem;box-shadow:0 4px 18px rgba(14,48,33,.04)}
 .layout-landing .page-content>.page-block-wrap.is-news .news-card-image{aspect-ratio:16/9;object-fit:cover}
 .layout-landing .page-content>.page-block-wrap.is-news .news-card-body{padding:1.15rem}
@@ -597,7 +597,7 @@ body.layout-landing main{width:min(1200px,calc(100% - 2rem));margin:1.4rem auto 
 @media(max-width:900px){
  .layout-landing main{width:calc(100% - 2rem)}
  .layout-landing .page-content>.page-block-wrap.is-cta{grid-column:span 6}
- .layout-landing .page-content>.page-block-wrap.is-news .news-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .layout-landing .page-content>.page-block-wrap.is-news .news-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .layout-landing .landing-contact{width:calc(100% - 2rem)}
 }
 @media(max-width:600px){
@@ -606,7 +606,7 @@ body.layout-landing main{width:min(1200px,calc(100% - 2rem));margin:1.4rem auto 
  .layout-landing .page-content>.page-block-wrap.is-cta{grid-column:span 6}
  .layout-landing .page-content>.page-block-wrap.is-cta .page-block{min-height:4.1rem;padding:.55rem}
  .layout-landing .page-content>.page-block-wrap.is-cta .public-cta-button{font-size:.68rem}
- .layout-landing .page-content>.page-block-wrap.is-news .news-grid{grid-template-columns:1fr}
+ .layout-landing .page-content>.page-block-wrap.is-news .news-card-grid{grid-template-columns:1fr}
  .layout-landing .page-content>.page-block-wrap.is-statistic{grid-column:1/-1}
  .layout-landing .landing-contact{width:calc(100% - 1.25rem)}
  .layout-landing .site-footer-inner{grid-template-columns:1fr}
