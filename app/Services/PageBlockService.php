@@ -164,6 +164,10 @@ class PageBlockService
 
         $this->db->transBegin();
         try {
+            // Serialize attachment against page soft-deletion. If deletion wins,
+            // this locking read observes deleted_at and rejects the new block.
+            $this->lockEditablePage($pageId);
+
             // Match ObjekController::delete() lock order to serialize attach/delete.
             $object = $this->db->query(
                 'SELECT o.id, o.aktif, jo.kode
@@ -287,6 +291,18 @@ class PageBlockService
             'aktif' => 1,
             'updated_at' => date('Y-m-d H:i:s'),
         ], true);
+    }
+
+    private function lockEditablePage(int $pageId): void
+    {
+        $page = $this->db->query(
+            'SELECT id FROM halaman WHERE id = ? AND deleted_at IS NULL FOR UPDATE',
+            [$pageId]
+        )->getRowArray();
+
+        if (! $page) {
+            throw new RuntimeException('Halaman tidak ditemukan atau telah dihapus.');
+        }
     }
 
     private function assertEditablePage(int $pageId): void
