@@ -153,22 +153,14 @@ class PpidPagesSeeder extends Seeder
                 }
                 $pageIds[$code] = $pageId;
 
-                $this->ensureLandingTextBlock(
-                    $db,
-                    $pageId,
-                    1,
-                    'page.' . $code . '.intro',
-                    $this->copy[$code] ?? '',
-                    $now
-                );
+                // Starter pages are intentionally blank. Verified editorial content
+                // is added by operators; the seeder must not invent public copy.
             }
 
-            $this->seedIndexButtons($db, $pageIds, $now);
-            $this->seedSpecialObjects($db, $pageIds, $now);
-            $this->seedLandingCtas($db, $pageIds, $now);
+            // No demo CTAs, sample tables, sample metrics, or placeholder copy.
+            // Real integrations (WordPress/SAPA) remain available as live datasets.
             $this->seedLandingNews($db, $pageIds, $now);
             $this->seedLandingSapa($db, $pageIds, $now);
-            $this->seedLandingSupplementary($db, $pageIds, $now);
             $this->seedLandingSettings($db, $now);
 
             if ($db->transStatus() === false) {
