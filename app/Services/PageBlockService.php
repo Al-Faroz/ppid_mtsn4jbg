@@ -271,62 +271,69 @@ class PageBlockService
 
     public function restore(int $pageId, int $blockId): void
     {
-        $this->assertEditablePage($pageId);
-        $this->lockEditablePage($pageId);
+        $this->db->transBegin();
+        try {
+            $this->assertEditablePage($pageId);
+                $this->lockEditablePage($pageId);
 
-        // Read the candidate without taking a child-row lock. The lock order
-        // is page -> object type -> object -> block, matching other mutations.
-        $candidate = $this->db->table('halaman_blok')
-            ->select('objek_id,jenis_blok')
-            ->where(['id' => $blockId, 'halaman_id' => $pageId])
-            ->where('deleted_at IS NOT NULL', null, false)
-            ->get()->getRowArray();
-
-        if (! $candidate) {
-            throw new RuntimeException('Blok terhapus tidak ditemukan pada halaman ini.');
-        }
-
-        if ($candidate['jenis_blok'] === 'objek') {
-            $objectCandidate = $this->db->table('objek')->select('jenis_objek_id')
-                ->where('id', (int) $candidate['objek_id'])
-                ->where('deleted_at', null)
+            // Read the candidate without taking a child-row lock. The lock order
+            // is page -> object type -> object -> block, matching other mutations.
+            $candidate = $this->db->table('halaman_blok')
+                ->select('objek_id,jenis_blok')
+                ->where(['id' => $blockId, 'halaman_id' => $pageId])
+                ->where('deleted_at IS NOT NULL', null, false)
                 ->get()->getRowArray();
-            if (! $objectCandidate) {
-                throw new RuntimeException('Objek tidak lagi tersedia untuk dipulihkan.');
+
+            if (! $candidate) {
+                throw new RuntimeException('Blok terhapus tidak ditemukan pada halaman ini.');
             }
 
-            $type = $this->db->query(
-                'SELECT id, kode, aktif FROM jenis_objek WHERE id = ? FOR UPDATE',
-                [(int) $objectCandidate['jenis_objek_id']]
-            )->getRowArray();
-            $object = $this->db->query(
-                'SELECT id, aktif FROM objek WHERE id = ? AND deleted_at IS NULL FOR UPDATE',
-                [(int) $candidate['objek_id']]
-            )->getRowArray();
+            if ($candidate['jenis_blok'] === 'objek') {
+                $objectCandidate = $this->db->table('objek')->select('jenis_objek_id')
+                    ->where('id', (int) $candidate['objek_id'])
+                    ->where('deleted_at', null)
+                    ->get()->getRowArray();
+                if (! $objectCandidate) {
+                    throw new RuntimeException('Objek tidak lagi tersedia untuk dipulihkan.');
+                }
 
-            if (! $object || ! $type || (int) $object['aktif'] !== 1
-                || (int) $type['aktif'] !== 1 || ! in_array($type['kode'], self::OBJECT_TYPES, true)) {
-                throw new RuntimeException('Objek atau jenis Objek tidak lagi aktif untuk dipulihkan.');
+                $type = $this->db->query(
+                    'SELECT id, kode, aktif FROM jenis_objek WHERE id = ? FOR UPDATE',
+                    [(int) $objectCandidate['jenis_objek_id']]
+                )->getRowArray();
+                $object = $this->db->query(
+                    'SELECT id, aktif FROM objek WHERE id = ? AND deleted_at IS NULL FOR UPDATE',
+                    [(int) $candidate['objek_id']]
+                )->getRowArray();
+
+                if (! $object || ! $type || (int) $object['aktif'] !== 1
+                    || (int) $type['aktif'] !== 1 || ! in_array($type['kode'], self::OBJECT_TYPES, true)) {
+                    throw new RuntimeException('Objek atau jenis Objek tidak lagi aktif untuk dipulihkan.');
+                }
             }
-        }
 
-        $block = $this->db->query(
-            'SELECT id FROM halaman_blok
-             WHERE id = ? AND halaman_id = ? AND deleted_at IS NOT NULL
-             FOR UPDATE',
-            [$blockId, $pageId]
-        )->getRowArray();
-        if (! $block) {
-            throw new RuntimeException('Blok sudah berubah atau tidak dapat dipulihkan.');
-        }
+            $block = $this->db->query(
+                'SELECT id FROM halaman_blok
+                 WHERE id = ? AND halaman_id = ? AND deleted_at IS NOT NULL
+                 FOR UPDATE',
+                [$blockId, $pageId]
+            )->getRowArray();
+            if (! $block) {
+                throw new RuntimeException('Blok sudah berubah atau tidak dapat dipulihkan.');
+            }
 
-        $this->db->table('halaman_blok')->where('id', $blockId)->where('halaman_id', $pageId)->update([
-            'deleted_at' => null,
-            'aktif' => 1,
-            'updated_at' => date('Y-m-d H:i:s'),
-        ]);
-        if ($this->db->transStatus() === false) {
-            throw new RuntimeException('Pemulihan blok gagal disimpan.');
+            $this->db->table('halaman_blok')->where('id', $blockId)->where('halaman_id', $pageId)->update([
+                'deleted_at' => null,
+                'aktif' => 1,
+                'updated_at' => date('Y-m-d H:i:s'),
+            ]);
+                if ($this->db->transStatus() === false) {
+                    throw new RuntimeException('Pemulihan blok gagal disimpan.');
+                }
+                $this->db->transCommit();
+            } catch (Throwable $exception) {
+                $this->db->transRollback();
+            throw $exception;
         }
     }
 
