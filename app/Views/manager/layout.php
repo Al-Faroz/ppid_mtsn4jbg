@@ -42,9 +42,7 @@ $currentPath = trim(service('uri')->getPath(), '/');
                 <li class="menu-item <?= str_starts_with($currentPath, 'manager/objek') ? 'active' : '' ?>"><a href="<?= site_url('manager/objek') ?>" class="menu-link"><i class="menu-icon tf-icons">▣</i><div>Objek</div></a></li>
                 <li class="menu-item <?= str_starts_with($currentPath, 'manager/media') ? 'active' : '' ?>"><a href="<?= site_url('manager/media') ?>" class="menu-link"><i class="menu-icon tf-icons">▧</i><div>Media Library</div></a></li>
                 <li class="menu-item <?= str_starts_with($currentPath, 'manager/item-konten') ? 'active' : '' ?>"><a href="<?= site_url('manager/item-konten') ?>" class="menu-link"><i class="menu-icon tf-icons">▤</i><div>Item Konten</div></a></li>
-                <li class="menu-item"><a href="<?= site_url('manager/master/kategori') ?>" class="menu-link"><i class="menu-icon tf-icons">▧</i><div>Kategori Data</div></a></li>
                 <li class="menu-item"><a href="<?= site_url('manager/master/tahun') ?>" class="menu-link"><i class="menu-icon tf-icons">▦</i><div>Tahun</div></a></li>
-                <li class="menu-item"><a href="<?= site_url('manager/master/setting/beranda') ?>" class="menu-link"><i class="menu-icon tf-icons">⌂</i><div>Pengaturan Beranda</div></a></li>
                 <li class="menu-item <?= str_starts_with($currentPath, 'manager/master/setting/integrasi') ? 'active' : '' ?>"><a href="<?= site_url('manager/master/setting/integrasi') ?>" class="menu-link"><i class="menu-icon tf-icons">☁</i><div>Sumber Folder Drive</div></a></li>
                 <?php if ($isSuperAdmin) : ?>
                     <li class="menu-header small text-uppercase"><span class="menu-header-text">Administrasi Sistem</span></li>
