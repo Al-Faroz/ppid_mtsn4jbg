@@ -1,3 +1,19 @@
+# STATUS TERKINI — 20 Desember 2026 (verifikasi CI #1361 dan audit akses Operator)
+
+**Acuan normatif:** [MASTER-CMS.md](MASTER-CMS.md) v3.3 · **Branch:** `main` · **Head kode:** `7a4705f29d5419c9ce1b25106a18c8988982d393`.
+
+- **CI #1361 PASS** pada MariaDB 10.4 dan MySQL 5.7. Kedua job menyelesaikan PHP syntax check dan PHPUnit; workflow juga berhasil menjalankan fixture migrasi dan seed pada database uji terisolasi.
+- Sinkronisasi Google Drive diperkuat: pemeriksaan izin `anyone: reader` melakukan pagination; token halaman berulang ditolak; snapshot hanya diganti setelah seluruh daftar file dan izin berhasil dibaca.
+- Tes integrasi memastikan izin publik yang ditemukan di halaman API berikutnya menghasilkan foto publik, sedangkan kegagalan API izin mempertahankan snapshot sebelumnya secara utuh.
+- Audit akses Operator pada kode aktif: route `manager/master` dan `manager/objek` membatasi sesi ke grup `superadmin,operator`; halaman Pengaturan Integrasi dapat diedit oleh kedua role; aksi sinkronisasi album menggunakan POST; tombol sinkronisasi tampil pada form Album; sumber yang tidak terdaftar ditolak.
+- Operator tetap dibatasi dari pengelolaan akun, Menu/Sub-menu, Activity Log penuh, dashboard sistem, dan pengaturan endpoint WordPress/SAPA. Ini sesuai pemisahan kewenangan saat ini; tidak ada approval berlapis untuk sumber Drive/Embed.
+- Tidak ditemukan kebutuhan perubahan tabel/kolom atau perubahan model data dalam pemeriksaan ini. Database aplikasi lokal `ppid` tidak disentuh; tidak ada reset, upgrade, restore, atau seeder lokal.
+- **Belum acceptance runtime:** belum ada kredensial Service Account aktual, koneksi Google Drive nyata, konfigurasi jadwal pada host, atau pemeriksaan browser lokal desktop/mobile. CI tidak menggantikan pengujian tersebut.
+
+**Langkah berikutnya:** lanjutkan audit dan penguatan alur sinkronisasi/konfigurasi integrasi yang sudah ada; setelah itu lakukan acceptance lokal dengan kredensial dan browser pada lingkungan pemilik proyek.
+
+---
+
 # STATUS TERKINI — 20 Desember 2026 (perbaikan audit CI, Embed CSP, dan prosedur upgrade)
 
 **Branch:** `main` · **Head perubahan:** `7c23f716d0b804e5e759643af2af6686b352321a`.
