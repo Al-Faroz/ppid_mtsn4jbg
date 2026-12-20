@@ -28,6 +28,7 @@ final class IntegrationDatasetServiceTest extends CIUnitTestCase
         $this->assertStringNotContainsString('array_slice($services, 0, 6)', $source);
         $this->assertStringContainsString("'ulasan_terbaru' => \$this->sapaRecentReviews(5)", $source);
         $this->assertStringContainsString('public function sapaRecentReviews(int $limit = 5)', $source);
+        $this->assertStringContainsString('limit(max(1, min(20, $limit)))', $source);
     }
 
     public function testDatasetFacadeReadsSnapshotsAndNeverCallsRemoteApis(): void
