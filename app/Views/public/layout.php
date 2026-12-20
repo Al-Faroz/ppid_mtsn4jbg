@@ -306,7 +306,54 @@ body.layout-landing main{width:min(1200px,calc(100% - 2rem));margin:1.4rem auto 
          .layout-landing .page-content>.page-block-wrap.is-cta,.layout-landing .page-content>.page-block-wrap.is-statistic{grid-column:1/-1}
          .layout-landing .news-card-grid{grid-template-columns:1fr}
         }
-    </style>
+    
+/* Final landing refinement: desktop hierarchy, SAPA width, portal carousel and footer */
+.layout-landing .landing-hero{
+  width:min(1280px,calc(100% - 3rem));
+  grid-template-columns:minmax(0,1fr) minmax(460px,1.12fr);
+  min-height:420px;
+  gap:clamp(1.25rem,2.4vw,2.25rem);
+}
+.layout-landing .landing-slide h1{font-size:clamp(1.85rem,3.1vw,2.8rem);max-width:17ch;line-height:1.12}
+.layout-landing .landing-slide p{font-size:clamp(.92rem,1.15vw,1.04rem);max-width:52ch}
+.layout-landing .landing-hero-sapa .sapa-dashboard{padding:clamp(1.25rem,2vw,1.8rem)}
+.layout-landing .landing-hero-sapa .sapa-heading .sapa-eyebrow{font-size:clamp(.82rem,1vw,.95rem);letter-spacing:.08em}
+.layout-landing .portal-services-slider{grid-column:1/-1;min-width:0;position:relative;padding:0 2.6rem}
+.layout-landing .portal-services-track{display:flex;gap:1rem;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;padding:.35rem .1rem .8rem}
+.layout-landing .portal-services-track::-webkit-scrollbar{display:none}
+.layout-landing .portal-services-track>.page-block-wrap{flex:0 0 calc((100% - 2rem)/3);min-width:0;scroll-snap-align:start}
+.layout-landing .portal-services-track>.page-block-wrap .page-block{height:100%;margin:0}
+.layout-landing .portal-services-track>.page-block-wrap .public-cta-button{width:100%;min-height:3.4rem;margin:0}
+.layout-landing .portal-services-controls{display:flex;justify-content:space-between;align-items:center;position:absolute;inset:50% 0 auto;transform:translateY(-50%);pointer-events:none}
+.layout-landing .portal-services-controls button{pointer-events:auto;display:grid;place-items:center;width:2.25rem;height:2.25rem;border:1px solid #cbded2;border-radius:50%;background:#fff;color:#145b49;font-size:1.35rem;box-shadow:0 3px 12px #163d2b14;cursor:pointer}
+.layout-landing .portal-services-controls button:disabled{opacity:.35;cursor:default}
+.layout-landing .site-footer{width:100%;max-width:none;margin:2.5rem 0 0;padding:0;background:#103d30;color:#e7f2eb}
+.layout-landing .site-footer-inner{width:min(1280px,calc(100% - 3rem));margin:auto;padding:2.5rem 0 1.25rem;display:grid;grid-template-columns:minmax(220px,.8fr) minmax(0,1.5fr);gap:2rem}
+.layout-landing .site-footer-identity strong{display:block;color:#fff;font-size:1.15rem}
+.layout-landing .site-footer-identity p{max-width:34ch;margin:.55rem 0;color:#c8ded1;font-size:.92rem}
+.layout-landing .site-footer-links h2{margin:0 0 .8rem;color:#fff;font-size:.95rem}
+.layout-landing .site-footer-channels{gap:.55rem;padding:0;margin:0;list-style:none}
+.layout-landing .site-footer-channels a{min-height:2.3rem;padding:.4rem .8rem;border:1px solid #ffffff3b;border-radius:999px;background:#ffffff0d;color:#fff;font-size:.84rem}
+.layout-landing .site-footer-channels a:hover{background:#ffffff20}
+.layout-landing .site-footer-bottom{grid-column:1/-1;display:flex;justify-content:space-between;gap:1rem;padding-top:1rem;border-top:1px solid #ffffff2b;color:#b8d0c2;font-size:.78rem}
+@media(max-width:980px){
+ .layout-landing .landing-hero{grid-template-columns:minmax(0,1fr) minmax(380px,1fr)}
+ .layout-landing .portal-services-track>.page-block-wrap{flex-basis:calc((100% - 1rem)/2)}
+}
+@media(max-width:860px){
+ .layout-landing .landing-hero{grid-template-columns:minmax(0,1fr);width:calc(100% - 2rem);min-height:0}
+ .layout-landing .landing-hero-sapa{max-width:none}
+}
+@media(max-width:560px){
+ .layout-landing .landing-slide h1{font-size:clamp(1.8rem,8vw,2.35rem)}
+ .layout-landing .portal-services-slider{padding:0 2rem}
+ .layout-landing .portal-services-track>.page-block-wrap{flex-basis:100%}
+ .layout-landing .site-footer-inner{width:calc(100% - 2rem);grid-template-columns:1fr;gap:1.4rem;padding:1.8rem 0 1rem}
+ .layout-landing .site-footer-bottom{flex-direction:column;gap:.35rem}
+ .layout-landing .site-footer-channels{display:flex;flex-wrap:wrap}
+}
+
+</style>
 </head>
 <?php
 $publicSettings = service('settings');
@@ -341,8 +388,17 @@ $publicFooterCredit = trim((string) ($publicSettings->get('Ppid.footer_kredit') 
 ['Email','mailto:mtsnegeri4jombang@gmail.com'],['Telepon','tel:+62321862263'],
 ]; ?>
 <footer class="site-footer">
-<p><?= esc($publicFooterText !== '' ? $publicFooterText : $publicSiteName . ' · Website Informasi Publik') ?><?= $publicFooterCredit !== '' ? ' · ' . esc($publicFooterCredit) : '' ?></p>
-<nav aria-label="Kanal resmi madrasah"><ul class="site-footer-channels"><?php foreach ($officialChannels as [$label,$url]): ?><li><a href="<?= esc($url, 'attr') ?>"<?= str_starts_with($url, 'https://') ? ' target="_blank" rel="noopener noreferrer"' : '' ?>><?= esc($label) ?></a></li><?php endforeach ?></ul></nav>
+    <div class="site-footer-inner">
+        <div class="site-footer-identity">
+            <strong><?= esc($publicSchoolName) ?></strong>
+            <p><?= esc($publicFooterText !== '' ? $publicFooterText : 'Portal Informasi Publik dan Layanan Madrasah') ?></p>
+        </div>
+        <div class="site-footer-links">
+            <h2>Kanal Resmi</h2>
+            <nav aria-label="Kanal resmi madrasah"><ul class="site-footer-channels"><?php foreach ($officialChannels as [$label,$url]): ?><li><a href="<?= esc($url, 'attr') ?>"<?= str_starts_with($url, 'https://') ? ' target="_blank" rel="noopener noreferrer"' : '' ?>><?= esc($label) ?></a></li><?php endforeach ?></ul></nav>
+        </div>
+        <div class="site-footer-bottom"><span>© <?= date('Y') ?> <?= esc($publicSchoolName) ?>. Hak cipta dilindungi.</span><?php if ($publicFooterCredit !== ''): ?><span><?= esc($publicFooterCredit) ?></span><?php endif ?></div>
+    </div>
 </footer>
 <script>
 document.querySelectorAll('article figure.shape-left,article figure.shape-right').forEach(function(figure){
@@ -351,6 +407,43 @@ document.querySelectorAll('article figure.shape-left,article figure.shape-right'
     const applyShape=function(){if(image.naturalWidth>0)figure.style.shapeOutside='url("'+image.currentSrc.replace(/["\\]/g,'')+'")';};
     if(image.complete)applyShape();else image.addEventListener('load',applyShape,{once:true});
 });
+</script>
+<script>
+(function(){
+ const content=document.querySelector('body.layout-landing .page-content');
+ if(!content)return;
+ const children=Array.from(content.children);
+ let start=-1,group=[];
+ for(let i=0;i<children.length;i++){
+   if(children[i].classList.contains('is-cta')){start=i;break;}
+ }
+ if(start<0)return;
+ for(let i=start;i<children.length&&children[i].classList.contains('is-cta');i++)group.push(children[i]);
+ if(group.length<4)return;
+ const slider=document.createElement('section');
+ slider.className='portal-services-slider';
+ slider.setAttribute('aria-label','Slider Portal Layanan Digital Madrasah');
+ const track=document.createElement('div');
+ track.className='portal-services-track';
+ track.setAttribute('tabindex','0');
+ track.setAttribute('aria-label','Daftar portal layanan');
+ const controls=document.createElement('div');
+ controls.className='portal-services-controls';
+ const prev=document.createElement('button');
+ prev.type='button';prev.setAttribute('aria-label','Portal sebelumnya');prev.textContent='‹';
+ const next=document.createElement('button');
+ next.type='button';next.setAttribute('aria-label','Portal berikutnya');next.textContent='›';
+ controls.append(prev,next);slider.append(track,controls);
+ content.insertBefore(slider,group[0]);
+ group.forEach(item=>track.appendChild(item));
+ const step=()=>{const item=track.querySelector('.page-block-wrap');return item?item.getBoundingClientRect().width+16:280};
+ const update=()=>{prev.disabled=track.scrollLeft<=2;next.disabled=track.scrollLeft+track.clientWidth>=track.scrollWidth-2};
+ prev.addEventListener('click',()=>track.scrollBy({left:-step(),behavior:'smooth'}));
+ next.addEventListener('click',()=>track.scrollBy({left:step(),behavior:'smooth'}));
+ track.addEventListener('scroll',update,{passive:true});
+ window.addEventListener('resize',update);
+ update();
+})();
 </script>
 </body>
 </html>
