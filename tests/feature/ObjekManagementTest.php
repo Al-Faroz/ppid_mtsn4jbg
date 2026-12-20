@@ -613,8 +613,10 @@ final class ObjekManagementTest extends CIUnitTestCase
         $id = (int) $this->fixtureDb->insertID();
         $this->objectIds[] = $id;
         $this->fixtureDb->table('drive_album_file')->insert([
-            ['source_key'=>$key,'folder_id'=>'1AbCdEfGhIjKlMnOpQrStUvWx','drive_file_id'=>'AbCdEfGhIjKlMnOpQrStUvWx','nama_file'=>'Foto.jpg','mime_type'=>'image/jpeg','public_readable'=>1,'available'=>1,'synced_at'=>date('Y-m-d H:i:s')],
-            ['source_key'=>$key,'folder_id'=>'1ZyXwVuTsRqPoNmLkJiHgFeDcBa','drive_file_id'=>'ZyXwVuTsRqPoNmLkJiHgFeDcBa','nama_file'=>'Foto folder lama.jpg','mime_type'=>'image/jpeg','public_readable'=>1,'available'=>1,'synced_at'=>date('Y-m-d H:i:s')],
+            'source_key'=>$key,'folder_id'=>'1AbCdEfGhIjKlMnOpQrStUvWx','drive_file_id'=>'AbCdEfGhIjKlMnOpQrStUvWx','nama_file'=>'Foto.jpg','mime_type'=>'image/jpeg','public_readable'=>1,'available'=>1,'synced_at'=>date('Y-m-d H:i:s'),
+        ]);
+        $this->fixtureDb->table('drive_album_file')->insert([
+            'source_key'=>$key,'folder_id'=>'1ZyXwVuTsRqPoNmLkJiHgFeDcBa','drive_file_id'=>'ZyXwVuTsRqPoNmLkJiHgFeDcBa','nama_file'=>'Foto folder lama.jpg','mime_type'=>'image/jpeg','public_readable'=>1,'available'=>1,'synced_at'=>date('Y-m-d H:i:s'),
         ]);
         $this->fixtureDb->table('drive_album_sync_log')->insert(['source_key'=>$key,'folder_id'=>'1AbCdEfGhIjKlMnOpQrStUvWx','pemicu'=>'manual','status'=>'sukses','jumlah_file'=>1,'pesan'=>'OK','durasi_ms'=>5,'created_at'=>'2026-12-19 10:00:00']);
         $response = $this->get('/manager/objek/' . $id . '/edit');
