@@ -169,6 +169,30 @@ final class ObjekManagementTest extends CIUnitTestCase
         $this->assertArrayNotHasKey('sumber', $config);
     }
 
+    public function testDatatableCanSelectWordPressNewsCardPresentation(): void
+    {
+        $name = 'Datatable kartu berita ' . $this->suffix;
+        $this->postWithCsrf('/manager/objek', [
+            'jenis_objek_id' => (string) $this->datatableTypeId,
+            'nama' => $name,
+            'konten' => [],
+            'opsi' => [
+                'dataset_sumber' => 'wordpress.berita',
+                'tampilan' => 'kartu',
+                'kolom' => [['field' => 'judul', 'label' => 'Judul']],
+            ],
+            'aktif' => '1',
+            'is_mockup' => '0',
+        ])->assertRedirectTo('manager/objek');
+
+        $row = $this->fixtureDb->table('objek')->where('nama', $name)->get()->getRowArray();
+        $this->assertIsArray($row);
+        $this->objectIds[] = (int) $row['id'];
+        $config = json_decode($row['konfigurasi'], true);
+        $this->assertSame('wordpress.berita', $config['dataset_sumber']);
+        $this->assertSame('kartu', $config['tampilan']);
+    }
+
     public function testDatatableSortConfigurationIsValidatedAndPersisted(): void
     {
         $name = 'Datatable sorting ' . $this->suffix;
