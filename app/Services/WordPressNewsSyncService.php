@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Libraries\AuditLogger;
 use RuntimeException;
 use Throwable;
 
@@ -115,6 +116,14 @@ class WordPressNewsSyncService
                 'durasi_ms' => (int) round((microtime(true) - $started) * 1000),
                 'created_at' => $now,
             ]);
+            // Publish cache, sync log, and audit event atomically. A failed
+            // audit must never leave a cache snapshot marked as successful.
+            (new AuditLogger($db))->record(
+                'sinkronisasi',
+                'integrasi_wordpress',
+                null,
+                'Sinkronisasi artikel WordPress Matsafour: ' . count($normalized) . ' artikel'
+            );
             if ($db->transStatus() === false) {
                 throw new RuntimeException('Penyimpanan cache WordPress gagal.');
             }
