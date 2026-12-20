@@ -1,6 +1,11 @@
 <?php
 $data = $object['data'] ?? [];
-$photos = $object['album_photos'] ?? [];
+$photos = array_values(array_filter(
+    $object['album_photos'] ?? [],
+    static fn ($photo): bool => is_array($photo)
+        && trim((string) ($photo['thumbnail_url'] ?? '')) !== ''
+        && trim((string) ($photo['web_view_url'] ?? '')) !== ''
+));
 $dialogId = 'album-dialog-' . bin2hex(random_bytes(6));
 ?>
 <section class="page-block object-card album-foto-drive">
@@ -9,20 +14,18 @@ $dialogId = 'album-dialog-' . bin2hex(random_bytes(6));
     <?php if ($photos): ?>
         <div class="album-photo-grid">
             <?php foreach ($photos as $photo): ?>
-                <?php $imageUrl = $photo['thumbnail_url'] ?? ''; $openUrl = $photo['web_view_url'] ?? ''; ?>
-                <?php if ($imageUrl !== '' && $openUrl !== ''): ?>
-                    <div class="album-photo-item">
-                        <button type="button" class="album-photo-trigger" data-album-photo
-                            data-photo-src="<?= esc($imageUrl, 'attr') ?>"
-                            data-photo-alt="<?= esc($photo['nama_file'] ?? 'Foto album', 'attr') ?>"
-                            aria-label="Perbesar foto: <?= esc($photo['nama_file'] ?? 'Foto album', 'attr') ?>"
-                            aria-haspopup="dialog" aria-controls="<?= esc($dialogId, 'attr') ?>">
-                            <img class="album-photo-image" src="<?= esc($imageUrl, 'attr') ?>" alt="<?= esc($photo['nama_file'] ?? 'Foto album') ?>" loading="lazy">
-                        </button>
-                        <?php if (!empty($object['config']['tampilkan_caption']) && !empty($photo['deskripsi'])): ?><p class="album-photo-caption"><?= esc($photo['deskripsi']) ?></p><?php endif ?>
-                        <p class="album-photo-link"><a href="<?= esc($openUrl, 'attr') ?>" target="_blank" rel="noopener noreferrer">Lihat file di Google Drive</a></p>
-                    </div>
-                <?php endif ?>
+                <?php $imageUrl = $photo['thumbnail_url']; $openUrl = $photo['web_view_url']; ?>
+                <div class="album-photo-item">
+                    <button type="button" class="album-photo-trigger" data-album-photo
+                        data-photo-src="<?= esc($imageUrl, 'attr') ?>"
+                        data-photo-alt="<?= esc($photo['nama_file'] ?? 'Foto album', 'attr') ?>"
+                        aria-label="Perbesar foto: <?= esc($photo['nama_file'] ?? 'Foto album', 'attr') ?>"
+                        aria-haspopup="dialog" aria-controls="<?= esc($dialogId, 'attr') ?>">
+                        <img class="album-photo-image" src="<?= esc($imageUrl, 'attr') ?>" alt="<?= esc($photo['nama_file'] ?? 'Foto album') ?>" loading="lazy">
+                    </button>
+                    <?php if (!empty($object['config']['tampilkan_caption']) && !empty($photo['deskripsi'])): ?><p class="album-photo-caption"><?= esc($photo['deskripsi']) ?></p><?php endif ?>
+                    <p class="album-photo-link"><a href="<?= esc($openUrl, 'attr') ?>" target="_blank" rel="noopener noreferrer">Lihat file di Google Drive</a></p>
+                </div>
             <?php endforeach ?>
         </div>
         <dialog id="<?= esc($dialogId, 'attr') ?>" class="album-lightbox" aria-label="Pratinjau foto album">
@@ -55,5 +58,7 @@ $dialogId = 'album-dialog-' . bin2hex(random_bytes(6));
             });
         })();
         </script>
+    <?php else: ?>
+        <p class="muted album-empty-state">Belum ada foto publik pada folder album ini.</p>
     <?php endif ?>
 </section>
