@@ -143,8 +143,10 @@ $afterUsers = [int](& $mysql @mysqlArgs --batch --skip-column-names $DatabaseNam
 if ($LASTEXITCODE -ne 0) { throw "Gagal memverifikasi jumlah akun setelah migrasi." }
 $afterSettings = [int](& $mysql @mysqlArgs --batch --skip-column-names $DatabaseName -e "SELECT COUNT(*) FROM settings;")
 if ($LASTEXITCODE -ne 0) { throw "Gagal memverifikasi jumlah pengaturan setelah migrasi." }
-if ($afterUsers -ne $beforeUsers -or $afterSettings -ne $beforeSettings) {
-    throw "Jumlah akun/pengaturan berubah (users $beforeUsers->$afterUsers, settings $beforeSettings->$afterSettings). Hentikan penggunaan dan audit backup."
+# The settings seeder may add newly introduced defaults, but must never
+# remove existing settings. PpidSettingsSeeder only inserts missing keys.
+if ($afterUsers -ne $beforeUsers -or $afterSettings -lt $beforeSettings) {
+    throw "Jumlah akun berubah atau pengaturan lama berkurang (users $beforeUsers->$afterUsers, settings $beforeSettings->$afterSettings). Hentikan penggunaan dan audit backup."
 }
 
 $remainingLegacy = [int](& $mysql @mysqlArgs --batch --skip-column-names $DatabaseName -e "SELECT (SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='$DatabaseName' AND table_name IN ('halaman_objek','jenis_konten','kategori_data')) + (SELECT COUNT(*) FROM information_schema.columns WHERE table_schema='$DatabaseName' AND ((table_name='halaman' AND column_name='jenis_konten_id') OR (table_name='item_konten' AND column_name='kategori_id'));")
