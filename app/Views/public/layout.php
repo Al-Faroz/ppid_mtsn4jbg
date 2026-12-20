@@ -219,6 +219,31 @@ body.layout-landing main{width:min(1200px,calc(100% - 2rem));margin:1.4rem auto 
 @media(max-width:820px){.layout-landing .page-content{grid-template-columns:minmax(0,1fr)}.layout-landing .page-content>.page-block-wrap:nth-child(2){grid-column:1;grid-row:auto}.layout-landing .page-content>.page-block-wrap:first-child .rich-content>section:first-child,.layout-landing .page-content>.page-block-wrap:first-child .rich-content>section:not(:first-child){grid-column:1}.layout-landing .sapa-detail-grid{grid-template-columns:1fr 1fr}.news-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.layout-landing .sapa-detail-grid{grid-template-columns:1fr}.news-card-grid{grid-template-columns:1fr}}
 
+
+/* Landing Opsi B refinement: place the page identity and SAPA snapshot side by side. */
+.layout-landing article{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(290px,.92fr);align-items:start;column-gap:1.35rem;row-gap:1.15rem}
+.layout-landing .page-heading{grid-column:1;grid-row:1;margin:0;padding:clamp(1.35rem,3vw,2.2rem);min-height:100%;display:flex;flex-direction:column;justify-content:center}
+.layout-landing .page-heading h1{max-width:13ch}
+.layout-landing .page-content{display:contents}
+.layout-landing .page-content>.page-block-wrap:first-child{display:contents}
+.layout-landing .page-content>.page-block-wrap:first-child .rich-content{display:contents}
+.layout-landing .page-content>.page-block-wrap:first-child .rich-content>section:first-child{grid-column:1;grid-row:2}
+.layout-landing .page-content>.page-block-wrap:first-child .rich-content>section:not(:first-child){grid-column:1/-1}
+.layout-landing .page-content>.page-block-wrap:nth-child(2){grid-column:2;grid-row:1 / span 2}
+.layout-landing .page-content>.page-block-wrap:nth-child(n+3){grid-column:1/-1}
+.layout-landing .page-content>.page-block-wrap:nth-child(2) .sapa-dashboard{height:100%}
+.layout-landing .rich-content figure{max-width:100%;margin:1.1rem 0}
+.layout-landing .rich-content figure img{display:block;width:100%;max-height:460px;object-fit:cover;border-radius:1rem}
+.layout-landing .news-card{transition:transform .18s ease,box-shadow .18s ease}
+.layout-landing .news-card:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(16,63,44,.1)}
+.layout-landing .news-card-image--empty{min-height:150px;aspect-ratio:16/9}
+@media(max-width:820px){
+ .layout-landing article{grid-template-columns:minmax(0,1fr);row-gap:1rem}
+ .layout-landing .page-heading,.layout-landing .page-content>.page-block-wrap:first-child .rich-content>section:first-child,.layout-landing .page-content>.page-block-wrap:first-child .rich-content>section:not(:first-child),.layout-landing .page-content>.page-block-wrap:nth-child(2),.layout-landing .page-content>.page-block-wrap:nth-child(n+3){grid-column:1;grid-row:auto}
+ .layout-landing .page-content>.page-block-wrap:nth-child(2) .sapa-dashboard{height:auto}
+}
+@media(prefers-reduced-motion:reduce){.layout-landing .news-card{transition:none}.layout-landing .news-card:hover{transform:none}}
+
     </style>
 </head>
 <body class="layout-<?= esc(($template ?? 'default'), 'attr') ?>">
