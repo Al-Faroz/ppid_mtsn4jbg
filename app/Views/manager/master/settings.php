@@ -87,7 +87,7 @@ $background = (string) ($values['landing_hero_background'] ?? '');
 <?php foreach (($mediaFiles ?? []) as $media): ?><option value="/media/<?= (int)$media['id'] ?>" <?= (string)$values[$key] === '/media/'.(int)$media['id'] ? 'selected' : '' ?>><?= esc($media['judul']) ?></option><?php endforeach ?>
 </select>
 <div class="form-text">Pilih logo dari Media Library. Unggah file terlebih dahulu jika belum tersedia.</div>
-<?php if (in_array($key, ['drive_album_sources', 'embed_internal_sources'], true)): ?>
+<?php elseif (in_array($key, ['drive_album_sources', 'embed_internal_sources'], true)): ?>
 <textarea class="form-control font-monospace" id="<?= esc($key) ?>" name="<?= esc($key) ?>" rows="6" <?= $locked ?>><?= esc((string) $values[$key]) ?></textarea>
 <div class="form-text"><?php if ($key === 'drive_album_sources'): ?>Satu folder per baris: kode|nama|folder_id. Super Admin dan Operator dapat mengelola sumber. Folder harus dibagikan kepada siapa saja yang memiliki link dengan izin Viewer (anyone: reader); foto publik tersedia setelah sinkronisasi.<?php else: ?>Satu sumber per baris: kode|nama|https://subdomain.example|/path-awalan. Hanya origin HTTPS dan path yang diizinkan.<?php endif ?></div>
 <?php elseif ($key === 'sapa_url_sumber'): ?>
