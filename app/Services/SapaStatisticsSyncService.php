@@ -62,6 +62,11 @@ class SapaStatisticsSyncService
             $db->transBegin();
             $transactionStarted = true;
 
+            $db->table('sapa_metrik')->where('kunci_sumber LIKE', 'perLayanan.%')->update([
+                'aktif' => 0,
+                'updated_at' => $now,
+            ]);
+
             foreach ($metrics as $code => $metric) {
                 $existing = $db->table('sapa_metrik')->select('id')->where('kode', $code)->get()->getRowArray();
                 $values = [
@@ -186,9 +191,10 @@ class SapaStatisticsSyncService
         $total = filter_var($payload['jumlah'] ?? null, FILTER_VALIDATE_INT);
         $average = filter_var($payload['rata'] ?? null, FILTER_VALIDATE_FLOAT);
         $distribution = $payload['sebaran'] ?? null;
+        $services = $payload['perLayanan'] ?? [];
 
         if ($total === false || $total < 0 || $average === false || $average < 0 || $average > 5
-            || ! is_array($distribution) || count($distribution) !== 5
+            || ! is_array($distribution) || count($distribution) !== 5 || ! is_array($services)
         ) {
             throw new RuntimeException('Struktur statistik SAPA tidak sesuai kontrak publik.');
         }
@@ -209,6 +215,33 @@ class SapaStatisticsSyncService
                 'unit' => 'ulasan',
                 'source' => 'sebaran[' . ($star - 1) . ']',
                 'order' => 2 + $star,
+            ];
+        }
+
+        foreach ($services as $serviceId => $service) {
+            if (! is_array($service)) {
+                throw new RuntimeException('Data per layanan SAPA tidak valid.');
+            }
+            $label = trim(strip_tags((string) $serviceId));
+            $rating = filter_var($service['rata'] ?? null, FILTER_VALIDATE_FLOAT);
+            $count = filter_var($service['jumlah'] ?? null, FILTER_VALIDATE_INT);
+            if ($label === '' || $rating === false || $rating < 0 || $rating > 5 || $count === false || $count < 0) {
+                throw new RuntimeException('Nilai statistik per layanan SAPA tidak valid.');
+            }
+            $key = substr(sha1((string) $serviceId), 0, 12);
+            $normalized['layanan_' . $key . '_rata'] = [
+                'label' => $label,
+                'value' => round((float) $rating, 1),
+                'unit' => '/ 5',
+                'source' => 'perLayanan.' . (string) $serviceId . '.rata',
+                'order' => 20,
+            ];
+            $normalized['layanan_' . $key . '_jumlah'] = [
+                'label' => $label,
+                'value' => $count,
+                'unit' => 'ulasan',
+                'source' => 'perLayanan.' . (string) $serviceId . '.jumlah',
+                'order' => 21,
             ];
         }
 
