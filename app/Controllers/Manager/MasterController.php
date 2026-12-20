@@ -575,7 +575,7 @@ class MasterController extends BaseController
         $transactionStarted = false;
         try {
             if (! $db->transBegin()) {
-                throw new \\RuntimeException('Transaksi penyimpanan pengaturan tidak dapat dimulai.');
+                throw new \RuntimeException('Transaksi penyimpanan pengaturan tidak dapat dimulai.');
             }
             $transactionStarted = true;
             // Serialize allowlist changes with object creation, update, and restore.
@@ -662,7 +662,10 @@ class MasterController extends BaseController
                 throw new \RuntimeException('Transaksi penyimpanan pengaturan gagal.');
             }
 
-            $db->transCommit();
+            if (! $db->transCommit()) {
+                throw new \RuntimeException('Commit pengaturan gagal.');
+            }
+            $transactionStarted = false;
         } catch (\Throwable $exception) {
             if ($transactionStarted) {
                 $db->transRollback();
