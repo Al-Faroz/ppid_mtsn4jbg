@@ -404,3 +404,11 @@ Catatan kompatibilitas data lama: Sub-menu yang sudah terhapus sebelum kolom `de
 - Penghapusan Objek dan pembuatan Item kini terserialisasi melalui lock instance Objek; penghapusan tidak dapat lolos di antara validasi dan insert Item.
 - Penghapusan Media Library mengunci baris file sebelum memeriksa seluruh referensi. Rich Text mengunci gambar Media Library sebelum menulis junction `halaman_blok_media`; pengaturan logo/favicon mengunci file sebelum Settings disimpan.
 - `profil_dokumen` tetap menjadi konfigurasi aktif: `dengan_dokumen` mewajibkan lampiran saat item dipublikasikan, sedangkan `tanpa_dokumen` menolak lampiran.
+
+
+### Referensi Media Library pada Settings situs
+
+- Media yang dipakai sebagai logo, favicon, background Hero Landing Page, atau gambar Open Graph/SEO tidak dapat dihapus selama masih direferensikan.
+- `seo_og_default` menerima URL HTTP(S) atau path Media Library `/media/ID`; renderer mengubah path lokal menjadi URL absolut untuk metadata Open Graph.
+- Perubahan Settings yang menambahkan referensi media mengunci baris file dalam transaksi. Penghapusan Media Library mengambil lock baris yang sama sebelum memeriksa Settings dan seluruh tabel referensi.
+- Media picker, validasi logo, renderer, dan endpoint media dibatasi pada MIME JPEG, PNG, GIF, dan WebP yang benar-benar dapat disajikan. Favicon dibatasi PNG.
