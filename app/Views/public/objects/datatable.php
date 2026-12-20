@@ -19,8 +19,10 @@ $safeItemUrl = static function ($value): ?string {
             $path = $decoded;
         }
         return ! str_starts_with($path, '//')
+            && ! str_contains($path, '\\\\')
             && ! preg_match('~(?:^|/)\\.\\.(?:/|$)~', $path)
             && ! preg_match('/[\\x00-\\x1f\\x7f]/', $path)
+            && ! preg_match('~%(?:2f|5c|0[0-9a-f]|1[0-9a-f])~i', $url)
             ? site_url(ltrim($url, '/'))
             : null;
     }
