@@ -88,6 +88,29 @@ final class ObjectRegistryContractTest extends CIUnitTestCase
         $this->assertStringContainsString("->where('jo.aktif', 1)", $renderer);
     }
 
+    public function testPageBlockRestoreLocksAndValidatesTypeBeforeRestoringReference(): void
+    {
+        $service = file_get_contents(APPPATH . 'Services/PageBlockService.php');
+        $start = strpos($service, 'public function restore(int $pageId, int $blockId)');
+        $end = strpos($service, 'private function lockEditablePage', $start);
+        $this->assertNotFalse($start);
+        $this->assertNotFalse($end);
+        $restore = substr($service, $start, $end - $start);
+
+        $pageLock = strpos($restore, '$this->lockEditablePage($pageId)');
+        $typeLock = strpos($restore, 'SELECT id, kode, aktif FROM jenis_objek WHERE id = ? FOR UPDATE');
+        $objectLock = strpos($restore, 'SELECT id, aktif FROM objek WHERE id = ? AND deleted_at IS NULL FOR UPDATE');
+        $blockLock = strpos($restore, 'SELECT id FROM halaman_blok');
+        $activationCheck = strpos($restore, '(int) $type[\'aktif\'] !== 1');
+        foreach ([$pageLock, $typeLock, $objectLock, $blockLock, $activationCheck] as $position) {
+            $this->assertNotFalse($position);
+        }
+        $this->assertLessThan($typeLock, $pageLock);
+        $this->assertLessThan($objectLock, $typeLock);
+        $this->assertLessThan($blockLock, $objectLock);
+        $this->assertLessThan($blockLock, $activationCheck);
+    }
+
     public function testObjectRestoreLocksTypeBeforeObjectAndTrustedSourceValidation(): void
     {
         $source = file_get_contents(APPPATH . 'Controllers/Manager/ObjekController.php');
