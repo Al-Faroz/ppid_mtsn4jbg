@@ -62,14 +62,15 @@ class PageRendererService
             $block['items'] = [];
             if ($block['jenis_blok'] !== 'objek' || empty($block['objek_id'])) continue;
 
-            $object = $this->db->table('objek o')
+            $objectQuery = $this->db->table('objek o')
                 ->select('o.id,o.nama,o.data,o.konfigurasi,o.aktif,o.is_mockup,jo.kode,jo.nama AS jenis_nama')
                 ->join('jenis_objek jo', 'jo.id=o.jenis_objek_id')
                 ->where('o.id', (int) $block['objek_id'])
                 ->where('o.aktif', 1)->where('o.deleted_at', null)
-                ->where('jo.aktif', 1)->where('o.is_mockup', 0)
-                ->whereIn('jo.kode', self::OBJECT_CODES)
-                ->get()->getRowArray();
+                ->where('jo.aktif', 1)
+                ->whereIn('jo.kode', self::OBJECT_CODES);
+            if (! $preview) $objectQuery->where('o.is_mockup', 0);
+            $object = $objectQuery->get()->getRowArray();
             if (!$object) continue;
 
             $object['data'] = json_decode((string) $object['data'], true) ?: [];
