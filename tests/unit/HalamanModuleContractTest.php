@@ -109,6 +109,10 @@ final class HalamanModuleContractTest extends CIUnitTestCase
             'SELECT id, status, is_mockup FROM halaman WHERE id = ? AND deleted_at IS NULL FOR UPDATE',
             $controller
         );
+        $this->assertStringContainsString(
+            'SELECT id FROM halaman WHERE id = ? AND deleted_at IS NOT NULL FOR UPDATE',
+            $controller
+        );
         $publicationLock = strpos($controller, 'SELECT id, status, is_mockup FROM halaman WHERE id = ? AND deleted_at IS NULL FOR UPDATE');
         $publicationStatusCheck = strpos($controller, "if (\$lockedPage['status'] === \$status");
         $this->assertNotFalse($publicationLock);
