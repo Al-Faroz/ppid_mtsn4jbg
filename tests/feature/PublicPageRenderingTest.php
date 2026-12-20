@@ -526,7 +526,7 @@ final class PublicPageRenderingTest extends CIUnitTestCase
         $this->assertStringContainsString('max-width:760px', $body);
     }
 
-    public function testCanonicalBerandaRendersPublicLandingShellWhileStillBlankDraft(): void
+    public function testCanonicalBerandaRendersPublicLandingShellEvenWhenLegacyMockupFlagRemains(): void
     {
         $beranda = $this->db->table('halaman')
             ->where('slug', 'beranda')
@@ -535,7 +535,7 @@ final class PublicPageRenderingTest extends CIUnitTestCase
             ->get()->getRowArray();
 
         $this->assertNotNull($beranda, 'Seeder must always prepare the canonical Beranda Landing Page.');
-        $this->assertSame('draft', $beranda['status']);
+        $this->assertSame('publish', $beranda['status']);
         $this->assertSame('1', (string) $beranda['is_mockup']);
 
         $renderer = new \App\Services\PageRendererService($this->db);
