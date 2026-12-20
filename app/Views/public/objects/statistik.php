@@ -10,8 +10,7 @@ $statColor = $palette[$object['config']['warna'] ?? 'emerald'] ?? $palette['emer
 <?php if ($overview !== null): ?>
 <section class="page-block object-card sapa-dashboard" aria-labelledby="sapa-title-<?= (int) $object['id'] ?>">
     <div class="sapa-heading">
-        <div><p class="sapa-eyebrow">Survei Aspirasi dan Pelayanan</p><h2 id="sapa-title-<?= (int) $object['id'] ?>">Penilaian Layanan SAPA</h2></div>
-        <span class="sapa-source">Data SAPA</span>
+        <div><p class="sapa-eyebrow">Survei Aspirasi dan Pelayanan <strong>SAPA</strong></p></div>
     </div>
     <?php if (empty($overview['available'])): ?>
         <p class="muted">Data SAPA belum tersedia. Statistik akan tampil setelah sinkronisasi berhasil.</p>
