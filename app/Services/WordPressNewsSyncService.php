@@ -107,7 +107,11 @@ class WordPressNewsSyncService
             }
 
             foreach ($normalized as $post) {
-                $existing = $db->table('wp_cache_post')->select('id,gambar_path_lokal')->where('wp_id', $post['wp_id'])->get()->getRowArray();
+                // Serialize metadata refresh with the editorial image override action.
+                $existing = $db->query(
+                    'SELECT id,gambar_path_lokal FROM wp_cache_post WHERE wp_id = ? FOR UPDATE',
+                    [$post['wp_id']]
+                )->getRowArray();
                 $values = $this->cacheValues($post, $existing, $now);
                 if ($existing) {
                     $db->table('wp_cache_post')->where('id', (int) $existing['id'])->update($values);
