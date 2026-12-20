@@ -33,6 +33,18 @@
             ? $seoDefaultImage
             : '';
     ?>
+    <?php
+        $publicFaviconPath = trim((string) ($seoSettings->get('Ppid.favicon_path') ?? ''));
+        if (!preg_match('~^/media/[1-9][0-9]*$~D', $publicFaviconPath)) $publicFaviconPath = '';
+        $publicFaviconMime = '';
+        if ($publicFaviconPath !== '') {
+            $publicFaviconId = (int) substr($publicFaviconPath, strlen('/media/'));
+            $publicFaviconMime = (string) (db_connect()->table('file')->select('mime_type')->where('id', $publicFaviconId)->where('deleted_at', null)->get()->getRow('mime_type') ?? '');
+        }
+        $publicFaviconType = in_array($publicFaviconMime, ['image/png','image/svg+xml'], true) ? $publicFaviconMime : 'image/x-icon';
+        $publicFaviconUrl = $publicFaviconPath !== '' ? site_url(ltrim($publicFaviconPath, '/')) : base_url('favicon.ico');
+    ?>
+    <link rel="icon" href="<?= esc($publicFaviconUrl, 'attr') ?>" type="<?= esc($publicFaviconType, 'attr') ?>">
     <title><?= esc($seoTitle) ?></title>
     <?php if ($seoDescription !== ''): ?><meta name="description" content="<?= esc($seoDescription, 'attr') ?>"><?php endif ?>
     <?php if ($canonicalUrl !== ''): ?><link rel="canonical" href="<?= esc($canonicalUrl, 'attr') ?>"><?php endif ?>
