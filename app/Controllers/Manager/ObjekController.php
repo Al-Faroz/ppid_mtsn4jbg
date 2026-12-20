@@ -179,7 +179,6 @@ class ObjekController extends BaseController
         if (! $source) return redirect()->to(site_url('manager/objek/' . $id . '/edit'))->with('error', 'Sumber folder album tidak ditemukan pada Pengaturan Integrasi.');
         $result = (new \App\Services\GoogleDriveAlbumSyncService())->sync($sourceKey, $source['folder_id'], 'manual');
         if (! ($result['success'] ?? false)) return redirect()->to(site_url('manager/objek/' . $id . '/edit'))->with('error', 'Sinkronisasi album gagal: ' . (string) ($result['message'] ?? 'Kesalahan tidak diketahui.'));
-        (new AuditLogger($db))->record('sinkronisasi', 'objek', $id, 'Sinkronisasi album Google Drive: ' . (int) ($result['count'] ?? 0) . ' foto');
         return redirect()->to(site_url('manager/objek/' . $id . '/edit'))->with('message', 'Sinkronisasi berhasil. ' . (int) ($result['count'] ?? 0) . ' foto ditemukan.');
     }
 
