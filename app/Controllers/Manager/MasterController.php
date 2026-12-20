@@ -10,7 +10,7 @@ use CodeIgniter\Shield\Models\UserModel;
 class MasterController extends BaseController
 {
     private const SETTINGS = [
-        'umum' => ['nama_situs','nama_madrasah','alamat','email','telepon','footer_teks','footer_kredit'],
+        'umum' => ['nama_situs','nama_madrasah','alamat','email','telepon','logo_path','footer_teks','footer_kredit'],
         'sosial' => ['instagram','youtube','x','facebook','whatsapp'],
         'link' => ['link_sapa','link_permohonan','link_keberatan','link_pengaduan','link_kotak_lapor','link_buku_tamu','tampil_disclaimer_keluar'],
         'wp' => ['wp_base_url','wp_ttl','wp_timeout','wp_jumlah_beranda','wp_atribusi_teks','wp_atribusi_url'],
@@ -270,7 +270,7 @@ class MasterController extends BaseController
             ];
         }
         $mediaFiles = [];
-        if ($group === 'landing') {
+        if (in_array($group, ['landing', 'umum'], true)) {
             $mediaFiles = db_connect()->table('file')->select('id,judul,path_lokal,teks_alt')
                 ->where('jenis', 'lokal')->like('mime_type', 'image/', 'after')
                 ->where('deleted_at', null)->orderBy('judul', 'ASC')->get()->getResultArray();
@@ -339,6 +339,20 @@ class MasterController extends BaseController
         foreach(self::SETTINGS[$group] as $key) {
             $value=$this->request->getPost($key);
             $value = is_string($value) ? trim($value) : $value;
+            if ($key === 'logo_path') {
+                $logoPath = trim((string) $value);
+                if ($logoPath !== '' && !preg_match('~^/media/[1-9][0-9]*$~D', $logoPath)) {
+                    return redirect()->back()->withInput()->with('error', 'Logo harus dipilih dari Media Library.');
+                }
+                if ($logoPath !== '') {
+                    $logoId = (int) substr($logoPath, strlen('/media/'));
+                    $validLogo = db_connect()->table('file')->where('id', $logoId)->where('jenis', 'lokal')
+                        ->like('mime_type', 'image/', 'after')->where('deleted_at', null)->countAllResults();
+                    if ($validLogo !== 1) return redirect()->back()->withInput()->with('error', 'Logo tidak ditemukan di Media Library.');
+                }
+                $validated[$key] = $logoPath;
+                continue;
+            }
             if ($key === 'wp_base_url' && $value !== '') {
                 $parts = parse_url((string) $value);
                 if (!is_array($parts) || strtolower((string) ($parts['scheme'] ?? '')) !== 'https'
