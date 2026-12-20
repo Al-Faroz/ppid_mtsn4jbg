@@ -613,6 +613,52 @@ body.layout-landing main{width:min(1200px,calc(100% - 2rem));margin:1.4rem auto 
  .layout-landing .site-footer-bottom{grid-column:auto}
 }
 
+
+/* Final structural overrides: desktop hero and one clean service heading. */
+.layout-landing .landing-hero{
+ display:grid!important;
+ grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+ align-items:center!important;
+ gap:clamp(1.5rem,3vw,3rem)!important;
+ min-height:430px!important;
+ width:min(1280px,calc(100% - 3rem))!important;
+ padding:clamp(2rem,4vw,3.5rem)!important;
+ background-color:#103d30!important;
+ background-image:linear-gradient(105deg,rgba(7,39,29,.92),rgba(13,73,51,.68))!important;
+}
+.layout-landing .landing-hero-copy{display:flex!important;min-width:0!important;position:relative!important;z-index:2!important}
+.layout-landing .landing-hero-copy .landing-slide{display:block}
+.layout-landing .landing-slide h1{color:#fff!important;font-size:clamp(2.4rem,4.2vw,4rem)!important;max-width:12ch!important}
+.layout-landing .landing-slide p{color:#e5efe8!important;max-width:48ch!important}
+.layout-landing .landing-hero-sapa{display:block!important;width:100%!important;max-width:none!important;min-width:0!important;position:relative!important;z-index:2!important}
+.layout-landing .landing-hero-sapa>.page-content{display:block!important;width:100%!important;max-width:none!important;margin:0!important}
+.layout-landing .landing-hero-sapa .page-block-wrap{display:block!important;width:100%!important;max-width:none!important;margin:0!important}
+.layout-landing .landing-hero-sapa .sapa-dashboard{display:block!important;width:100%!important;max-width:none!important;min-width:0!important;height:auto!important;min-height:0!important;padding:clamp(1rem,2vw,1.5rem)!important;border-radius:.35rem!important}
+.layout-landing .landing-hero-sapa .sapa-detail-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.layout-landing .page-content>.page-block-wrap.is-cta{grid-column:span 4!important}
+.layout-landing .page-content>.page-block-wrap.is-news{grid-column:1/-1!important}
+.layout-landing .page-content>.page-block-wrap.is-news .news-card-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.layout-landing .page-content>.page-block-wrap.is-news .news-card{min-width:0!important}
+.layout-landing .page-content>.page-block-wrap.is-news .news-card-image{width:100%!important;aspect-ratio:16/9!important;object-fit:cover!important}
+.layout-landing .page-content>.page-block-wrap.is-cta .page-block{min-height:4.5rem!important;border-radius:.25rem!important}
+.layout-landing .landing-contact{display:grid!important;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)!important;width:min(1280px,calc(100% - 4rem))!important;margin:2rem auto 3rem!important}
+.layout-landing .site-footer{position:relative!important;display:block!important;clear:both!important;margin:0!important}
+.layout-landing .site-footer-inner{width:min(1280px,calc(100% - 3rem))!important;margin:0 auto!important}
+@media(max-width:900px){
+ .layout-landing .landing-hero{grid-template-columns:1fr!important;min-height:0!important}
+ .layout-landing .landing-hero-sapa{width:100%!important}
+ .layout-landing .page-content>.page-block-wrap.is-cta{grid-column:span 6!important}
+ .layout-landing .page-content>.page-block-wrap.is-news .news-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .layout-landing .landing-contact{width:calc(100% - 2rem)!important}
+}
+@media(max-width:600px){
+ .layout-landing .landing-hero{width:calc(100% - 1rem)!important;padding:1.25rem!important}
+ .layout-landing .landing-hero-sapa .sapa-detail-grid{grid-template-columns:1fr!important}
+ .layout-landing .page-content>.page-block-wrap.is-cta{grid-column:span 6!important}
+ .layout-landing .page-content>.page-block-wrap.is-news .news-card-grid{grid-template-columns:1fr!important}
+ .layout-landing .landing-contact{grid-template-columns:1fr!important;width:calc(100% - 1rem)!important}
+}
+
 /* PPID visual identity — editorial, restrained, consistent across public pages. */
 :root{--ppid-forest:#123f32;--ppid-forest-deep:#0a2d24;--ppid-leaf:#34785a;--ppid-gold:#b99a5c;--ppid-paper:#f5f5ef;--ppid-ink:#26382f;--ppid-muted:#68786e;--ppid-line:#e2e8e1}
 html{scroll-behavior:smooth;scroll-padding-top:6rem}
