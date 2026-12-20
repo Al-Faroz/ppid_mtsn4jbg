@@ -89,7 +89,7 @@ class GoogleDriveAlbumSyncService
             $settingRow = $this->db->table('settings')->select('value')
                 ->where('class', 'Ppid')->where('key', 'drive_album_sources')
                 ->where('context', null)->get()->getRowArray();
-            $configuredSources = \\App\\Libraries\\TrustedSourceRegistry::driveSources((string) ($settingRow['value'] ?? ''));
+            $configuredSources = \App\Libraries\TrustedSourceRegistry::driveSources((string) ($settingRow['value'] ?? ''));
             if (! isset($configuredSources[$sourceKey])
                 || ! hash_equals((string) $configuredSources[$sourceKey]['folder_id'], $folderId)
             ) {
