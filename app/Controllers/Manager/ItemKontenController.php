@@ -139,10 +139,22 @@ class ItemKontenController extends BaseController
     private function validatedItem(array $object,?int $ignoreId=null)
     {
         $post=$this->request->getPost();
-        $rules=['judul'=>'required|max_length[255]','slug'=>'permit_empty|alpha_dash|max_length[255]','ringkasan'=>'permit_empty|max_length[2000]','isi'=>'permit_empty|max_length[60000]','lokasi'=>'permit_empty|max_length[255]','tanggal'=>'permit_empty|valid_date[Y-m-d]','tanggal_selesai'=>'permit_empty|valid_date[Y-m-d]','waktu_mulai'=>'permit_empty|regex_match[/^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/]','waktu_selesai'=>'permit_empty|regex_match[/^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/]','status'=>'required|in_list[draft,publish]','urutan'=>'permit_empty|integer'];
+        $rules=['judul'=>'required|max_length[255]','slug'=>'permit_empty|alpha_dash|max_length[255]','ringkasan'=>'permit_empty|max_length[2000]','isi'=>'permit_empty|max_length[60000]','tautan'=>'permit_empty|max_length[2048]','lokasi'=>'permit_empty|max_length[255]','tanggal'=>'permit_empty|valid_date[Y-m-d]','tanggal_selesai'=>'permit_empty|valid_date[Y-m-d]','waktu_mulai'=>'permit_empty|regex_match[/^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/]','waktu_selesai'=>'permit_empty|regex_match[/^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/]','status'=>'required|in_list[draft,publish]','urutan'=>'permit_empty|integer'];
         $objectType = db_connect()->table('jenis_objek')->select('kode')->where('id',$object['jenis_objek_id'])->get()->getRowArray()['kode'] ?? 'datatable';
         if ($objectType === 'kalender') $rules['tanggal'] = 'required|valid_date[Y-m-d]';
         if (!$this->validate($rules)) return redirect()->back()->withInput()->with('error',implode(' ',$this->validator->getErrors()));
+        $link=trim((string)($post['tautan']??''));
+        if ($link !== '') {
+            $parts = parse_url($link);
+            $isInternal = str_starts_with($link, '/') && !str_starts_with($link, '//')
+                && !preg_match('/[\\x00-\\x20\\\\]/', $link);
+            $isHttps = filter_var($link, FILTER_VALIDATE_URL) !== false
+                && is_array($parts) && strtolower((string)($parts['scheme'] ?? '')) === 'https'
+                && !isset($parts['user']) && !isset($parts['pass']);
+            if (!$isInternal && !$isHttps) {
+                return redirect()->back()->withInput()->with('error','Tautan harus berupa path internal atau URL HTTPS yang valid.');
+            }
+        }
         $title=trim((string)$post['judul']); $slug=trim((string)($post['slug']??''));
         if ($slug==='') $slug=$this->slugify($title);
         if ($slug==='') return redirect()->back()->withInput()->with('error','Slug tidak dapat dibentuk dari judul; isi slug secara manual.');
@@ -159,7 +171,7 @@ class ItemKontenController extends BaseController
         if (!$withDocument && $fileId!=='') return redirect()->back()->withInput()->with('error','Datatable tanpa dokumen tidak menerima lampiran.');
         if ($withDocument && $post['status']==='publish' && $fileId==='') return redirect()->back()->withInput()->with('error','Lampiran wajib dipilih sebelum item diterbitkan pada tabel profil dokumen.');
         if ($fileId!=='' && (!ctype_digit($fileId) || !$this->documentFileExists((int)$fileId))) return redirect()->back()->withInput()->with('error','Lampiran tidak ditemukan atau sudah dihapus.');
-        return ['judul'=>$title,'slug'=>$slug,'ringkasan'=>trim((string)($post['ringkasan']??'')) ?: null,'isi'=>trim((string)($post['isi']??'')) ?: null,'tanggal'=>$start!==''?$start:null,'waktu_mulai'=>$timeStart!==''?$timeStart:null,'tanggal_selesai'=>$end!==''?$end:null,'waktu_selesai'=>$timeEnd!==''?$timeEnd:null,'lokasi'=>trim((string)($post['lokasi']??'')) ?: null,'file_id'=>$fileId!==''?(int)$fileId:null,'urutan'=>(int)($post['urutan']??0),'status'=>(string)$post['status']];
+        return ['judul'=>$title,'slug'=>$slug,'ringkasan'=>trim((string)($post['ringkasan']??'')) ?: null,'isi'=>trim((string)($post['isi']??'')) ?: null,'tautan'=>$link !== '' ? $link : null,'tanggal'=>$start!==''?$start:null,'waktu_mulai'=>$timeStart!==''?$timeStart:null,'tanggal_selesai'=>$end!==''?$end:null,'waktu_selesai'=>$timeEnd!==''?$timeEnd:null,'lokasi'=>trim((string)($post['lokasi']??'')) ?: null,'file_id'=>$fileId!==''?(int)$fileId:null,'urutan'=>(int)($post['urutan']??0),'status'=>(string)$post['status']];
     }
 
     private function documentFiles(): array
