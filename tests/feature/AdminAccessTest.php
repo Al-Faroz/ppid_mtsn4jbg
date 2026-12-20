@@ -49,6 +49,35 @@ final class AdminAccessTest extends CIUnitTestCase
         parent::tearDown();
     }
 
+    public function testSuperAdminCountUsesShieldGroupColumnAndIgnoresDeletedOrInactiveUsers(): void
+    {
+        $now = date('Y-m-d H:i:s');
+        $fixtures = [
+            ['username' => 'active-sa-' . $this->suffix, 'active' => 1, 'deleted_at' => null],
+            ['username' => 'deleted-sa-' . $this->suffix, 'active' => 1, 'deleted_at' => $now],
+            ['username' => 'inactive-sa-' . $this->suffix, 'active' => 0, 'deleted_at' => null],
+        ];
+
+        foreach ($fixtures as $fixture) {
+            $this->fixtureDb->table('users')->insert($fixture + [
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]);
+            $userId = (int) $this->fixtureDb->insertID();
+            $this->fixtureUserIds[] = $userId;
+            $this->fixtureDb->table('auth_groups_users')->insert([
+                'user_id' => $userId,
+                'group' => 'superadmin',
+                'created_at' => $now,
+            ]);
+        }
+
+        $controller = (new \\ReflectionClass(\\App\\Controllers\\Manager\\MasterController::class))
+            ->newInstanceWithoutConstructor();
+        $method = new \\ReflectionMethod($controller, 'countSuperAdmins');
+        $this->assertSame(1, $method->invoke($controller));
+    }
+
     public function testLoginPageIsAvailable(): void
     {
         $this->get('/login')->assertOK();
