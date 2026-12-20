@@ -700,3 +700,9 @@ CI #1377 (commit normalisasi grafik) gagal pada dua ekspektasi tes, bukan pada P
 - Seeder kini hanya membuat record navigasi default yang belum ada. Record yang sudah ada tidak ditimpa (nama, tujuan halaman, urutan, status aktif), record soft-deleted tidak dihidupkan kembali, dan menu/sub-menu kustom tidak dinonaktifkan.
 - Perubahan ini melindungi konfigurasi navigasi operator ketika seeder dijalankan pada upgrade. Tidak ada perubahan database lokal dan tidak ada data pengguna yang disentuh.
 - CI untuk commit perbaikan ini belum terkonfirmasi; hasil CI sebelumnya tidak dianggap sebagai bukti kelulusan commit ini. Jalankan/konfirmasi workflow sebelum upgrade lokal.
+
+- Audit lanjutan `PpidPagesSeeder`: penempatan blok yang sudah dihapus operator kini tetap dianggap ada (termasuk soft-deleted), sehingga tidak dibuat ulang; seeder juga tidak lagi menghapus penempatan CTA historis secara otomatis.
+- Halaman yang sudah dikonversi dari mockup menjadi konten operator (`is_mockup=0`) kini tidak ditulis ulang rezim, template, status, kode, atau ringkasannya oleh seeder.
+- Instance Objek seed yang sudah soft-deleted tidak dicari lagi hanya pada baris aktif; seeder tidak membuat duplikat baru dengan nama seed yang sama. Penempatan blok soft-deleted tetap dihormati.
+- Perubahan lanjutan berada pada commit `59eba30c17d759ea378261f1b257088a689747e2`, `fb81749c1426c0257d91dcab71632012baf23f13`, dan `76f47e9966901e6c081c67c1093db2262d646b02`.
+- CI untuk rangkaian commit terbaru belum berhasil dijalankan sampai selesai; satu run yang sempat dibuat dibatalkan ketika commit berikutnya masuk. Tidak ada klaim kelulusan tes untuk rangkaian ini.
