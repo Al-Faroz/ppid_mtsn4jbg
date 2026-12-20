@@ -28,6 +28,15 @@ final class ObjectRegistryContractTest extends CIUnitTestCase
         $this->assertStringContainsString('$this->db->transRollback()', $attach);
     }
 
+    public function testPublicObjectRendererReceivesPageContextAndLocalDatatableLinksRequireHttps(): void
+    {
+        $pageView = file_get_contents(APPPATH . 'Views/public/page.php');
+        $datatable = file_get_contents(APPPATH . 'Views/public/objects/datatable.php');
+        $this->assertStringContainsString("'page' => \$page", $pageView);
+        $this->assertStringContainsString("strtolower(\$parts['scheme']) === 'https'", $datatable);
+        $this->assertStringNotContainsString("['http', 'https']", $datatable);
+    }
+
     public function testAllSevenMasterObjectTypesHaveValidRegistrySchemaDefaultsAndRenderer(): void
     {
         $db = Database::connect('tests');
