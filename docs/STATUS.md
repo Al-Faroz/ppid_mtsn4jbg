@@ -401,3 +401,12 @@ Audit lanjutan menemukan bahwa nilai grafik yang masing-masing masih finite dapa
 Renderer Grafik kini menormalisasi nilai terhadap nilai absolut maksimum sebelum menghitung rentang koordinat dan bobot pie. Nilai asli tetap dipakai sebagai label yang ditampilkan. Tes regresi feature mencakup grafik garis dengan nilai ekstrem positif/negatif dan diagram pie dengan total yang melampaui rentang float biasa.
 
 Tidak ada perubahan schema, migration, patch SQL, atau database lokal. Hasil CI dicatat setelah workflow selesai.
+
+
+## 20 Desember 2026 — Pengamanan tautan Datatable publik
+
+Pemeriksaan renderer Datatable menemukan bahwa kolom `tautan` pada item konten biasa langsung mencetak nilai tersimpan ke atribut `href`. HTML escaping tidak mencegah skema aktif seperti `javascript:` sehingga nilai lama atau data yang dimodifikasi di luar form dapat menjadi tautan berbahaya.
+
+Renderer kini memvalidasi ulang tautan saat output: hanya URL absolut HTTP/HTTPS tanpa kredensial atau rute internal root-relative yang aman yang dijadikan tautan. Skema lain, path traversal, backslash, dan separator/control yang di-encode ditampilkan sebagai tanda kosong, bukan tautan. Tes feature mencakup URL javascript, URL HTTPS aman, dan rute internal.
+
+Tidak ada perubahan schema, migration, patch SQL, atau database lokal. Verifikasi CI dicatat setelah workflow commit terbaru selesai.
