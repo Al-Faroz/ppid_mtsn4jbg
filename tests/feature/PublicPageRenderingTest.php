@@ -538,7 +538,7 @@ final class PublicPageRenderingTest extends CIUnitTestCase
         $this->assertSame('draft', $beranda['status']);
         $this->assertSame('1', (string) $beranda['is_mockup']);
 
-        $renderer = new \\App\\Services\\PageRendererService($this->db);
+        $renderer = new \App\Services\PageRendererService($this->db);
         $this->assertSame((int) $beranda['id'], (int) $renderer->findLandingPage()['id']);
 
         $response = $this->get('/');
