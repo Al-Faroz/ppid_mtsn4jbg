@@ -189,11 +189,11 @@ class WordPressNewsSyncService
             if (preg_match_all('~<img\\b[^>]*>~isu', $html, $tags)) {
                 foreach ($tags[0] as $tag) {
                     foreach (['data-src', 'data-lazy-src', 'src'] as $attribute) {
-                        if (preg_match('~\\b' . preg_quote($attribute, '~') . '\\s*=\\s*["\\']([^"\\']+)["\\']~iu', $tag, $match)) {
+                        if (preg_match('~\\b' . preg_quote($attribute, '~') . '\\s*=\\s*"([^"]+)"~iu', $tag, $match)) {
                             $candidates[] = html_entity_decode($match[1], ENT_QUOTES | ENT_HTML5, 'UTF-8');
                         }
                     }
-                    if (preg_match('~\\bsrcset\\s*=\\s*["\\']([^"\\']+)["\\']~iu', $tag, $match)) {
+                    if (preg_match('~\\bsrcset\\s*=\\s*"([^"]+)"~iu', $tag, $match)) {
                         $first = trim(explode(',', $match[1])[0]);
                         $candidate = preg_split('/\\s+/', $first)[0] ?? '';
                         if ($candidate !== '') $candidates[] = html_entity_decode($candidate, ENT_QUOTES | ENT_HTML5, 'UTF-8');
