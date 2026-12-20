@@ -73,6 +73,29 @@ final class LandingPageContractTest extends CIUnitTestCase
         $this->assertStringContainsString("'updated_at' => \$now", $seed);
     }
 
+    public function testPublicNavigationWrapsOnDesktopInsteadOfForcingHorizontalScroll(): void
+    {
+        $navigation = file_get_contents(APPPATH . 'Views/public/navigation.php');
+        $this->assertStringContainsString('flex-wrap:wrap', $navigation);
+        $this->assertStringNotContainsString('overflow-x:auto', $navigation);
+    }
+
+    public function testLandingSeederDefinesAllDefaultSectionsBelowHero(): void
+    {
+        $seed = file_get_contents(APPPATH . 'Database/Seeds/PpidPagesSeeder.php');
+        foreach ([
+            'Portal Layanan Digital Madrasah',
+            'Program Madrasah',
+            'Kabar Terbaru',
+            'Statistik Madrasah',
+            'Galeri dan Dokumentasi',
+            'Kontak dan Kanal Resmi',
+        ] as $section) {
+            $this->assertStringContainsString($section, $seed);
+        }
+        $this->assertStringContainsString('seedLandingSupplementary($db, $pageIds, $now)', $seed);
+    }
+
     public function testLandingSeedRetainsEveryLegacyPortalServiceDestination(): void
     {
         $seed = file_get_contents(APPPATH . 'Database/Seeds/PpidPagesSeeder.php');
