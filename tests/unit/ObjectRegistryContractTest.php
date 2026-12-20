@@ -63,6 +63,8 @@ final class ObjectRegistryContractTest extends CIUnitTestCase
         $this->assertNotFalse($end);
         $restore = substr($source, $start, $end - $start);
         $this->assertStringContainsString('FOR UPDATE', $restore);
+        $this->assertStringContainsString('jo.aktif AS jenis_aktif', $restore);
+        $this->assertStringContainsString("(int) \$row['jenis_aktif'] !== 1", $restore);
         $this->assertStringContainsString('TrustedSourceRegistry::driveSources()', $restore);
         $this->assertStringContainsString('TrustedSourceRegistry::resolveEmbedUrl($sourceKey, $path)', $restore);
         $this->assertStringContainsString("! in_array(\$code, self::ACTIVE_TYPES, true)", $restore);
