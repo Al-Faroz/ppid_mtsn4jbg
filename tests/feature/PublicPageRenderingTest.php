@@ -513,7 +513,7 @@ final class PublicPageRenderingTest extends CIUnitTestCase
     public function testPublicNavigationReadsSeededMenuHierarchy(): void
     {
         // Treat seeded starter pages as operator-approved pages for this navigation test.
-        $this->db->table('halaman')->where('is_mockup', 1)->update(['is_mockup' => 0]);
+        $this->db->table('halaman')->where('is_mockup', 1)->update(['is_mockup' => 0, 'status' => 'publish']);
         $response = $this->get('/');
         $response->assertOK();
         $response->assertSee('Tentang Kami');
