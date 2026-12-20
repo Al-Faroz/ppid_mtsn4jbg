@@ -263,8 +263,8 @@ final class MasterModuleConfigurationTest extends CIUnitTestCase
         $this->assertNotFalse($start);
         $this->assertNotFalse($end);
         $policy = substr($source, $start, $end - $start);
-        $this->assertStringContainsString("! isset($parts['user'])", $policy);
-        $this->assertStringContainsString("! isset($parts['pass'])", $policy);
+        $this->assertStringContainsString("! isset(\$parts['user'])", $policy);
+        $this->assertStringContainsString("! isset(\$parts['pass'])", $policy);
     }
 
     public function testWordPressBaseUrlSettingsRejectNonOriginUrlsAndCustomPorts(): void
