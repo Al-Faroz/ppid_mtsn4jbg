@@ -55,10 +55,7 @@ class PpidSettingsSeeder extends Seeder
             'seo_og_default' => '',
             'seo_robots_default' => 'index,follow',
             'landing_hero_background' => '',
-            'landing_hero_slides' => json_encode([
-                ['judul' => 'Selamat Datang di PPID MTsN 4 Jombang', 'deskripsi' => 'Pusat informasi publik, dokumentasi, dan layanan MTsN 4 Jombang. Konten ini merupakan simulasi dan dapat diubah melalui Dashboard.', 'portal_label' => 'Portal Utama', 'portal_url' => '/', 'manajemen_label' => 'Manajemen', 'manajemen_url' => '/manager'],
-                ['judul' => 'Informasi Publik Lebih Mudah Diakses', 'deskripsi' => 'Temukan informasi, publikasi, dan kanal layanan madrasah dalam satu portal. Konten simulasi untuk pengembangan.', 'portal_label' => 'Jelajahi Portal', 'portal_url' => '/', 'manajemen_label' => 'Manajemen', 'manajemen_url' => '/manager'],
-            ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+            'landing_hero_slides' => json_encode([], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
             'landing_hero_autoplay' => '7',
             'audit_retensi_hari' => 365,
             'sitemap_ttl' => 3600,
