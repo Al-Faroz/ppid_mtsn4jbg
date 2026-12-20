@@ -428,6 +428,11 @@ final class PublicPageRenderingTest extends CIUnitTestCase
         $response->assertSee('Tentang Kami');
         $response->assertSee('PPID');
         $response->assertSee('Kanal Layanan');
+        $body = $response->getBody();
+        $this->assertStringContainsString('details[open]>ul', $body);
+        $this->assertStringContainsString('other.open = false', $body);
+        $this->assertStringContainsString('Escape', $body);
+        $this->assertStringContainsString('max-width:760px', $body);
     }
 
     public function testLandingPageUsesCuratedPresentationVariantAndSharedOrderedBlocks(): void
@@ -449,6 +454,11 @@ final class PublicPageRenderingTest extends CIUnitTestCase
 
         $this->assertStringContainsString('class="layout-landing"', $html);
         $this->assertStringContainsString('Blok Landing dari halaman_blok', $html);
+        $this->assertStringContainsString('class="page-heading"', $html);
+        $this->assertStringContainsString('class="page-content"', $html);
+        $this->assertStringContainsString('is-first-block', $html);
+        $this->assertStringContainsString('layout-landing .page-heading', $html);
+        $this->assertStringContainsString('site-header-inner', $html);
         $this->assertStringNotContainsString('landing_slot_order', $html);
         $this->assertStringNotContainsString('hero_judul', $html);
     }
