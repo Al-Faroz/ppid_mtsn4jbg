@@ -11,6 +11,10 @@
 - Audit menemukan renderer Datatable mendukung field `tautan`, tetapi skema `item_konten` belum memilikinya. Kolom `tautan` kini ditambahkan ke schema, form, validasi controller, dan patch upgrade idempoten `006_item_konten_tautan.sql`.
 - CI run sebelumnya mengungkap 1 failure dan 2 errors; akar penyebab ditangani pada rangkaian perubahan ini. CI baru masih menunggu hasil.
 - Database lokal `ppid` tidak disentuh; patch upgrade hanya ditambahkan ke skrip, belum dijalankan.
+- Settings: seluruh nilai dalam satu grup kini disimpan melalui `setMany()` di dalam transaksi yang sama dengan Audit Log; kegagalan salah satu tahap membatalkan seluruh perubahan.
+- Akun: penghapusan/penurunan peran Super Admin aktif kini mengunci roster dengan `SELECT ... FOR UPDATE` di dalam transaksi, mencegah dua permintaan bersamaan menghapus Super Admin terakhir.
+- Objek: pemasangan Objek ke Halaman dan soft-delete Objek kini mengunci baris Objek yang sama; pemeriksaan referensi dilakukan setelah lock sehingga tidak ada race attach-versus-delete.
+- CI sebelumnya berhenti pada PHP Parse Error di tes akses akun; namespace sudah diperbaiki. CI pascaperbaikan masih harus diverifikasi.
 
 **Acuan normatif:** [MASTER-CMS.md](MASTER-CMS.md) v3.3 · **Branch:** `main` · **Commit terbaru:** `14d70402f63117fc63dd910cf91c54b94bf96bad`.
 
