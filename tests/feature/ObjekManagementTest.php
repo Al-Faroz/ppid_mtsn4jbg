@@ -570,6 +570,7 @@ final class ObjekManagementTest extends CIUnitTestCase
 
         $this->assertSame(0, $this->fixtureDb->table('halaman_blok')
             ->where('halaman_id', $pageId)->where('objek_id', $objectId)->countAllResults());
+        $this->fixtureDb->table('jenis_objek')->where('id', $this->objectTypeId)->update(['aktif' => 1]);
     }
 
     public function testEditingObjectCannotReactivateItWhenMasterTypeIsInactive(): void
@@ -585,6 +586,7 @@ final class ObjekManagementTest extends CIUnitTestCase
         $row = $this->fixtureDb->table('objek')->where('id', $objectId)->get()->getRowArray();
         $this->assertSame(0, (int) $row['aktif']);
         $this->assertSame($payload['nama'], $row['nama']);
+        $this->fixtureDb->table('jenis_objek')->where('id', $this->objectTypeId)->update(['aktif' => 1]);
     }
 
     public function testDeletedObjectBlockCannotBeRestoredWhenMasterTypeIsInactive(): void
@@ -615,6 +617,7 @@ final class ObjekManagementTest extends CIUnitTestCase
         $block = $this->fixtureDb->table('halaman_blok')->where('id', $blockId)->get()->getRowArray();
         $this->assertNotNull($block['deleted_at']);
         $this->assertSame(0, (int) $block['aktif']);
+        $this->fixtureDb->table('jenis_objek')->where('id', $this->objectTypeId)->update(['aktif' => 1]);
     }
 
     public function testUnreferencedObjectCanBeSoftDeletedAndRestored(): void
