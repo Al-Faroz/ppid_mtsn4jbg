@@ -30,6 +30,20 @@ final class MasterModuleConfigurationTest extends CIUnitTestCase
         $this->assertStringContainsString('$db->transRollback()', $source);
     }
 
+    public function testSettingsGroupsPersistValuesAndAuditAtomically(): void
+    {
+        $source = file_get_contents(APPPATH . 'Controllers/Manager/MasterController.php');
+        $start = strpos($source, 'private function persistSettings');
+        $end = strpos($source, 'private function referencedIntegrationSourceChanges', $start);
+        $this->assertNotFalse($start);
+        $this->assertNotFalse($end);
+        $persistence = substr($source, $start, $end - $start);
+        foreach (['$db->transBegin()', "service('settings')->setMany($settings)", "new AuditLogger($db)", '$db->transCommit()', '$db->transRollback()'] as $needle) {
+            $this->assertStringContainsString($needle, $persistence);
+        }
+        $this->assertStringNotContainsString("->set('Ppid.", $source);
+    }
+
     public function testIntegrationAllowlistUpdatesProtectReferencedTargetsIncludingArchivedObjects(): void
     {
         $source = file_get_contents(APPPATH . 'Controllers/Manager/MasterController.php');
