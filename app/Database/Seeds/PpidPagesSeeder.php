@@ -170,6 +170,7 @@ class PpidPagesSeeder extends Seeder
 
             $this->seedIndexButtons($db, $pageIds, $now);
             $this->seedSpecialObjects($db, $pageIds, $now);
+            $this->seedLandingCtas($db, $pageIds, $now);
 
             if ($db->transStatus() === false) {
                 throw new RuntimeException('Transaksi seed halaman gagal.');
@@ -307,6 +308,46 @@ class PpidPagesSeeder extends Seeder
                     }
                 }
             }
+        }
+    }
+
+    private function seedLandingCtas($db, array $pageIds, string $now): void
+    {
+        $type = $db->table('jenis_objek')->where('kode', 'tombol_cta')->where('aktif', 1)->get()->getRowArray();
+        if (! $type) throw new RuntimeException('Registry tombol_cta belum tersedia.');
+
+        $links = [
+            ['3', 'PPID', '/ppid'],
+            ['4', 'Layanan Publik', '/layanan'],
+            ['5', 'Informasi Publikasi', '/info-publikasi'],
+            ['6', 'Program Madrasah', '/program-madrasah'],
+            ['7', 'Kontak', '/kontak'],
+        ];
+
+        foreach ($links as $index => [$code, $label, $url]) {
+            $name = 'SEED:1:Beranda:CTA:' . $code;
+            $object = $db->table('objek')->where('nama', $name)->where('deleted_at', null)->get()->getRowArray();
+            if (! $object) {
+                $db->table('objek')->insert([
+                    'jenis_objek_id' => (int) $type['id'],
+                    'nama' => $name,
+                    'data' => json_encode([
+                        'label' => $label,
+                        'url' => $url,
+                        'teks_aksesibilitas' => 'Buka ' . $label,
+                    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                    'konfigurasi' => json_encode(['gaya' => $index === 0 ? 'primary' : 'outline', 'buka_tab_baru' => false]),
+                    'aktif' => 1,
+                    'is_mockup' => 1,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ]);
+                $objectId = (int) $db->insertID();
+            } else {
+                $objectId = (int) $object['id'];
+            }
+
+            $this->attachSeedObject($db, (int) $pageIds['1'], $objectId, 10 + $index, $now);
         }
     }
 
