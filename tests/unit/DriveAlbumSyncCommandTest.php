@@ -50,7 +50,7 @@ final class DriveAlbumSyncCommandTest extends CIUnitTestCase
         $this->assertStringContainsString('ALTER TABLE drive_album_sync_log ADD COLUMN folder_id VARCHAR(200) NULL', $patch);
         $this->assertStringContainsString('CREATE INDEX idx_drive_album_sync_source_folder_created', $patch);
         $this->assertStringContainsString('008_drive_sync_log_folder_identity.sql', $upgrade);
-        $this->assertStringContainsString("'folder_id' => $folderId", $service);
+        $this->assertStringContainsString('\'folder_id\' => $folderId', $service);
         $this->assertStringContainsString('->where(\'folder_id\', $folderId)', $controller);
     }
 
