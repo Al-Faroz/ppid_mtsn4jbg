@@ -280,3 +280,5 @@ Akun, autentikasi Shield, Settings, konfigurasi, secret, dan audit log diperlaku
 - Unit test SAPA diperbarui untuk kontrak review publik dan konsistensi agregat; unit test WordPress menegaskan rentang jumlah posting.
 - CI run #1179 berhasil melewati setup container, checkout, dan setup PHP, tetapi dibatalkan saat instalasi dependensi Composer. PHP lint dan PHPUnit belum berjalan; hasil tes belum dapat dinyatakan lulus.
 - Database lokal tidak diubah. Patch `005_sapa_public_reviews_snapshot.sql` tetap harus diterapkan pada database target setelah backup dan verifikasi.
+
+- Tindak lanjut CI #1183: kegagalan bukan pada proses seeder, melainkan ekspektasi jumlah tabel dan jumlah objek/blok di workflow yang belum diperbarui setelah penambahan tabel snapshot ulasan SAPA dan objek SAPA Beranda. Workflow diperbarui menjadi 30 tabel, 35 objek, dan 70 blok, dengan output diagnostik jumlah seed. CI #1185 berjalan untuk verifikasi ulang.
