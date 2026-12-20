@@ -305,6 +305,24 @@ final class PublicPageRenderingTest extends CIUnitTestCase
         $response->assertStatus(404);
     }
 
+    public function testSeededPlaceholderRichTextIsNotPublishedAfterPageConversion(): void
+    {
+        $pageId = $this->createPage('converted-seed-page', 'publish');
+        $this->db->table('halaman_blok')->insert([
+            'halaman_id' => $pageId,
+            'jenis_blok' => 'teks_kaya',
+            'konten' => '<p>Placeholder simulasi yang harus disembunyikan</p>',
+            'konfigurasi_override' => json_encode(['_seed_key' => 'page.1.intro']),
+            'urutan' => 1,
+            'aktif' => 1,
+        ]);
+        $this->blockIds[] = (int) $this->db->insertID();
+
+        $response = $this->get('/converted-seed-page-' . $this->suffix);
+        $response->assertOK();
+        $response->assertDontSee('Placeholder simulasi yang harus disembunyikan');
+    }
+
     public function testGrafikKeepsExtremeFiniteValuesWithinValidSvgAndPieGeometry(): void
     {
         $pageId = $this->createPage('grafik-extreme', 'publish');
