@@ -1,3 +1,11 @@
+## 20 Desember 2026 — Perbaikan navigasi publik dan penguatan acceptance template
+- Tombol pembuka submenu publik tidak lagi menampilkan label placeholder `Submenu`; diganti indikator panah dengan nama aksesibel yang menyebut menu induk.
+- Penyesuaian struktur CSS dropdown untuk desktop dan mobile; nama submenu aktual tetap dirender dari data anak menu.
+- Tes template halaman diperluas untuk memeriksa `default`, `article`, dan `wide` sekaligus.
+- Tes integrasi navigasi memastikan nama menu induk dan nama submenu aktual muncul, serta placeholder lama tidak dirender.
+- Koreksi assertion test menggunakan pemeriksaan HTML mentah setelah DOMParser CodeIgniter melempar error pada assertion awal.
+- CI #1097 lulus pada MySQL 5.7 dan MariaDB 10.4: masing-masing 198 tes / 1.015 assertions.
+
 ## 20 Desember 2026 — Verifikasi Dashboard dan perlindungan Media Library
 - Dashboard menghitung hanya Objek, Menu, dan Sub-menu yang berstatus aktif; halaman, media, dan item tetap menghitung record yang tidak terhapus.
 - Tes feature memastikan Operator dapat membuka Dashboard dan melihat ringkasan ruang kerja CMS.
