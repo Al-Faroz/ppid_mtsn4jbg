@@ -35,6 +35,7 @@ $statColor = $palette[$object['config']['warna'] ?? 'emerald'] ?? $palette['emer
                         <div class="sapa-service-row"><div><strong><?= esc($service['layanan']) ?></strong><small><?= number_format((int) $service['jumlah'], 0, ',', '.') ?> ulasan</small></div><span><?= number_format((float) $service['rata_rata'], 1, ',', '.') ?><small> / 5</small></span></div>
                     <?php endforeach ?>
                 <?php endif ?>
+                <?php if ((int) ($overview['jumlah_layanan'] ?? count($overview['per_layanan'] ?? [])) > count($overview['per_layanan'] ?? [])): ?><p class="sapa-more-note">Menampilkan 6 dari <?= (int) $overview['jumlah_layanan'] ?> layanan.</p><?php endif ?>
             </section>
         </div>
         <?php if (!empty($overview['ulasan_terbaru'])): ?>
