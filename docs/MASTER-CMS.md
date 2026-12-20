@@ -429,3 +429,17 @@ Catatan kompatibilitas data lama: Sub-menu yang sudah terhapus sebelum kolom `de
 - Page Editor memakai kelas CSS untuk pratinjau Media Library; tidak mengubah `element.style` dari JavaScript. Bentuk text-wrap gambar menggunakan kelas CSS.
 - Tinggi Grafik diterapkan lewat atribut SVG; tinggi Embed lewat atribut iframe. Opsi tampilan yang dikonfigurasi tetap memiliki efek tanpa melonggarkan CSP.
 - Referensi gambar berulang dalam satu Rich Text tetap dicatat sebagai beberapa junction, sementara penguncian file dilakukan sekali per ID unik.
+
+
+## Koreksi komposisi Landing Page — 20 Desember 2026
+
+Landing Page menggunakan susunan terkurasi, bukan salinan penuh isi halaman lain:
+- Hero split dengan panel statistik layanan SAPA.
+- Akses cepat/CTA portal lama tetap dipertahankan.
+- Pengumuman dan berita terbaru dari sumber yang tersinkron.
+- Program Madrasah hanya pengantar ringkas dan satu CTA menuju halaman Program Madrasah; daftar dan uraian program tetap berada di halaman tersebut.
+- Statistik Madrasah menggunakan objek statistik terverifikasi yang sudah dikelola; tidak memakai angka contoh atau statistik SAPA sebagai pengganti.
+- Kontak dibaca dari Pengaturan Umum (alamat, email, telepon) dan kanal resmi yang sudah dikonfigurasi.
+- Galeri tidak menjadi section Landing Page; galeri tetap pada halaman khusus.
+
+Flag `is_mockup` pada halaman lama tidak boleh otomatis menghilangkan seluruh halaman/konten operator. Renderer publik menyaring placeholder eksplisit dan objek simulasi, tetapi mempertahankan naskah operator yang nyata. Tidak ada perubahan database atau reset data dalam koreksi ini.
