@@ -473,7 +473,7 @@ class PpidPagesSeeder extends Seeder
             ->where('deleted_at', null)->get()->getRowArray();
         if ($existing) {
             $db->table('halaman_blok')->where('id', (int) $existing['id'])->update([
-                'konten' => $content, 'urutan' => $order, 'aktif' => 1, 'updated_at' => $now,
+                'urutan' => $order, 'aktif' => 1, 'updated_at' => $now,
             ]);
             return;
         }
