@@ -41,6 +41,53 @@ class IntegrationDatasetService
         ];
     }
 
+    public function sapaOverview(): array
+    {
+        $codes = [
+            'jumlah_ulasan' => 'jumlah_ulasan',
+            'rata_ulasan' => 'rata_ulasan',
+            'ulasan_bintang_1' => 'ulasan_bintang_1',
+            'ulasan_bintang_2' => 'ulasan_bintang_2',
+            'ulasan_bintang_3' => 'ulasan_bintang_3',
+            'ulasan_bintang_4' => 'ulasan_bintang_4',
+            'ulasan_bintang_5' => 'ulasan_bintang_5',
+        ];
+        $rows = $this->db->table('sapa_metrik')->where('aktif', 1)
+            ->where('deleted_at', null)->get()->getResultArray();
+        $metrics = [];
+        $services = [];
+        foreach ($rows as $row) {
+            $metrics[(string) $row['kode']] = $row;
+            $source = (string) ($row['kunci_sumber'] ?? '');
+            if (preg_match('/^perLayanan\\.(.+)\\.(rata|jumlah)$/u', $source, $match) !== 1) continue;
+            $id = $match[1];
+            $services[$id] ??= ['layanan' => (string) $row['label'], 'rata_rata' => null, 'jumlah' => 0];
+            if ($match[2] === 'rata') $services[$id]['rata_rata'] = (float) $row['nilai'];
+            if ($match[2] === 'jumlah') $services[$id]['jumlah'] = (int) $row['nilai'];
+        }
+
+        $summary = [];
+        foreach ($codes as $code => $key) {
+            $row = $metrics[$key] ?? null;
+            $summary[$code] = $row ? (float) $row['nilai'] : null;
+        }
+        $distribution = [];
+        foreach (range(1, 5) as $star) {
+            $distribution[$star] = (int) ($summary['ulasan_bintang_' . $star] ?? 0);
+        }
+        $services = array_values(array_filter($services, static fn (array $service): bool => $service['rata_rata'] !== null));
+        usort($services, static fn (array $a, array $b): int => ($b['rata_rata'] <=> $a['rata_rata']) ?: ($b['jumlah'] <=> $a['jumlah']));
+
+        return [
+            'jumlah_ulasan' => (int) ($summary['jumlah_ulasan'] ?? 0),
+            'rata_rata' => $summary['rata_ulasan'],
+            'sebaran_bintang' => $distribution,
+            'per_layanan' => $services,
+            'meta' => $this->syncMetadata('sapa_log_sinkron', 'sapa_ttl'),
+            'available' => $summary['jumlah_ulasan'] !== null && $summary['rata_ulasan'] !== null,
+        ];
+    }
+
     public function wordpressNews(int $limit = 100): array
     {
         $rows = $this->db->table('wp_cache_post')
