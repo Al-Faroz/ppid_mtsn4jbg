@@ -1,3 +1,11 @@
+## 20 Desember 2026 — Konsistensi konteks renderer dan URL publik
+
+- Meneruskan data Halaman ke renderer Objek agar template Datatable dapat membedakan Landing Page dan halaman dinamis dengan benar.
+- Memperketat validasi ulang URL Datatable pada batas render: path internal atau HTTPS saja; URL HTTP tidak dirender.
+- Memperbaiki pemeriksaan URL Hero agar skema HTTP ditolak tanpa bergantung pada kapitalisasi.
+- Menambahkan tes kontrak untuk konteks renderer dan kebijakan HTTPS.
+
+
 ## 20 Desember 2026 — Konsistensi transaksi Settings, akun, dan referensi Objek
 
 - Mengganti penulisan Settings satu per satu dengan `setMany()` dalam satu transaksi yang juga mencakup Audit Log, termasuk Hero Landing Page.
