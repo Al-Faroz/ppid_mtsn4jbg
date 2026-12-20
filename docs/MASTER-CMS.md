@@ -412,3 +412,17 @@ Catatan kompatibilitas data lama: Sub-menu yang sudah terhapus sebelum kolom `de
 - `seo_og_default` menerima URL HTTP(S) atau path Media Library `/media/ID`; renderer mengubah path lokal menjadi URL absolut untuk metadata Open Graph.
 - Perubahan Settings yang menambahkan referensi media mengunci baris file dalam transaksi. Penghapusan Media Library mengambil lock baris yang sama sebelum memeriksa Settings dan seluruh tabel referensi.
 - Media picker, validasi logo, renderer, dan endpoint media dibatasi pada MIME JPEG, PNG, GIF, dan WebP yang benar-benar dapat disajikan. Favicon dibatasi PNG.
+
+
+### Status Master Jenis Objek pada seluruh alur editor
+
+- Renderer publik, Item Konten, dan daftar pilihan Objek pada Page Editor hanya menerima jenis Objek aktif. Page Editor tetap menampilkan blok lama yang mereferensikan jenis nonaktif, dengan peringatan bahwa blok tidak tampil di publik sampai jenis diaktifkan kembali.
+- Daftar Objek menampilkan status efektif: instance dengan jenis Master nonaktif ditandai Nonaktif meskipun flag instance lama masih bernilai aktif.
+- `PageBlockService::listForPage()` menyertakan nama instance dan status jenis untuk penjelasan di editor; filter soft-delete tetap dikualifikasi ke tabel blok setelah join.
+
+### Kebijakan CSP untuk visualisasi Objek
+
+- Seluruh renderer publik tujuh jenis Objek tidak menggunakan atribut inline `style`. Grafik memakai SVG geometry/presentation attributes, Statistik memakai kelas warna dan progress element, dan Album Foto memakai kelas kolom CSS.
+- Page Editor memakai kelas CSS untuk pratinjau Media Library; tidak mengubah `element.style` dari JavaScript. Bentuk text-wrap gambar menggunakan kelas CSS.
+- Tinggi Grafik diterapkan lewat atribut SVG; tinggi Embed lewat atribut iframe. Opsi tampilan yang dikonfigurasi tetap memiliki efek tanpa melonggarkan CSP.
+- Referensi gambar berulang dalam satu Rich Text tetap dicatat sebagai beberapa junction, sementara penguncian file dilakukan sekali per ID unik.
