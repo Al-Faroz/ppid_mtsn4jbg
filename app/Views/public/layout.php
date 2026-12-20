@@ -58,6 +58,9 @@
     <?php if ($seoDescription !== ''): ?><meta name="twitter:description" content="<?= esc($seoDescription, 'attr') ?>"><?php endif ?>
     
     <link rel="stylesheet" href="<?= esc(base_url('assets/css/public-site.css'), 'attr') ?>">
+    <?php if (($template ?? '') === 'landing'): ?>
+    <link rel="stylesheet" href="<?= esc(base_url('assets/css/landing-page.css'), 'attr') ?>">
+    <?php endif ?>
 </head>
 <?php
 $publicSettings = service('settings');
