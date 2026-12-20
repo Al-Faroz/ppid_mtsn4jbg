@@ -228,28 +228,46 @@ class MediaController extends BaseController
     public function delete(int $id)
     {
         $db = db_connect();
-        $row = $db->table('file')->where('id', $id)->where('jenis', 'lokal')
-            ->where('deleted_at', null)->get()->getRowArray();
-        if (! $row) {
-            return $this->response->setStatusCode(404)->setBody('404 Not Found');
-        }
-
-        $usedByBlocks = $db->table('halaman_blok_media')->where('file_id', $id)->countAllResults();
-        $usedAsOg = $db->table('halaman')->where('og_file_id', $id)->countAllResults();
-        $usedByItems = $db->table('item_konten')->where('file_id', $id)->countAllResults();
-        $usedByOrganization = $db->table('struktur_organisasi')->where('foto_file_id', $id)->countAllResults();
-        $mediaPath = '/media/' . $id;
-        $settings = service('settings');
-        $usedAsLogo = (string) ($settings->get('Ppid.logo_path') ?? '') === $mediaPath;
-        $usedAsFavicon = (string) ($settings->get('Ppid.favicon_path') ?? '') === $mediaPath;
-        if ($usedByBlocks + $usedAsOg + $usedByItems + $usedByOrganization > 0 || $usedAsLogo || $usedAsFavicon) {
-            return redirect()->to(site_url('manager/media'))
-                ->with('error', 'Gambar masih digunakan oleh konten atau identitas situs (logo/favicon). Lepaskan seluruh referensi sebelum menghapusnya.');
-        }
-
-        $now = date('Y-m-d H:i:s');
         $db->transBegin();
         try {
+            // Every new media reference locks this row before it is written.
+            // Lock first, then inspect references, to prevent delete/attach races.
+            $row = $db->query(
+                'SELECT id FROM file WHERE id = ? AND jenis = ? AND deleted_at IS NULL FOR UPDATE',
+                [$id, 'lokal']
+            )->getRowArray();
+            if (! $row) {
+                $db->transRollback();
+                return $this->response->setStatusCode(404)->setBody('404 Not Found');
+            }
+
+            $usedByBlocks = $db->table('halaman_blok_media')->where('file_id', $id)->countAllResults();
+            $usedAsOg = $db->table('halaman')->where('og_file_id', $id)->countAllResults();
+            $usedByItems = $db->table('item_konten')->where('file_id', $id)->countAllResults();
+            $usedByOrganization = $db->table('struktur_organisasi')->where('foto_file_id', $id)->countAllResults();
+
+            // Read the latest persisted values directly after taking the file
+            // lock; do not rely on a possibly stale in-request Settings cache.
+            $settingRows = $db->table('settings')->select('key,value')
+                ->where('class', 'Ppid')->whereIn('key', ['logo_path', 'favicon_path'])
+                ->where('context', null)->orderBy('id', 'DESC')->get()->getResultArray();
+            $settingValues = [];
+            foreach ($settingRows as $settingRow) {
+                if (! array_key_exists($settingRow['key'], $settingValues)) {
+                    $settingValues[$settingRow['key']] = (string) ($settingRow['value'] ?? '');
+                }
+            }
+            $mediaPath = '/media/' . $id;
+            $usedAsLogo = ($settingValues['logo_path'] ?? '') === $mediaPath;
+            $usedAsFavicon = ($settingValues['favicon_path'] ?? '') === $mediaPath;
+
+            if ($usedByBlocks + $usedAsOg + $usedByItems + $usedByOrganization > 0 || $usedAsLogo || $usedAsFavicon) {
+                $db->transRollback();
+                return redirect()->to(site_url('manager/media'))
+                    ->with('error', 'Gambar masih digunakan oleh konten atau identitas situs (logo/favicon). Lepaskan seluruh referensi sebelum menghapusnya.');
+            }
+
+            $now = date('Y-m-d H:i:s');
             $db->table('file')->where('id', $id)->update(['deleted_at' => $now, 'updated_at' => $now]);
             (new AuditLogger($db))->record('hapus', 'file', $id, 'Menghapus gambar dari Media Library (soft delete)');
             if ($db->transStatus() === false) {
