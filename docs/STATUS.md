@@ -1,3 +1,16 @@
+# STATUS TERKINI — 20 Desember 2026 (hardening snapshot Google Drive)
+
+**Acuan normatif:** [MASTER-CMS.md](MASTER-CMS.md) v3.3 · **Branch:** `main` · **Commit kode/tes:** `2a4a5d8733365a3617c4f439e3fa71c610ba92de`.
+
+- Audit menemukan bahwa GoogleDriveApiClient sebelumnya melewati metadata file yang tidak valid dengan `continue`. Sinkronisasi kemudian dapat menganggap daftar hasil sebagai snapshot lengkap dan menandai file cache lama tidak tersedia.
+- Metadata file yang tidak lengkap/salah format sekarang menggagalkan pembacaan snapshot sebelum transaksi database dimulai.
+- Jenis gambar album dibatasi ke JPEG, PNG, GIF, WebP, dan AVIF. File non-image dan SVG tidak dimasukkan; metadata rusak tidak diperlakukan sebagai file yang boleh dilewati.
+- Tes regresi menambahkan SVG ke fixture untuk memastikan tidak masuk daftar foto, dan metadata identifier rusak untuk memastikan seluruh snapshot ditolak.
+- Perubahan kode dan tes sudah dikirim ke `main`. CI/PHPUnit untuk commit ini belum terkonfirmasi.
+- Tidak ada perubahan schema, migration, patch SQL, seeder, atau database lokal `ppid`. Tidak ada pemanggilan Google Drive aktual.
+
+---
+
 # STATUS TERKINI — 20 Desember 2026 (validasi bentuk root snapshot WordPress)
 
 **Acuan normatif:** [MASTER-CMS.md](MASTER-CMS.md) v3.3 · **Branch:** `main` · **Commit kode:** `53f058ba1314401fc71ba618096f24df0e04dd18`.
