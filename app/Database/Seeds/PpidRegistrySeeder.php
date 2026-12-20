@@ -27,6 +27,7 @@ class PpidRegistrySeeder extends Seeder
                 [
                     'dataset_sumber' => '',
                     'tampilan' => 'tabel',
+                    'profil_dokumen' => 'tanpa_dokumen',
                     'kolom' => [['field' => 'judul', 'label' => 'Judul']],
                     'judul_tabel' => '',
                     'pengantar' => '',
