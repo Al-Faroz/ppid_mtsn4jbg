@@ -227,7 +227,7 @@ class PpidPagesSeeder extends Seeder
                 'pengantar' => 'Konten simulasi untuk pengujian; bukan pengumuman resmi.',
                 'kolom' => [['field' => 'judul', 'label' => 'Pengumuman'], ['field' => 'ringkasan', 'label' => 'Keterangan']],
                 'search' => false,
-                'jumlah_baris' => 6,
+                'jumlah_baris' => 3,
             ], [
                 ['[SIMULASI] Informasi Layanan Publik', 'SIMULASI — Contoh pengumuman untuk menguji tampilan Beranda.'],
                 ['[SIMULASI] Agenda Kegiatan Madrasah', 'SIMULASI — Jadwal kegiatan belum berasal dari sumber resmi.'],
@@ -404,7 +404,7 @@ class PpidPagesSeeder extends Seeder
                         ['field' => 'tautan', 'label' => 'Artikel'],
                     ],
                     'search' => false,
-                    'jumlah_baris' => 3,
+                    'jumlah_baris' => 6,
                 ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
                 'aktif' => 1,
                 'is_mockup' => 0,
