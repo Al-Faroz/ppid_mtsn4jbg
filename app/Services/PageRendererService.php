@@ -82,7 +82,25 @@ class PageRendererService
                 $sourceKey = (string) ($object['data']['sumber_kode'] ?? '');
                 $source = TrustedSourceRegistry::driveSources()[$sourceKey] ?? null;
                 $object['album_photos'] = [];
+                $object['album_sync_meta'] = [
+                    'status' => 'belum_disinkronkan',
+                    'last_attempt' => null,
+                    'last_success' => null,
+                ];
                 if ($source !== null) {
+                    if ($this->db->tableExists('drive_album_sync_log')) {
+                        $lastAttempt = $this->db->table('drive_album_sync_log')
+                            ->where('source_key', $sourceKey)->where('folder_id', $source['folder_id'])
+                            ->orderBy('id', 'DESC')->get(1)->getRowArray();
+                        $lastSuccess = $this->db->table('drive_album_sync_log')
+                            ->where('source_key', $sourceKey)->where('folder_id', $source['folder_id'])
+                            ->where('status', 'sukses')->orderBy('id', 'DESC')->get(1)->getRowArray();
+                        $object['album_sync_meta'] = [
+                            'status' => (string) ($lastAttempt['status'] ?? 'belum_disinkronkan'),
+                            'last_attempt' => $lastAttempt['created_at'] ?? null,
+                            'last_success' => $lastSuccess['created_at'] ?? null,
+                        ];
+                    }
                     $photos = $this->db->table('drive_album_file')
                         ->select('drive_file_id,nama_file,deskripsi,thumbnail_url,web_view_url,modified_time')
                         ->where('source_key', $sourceKey)
