@@ -94,7 +94,7 @@ class MasterController extends BaseController
                     "SELECT id FROM {$table} WHERE id = ? AND deleted_at IS NULL FOR UPDATE",
                     [$id]
                 )->getRowArray();
-                if (! $lockedRecord) throw new \\RuntimeException('Data navigasi tidak ditemukan atau sudah dihapus.');
+                if (! $lockedRecord) throw new \RuntimeException('Data navigasi tidak ditemukan atau sudah dihapus.');
             }
             $this->lockNavigationReferences($db, $resource, $data);
             $db->table($table)->where('id',$id)->update($data);
