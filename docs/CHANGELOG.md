@@ -1,3 +1,13 @@
+# Changelog
+
+## 20 Desember 2026 — Landing Page v3.3
+- Menambahkan editor Hero terstruktur di backend untuk background Media Library, konten slide, dua CTA per slide, dan interval autoplay.
+- Menambahkan renderer Hero split responsif dengan panel SAPA statis; SAPA diambil dari instance Library Objek yang sama.
+- Mengganti penempatan Hero dari CSS berbasis posisi blok menjadi markup Hero semantik tersendiri.
+- Menambahkan inventaris dan seed 11 portal layanan lama, program, statistik madrasah dummy, galeri, dan kontak placeholder.
+- Header/footer publik membaca identitas dasar dari Settings.
+- Menambahkan pengujian kontrak Landing Page; acceptance CI/browser masih menunggu.
+
 ## 20 Desember 2026 — Integrasi SAPA lengkap dan enam kabar WordPress
 
 - Menyelaraskan adapter SAPA dengan kontrak payload publik `ulasanPublik`: total, rata-rata, distribusi bintang, dan rincian per layanan.
