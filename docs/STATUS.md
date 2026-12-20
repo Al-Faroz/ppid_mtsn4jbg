@@ -689,3 +689,14 @@ CI #1377 (commit normalisasi grafik) gagal pada dua ekspektasi tes, bukan pada P
 - CI setelah penambahan pengujian lulus pada kedua engine: MySQL 5.7 dan MariaDB 10.4, masing-masing **276 tests, 1521 assertions**. Workflow: `50618401507`; commit kode/tes: `94b86ee`.
 - Audit jalur referensi juga memeriksa urutan lock pada Page Editor (Halaman → Jenis Objek/Objek → blok/media), pemasangan/penghapusan Objek, navigasi Menu/Sub-menu ke Halaman, dan penolakan penghapusan media yang masih direferensikan. Tidak ditemukan perubahan kode tambahan yang diperlukan pada jalur-jalur tersebut dalam pemeriksaan ini.
 - Tidak ada reset atau mutasi database lokal dan tidak ada sinkronisasi endpoint eksternal.
+
+---
+
+# STATUS TERKINI — 20 Desember 2026 (perlindungan navigasi saat seeding)
+
+**Acuan normatif:** [MASTER-CMS.md](MASTER-CMS.md) v3.3 · **Branch:** `main` · **Commit kode:** `fdcb3879dd2278d68ea857fbfd3a04359f2dce05`, `cefd07655c4b5b74fec5a41f01ee835580a8cc42`, `43260626c30686657977e7c2a306d597fbd3d339`.
+
+- Audit skrip upgrade menemukan `DatabaseSeeder` menjalankan `PpidNavigationSeeder`, yang sebelumnya menonaktifkan semua Menu/Sub-menu di luar daftar seed dan mengaktifkan ulang record bawaan yang sengaja dinonaktifkan operator.
+- Seeder kini hanya membuat record navigasi default yang belum ada. Record yang sudah ada tidak ditimpa (nama, tujuan halaman, urutan, status aktif), record soft-deleted tidak dihidupkan kembali, dan menu/sub-menu kustom tidak dinonaktifkan.
+- Perubahan ini melindungi konfigurasi navigasi operator ketika seeder dijalankan pada upgrade. Tidak ada perubahan database lokal dan tidak ada data pengguna yang disentuh.
+- CI untuk commit perbaikan ini belum terkonfirmasi; hasil CI sebelumnya tidak dianggap sebagai bukti kelulusan commit ini. Jalankan/konfirmasi workflow sebelum upgrade lokal.
