@@ -71,6 +71,35 @@ final class MasterModuleConfigurationTest extends CIUnitTestCase
         $this->assertStringContainsString('Sumber Embed Internal tidak dapat dihapus atau dialihkan', $source);
     }
 
+    public function testTrustedSourceAllowlistAndObjectMutationsShareTypeRowLock(): void
+    {
+        $master = file_get_contents(APPPATH . 'Controllers/Manager/MasterController.php');
+        $objects = file_get_contents(APPPATH . 'Controllers/Manager/ObjekController.php');
+
+        $persistStart = strpos($master, 'private function persistSettings');
+        $persistEnd = strpos($master, 'private function referencedIntegrationSourceChanges', $persistStart);
+        $this->assertNotFalse($persistStart);
+        $this->assertNotFalse($persistEnd);
+        $persist = substr($master, $persistStart, $persistEnd - $persistStart);
+        $this->assertStringContainsString('SELECT id FROM jenis_objek WHERE kode = ? FOR UPDATE', $persist);
+        $this->assertStringContainsString('$this->referencedIntegrationSourceChanges($settingKey', $persist);
+        $this->assertStringContainsString('service(\'settings\')->setMany($settings)', $persist);
+
+        $storeStart = strpos($objects, 'public function store()');
+        $storeEnd = strpos($objects, 'public function edit(', $storeStart);
+        $store = substr($objects, $storeStart, $storeEnd - $storeStart);
+        $this->assertLessThan(strpos($store, '$this->validatedObject()'), strpos($store, '$this->lockObjectTypeRow'));
+        $this->assertLessThan(strpos($store, '$db->table(\'objek\')->insert'), strpos($store, '$this->validatedObject()'));
+
+        $updateStart = strpos($objects, 'public function update(int $id)');
+        $updateEnd = strpos($objects, 'public function syncAlbum(', $updateStart);
+        $update = substr($objects, $updateStart, $updateEnd - $updateStart);
+        $this->assertLessThan(strpos($update, '$this->validatedObject('), strpos($update, '$this->lockObjectTypeRow'));
+        $this->assertLessThan(strpos($update, '$db->table(\'objek\')->where(\'id\', $id)->update'), strpos($update, '$this->validatedObject('));
+
+        $this->assertStringContainsString('SELECT id, kode, aktif FROM jenis_objek WHERE id = ? FOR UPDATE', $objects);
+    }
+
     public function testMenuAndSubmenuReferencesAreValidatedAgainstStoredPageRegime(): void
     {
         $source = file_get_contents(APPPATH . 'Controllers/Manager/MasterController.php');
