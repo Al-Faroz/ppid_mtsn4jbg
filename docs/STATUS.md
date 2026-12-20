@@ -1,3 +1,14 @@
+# STATUS TERKINI — 20 Desember 2026 (penyusunan blok Beranda)
+
+- Seeder Beranda diperluas menggunakan mekanisme bersama `halaman_blok` dan Library Objek: pengantar/kontak pada Teks Kaya, lima CTA navigasi, tiga CTA program, tabel pengumuman simulasi, dan Datatable kabar dari dataset `wordpress.berita`.
+- Tiga baris pengumuman diberi label SIMULASI; tidak ada pengumuman atau fakta resmi yang direka.
+- Blok berita memakai dataset WordPress lokal/cache melalui `IntegrationDatasetService`; jika snapshot belum tersedia, renderer menampilkan empty state. Tidak ada panggilan API pada request pengunjung.
+- Seeder tetap menjaga konten halaman/objek yang sudah ada: hanya membuat blok/instance seed yang belum ditemukan. Database lokal tidak disentuh dan seeder belum dijalankan.
+- CI #1133 untuk commit `c17ae91` sedang queued; hasil belum tersedia. Uji PHPUnit lokal dan browser belum dilakukan.
+- `item_konten` belum dapat dipensiunkan: `PageRendererService` masih menggunakannya untuk Datatable lokal dan Kalender, dan seeder menggunakannya untuk baris tabel simulasi pada halaman detail. Pengganti model data dan migrasi aman harus diselesaikan sebelum tabel/runtime legacy dihapus.
+
+---
+
 # STATUS TERKINI — 20 Desember 2026 (rekonsiliasi dump database PPID)
 
 - Dump lokal `ppid` bertanggal 20 Desember 2026 diperiksa terhadap `database/schema.sql` dan implementasi Google Drive Album.
