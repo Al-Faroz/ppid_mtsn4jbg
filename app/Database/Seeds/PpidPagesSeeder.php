@@ -538,6 +538,11 @@ class PpidPagesSeeder extends Seeder
         );
         $gallery = $db->table('objek')->where('nama', 'SEED:5_D:Galeri — Google Drive')->where('deleted_at', null)->get()->getRowArray();
         if ($gallery) $this->attachSeedObject($db, (int) $pageIds['1'], (int) $gallery['id'], 56, $now);
+        $this->ensureLandingTextBlock(
+            $db, (int) $pageIds['1'], 60,
+            '<h2>Kontak dan Kanal Resmi</h2><p>Alamat: [SIMULASI—GANTI dengan alamat resmi]. Email: [SIMULASI—GANTI]. Telepon: [SIMULASI—GANTI]. Perbarui informasi kontak dan tautan media sosial melalui Pengaturan Umum dan Sosial Media sebelum publikasi.</p>',
+            $now
+        );
     }
 
     private function attachSeedObject($db, int $pageId, int $objectId, int $order, string $now): void
