@@ -582,7 +582,16 @@ final class PublicPageRenderingTest extends CIUnitTestCase
 
     public function testLandingSuppressesDuplicatePortalCardsAndOrphanContactAndStatisticsSections(): void
     {
-        $pageId = $this->createPage('landing-deduplicate', 'publish');
+        $this->db->table('halaman')->insert([
+            'judul' => 'Landing Deduplicate ' . $this->suffix,
+            'slug' => 'landing-deduplicate-' . $this->suffix,
+            'rezim' => 'landing',
+            'template' => 'default',
+            'status' => 'publish',
+            'is_mockup' => 0,
+        ]);
+        $pageId = (int) $this->db->insertID();
+        $this->pageIds[] = $pageId;
         $this->createObjectBlock($pageId, 'tombol_cta', ['gaya' => 'primary'], [
             'label' => 'Portal SAPA ' . $this->suffix,
             'url' => 'https://example.com/sapa',
