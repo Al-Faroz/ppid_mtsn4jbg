@@ -30,6 +30,21 @@ final class ObjectRegistryContractTest extends CIUnitTestCase
         $this->assertStringContainsString('$this->db->transRollback()', $attach);
     }
 
+    public function testPageEditorLocksPageBeforeAnyMutation(): void
+    {
+        $controller = file_get_contents(APPPATH . 'Controllers/Manager/HalamanController.php');
+        $start = strpos($controller, 'public function saveEditor(int $id)');
+        $end = strpos($controller, 'public function index()', $start);
+        $this->assertNotFalse($start);
+        $this->assertNotFalse($end);
+        $editor = substr($controller, $start, $end - $start);
+        $lock = strpos($editor, 'SELECT id FROM halaman WHERE id = ? AND deleted_at IS NULL FOR UPDATE');
+        $switch = strpos($editor, 'switch ($action)');
+        $this->assertNotFalse($lock);
+        $this->assertNotFalse($switch);
+        $this->assertLessThan($switch, $lock, 'Page Editor must lock the parent page before dispatching any mutation.');
+    }
+
     public function testPublicObjectRendererReceivesPageContextAndLocalDatatableLinksRequireHttps(): void
     {
         $pageView = file_get_contents(APPPATH . 'Views/public/page.php');
