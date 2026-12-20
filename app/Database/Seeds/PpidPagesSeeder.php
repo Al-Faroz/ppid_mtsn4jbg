@@ -177,6 +177,7 @@ class PpidPagesSeeder extends Seeder
             $this->seedLandingNews($db, $pageIds, $now);
             $this->seedLandingSapa($db, $pageIds, $now);
             $this->seedLandingSupplementary($db, $pageIds, $now);
+            $this->seedLandingSettings($db, $now);
 
             if ($db->transStatus() === false) {
                 throw new RuntimeException('Transaksi seed halaman gagal.');
@@ -317,6 +318,40 @@ class PpidPagesSeeder extends Seeder
         }
     }
 
+    /**
+     * Provide functional hero defaults only when no operator value exists.
+     */
+    private function seedLandingSettings($db, string $now): void
+    {
+        $defaults = [
+            'landing_hero_slides' => json_encode([[
+                'judul' => 'Informasi Publik MTsN 4 Jombang',
+                'deskripsi' => 'Akses informasi, dokumentasi, program, dan layanan madrasah secara terbuka dalam satu portal.',
+                'portal_label' => 'Jelajahi Informasi', 'portal_url' => '/info-publikasi',
+                'manajemen_label' => 'Layanan PPID', 'manajemen_url' => '/ppid',
+            ]], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+            'landing_hero_autoplay' => '7',
+        ];
+
+        foreach ($defaults as $key => $value) {
+            $row = $db->table('settings')->where('class', 'Ppid')->where('key', $key)->get()->getRowArray();
+            if ($row) {
+                if (trim((string) ($row['value'] ?? '')) === '') {
+                    $db->table('settings')->where('id', (int) $row['id'])->update([
+                        'value' => $value, 'type' => $key === 'landing_hero_slides' ? 'json' : 'integer',
+                        'updated_at' => $now,
+                    ]);
+                }
+                continue;
+            }
+            $db->table('settings')->insert([
+                'class' => 'Ppid', 'key' => $key, 'value' => $value,
+                'type' => $key === 'landing_hero_slides' ? 'json' : 'integer',
+                'created_at' => $now, 'updated_at' => $now,
+            ]);
+        }
+    }
+
     private function seedLandingCtas($db, array $pageIds, string $now): void
     {
         $type = $db->table('jenis_objek')->where('kode', 'tombol_cta')->where('aktif', 1)->get()->getRowArray();
@@ -436,7 +471,12 @@ class PpidPagesSeeder extends Seeder
         $existing = $db->table('halaman_blok')->where('halaman_id', $pageId)
             ->where('jenis_blok', 'teks_kaya')->where('urutan', $order)
             ->where('deleted_at', null)->get()->getRowArray();
-        if ($existing) return;
+        if ($existing) {
+            $db->table('halaman_blok')->where('id', (int) $existing['id'])->update([
+                'konten' => $content, 'urutan' => $order, 'aktif' => 1, 'updated_at' => $now,
+            ]);
+            return;
+        }
         $db->table('halaman_blok')->insert([
             'halaman_id' => $pageId, 'jenis_blok' => 'teks_kaya',
             'konten' => $content, 'urutan' => $order, 'aktif' => 1,
@@ -579,17 +619,16 @@ class PpidPagesSeeder extends Seeder
         $existing = $db->table('halaman_blok')
             ->where('halaman_id', $pageId)->where('jenis_blok', 'objek')
             ->where('objek_id', $objectId)->where('deleted_at', null)->get()->getRowArray();
-        if ($existing) return;
+        if ($existing) {
+            $db->table('halaman_blok')->where('id', (int) $existing['id'])->update([
+                'urutan' => $order, 'aktif' => 1, 'updated_at' => $now,
+            ]);
+            return;
+        }
 
         $db->table('halaman_blok')->insert([
-            'halaman_id' => $pageId,
-            'jenis_blok' => 'objek',
-            'objek_id' => $objectId,
-            'konfigurasi_override' => null,
-            'urutan' => $order,
-            'aktif' => 1,
-            'created_at' => $now,
-            'updated_at' => $now,
+            'halaman_id' => $pageId, 'jenis_blok' => 'objek', 'objek_id' => $objectId,
+            'konfigurasi_override' => null, 'urutan' => $order, 'aktif' => 1,
+            'created_at' => $now, 'updated_at' => $now,
         ]);
-    }
-}
+    }}
