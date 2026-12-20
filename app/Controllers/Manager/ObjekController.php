@@ -17,7 +17,7 @@ class ObjekController extends BaseController
         $db = db_connect();
         $showDeleted = $this->request->getGet('terhapus') === '1';
         $builder = $db->table('objek o')
-            ->select('o.*, jo.kode AS jenis_objek_kode, jo.nama AS jenis_objek_nama')
+            ->select('o.*, jo.kode AS jenis_objek_kode, jo.nama AS jenis_objek_nama, jo.aktif AS jenis_objek_aktif')
             ->join('jenis_objek jo', 'jo.id = o.jenis_objek_id')
             ->orderBy('o.updated_at', 'DESC');
 
