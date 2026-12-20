@@ -546,8 +546,17 @@ CI #1377 (commit normalisasi grafik) gagal pada dua ekspektasi tes, bukan pada P
 
 ### Audit kontrak konfigurasi renderer — 20 Desember 2026
 
-- Menemukan konfigurasi Datatable yang tersisa dari rancangan lama (`profil_dokumen`, `mode_aksi`, `sumber`) tanpa konsumen pada renderer. Opsi tersebut dihapus dari editor/default seeder.
+- Menemukan konfigurasi Datatable yang tersisa dari rancangan lama (`mode_aksi`, `sumber`) tanpa konsumen; keduanya dihapus dari default seeder. `profil_dokumen` tetap dipertahankan karena dipakai Item Konten untuk mengatur kewajiban lampiran.
 - Menambahkan pilihan tampilan tabel/kartu untuk Datatable berita WordPress dan menyelaraskan default seeder.
 - Album Foto kini benar-benar menerapkan jumlah kolom grid; opsi cache per-Objek yang belum memiliki implementasi dihapus.
 - Grafik kini menerapkan konfigurasi tinggi untuk area visual, termasuk pie; Embed Internal mematuhi toggle tampilkan tautan.
 - Tes feature dan kontrak ditambahkan untuk mencegah opsi editor tanpa perilaku renderer.
+
+
+### Audit Item Konten dan Media Library — tambahan 20 Desember 2026
+
+- Item Konten kini memeriksa status aktif jenis Objek, mengunci jenis dan instance sebelum mutasi, serta mengunci baris Item untuk update/delete/restore. Ini menutup race antara insert Item dan soft-delete Objek.
+- Lampiran Item dikunci dan divalidasi ulang di dalam transaksi; restore Item juga menolak lampiran yang tidak lagi aktif/valid.
+- Penghapusan Media Library kini mengunci file sebelum memeriksa referensi. Rich Text dan pengaturan logo/favicon mengunci file yang direferensikan sebelum menyimpan perubahan.
+- `profil_dokumen` bukan konfigurasi mati: tetap dipertahankan dan diuji karena dipakai untuk mewajibkan/menolak lampiran pada Item Konten.
+- CI untuk kumpulan perubahan terbaru masih menunggu.
