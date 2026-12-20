@@ -273,30 +273,36 @@ final class PublicPageRenderingTest extends CIUnitTestCase
         $this->assertStringNotContainsString('<polyline', $invalid->getBody());
     }
 
-    public function testStatisticRendererEscapesContentAndMarksMockupValues(): void
+    public function testMockupObjectsAreNeverRenderedOnPublicPages(): void
     {
         $pageId = $this->createPage('statistic', 'publish');
         $this->createObjectBlock($pageId, 'statistik', ['warna' => 'teal'], [
-            'label' => '<script>alert(1)</script>Jumlah layanan ' . $this->suffix,
+            'label' => 'Statistik simulasi ' . $this->suffix,
             'nilai' => 125,
             'satuan' => 'dokumen',
-            'keterangan' => '<img src=x onerror=alert(1)>Keterangan simulasi',
         ]);
         $objectId = end($this->objectIds);
         $this->db->table('objek')->where('id', $objectId)->update(['is_mockup' => 1]);
 
         $response = $this->get('/statistic-' . $this->suffix);
         $response->assertOK();
-        $body = $response->getBody();
-        $this->assertStringContainsString('&lt;script&gt;', $body);
-        $this->assertStringContainsString('125', $body);
-        $this->assertStringContainsString('stat-color-teal', $body);
-        $this->assertStringContainsString('dokumen', $body);
-        $this->assertStringContainsString('Data simulasi', $body);
-        $this->assertStringNotContainsString('<script>alert(1)</script>', $body);
-        $this->assertStringNotContainsString('onerror=', $body);
-        $this->assertStringContainsString('<!doctype html>', strtolower($body));
-        $this->assertStringContainsString('<main>', $body);
+        $response->assertDontSee('Statistik simulasi ' . $this->suffix);
+        $response->assertDontSee('125');
+    }
+
+    public function testMockupPagesAreNeverPublishedEvenIfTheirStatusIsPublish(): void
+    {
+        $this->db->table('halaman')->insert([
+            'judul' => 'Halaman Mockup ' . $this->suffix,
+            'slug' => 'mockup-page-' . $this->suffix,
+            'rezim' => 'dinamis',
+            'template' => 'default',
+            'status' => 'publish',
+            'is_mockup' => 1,
+        ]);
+
+        $response = $this->get('/mockup-page-' . $this->suffix);
+        $response->assertStatus(404);
     }
 
     public function testGrafikKeepsExtremeFiniteValuesWithinValidSvgAndPieGeometry(): void
