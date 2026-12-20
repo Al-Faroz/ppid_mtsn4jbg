@@ -76,6 +76,26 @@ final class LandingPageContractTest extends CIUnitTestCase
         $this->assertStringContainsString('!empty($hasPageContent)', $layout);
     }
 
+    public function testLandingHeroHasNoSimulatedDefaultsAndSupportsAnHonestEmptyState(): void
+    {
+        $seed = file_get_contents(APPPATH . 'Database/Seeds/PpidSettingsSeeder.php');
+        $controller = file_get_contents(APPPATH . 'Controllers/Manager/MasterController.php');
+        $renderer = file_get_contents(APPPATH . 'Services/PageRendererService.php');
+        $hero = file_get_contents(APPPATH . 'Views/public/landing_hero.php');
+        $view = file_get_contents(APPPATH . 'Views/manager/master/settings.php');
+
+        $this->assertStringContainsString("'landing_hero_slides' => json_encode([],", $seed);
+        $this->assertStringNotContainsString('Konten simulasi', $seed);
+        $this->assertStringNotContainsString('Selamat Datang di PPID MTsN 4 Jombang', $controller);
+        $this->assertStringNotContainsString('Selamat Datang di PPID MTsN 4 Jombang', $renderer);
+        $this->assertStringContainsString('LandingHeroSlides::decode', $controller);
+        $this->assertStringContainsString('LandingHeroSlides::decode', $renderer);
+        $this->assertStringContainsString('Konten Hero belum tersedia.', $hero);
+        $this->assertStringNotContainsString("if (\$slides === []) \$slides =", $hero);
+        $this->assertStringContainsString('Konten Hero belum tersedia.', $view);
+        $this->assertStringContainsString('Konten boleh dikosongkan', $controller);
+    }
+
     public function testLandingSeederCreatesBlankDraftPagesWithoutSimulatedContent(): void
     {
         $seed = file_get_contents(APPPATH . 'Database/Seeds/PpidPagesSeeder.php');
