@@ -63,8 +63,8 @@ final class ObjectRegistryContractTest extends CIUnitTestCase
         $this->assertNotFalse($end);
         $restore = substr($source, $start, $end - $start);
         $this->assertStringContainsString('FOR UPDATE', $restore);
-        $this->assertStringContainsString('$type = $this->lockObjectTypeRow($db, (int) $candidate[\\'jenis_objek_id\\'])', $restore);
-        $this->assertStringContainsString('$row[\\'jenis_aktif\\'] = $type[\\'aktif\\']', $restore);
+        $this->assertStringContainsString('$type = $this->lockObjectTypeRow($db, (int) $candidate[\'jenis_objek_id\'])', $restore);
+        $this->assertStringContainsString('$row[\'jenis_aktif\'] = $type[\'aktif\']', $restore);
         $this->assertStringContainsString("(int) \$row['jenis_aktif'] !== 1", $restore);
         $this->assertStringContainsString('TrustedSourceRegistry::driveSources()', $restore);
         $this->assertStringContainsString('TrustedSourceRegistry::resolveEmbedUrl($sourceKey, $path)', $restore);
