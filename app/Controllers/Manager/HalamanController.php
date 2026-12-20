@@ -20,7 +20,7 @@ class HalamanController extends BaseController
             static fn (array $block): bool => $block['deleted_at'] !== null
         ));
         $objects = $db->table('objek o')->select('o.id,o.nama,o.aktif,o.data,jo.kode,jo.nama AS jenis_nama')
-            ->join('jenis_objek jo','jo.id=o.jenis_objek_id')->where('o.deleted_at',null)->where('o.aktif',1)
+            ->join('jenis_objek jo','jo.id=o.jenis_objek_id')->where('o.deleted_at',null)->where('o.aktif',1)->where('jo.aktif',1)
             ->whereIn('jo.kode',['tombol_cta','datatable','grafik','statistik','kalender','album_foto_drive','embed_internal'])
             ->orderBy('jo.nama')->orderBy('o.nama')->get()->getResultArray();
         return view('manager/halaman/editor', [
