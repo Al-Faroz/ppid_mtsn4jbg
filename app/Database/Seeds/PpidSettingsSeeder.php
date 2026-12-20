@@ -35,7 +35,7 @@ class PpidSettingsSeeder extends Seeder
             'wp_endpoint' => '',
             'wp_ttl' => 900,
             'wp_timeout' => 10,
-            'wp_jumlah_beranda' => 3,
+            'wp_jumlah_beranda' => 6,
             'wp_atribusi_teks' => 'Sumber: Portal Berita Madrasah',
             'wp_atribusi_url' => '',
             'sapa_url_sumber' => '',
