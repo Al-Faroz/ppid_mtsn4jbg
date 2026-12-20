@@ -321,7 +321,7 @@ class PageBlockService
     {
         $html = $this->normalizeInlineImages($html);
         $config = HTMLPurifier_Config::createDefault();
-        $config->set('HTML.Allowed', 'p[align],br,strong,b,em,i,u,h2[align],h3[align],h4[align],ul,ol,li,blockquote,a[href|title],hr,figure[class],figcaption,img[src|alt|title|width|height]');
+        $config->set('HTML.Allowed', 'p[align],br,strong,b,em,i,u,h2[align],h3[align],h4[align],ul,ol,li,blockquote,a[href|title],hr,table[summary],caption,thead,tbody,tfoot,tr,th[colspan|rowspan|scope],td[colspan|rowspan],colgroup,col[span|width],figure[class],figcaption,img[src|alt|title|width|height]');
         $config->set('HTML.DefinitionID', 'ppid-rich-text-html5');
         $config->set('HTML.DefinitionRev', 1);
         $config->set('URI.AllowedSchemes', ['http' => true, 'https' => true, 'mailto' => true]);
