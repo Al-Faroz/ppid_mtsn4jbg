@@ -10,9 +10,7 @@ $searchUrl = $baseUrl . '?' . http_build_query(array_merge(service('request')->g
 <section class="page-block object-card">
     <?php if (($page['rezim'] ?? '') !== 'landing' && empty($config['sembunyikan_judul'])): ?><h2><?= esc($config['judul_tabel'] ?? $object['nama']) ?></h2><?php endif ?>
     <?php if (!empty($config['pengantar'])): ?><p><?= esc($config['pengantar']) ?></p><?php endif ?>
-    <?php if (!empty($object['dataset_source'])): ?>
-        <p class="muted small">Sumber: <?= esc($object['dataset_source']) ?><?php if (!empty($object['dataset_meta']['last_success'])): ?> · Snapshot: <?= esc($object['dataset_meta']['last_success']) ?><?php endif ?><?php if (!empty($object['dataset_meta']['stale'])): ?> · Data mungkin kedaluwarsa<?php endif ?></p>
-    <?php endif ?>
+
     <?php if ($searchEnabled): ?>
         <form method="get" action="<?= esc($baseUrl, 'attr') ?>" class="datatable-search">
             <?php foreach ((service('request')->getGet() ?? []) as $key => $value): if (!in_array($key, [$pagination['query_key'], $pagination['page_key']], true) && is_scalar($value)): ?>
