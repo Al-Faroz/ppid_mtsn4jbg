@@ -371,3 +371,11 @@ Catatan kompatibilitas data lama: Sub-menu yang sudah terhapus sebelum kolom `de
 - Pembuatan dan perubahan Objek mengunci baris jenis Objek sebelum membaca allowlist dan memvalidasi sumber_kode/path. Dengan demikian, perubahan sumber dan perubahan referensi berjalan berurutan, bukan saling mendahului.
 - Pemeriksaan dampak perubahan sumber dilakukan di dalam transaksi yang sama dengan penyimpanan Settings dan Audit Log. Jika sumber masih direferensikan dan identitas target berubah/dihapus, transaksi dibatalkan.
 - Kunci bersama menggunakan jenis album_foto_drive dan embed_internal; label sumber boleh diubah tanpa mengubah identitas folder/origin/path-prefix.
+
+
+### Konsistensi sinkronisasi Album Foto Google Drive
+
+- Sinkronisasi manual dan terjadwal menggunakan advisory lock per kode sumber agar dua proses untuk album yang sama tidak menerbitkan snapshot secara tumpang tindih.
+- Setelah seluruh pembacaan API selesai, sinkronisasi mengunci baris jenis Objek `album_foto_drive`, membaca ulang allowlist Drive dari tabel Settings, dan memastikan folder ID masih sama sebelum menulis snapshot. Jika sumber dihapus atau dialihkan selama proses API, snapshot ditolak dan snapshot sebelumnya dipertahankan.
+- Perubahan allowlist menggunakan lock jenis Objek yang sama; pemulihan Objek juga mengunci jenis sebelum mengunci Objek dan memvalidasi sumber. Ini menyatukan urutan serialisasi konfigurasi, restore, dan publikasi snapshot.
+- Advisory lock dilepas pada blok `finally`, termasuk saat API, validasi, atau transaksi gagal.
