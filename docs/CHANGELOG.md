@@ -1,3 +1,11 @@
+## 20 Desember 2026 — Koreksi visual Landing Page berdasarkan screenshot desktop
+- Memperbaiki heading panel kontak agar tidak bertumpuk: reset efek heading turunan, pseudo-element, transform, shadow, dan line-height; grid detail kontak tetap responsif.
+- Merapikan keterangan snapshot SAPA menjadi catatan kecil di dalam panel.
+- Menghapus paragraf pengisi generik dari panel kontak; isi kontak resmi tetap diambil dari Settings.
+- Hero tetap memakai foto gedung, overlay, copy, dan panel SAPA; tidak menambah gambar dekoratif.
+- Menyederhanakan assertion test agar menguji output yang stabil, bukan mengunci detail string CSS.
+- CI terbaru sedang berjalan pada commit `45e95df70c491d8c9aed4b7eae715467baefd645`; hasil PHPUnit dan browser belum dinyatakan lulus.
+
 ## 20 Desember 2026 — Perbaikan lanjutan Landing Page
 - Renderer menghapus blok Rich Text identik yang tersisa akibat revisi seed lama; konten unik tetap dipertahankan dalam urutan aslinya.
 - Hero dikembalikan ke komposisi dua kolom desktop dengan area copy dan panel SAPA yang sama-sama memiliki lebar terukur; panel SAPA dipaksa mengikuti lebar kolom, bukan menyusut mengikuti konten.
