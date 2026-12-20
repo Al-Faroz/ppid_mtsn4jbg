@@ -126,18 +126,20 @@ footer{padding:1rem 0 2rem}
     </style>
 </head>
 <body class="layout-<?= esc(($template ?? 'default'), 'attr') ?>">
-<header><a href="<?= site_url('/') ?>">PPID MTsN 4 Jombang</a></header>
+<header class="site-header"><div class="site-header-inner"><a class="site-brand" href="<?= site_url('/') ?>"><span class="site-brand-mark" aria-hidden="true">P</span><span class="site-brand-copy"><strong>PPID MTsN 4 Jombang</strong><small>Informasi, dokumentasi, dan layanan publik</small></span></a><span class="site-header-note">Portal Informasi Publik MTsN 4 Jombang</span></div></header>
 <?= view('public/navigation', ['navigation' => $navigation ?? []]) ?>
 <main>
     <?php if (!empty($preview)): ?><div class="preview-banner">Mode pratinjau — konten ini belum tentu tampil untuk pengunjung publik.</div><?php endif ?>
     <article>
-        <?php if (!empty($page['is_mockup'])): ?><p><span class="mockup-note">Konten simulasi</span></p><?php endif ?>
-        <h1><?= esc($page['judul']) ?></h1>
-        <?php if (!empty($page['ringkasan'])): ?><p class="page-summary"><?= esc($page['ringkasan']) ?></p><?php endif ?>
+        <div class="page-heading">
+            <?php if (!empty($page['is_mockup'])): ?><p><span class="mockup-note">Konten simulasi</span></p><?php endif ?>
+            <h1><?= esc($page['judul']) ?></h1>
+            <?php if (!empty($page['ringkasan'])): ?><p class="page-summary"><?= esc($page['ringkasan']) ?></p><?php endif ?>
+        </div>
         <?= $content ?? '' ?>
     </article>
 </main>
-<footer>PPID MTsN 4 Jombang</footer>
+<footer>PPID MTsN 4 Jombang · Website Informasi Publik</footer>
 <script>
 document.querySelectorAll('article figure.shape-left,article figure.shape-right').forEach(function(figure){
     const image=figure.querySelector('img');
