@@ -595,3 +595,12 @@ Master Dokumen asli (file 01–10).
 - Menampilkan seluruh rincian layanan SAPA dan memformat slug sumber menjadi label yang mudah dibaca.
 - Menambahkan styling daftar ulasan terbaru.
 - Renderer tetap kompatibel ketika patch tabel snapshot ulasan belum diterapkan; daftar ulasan sementara kosong, sementara bagian halaman lainnya tetap dapat ditampilkan.
+
+
+## 20 Desember 2026 — Audit dan penyempurnaan integrasi
+
+- Validasi SAPA diperketat dengan rekonsiliasi total ulasan, sebaran bintang, dan jumlah per layanan sebelum snapshot diperbarui.
+- Tes unit SAPA disesuaikan dengan kontrak ulasan publik terbaru dan memastikan hanya field publik yang disimpan.
+- Sinkronisasi WordPress mengikuti nilai jumlah posting beranda 1–24 sebagaimana pengaturan CMS.
+- Panel integrasi menampilkan status percobaan terakhir, waktu sinkronisasi sukses terakhir, serta pesan kegagalan.
+- CI #1179 dibatalkan saat Composer install; lint dan PHPUnit belum dijalankan.
