@@ -25,7 +25,8 @@ class PpidRegistrySeeder extends Seeder
                 true,
                 [],
                 [
-                    'profil_dokumen' => 'tanpa_dokumen',
+                    'dataset_sumber' => '',
+                    'tampilan' => 'tabel',
                     'kolom' => [['field' => 'judul', 'label' => 'Judul']],
                     'judul_tabel' => '',
                     'pengantar' => '',
@@ -33,8 +34,6 @@ class PpidRegistrySeeder extends Seeder
                     'jumlah_baris' => 10,
                     'urutkan_berdasarkan' => 'urutan',
                     'arah_urutan' => 'asc',
-                    'mode_aksi' => 'detail',
-                    'sumber' => 'sendiri',
                 ],
             ],
             'grafik' => [
