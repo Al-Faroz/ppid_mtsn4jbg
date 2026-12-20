@@ -96,8 +96,7 @@ class PageBlockService
     public function createRichText(int $pageId, string $html = ''): int
     {
         $safeHtml = $this->sanitizeRichText($html);
-        $mediaIds = array_values(array_unique($this->inlineMediaIds($safeHtml)));
-        sort($mediaIds);
+        $mediaIds = $this->inlineMediaIds($safeHtml);
 
         $this->db->transBegin();
         try {
@@ -144,8 +143,7 @@ class PageBlockService
     public function updateRichText(int $pageId, int $blockId, string $html): void
     {
         $safeHtml = $this->sanitizeRichText($html);
-        $mediaIds = array_values(array_unique($this->inlineMediaIds($safeHtml)));
-        sort($mediaIds);
+        $mediaIds = $this->inlineMediaIds($safeHtml);
 
         $this->db->transBegin();
         try {
