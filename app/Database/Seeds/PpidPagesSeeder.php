@@ -290,7 +290,7 @@ class PpidPagesSeeder extends Seeder
             } else {
                 $objectId = (int) $object['id'];
             }
-            $this->attachSeedObject($db, (int) $pageIds[$pageCode], $objectId, 2, $now);
+            $this->attachSeedObject($db, (int) $pageIds[$pageCode], $objectId, $pageCode === '1' ? 4 : 2, $now);
 
             if (is_array($items)) {
                 foreach ($items as $index => [$title, $summary]) {
@@ -405,6 +405,7 @@ class PpidPagesSeeder extends Seeder
                     ],
                     'search' => false,
                     'jumlah_baris' => 6,
+                    'tampilan' => 'kartu',
                 ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
                 'aktif' => 1,
                 'is_mockup' => 0,
@@ -417,6 +418,7 @@ class PpidPagesSeeder extends Seeder
             $config = json_decode((string) ($object['konfigurasi'] ?? '{}'), true) ?: [];
             $config['dataset_sumber'] = 'wordpress.berita';
             $config['jumlah_baris'] = 6;
+            $config['tampilan'] = 'kartu';
             $db->table('objek')->where('id', $objectId)->update([
                 'konfigurasi' => json_encode($config, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
                 'is_mockup' => 0,
@@ -457,7 +459,7 @@ class PpidPagesSeeder extends Seeder
             ]);
         }
 
-        $this->attachSeedObject($db, (int) $pageIds['1'], $objectId, 3, $now);
+        $this->attachSeedObject($db, (int) $pageIds['1'], $objectId, 2, $now);
     }
 
     private function attachSeedObject($db, int $pageId, int $objectId, int $order, string $now): void
