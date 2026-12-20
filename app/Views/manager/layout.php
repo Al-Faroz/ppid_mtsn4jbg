@@ -5,7 +5,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex,nofollow">
     <title><?= esc($this->renderSection('title') ?: 'Dashboard') ?> · PPID MTsN 4 Jombang</title>
-    <link rel="icon" type="image/x-icon" href="<?= base_url('assets/sneat/img/favicon/favicon.ico') ?>">
+<?php
+$managerSettings = service('settings');
+$managerFaviconPath = trim((string) ($managerSettings->get('Ppid.favicon_path') ?? ''));
+if (!preg_match('~^/media/[1-9][0-9]*$~D', $managerFaviconPath)) $managerFaviconPath = '';
+$managerFaviconMime = '';
+if ($managerFaviconPath !== '') {
+    $managerFaviconId = (int) substr($managerFaviconPath, strlen('/media/'));
+    $managerFaviconMime = (string) (db_connect()->table('file')->select('mime_type')->where('id', $managerFaviconId)->where('deleted_at', null)->get()->getRow('mime_type') ?? '');
+}
+$managerFaviconType = in_array($managerFaviconMime, ['image/png','image/svg+xml'], true) ? $managerFaviconMime : 'image/x-icon';
+$managerFaviconUrl = $managerFaviconPath !== '' ? site_url(ltrim($managerFaviconPath, '/')) : base_url('assets/sneat/img/favicon/favicon.ico');
+?>
+<link rel="icon" href="<?= esc($managerFaviconUrl, 'attr') ?>" type="<?= esc($managerFaviconType, 'attr') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/sneat/vendor/fonts/iconify-icons.css') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/sneat/vendor/libs/perfect-scrollbar/perfect-scrollbar.css') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/sneat/vendor/css/core.css') ?>">
@@ -23,7 +35,8 @@ $currentPath = trim(service('uri')->getPath(), '/');
         <aside id="layout-menu" class="layout-menu menu-vertical menu bg-menu-theme">
             <div class="app-brand demo">
                 <a href="<?= url_to('manager') ?>" class="app-brand-link">
-                    <span class="app-brand-logo demo"><span class="ppid-brand-mark">P</span></span>
+                    <?php $managerLogoPath = trim((string) ($managerSettings->get('Ppid.logo_path') ?? '')); if (!preg_match('~^/media/[1-9][0-9]*$~D', $managerLogoPath)) $managerLogoPath = ''; ?>
+                    <span class="app-brand-logo demo"><span class="ppid-brand-mark"><?php if ($managerLogoPath !== ''): ?><img src="<?= esc(site_url(ltrim($managerLogoPath, '/')), 'attr') ?>" alt="Logo madrasah"><?php else: ?>P<?php endif ?></span></span>
                     <span class="app-brand-text demo menu-text fw-bold ms-2">PPID MTsN 4</span>
                 </a>
                 <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large ms-auto" aria-label="Tutup navigasi">
