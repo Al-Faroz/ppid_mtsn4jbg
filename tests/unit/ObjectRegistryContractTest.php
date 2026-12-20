@@ -84,7 +84,7 @@ final class ObjectRegistryContractTest extends CIUnitTestCase
         $attach = substr($pageBlocks, $attachStart, $attachEnd - $attachStart);
 
         $this->assertStringContainsString('SELECT id, kode, aktif FROM jenis_objek WHERE id = ? FOR UPDATE', $attach);
-        $this->assertStringContainsString("(int) $type['aktif'] !== 1", $attach);
+        $this->assertStringContainsString('(int) $type[\'aktif\'] !== 1', $attach);
         $this->assertStringContainsString("->where('jo.aktif', 1)", $renderer);
     }
 
