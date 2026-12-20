@@ -61,12 +61,9 @@ class PpidNavigationSeeder extends Seeder
         $db->transBegin();
 
         try {
-            $activeMenuCodes = array_keys($this->menus);
-            $activeSubmenuCodes = array_keys($this->childLabels);
-            $db->table('menu')->whereNotIn('kode', $activeMenuCodes)->update(['aktif' => 0, 'updated_at' => $now]);
-            $db->table('menu')->where('kode', null)->update(['aktif' => 0, 'updated_at' => $now]);
-            $db->table('sub_menu')->whereNotIn('kode', $activeSubmenuCodes)->update(['aktif' => 0, 'updated_at' => $now]);
-            $db->table('sub_menu')->where('kode', null)->update(['aktif' => 0, 'updated_at' => $now]);
+            // This seeder owns only the default records it creates.
+            // Never deactivate custom navigation or overwrite an operator's
+            // active state, label, order, or destination during an upgrade.
 
             foreach ($this->menus as $code => [$label, $pageCode, $order, $children]) {
                 $pageId = $pageCode !== null ? $this->pageId($db, $pageCode) : null;
@@ -78,21 +75,21 @@ class PpidNavigationSeeder extends Seeder
                     continue;
                 }
 
-                $data = [
-                    'kode' => $code,
-                    'nama' => $label,
-                    'halaman_id' => $pageId,
-                    'urutan' => $order,
-                    'aktif' => 1,
-                    'updated_at' => $now,
-                ];
-
                 if ($menu) {
-                    $db->table('menu')->where('id', (int) $menu['id'])->update($data);
+                    if ($menu['deleted_at'] !== null) {
+                        continue;
+                    }
                     $menuId = (int) $menu['id'];
                 } else {
-                    $data['created_at'] = $now;
-                    $db->table('menu')->insert($data);
+                    $db->table('menu')->insert([
+                        'kode' => $code,
+                        'nama' => $label,
+                        'halaman_id' => $pageId,
+                        'urutan' => $order,
+                        'aktif' => 1,
+                        'created_at' => $now,
+                        'updated_at' => $now,
+                    ]);
                     $menuId = (int) $db->insertID();
                 }
 
@@ -106,21 +103,17 @@ class PpidNavigationSeeder extends Seeder
                     if ($child && $child['deleted_at'] !== null) {
                         continue;
                     }
-                    $childData = [
-                        'menu_id' => $menuId,
-                        'kode' => $childCode,
-                        'nama' => $this->childLabels[$childCode],
-                        'halaman_id' => $childPageId,
-                        'urutan' => $index + 1,
-                        'aktif' => 1,
-                        'updated_at' => $now,
-                    ];
-
-                    if ($child) {
-                        $db->table('sub_menu')->where('id', (int) $child['id'])->update($childData);
-                    } else {
-                        $childData['created_at'] = $now;
-                        $db->table('sub_menu')->insert($childData);
+                    if (! $child) {
+                        $db->table('sub_menu')->insert([
+                            'menu_id' => $menuId,
+                            'kode' => $childCode,
+                            'nama' => $this->childLabels[$childCode],
+                            'halaman_id' => $childPageId,
+                            'urutan' => $index + 1,
+                            'aktif' => 1,
+                            'created_at' => $now,
+                            'updated_at' => $now,
+                        ]);
                     }
                 }
             }
