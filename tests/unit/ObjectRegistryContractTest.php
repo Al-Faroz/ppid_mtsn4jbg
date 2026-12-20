@@ -88,6 +88,56 @@ final class ObjectRegistryContractTest extends CIUnitTestCase
         $this->assertStringContainsString("->where('jo.aktif', 1)", $renderer);
     }
 
+    public function testItemAndMediaReferencesSerializeWithObjectAndFileDeletion(): void
+    {
+        $items = file_get_contents(APPPATH . 'Controllers/Manager/ItemKontenController.php');
+        $media = file_get_contents(APPPATH . 'Controllers/Manager/MediaController.php');
+        $blocks = file_get_contents(APPPATH . 'Services/PageBlockService.php');
+        $master = file_get_contents(APPPATH . 'Controllers/Manager/MasterController.php');
+
+        $itemLock = strpos($items, 'private function lockManageableObject');
+        $itemInsert = strpos($items, "->table('item_konten')->insert($data)");
+        $typeLock = strpos($items, 'SELECT id, kode, aktif FROM jenis_objek WHERE id = ? FOR UPDATE');
+        $objectLock = strpos($items, 'WHERE o.id = ? AND o.deleted_at IS NULL');
+        $fileLock = strpos($items, 'AND mime_type IN ($placeholders)');
+        $this->assertNotFalse($itemLock);
+        $this->assertNotFalse($itemInsert);
+        $this->assertNotFalse($typeLock);
+        $this->assertNotFalse($objectLock);
+        $this->assertNotFalse($fileLock);
+        $this->assertLessThan($itemInsert, $itemLock);
+        $this->assertLessThan($objectLock, $typeLock);
+        $this->assertStringContainsString('FOR UPDATE', substr($items, $items.indexOf('private function lockDocumentFile') ?? 0));
+
+        $deleteStart = strpos($media, 'public function delete(int $id)');
+        $deleteEnd = strpos($media, 'public function restore(int $id)', $deleteStart);
+        $this->assertNotFalse($deleteStart);
+        $this->assertNotFalse($deleteEnd);
+        $delete = substr($media, $deleteStart, $deleteEnd - $deleteStart);
+        $fileRowLock = strpos($delete, 'SELECT id FROM file WHERE id = ? AND jenis = ? AND deleted_at IS NULL FOR UPDATE');
+        $referenceCheck = strpos($delete, "->table('item_konten')->where('file_id', $id)");
+        $this->assertNotFalse($fileRowLock);
+        $this->assertNotFalse($referenceCheck);
+        $this->assertLessThan($referenceCheck, $fileRowLock);
+
+        $richStart = strpos($blocks, 'public function updateRichText');
+        $richEnd = strpos($blocks, 'public function attachObject', $richStart);
+        $this->assertNotFalse($richStart);
+        $this->assertNotFalse($richEnd);
+        $rich = substr($blocks, $richStart, $richEnd - $richStart);
+        $this->assertStringContainsString('ORDER BY id ASC FOR UPDATE', $rich);
+        $this->assertStringContainsString("->table('halaman_blok_media')->insert", $rich);
+
+        $persistStart = strpos($master, 'private function persistSettings');
+        $persistEnd = strpos($master, 'private function referencedIntegrationSourceChanges', $persistStart);
+        $this->assertNotFalse($persistStart);
+        $this->assertNotFalse($persistEnd);
+        $persist = substr($master, $persistStart, $persistEnd - $persistStart);
+        $this->assertStringContainsString('SELECT id FROM file WHERE id = ? AND jenis = ?', $persist);
+        $this->assertStringContainsString('FOR UPDATE', $persist);
+        $this->assertLessThan(strpos($persist, "service('settings')->setMany"), strpos($persist, 'SELECT id FROM file WHERE id = ?'));
+    }
+
     public function testPageBlockRestoreLocksAndValidatesTypeBeforeRestoringReference(): void
     {
         $service = file_get_contents(APPPATH . 'Services/PageBlockService.php');
