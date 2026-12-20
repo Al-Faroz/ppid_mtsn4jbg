@@ -348,7 +348,9 @@ class PpidPagesSeeder extends Seeder
                 ->update(['deleted_at' => $now, 'updated_at' => $now]);
         }
 
-        $this->ensureLandingTextBlock($db, (int) $pageIds['1'], 9, '<h2>Portal Layanan Digital Madrasah</h2><p>Seluruh portal layanan dan sistem manajemen madrasah dalam satu tempat. Tautan awal ini perlu diverifikasi sebelum publikasi.</p>', $now);\n\n        foreach ($links as $index => [$code, $label, $url]) {
+        $this->ensureLandingTextBlock($db, (int) $pageIds['1'], 9, '<h2>Portal Layanan Digital Madrasah</h2><p>Seluruh portal layanan dan sistem manajemen madrasah dalam satu tempat. Tautan awal ini perlu diverifikasi sebelum publikasi.</p>', $now);
+
+        foreach ($links as $index => [$code, $label, $url]) {
             $name = 'SEED:1:Beranda:CTA:' . $code;
             $object = $db->table('objek')->where('nama', $name)->where('deleted_at', null)->get()->getRowArray();
             if (! $object) {
