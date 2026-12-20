@@ -291,6 +291,7 @@ $publicFooterCredit = trim((string) ($publicSettings->get('Ppid.footer_kredit') 
 <header class="site-header"><div class="site-header-inner"><a class="site-brand" href="<?= site_url('/') ?>"><span class="site-brand-mark" aria-hidden="true"><?php if ($publicLogoPath !== ''): ?><img src="<?= esc(site_url(ltrim($publicLogoPath, '/')), 'attr') ?>" alt=""><?php else: ?><?= esc(mb_substr($publicSiteName, 0, 1)) ?><?php endif ?></span><span class="site-brand-copy"><strong><?= esc($publicSiteName) ?></strong><small><?= esc($publicSchoolName) ?></small></span></a><span class="site-header-note">Portal Informasi Publik <?= esc($publicSchoolName) ?></span></div></header>
 <?= view('public/navigation', ['navigation' => $navigation ?? []]) ?>
 <?php if (($template ?? '') === 'landing' && !empty($landingHero)): ?><?= $landingHero ?><?php endif ?>
+<?php if (!empty($preview) || !empty($hasPageContent)): ?>
 <main>
     <?php if (!empty($preview)): ?><div class="preview-banner">Mode pratinjau — konten ini belum tentu tampil untuk pengunjung publik.</div><?php endif ?>
     <article>
@@ -302,6 +303,7 @@ $publicFooterCredit = trim((string) ($publicSettings->get('Ppid.footer_kredit') 
         <?= $content ?? '' ?>
     </article>
 </main>
+<?php endif ?>
 <footer><?= esc($publicFooterText !== '' ? $publicFooterText : $publicSiteName . ' · Website Informasi Publik') ?><?= $publicFooterCredit !== '' ? ' · ' . esc($publicFooterCredit) : '' ?></footer>
 <script>
 document.querySelectorAll('article figure.shape-left,article figure.shape-right').forEach(function(figure){
