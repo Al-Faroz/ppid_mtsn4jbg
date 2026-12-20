@@ -4,7 +4,7 @@ if ($slides === []) $slides = [['judul'=>'Selamat Datang','deskripsi'=>'Portal i
 $backgroundStyle = $background !== '' ? "background-image:linear-gradient(90deg,rgba(8,39,29,.88),rgba(8,39,29,.62)),url('" . esc($background, 'attr') . "')" : '';
 $resolveHeroUrl = static function (string $url): string {
     $url = trim($url);
-    if (str_starts_with($url, '/')) return site_url(ltrim($url, '/'));
+    if (str_starts_with($url, '/') && !str_starts_with($url, '//') && !preg_match('/[\\x00-\\x20\\\\]/', $url)) return site_url(ltrim($url, '/'));
     if (preg_match('~^https://~i', $url)) return $url;
     return site_url('/');
 };
