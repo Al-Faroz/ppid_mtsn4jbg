@@ -186,6 +186,20 @@ final class MasterModuleConfigurationTest extends CIUnitTestCase
         $this->assertStringContainsString('ORDER BY id ASC FOR UPDATE', $master);
     }
 
+    public function testIntegrationSyncAuditIsOwnedByAtomicSyncServices(): void
+    {
+        $controller = file_get_contents(APPPATH . 'Controllers/Manager/MasterController.php');
+        $sapa = file_get_contents(APPPATH . 'Services/SapaStatisticsSyncService.php');
+        $wordpress = file_get_contents(APPPATH . 'Services/WordPressNewsSyncService.php');
+        $start = strpos($controller, 'public function syncIntegration');
+        $end = strpos($controller, 'public function settings', $start);
+        $action = substr($controller, $start, $end - $start);
+
+        $this->assertStringNotContainsString('new AuditLogger()', $action);
+        $this->assertStringContainsString("new AuditLogger($db)", $sapa);
+        $this->assertStringContainsString("new AuditLogger($db)", $wordpress);
+    }
+
     public function testAuditLoggerDoesNotAcceptOldOrNewValues(): void
     {
         $source=file_get_contents(APPPATH.'Libraries/AuditLogger.php');
