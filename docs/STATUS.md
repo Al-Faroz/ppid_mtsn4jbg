@@ -1,3 +1,35 @@
+# STATUS TERKINI — 20 Desember 2026 (pemulihan disiplin pencatatan dan fokus Landing Page)
+
+**Acuan normatif:** [MASTER-CMS.md](MASTER-CMS.md) v3.4 · **Branch:** `main` · **HEAD sebelum pembaruan catatan:** `b892721e6a05b2c044aa1fb25b11b2f525fb1699`.
+
+## Masalah proses yang dikoreksi
+- Ringkasan AI masih menunjuk Master v3.1, sedangkan Master aktif v3.4.
+- Panduan kerja masih memuat urutan fase lama sehingga mendorong pengulangan audit dan tidak cukup menekankan pencatatan perubahan.
+- Riwayat STATUS berisi catatan tersebar, beberapa entri memakai acuan Master v3.3, dan status pengujian tidak selalu jelas terhadap HEAD terbaru.
+- Keluhan pemilik proyek: pekerjaan berputar, perubahan/perbaikan tidak tercatat dengan baik, dan masalah Landing Page yang sama terus dibahas.
+
+## Perubahan dokumentasi yang dilakukan pada rangkaian ini
+- `docs/00-ringkasan-ai.md`: diselaraskan ke Master v3.4; diperbarui kondisi kerja terakhir, daftar isu Landing Page yang belum diterima, dan kewajiban mencatat commit/file/tes.
+- `docs/10-panduan-kerja-ai.md`: prosedur lama diganti dengan siklus implementasi langsung, penelusuran akar masalah, perlindungan bagian UI yang sudah baik, verifikasi, dan pembaruan STATUS + CHANGELOG dalam rangkaian yang sama.
+- `docs/STATUS.md`: entri ini menjadi titik mulai operasional terbaru. Catatan historis di bawahnya dipertahankan sebagai arsip; acuan versi lama pada entri historis tidak diubah karena merekam konteks saat itu.
+
+## Status kode dan acceptance
+- Rangkaian ini **baru memperbaiki dokumentasi proses**, belum memperbaiki komponen Landing Page.
+- Isu visual yang harus ditangani berikutnya: Portal Layanan Digital; CTA Program Madrasah; konten/empty state Statistik Madrasah; konsistensi bagian Hubungi Kami.
+- Hero dan berita WordPress yang telah dinilai baik harus dipertahankan.
+- Belum ada PHPUnit, CI, atau browser acceptance yang dijalankan untuk rangkaian dokumentasi ini.
+- Database lokal tidak disentuh.
+
+## Commit dokumentasi
+- `d4f1421253542a422bf29519e0ee6bef54606fb3` — selaraskan ringkasan AI ke Master v3.4.
+- `fddf04572184e8685920c70638df3fbdb32727da` — perbarui prosedur kerja dan disiplin pencatatan.
+- Commit pembaruan STATUS dan CHANGELOG akan dicatat setelah penulisan selesai.
+
+## Berikutnya
+Telusuri dan perbaiki sumber data serta renderer empat section Landing Page yang bermasalah; jangan mengubah Hero/berita. Setiap perbaikan kode wajib disertai regression test, commit SHA, dan catatan STATUS/CHANGELOG pada rangkaian yang sama.
+
+---
+
 # STATUS TERKINI — 20 Desember 2026 (penghentian konten simulasi)
 
 **Acuan normatif:** [MASTER-CMS.md](MASTER-CMS.md) v3.4 · **Branch:** `main`.
