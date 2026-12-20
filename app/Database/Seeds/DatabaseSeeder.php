@@ -12,6 +12,7 @@ class DatabaseSeeder extends Seeder
         $this->call('PpidTaxonomySeeder');
         $this->call('PpidAdminSeeder');
         $this->call('PpidSettingsSeeder');
+        $this->call('PpidOfficialChannelsSeeder');
         $this->call('PpidOrganizationSeeder');
         $this->call('PpidPagesSeeder');
         $this->call('PpidNavigationSeeder');
