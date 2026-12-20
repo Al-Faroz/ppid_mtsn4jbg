@@ -501,15 +501,7 @@ class PageRendererService
         $landingHero = null;
         if (($page['rezim'] ?? '') === 'landing') {
             $settings = service('settings');
-            $slides = json_decode((string) ($settings->get('Ppid.landing_hero_slides') ?? ''), true);
-            if (!is_array($slides) || $slides === []) {
-                $slides = [[
-                    'judul' => 'Selamat Datang di PPID MTsN 4 Jombang',
-                    'deskripsi' => 'Pusat informasi publik, dokumentasi, dan layanan MTsN 4 Jombang.',
-                    'portal_label' => 'Portal Utama', 'portal_url' => '/',
-                    'manajemen_label' => 'Manajemen', 'manajemen_url' => '/manager',
-                ]];
-            }
+            $slides = \\App\\Libraries\\LandingHeroSlides::decode($settings->get('Ppid.landing_hero_slides') ?? null);
             $background = trim((string) ($settings->get('Ppid.landing_hero_background') ?? ''));
             if (!preg_match('~^/media/[1-9][0-9]*$~D', $background)) $background = '';
             $autoplay = (int) ($settings->get('Ppid.landing_hero_autoplay') ?? 7);
