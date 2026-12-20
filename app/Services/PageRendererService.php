@@ -303,13 +303,20 @@ class PageRendererService
             $autoplay = (int) ($settings->get('Ppid.landing_hero_autoplay') ?? 7);
             $heroSapa = null;
             $bodyBlocks = [];
+            $sapaPanelSeen = false;
             foreach ($blocks as $block) {
                 $object = $block['object'] ?? null;
                 $isSapaPanel = is_array($object)
                     && ($object['kode'] ?? '') === 'statistik'
                     && (($object['config']['dataset_kode'] ?? '') === 'sapa.overview');
-                if ($isSapaPanel && $heroSapa === null) $heroSapa = $block;
-                else $bodyBlocks[] = $block;
+                if ($isSapaPanel) {
+                    if (! $sapaPanelSeen) {
+                        $heroSapa = $block;
+                        $sapaPanelSeen = true;
+                    }
+                    continue;
+                }
+                $bodyBlocks[] = $block;
             }
             $sapaContent = $heroSapa ? view('public/page', ['page' => $page, 'blocks' => [$heroSapa]]) : '';
             $landingHero = view('public/landing_hero', [
@@ -336,6 +343,7 @@ class PageRendererService
         return view('public/layout', [
             'page' => $page,
             'content' => $content,
+            'hasPageContent' => $blocks !== [],
             'landingHero' => $landingHero,
             'navigation' => $this->navigation(),
             'preview' => $preview,
