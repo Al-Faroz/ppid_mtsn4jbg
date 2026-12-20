@@ -351,7 +351,7 @@ final class MasterModuleConfigurationTest extends CIUnitTestCase
         $this->assertStringContainsString('saveWordPressImage', $controller);
         $this->assertStringContainsString("where('jenis', 'lokal')", $controller);
         $this->assertStringContainsString("wp-image/(:num)", $routes);
-        $this->assertStringContainsString('where(\\'gambar_path_lokal\\', \\'/media/\\' . $id)', $media);
+        $this->assertStringContainsString("where('gambar_path_lokal', '/media/' . " . '$id' . ')', $media);
         $this->assertStringContainsString('Gambar berita WordPress', $view);
         $this->assertStringContainsString('wpPosts', $controller);
     }
