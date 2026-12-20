@@ -132,3 +132,18 @@ Poin berikut belum boleh dinyatakan bug tanpa uji tambahan:
 ## Batas perubahan
 
 Audit ini tidak mengusulkan tabel baru, kolom baru, atau pola data bisnis baru. Semua tindak lanjut harus menggunakan struktur, tabel, relasi, registry, dan alur CMS yang sudah ada. Audit ini juga tidak mengubah data aplikasi.
+
+
+## Adendum tindak lanjut — 20 Desember 2026
+
+Pemeriksaan dan perbaikan setelah audit awal:
+
+1. **Album Foto Drive:** view kini menampilkan empty state eksplisit saat tidak ada foto publik yang valid. Regression test publik sudah mencakup pesan empty state.
+2. **Hero branding:** tes diselaraskan dengan elemen gambar CSP-safe yang memang digunakan implementasi; tidak mengembalikan inline background style.
+3. **Embed Internal:** view menggunakan class wrapper dan atribut `width`/`height`, bukan atribut `style` inline. Tes unit memeriksa kontrak tersebut. Tes feature lama yang masih mengharapkan teks `height: 760px` diperbarui agar memeriksa atribut `height="760"`.
+4. **Kedalaman slug:** validasi penyimpanan membatasi slug hingga empat segmen sesuai route publik yang tersedia; tes menolak slug lima segmen.
+5. **Patch DDL:** file patch `003_retire_legacy_page_and_category_schema.sql` sengaja tidak diubah agar tidak mengedit patch yang mungkin telah diterapkan pada lingkungan bersama. Prosedur non-atomik, preflight, postflight, backup, dan pemulihan didokumentasikan di `docs/PROSEDUR-UPGRADE-DATABASE-v3.1.md`. Script upgrade diperkuat dengan pemeriksaan error preflight/postflight dan kesamaan jumlah akun/Settings.
+6. **CI:** run #1348 gagal pada tes lama Embed Internal yang masih mengharapkan `height: 760px`; semua langkah sebelumnya termasuk PowerShell parser, PHP syntax, fixture schema/migration, dan seeder lulus pada kedua engine. Tes telah diperbarui. Run #1354 pada head `0bd6edb` masih pending saat adendum ini dibuat; belum ada klaim CI lulus.
+7. **Perlindungan data:** tidak ada reset, upgrade, restore, atau seeder pada database aplikasi lokal. Tidak ada tabel/kolom aplikasi baru.
+
+Temuan yang sudah diperbaiki pada kode harus tetap melewati CI penuh dan browser acceptance. Area runtime SAPA/WordPress/Drive, role/controller, responsif, dan aksesibilitas tetap terbuka untuk verifikasi lanjutan.
