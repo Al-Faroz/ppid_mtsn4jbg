@@ -542,3 +542,12 @@ CI #1377 (commit normalisasi grafik) gagal pada dua ekspektasi tes, bukan pada P
 - Restore blok Objek pada Page Editor kini transaksional dan mengunci referensi dalam urutan halaman → jenis → instance → blok. Restore ditolak bila jenis atau instance tidak aktif.
 - Riwayat sinkronisasi Album Foto kini menyimpan folder ID. Panel operator hanya menghitung foto dan mengambil riwayat untuk folder yang saat ini dikonfigurasi, sehingga cache/log dari folder lama tidak disajikan sebagai status folder baru.
 - Patch 008 idempotent ditambahkan ke skrip upgrade. CI untuk perubahan tambahan ini masih menunggu.
+
+
+### Audit kontrak konfigurasi renderer — 20 Desember 2026
+
+- Menemukan konfigurasi Datatable yang tersisa dari rancangan lama (`profil_dokumen`, `mode_aksi`, `sumber`) tanpa konsumen pada renderer. Opsi tersebut dihapus dari editor/default seeder.
+- Menambahkan pilihan tampilan tabel/kartu untuk Datatable berita WordPress dan menyelaraskan default seeder.
+- Album Foto kini benar-benar menerapkan jumlah kolom grid; opsi cache per-Objek yang belum memiliki implementasi dihapus.
+- Grafik kini menerapkan konfigurasi tinggi untuk area visual, termasuk pie; Embed Internal mematuhi toggle tampilkan tautan.
+- Tes feature dan kontrak ditambahkan untuk mencegah opsi editor tanpa perilaku renderer.
