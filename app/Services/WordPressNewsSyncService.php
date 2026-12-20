@@ -21,7 +21,7 @@ class WordPressNewsSyncService
         $transactionStarted = false;
         try {
             $this->assertBaseUrl($baseUrl);
-            $url = $baseUrl . '/wp-json/wp/v2/posts?per_page=' . $limit . '&_embed=wp%3Afeaturedmedia&_fields=id,date,title,excerpt,link,_embedded';
+            $url = $baseUrl . '/wp-json/wp/v2/posts?per_page=' . $limit . '&_embed=wp%3Afeaturedmedia&_fields=id,date,title,excerpt,link,content,_embedded';
             $response = service('curlrequest')->get($url, [
                 'headers' => ['Accept' => 'application/json'],
                 'timeout' => $timeout,
@@ -167,27 +167,58 @@ class WordPressNewsSyncService
     }
 
     /**
-     * Accept only featured images served from the trusted Matsafour HTTPS host.
-     * External media hosts are intentionally ignored until explicitly approved.
+     * Resolve the post image from the featured-media relation first, then
+     * from the first inline image in the rendered post body. WordPress sites
+     * often publish photographs inside post content without setting a
+     * featured image, so relying on _embedded alone leaves every card blank.
      */
     private function featuredImageUrl(array $post): ?string
     {
         $media = $post['_embedded']['wp:featuredmedia'][0] ?? null;
-        $url = is_array($media) ? filter_var($media['source_url'] ?? null, FILTER_VALIDATE_URL) : false;
-        if ($url === false) {
-            return null;
+        $candidates = [];
+        if (is_array($media)) {
+            foreach (['medium_large', 'large', 'medium', 'full'] as $size) {
+                $candidate = $media['media_details']['sizes'][$size]['source_url'] ?? null;
+                if (is_string($candidate)) $candidates[] = $candidate;
+            }
+            if (is_string($media['source_url'] ?? null)) $candidates[] = $media['source_url'];
         }
 
+        $html = (string) ($post['content']['rendered'] ?? '');
+        if ($html !== '') {
+            if (preg_match_all('~<img\\b[^>]*>~isu', $html, $tags)) {
+                foreach ($tags[0] as $tag) {
+                    foreach (['data-src', 'data-lazy-src', 'src'] as $attribute) {
+                        if (preg_match('~\\b' . preg_quote($attribute, '~') . '\\s*=\\s*["\\']([^"\\']+)["\\']~iu', $tag, $match)) {
+                            $candidates[] = html_entity_decode($match[1], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                        }
+                    }
+                    if (preg_match('~\\bsrcset\\s*=\\s*["\\']([^"\\']+)["\\']~iu', $tag, $match)) {
+                        $first = trim(explode(',', $match[1])[0]);
+                        $candidate = preg_split('/\\s+/', $first)[0] ?? '';
+                        if ($candidate !== '') $candidates[] = html_entity_decode($candidate, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                    }
+                }
+            }
+        }
+
+        foreach ($candidates as $candidate) {
+            $url = $this->safeMatsafourMediaUrl((string) $candidate);
+            if ($url !== null) return $url;
+        }
+        return null;
+    }
+
+    private function safeMatsafourMediaUrl(string $url): ?string
+    {
+        $url = trim($url);
+        if ($url === '' || !filter_var($url, FILTER_VALIDATE_URL)) return null;
         $parts = parse_url($url);
-        if (! is_array($parts)
+        if (!is_array($parts)
             || strtolower((string) ($parts['scheme'] ?? '')) !== 'https'
             || strtolower((string) ($parts['host'] ?? '')) !== 'matsafour.mtsn4jombang.sch.id'
             || isset($parts['user']) || isset($parts['pass']) || isset($parts['port'])
-            || isset($parts['fragment'])
-        ) {
-            return null;
-        }
-
+            || isset($parts['fragment'])) return null;
         return substr($url, 0, 500);
     }
 
