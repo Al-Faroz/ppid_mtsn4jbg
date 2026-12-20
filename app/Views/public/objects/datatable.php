@@ -9,7 +9,7 @@ $searchUrl = $baseUrl . '?' . http_build_query(array_merge(service('request')->g
 ?>
 <section class="page-block object-card">
     <?php if (($page['rezim'] ?? '') !== 'landing' && empty($config['sembunyikan_judul'])): ?><h2><?= esc($config['judul_tabel'] ?? $object['nama']) ?></h2><?php endif ?>
-    <?php if (!empty($config['pengantar'])): ?><p><?= esc($config['pengantar']) ?></p><?php endif ?>
+    <?php if (!empty($config['pengantar']) && !($isWordPressCards && ($page['rezim'] ?? '') === 'landing')): ?><p><?= esc($config['pengantar']) ?></p><?php endif ?>
 
     <?php if ($searchEnabled): ?>
         <form method="get" action="<?= esc($baseUrl, 'attr') ?>" class="datatable-search">
@@ -26,7 +26,7 @@ $searchUrl = $baseUrl . '?' . http_build_query(array_merge(service('request')->g
         <div class="news-card-grid">
             <?php foreach ($items as $item): ?>
                 <article class="news-card">
-                    <?php if (!empty($item['gambar'])): ?><a class="news-card-image-link" href="<?= esc($item['tautan'], 'attr') ?>" target="_blank" rel="noopener noreferrer"><img class="news-card-image" src="<?= esc($item['gambar'], 'attr') ?>" alt="<?= esc($item['judul'], 'attr') ?>" loading="lazy" decoding="async"></a><?php else: ?><div class="news-card-image news-card-image--empty" aria-hidden="true"><span>Berita Matsafour</span></div><?php endif ?>
+                    <?php if (!empty($item['gambar'])): ?><a class="news-card-image-link" href="<?= esc($item['tautan'], 'attr') ?>" target="_blank" rel="noopener noreferrer"><img class="news-card-image" src="<?= esc($item['gambar'], 'attr') ?>" alt="<?= esc($item['judul'], 'attr') ?>" loading="lazy" decoding="async"></a><?php endif ?>
                     <div class="news-card-body">
                         <?php if (!empty($item['tanggal'])): ?><time class="news-card-date" datetime="<?= esc(date('c', strtotime((string) $item['tanggal'])), 'attr') ?>"><?= esc(date('d M Y', strtotime((string) $item['tanggal']))) ?></time><?php endif ?>
                         <h3><a href="<?= esc($item['tautan'], 'attr') ?>" target="_blank" rel="noopener noreferrer"><?= esc($item['judul']) ?></a></h3>
