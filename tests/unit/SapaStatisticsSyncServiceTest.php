@@ -85,6 +85,16 @@ final class SapaStatisticsSyncServiceTest extends CIUnitTestCase
         $this->assertStringContainsString("'sapa_ttl'", $view);
     }
 
+    public function testSyncServiceReportsTheExactDatabaseWriteThatFailed(): void
+    {
+        $source = file_get_contents(APPPATH . 'Services/SapaStatisticsSyncService.php');
+
+        $this->assertStringContainsString('private function assertDatabaseWrite', $source);
+        $this->assertStringContainsString('Database SAPA gagal saat ', $source);
+        $this->assertStringContainsString('menyimpan ulasan SAPA dengan urutan ', $source);
+        $this->assertStringContainsString('transaksi snapshot SAPA', $source);
+    }
+
     public function testSyncServiceUsesPublicSapaActionAndStoresValidatedPublicReviews(): void
     {
         $source = file_get_contents(APPPATH . 'Services/SapaStatisticsSyncService.php');
