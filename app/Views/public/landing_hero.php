@@ -16,7 +16,8 @@ foreach ($slides as $slide) {
 $slides = $uniqueSlides;
 if ($slides === []) $slides = [['judul'=>'Selamat Datang','deskripsi'=>'Portal informasi publik dan layanan madrasah.','portal_label'=>'Portal Utama','portal_url'=>'/','manajemen_label'=>'Manajemen','manajemen_url'=>'/manager']];
 $backgroundUrl = $background !== '' ? site_url(ltrim($background, '/')) : '';
-$backgroundStyle = $backgroundUrl !== '' ? "background-image:linear-gradient(90deg,rgba(8,39,29,.72),rgba(8,39,29,.42)),url('" . esc($backgroundUrl, 'attr') . "')" : '';
+// Render the hero photograph as an <img>, not an inline style attribute.
+// The site's CSP intentionally blocks style-src-attr, so inline background-image is discarded by browsers.
 $resolveHeroUrl = static function (string $url): string {
     $url = trim($url);
     if (str_starts_with($url, '/') && !str_starts_with($url, '//') && !preg_match('/[\\x00-\\x20\\\\]/', $url)) return site_url(ltrim($url, '/'));
@@ -24,7 +25,8 @@ $resolveHeroUrl = static function (string $url): string {
     return site_url('/');
 };
 ?>
-<section class="landing-hero"<?= $backgroundStyle !== '' ? ' style="' . esc($backgroundStyle, 'attr') . '"' : '' ?> aria-label="Informasi utama PPID">
+<section class="landing-hero" aria-label="Informasi utama PPID">
+    <?php if ($backgroundUrl !== ''): ?><img class="landing-hero-background" src="<?= esc($backgroundUrl, 'attr') ?>" alt="" aria-hidden="true" fetchpriority="high" decoding="async"><?php endif ?>
     <div class="landing-hero-copy">
         <?php if ($isMockup): ?><span class="landing-simulation">Konten simulasi</span><?php endif ?>
         <div class="landing-slides" data-autoplay="<?= (int) $autoplay ?>">
