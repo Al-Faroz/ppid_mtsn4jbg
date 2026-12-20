@@ -92,6 +92,7 @@ class IntegrationDatasetService
 
     public function sapaRecentReviews(int $limit = 6): array
     {
+        if (! $this->db->tableExists('sapa_ulasan')) return [];
         return $this->db->table('sapa_ulasan')
             ->select('nama,layanan,bintang,komentar,waktu_label')
             ->orderBy('sumber_urut', 'DESC')
