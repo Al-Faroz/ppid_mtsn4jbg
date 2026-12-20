@@ -140,7 +140,6 @@ class PageBlockService
                 $placeholders = implode(',', array_fill(0, count($mediaIds), '?'));
                 $mimeTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
                 $mimePlaceholders = implode(',', array_fill(0, count($mimeTypes), '?'));
-                $bindings = array_merge($mediaIds, $mimeTypes);
                 $lockedFiles = $this->db->query(
                     'SELECT id FROM file
                      WHERE id IN (' . $placeholders . ')
