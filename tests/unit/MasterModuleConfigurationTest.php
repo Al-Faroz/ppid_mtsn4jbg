@@ -101,6 +101,8 @@ final class MasterModuleConfigurationTest extends CIUnitTestCase
         $this->assertStringContainsString("->where('jo.kode', \$objectCode)", $source);
         $this->assertStringContainsString("TrustedSourceRegistry::findReferencedSourceChanges", $source);
         $this->assertStringContainsString('Soft-deleted objects are included', $source);
+        $this->assertStringContainsString('ORDER BY id DESC LIMIT 1 FOR UPDATE', $source);
+        $this->assertStringNotContainsString("$settings->get('Ppid.' . $settingKey)", $source);
         $this->assertStringContainsString('Folder Drive tidak dapat dihapus atau dialihkan', $source);
         $this->assertStringContainsString('Sumber Embed Internal tidak dapat dihapus atau dialihkan', $source);
     }
