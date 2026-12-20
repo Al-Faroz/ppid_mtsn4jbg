@@ -140,8 +140,20 @@ class MasterController extends BaseController
         $deletedAt = date('Y-m-d H:i:s');
         $db->transBegin();
         try {
-            if ($resource==='menu') {
-                $db->table('sub_menu')->where('menu_id',$id)->where('deleted_at',null)->update(['deleted_at'=>$deletedAt,'updated_at'=>$deletedAt]);
+            if ($resource === 'menu') {
+                $lockedMenu = $db->query(
+                    'SELECT id FROM menu WHERE id = ? AND deleted_at IS NULL FOR UPDATE',
+                    [$id]
+                )->getRowArray();
+                if (! $lockedMenu) throw new \\RuntimeException('Menu tidak ditemukan atau sudah dihapus.');
+
+                // Mark only children deleted by this cascade. A submenu deleted
+                // independently must never be restored with its parent.
+                $db->table('sub_menu')->where('menu_id', $id)->where('deleted_at', null)->update([
+                    'deleted_at' => $deletedAt,
+                    'deleted_with_menu' => 1,
+                    'updated_at' => $deletedAt,
+                ]);
             }
             $db->table($table)->where('id',$id)->update(['deleted_at'=>$deletedAt,'updated_at'=>$deletedAt]);
             (new AuditLogger($db))->record('hapus',$resource,$id,'Menghapus (soft delete) '.$resource);
@@ -176,26 +188,84 @@ class MasterController extends BaseController
             }
             return redirect()->back()->with('message','Akun pengguna berhasil dipulihkan.');
         }
-        $table=$this->table($resource); if (!$table) return $this->response->setStatusCode(404);
+        $table = $this->table($resource);
+        if (! $table) return $this->response->setStatusCode(404);
+
         $db = db_connect();
-        if (! $db->table($table)->where('id',$id)->where('deleted_at IS NOT NULL',null,false)->countAllResults()) return $this->response->setStatusCode(404);
-        $deletedAt = $resource==='menu' ? $db->table($table)->select('deleted_at')->where('id',$id)->get()->getRow('deleted_at') : null;
         $now = date('Y-m-d H:i:s');
         $db->transBegin();
+        $restoredSubmenus = 0;
+        $skippedSubmenus = 0;
+
         try {
-            $db->table($table)->where('id',$id)->update(['deleted_at'=>null,'updated_at'=>$now]);
-            if ($resource==='menu' && $deletedAt !== null) {
-                $db->table('sub_menu')->where('menu_id',$id)->where('deleted_at',$deletedAt)->update(['deleted_at'=>null,'updated_at'=>$now]);
+            $row = $db->query(
+                "SELECT * FROM {$table} WHERE id = ? AND deleted_at IS NOT NULL FOR UPDATE",
+                [$id]
+            )->getRowArray();
+            if (! $row) {
+                $db->transRollback();
+                return $this->response->setStatusCode(404);
             }
-            (new AuditLogger($db))->record('pulihkan',$resource,$id,'Memulihkan '.$resource);
-            if ($db->transStatus() === false) throw new \RuntimeException('Transaksi pemulihan data gagal.');
+
+            if ($resource === 'menu' && ! empty($row['halaman_id'])
+                && ! $this->pageReferenceExists((int) $row['halaman_id'], ['dinamis', 'landing'])) {
+                $db->transRollback();
+                return redirect()->back()->with('error', 'Menu belum dapat dipulihkan karena halaman tujuannya sudah dihapus. Pulihkan Halaman terlebih dahulu.');
+            }
+
+            if ($resource === 'submenu') {
+                $parent = $db->query(
+                    'SELECT id FROM menu WHERE id = ? AND deleted_at IS NULL FOR UPDATE',
+                    [(int) $row['menu_id']]
+                )->getRowArray();
+                if (! $parent || ! $this->pageReferenceExists((int) $row['halaman_id'], ['dinamis'])) {
+                    $db->transRollback();
+                    return redirect()->back()->with('error', 'Sub-menu belum dapat dipulihkan. Pastikan Menu induk dan Halaman dinamis tujuannya sudah aktif.');
+                }
+            }
+
+            $db->table($table)->where('id', $id)->update([
+                'deleted_at' => null,
+                'updated_at' => $now,
+            ]);
+
+            if ($resource === 'menu') {
+                $children = $db->query(
+                    'SELECT id, halaman_id FROM sub_menu WHERE menu_id = ? AND deleted_at IS NOT NULL AND deleted_with_menu = 1 FOR UPDATE',
+                    [$id]
+                )->getResultArray();
+
+                foreach ($children as $child) {
+                    if ($this->pageReferenceExists((int) $child['halaman_id'], ['dinamis'])) {
+                        $db->table('sub_menu')->where('id', (int) $child['id'])->update([
+                            'deleted_at' => null,
+                            'deleted_with_menu' => 0,
+                            'updated_at' => $now,
+                        ]);
+                        $restoredSubmenus++;
+                    } else {
+                        // Keep the child deleted; its destination must be restored first.
+                        $skippedSubmenus++;
+                    }
+                }
+            } elseif ($resource === 'submenu') {
+                $db->table('sub_menu')->where('id', $id)->update(['deleted_with_menu' => 0]);
+            }
+
+            (new AuditLogger($db))->record('pulihkan', $resource, $id, 'Memulihkan '.$resource);
+            if ($db->transStatus() === false) throw new \\RuntimeException('Transaksi pemulihan data gagal.');
             $db->transCommit();
-        } catch (\Throwable $exception) {
+        } catch (\\Throwable $exception) {
             $db->transRollback();
             log_message('error', 'Master restore gagal: {message}', ['message' => $exception->getMessage()]);
             return redirect()->back()->with('error','Data gagal dipulihkan.');
         }
-        return redirect()->back()->with('message','Data berhasil dipulihkan.');
+
+        $message = 'Data berhasil dipulihkan.';
+        if ($resource === 'menu' && $skippedSubmenus > 0) {
+            $message .= ' '.$restoredSubmenus.' Sub-menu ikut dipulihkan; '.$skippedSubmenus.' tetap terhapus karena Halaman tujuannya belum aktif.';
+        }
+        return redirect()->back()->with('message', $message);
     }
 
     public function purgeActivity()
