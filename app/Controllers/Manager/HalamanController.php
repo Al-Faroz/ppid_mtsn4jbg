@@ -41,6 +41,13 @@ class HalamanController extends BaseController
         $action = (string) $this->request->getPost('action');
         $db->transBegin();
         try {
+            // Serialize every Page Editor mutation against page soft-deletion.
+            $lockedPage = $db->query(
+                'SELECT id FROM halaman WHERE id = ? AND deleted_at IS NULL FOR UPDATE',
+                [$id]
+            )->getRowArray();
+            if (! $lockedPage) throw new RuntimeException('Halaman tidak ditemukan atau telah dihapus.');
+
             switch ($action) {
                 case 'add_text':
                     $blockId = $service->createRichText($id);
