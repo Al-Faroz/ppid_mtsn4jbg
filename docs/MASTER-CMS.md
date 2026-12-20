@@ -3,6 +3,13 @@
 
 > **DOKUMEN NORMATIF TUNGGAL.** Dokumen ini menggantikan menyeluruh spesifikasi CMS sebelumnya. Dokumen v2.4/v3.0, keputusan rapat, catatan status, dan rancangan teknis lama hanya bahan rekonsiliasi historis. Ketentuan lama yang tidak disalin secara eksplisit ke dokumen ini tidak berlaku sebagai requirement aktif.
 
+## Invarian konsistensi transaksi dan referensi
+
+1. Penyimpanan satu grup Settings (termasuk beberapa key sekaligus) dan pencatatan Audit Log wajib berada dalam satu transaksi database. Gunakan operasi bulk `setMany()`; kegagalan satu key atau Audit Log harus membatalkan seluruh grup.
+2. Penghapusan atau penurunan peran Super Admin aktif wajib mengunci roster Super Admin aktif di dalam transaksi (`SELECT ... FOR UPDATE`) sebelum memutuskan apakah akun tersebut merupakan Super Admin terakhir. Pemeriksaan di luar transaksi tidak cukup untuk mencegah dua permintaan bersamaan.
+3. Pemasangan referensi Objek ke Halaman dan penghapusan Objek wajib mengunci baris induk Objek yang sama dalam transaksi. Pemeriksaan jumlah referensi dilakukan setelah lock diperoleh; blok nonaktif/terhapus dan item konten yang masih tersimpan tetap dihitung sebagai referensi.
+4. Setiap perubahan yang memiliki efek samping pada lebih dari satu tabel wajib menyertakan Audit Log dalam transaksi yang sama bila operasi tersebut diaudit. Kegagalan audit membatalkan mutasi data.
+
 ## 0. Otoritas, istilah, dan aturan perubahan
 
 1. Dokumen ini adalah satu-satunya sumber kebenaran kebutuhan produk, arsitektur konseptual, aturan data, dan acceptance CMS PPID MTsN 4 Jombang.
