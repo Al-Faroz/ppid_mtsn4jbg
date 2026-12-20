@@ -55,7 +55,5 @@ $dialogId = 'album-dialog-' . bin2hex(random_bytes(6));
             });
         })();
         </script>
-    <?php else: ?>
-        <p class="muted">Belum ada foto publik pada folder album ini.</p>
     <?php endif ?>
 </section>
