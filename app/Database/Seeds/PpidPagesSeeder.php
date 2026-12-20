@@ -322,14 +322,20 @@ class PpidPagesSeeder extends Seeder
         if (! $type) throw new RuntimeException('Registry tombol_cta belum tersedia.');
 
         $links = [
-            ['3', 'PPID', '/ppid'],
-            ['4', 'Layanan Publik', '/layanan'],
-            ['5', 'Informasi Publikasi', '/info-publikasi'],
-            ['6', 'Program Madrasah', '/program-madrasah'],
-            ['7', 'Kontak', '/kontak'],
+            ['PORTAL_MATSAFOUR', 'MATSAFOUR', 'https://matsafour.mtsn4jombang.sch.id/'],
+            ['PORTAL_SLA_SKS', 'SLA-SKS', 'https://sla-sks.mtsn4jombang.sch.id/'],
+            ['PORTAL_SAPA', 'SAPA', 'https://sapa.mtsn4jombang.sch.id/'],
+            ['PORTAL_PENGUMUMAN', 'PENGUMUMAN', 'https://pengumuman.mtsn4jombang.sch.id/'],
+            ['PORTAL_CBT', 'CBT', 'https://cbt.mtsn4jombang.sch.id/'],
+            ['MANAJEMEN_SISFOUR', 'SISFOUR', 'https://sisfour.mtsn4jombang.sch.id/'],
+            ['MANAJEMEN_PROGURU', 'PROGURU', 'https://proguru.mtsn4jombang.sch.id/'],
+            ['MANAJEMEN_SARPRAS', 'SARPRAS', 'https://sarpras.mtsn4jombang.sch.id/'],
+            ['MANAJEMEN_KANTIN', 'KANTIN', 'https://kantin.mtsn4jombang.sch.id/'],
+            ['MANAJEMEN_RDM', 'RDM', 'https://rdm.mtsn4jombang.sch.id/'],
+            ['MANAJEMEN_KMP_RDM', 'KMP-RDM', 'https://kmp-rdm.mtsn4jombang.sch.id/'],
         ];
 
-        foreach ($links as $index => [$code, $label, $url]) {
+        $this->ensureLandingTextBlock($db, (int) $pageIds['1'], 9, '<h2>Portal Layanan Digital Madrasah</h2><p>Seluruh portal layanan dan sistem manajemen madrasah dalam satu tempat. Tautan awal ini perlu diverifikasi sebelum publikasi.</p>', $now);\n\n        foreach ($links as $index => [$code, $label, $url]) {
             $name = 'SEED:1:Beranda:CTA:' . $code;
             $object = $db->table('objek')->where('nama', $name)->where('deleted_at', null)->get()->getRowArray();
             if (! $object) {
@@ -355,7 +361,7 @@ class PpidPagesSeeder extends Seeder
             $this->attachSeedObject($db, (int) $pageIds['1'], $objectId, 10 + $index, $now);
         }
 
-        $programs = [
+        $this->ensureLandingTextBlock($db, (int) $pageIds['1'], 29, '<h2>Program Madrasah</h2><p>Berikut beberapa program madrasah. Seluruh keterangan awal merupakan konten simulasi dan dapat diperbarui melalui CMS.</p>', $now);\n        $programs = [
             ['6_A', 'Program Madrasah', '/program-madrasah/program-madrasah'],
             ['6_B', 'Kelas Unggulan', '/program-madrasah/kelas-unggulan'],
             ['6_C', 'Sekolah Ramah Anak', '/program-madrasah/sra'],
@@ -378,8 +384,22 @@ class PpidPagesSeeder extends Seeder
             } else {
                 $objectId = (int) $object['id'];
             }
-            $this->attachSeedObject($db, (int) $pageIds['1'], $objectId, 20 + $index, $now);
+            $this->attachSeedObject($db, (int) $pageIds['1'], $objectId, 30 + $index, $now);
         }
+    }
+
+
+    private function ensureLandingTextBlock($db, int $pageId, int $order, string $content, string $now): void
+    {
+        $existing = $db->table('halaman_blok')->where('halaman_id', $pageId)
+            ->where('jenis_blok', 'teks_kaya')->where('urutan', $order)
+            ->where('deleted_at', null)->get()->getRowArray();
+        if ($existing) return;
+        $db->table('halaman_blok')->insert([
+            'halaman_id' => $pageId, 'jenis_blok' => 'teks_kaya',
+            'konten' => $content, 'urutan' => $order, 'aktif' => 1,
+            'created_at' => $now, 'updated_at' => $now,
+        ]);
     }
 
     private function seedLandingNews($db, array $pageIds, string $now): void
@@ -426,7 +446,7 @@ class PpidPagesSeeder extends Seeder
             ]);
         }
 
-        $this->attachSeedObject($db, (int) $pageIds['1'], $objectId, 30, $now);
+        $this->attachSeedObject($db, (int) $pageIds['1'], $objectId, 40, $now);
     }
 
     private function seedLandingSapa($db, array $pageIds, string $now): void
