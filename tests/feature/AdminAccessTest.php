@@ -51,9 +51,9 @@ final class AdminAccessTest extends CIUnitTestCase
 
     public function testSuperAdminCountUsesShieldGroupColumnAndIgnoresDeletedOrInactiveUsers(): void
     {
-        $controller = (new \\ReflectionClass(\\App\\Controllers\\Manager\\MasterController::class))
+        $controller = (new \ReflectionClass(\App\Controllers\Manager\MasterController::class))
             ->newInstanceWithoutConstructor();
-        $method = new \\ReflectionMethod($controller, 'countSuperAdmins');
+        $method = new \ReflectionMethod($controller, 'countSuperAdmins');
         $baseline = $method->invoke($controller);
 
         $now = date('Y-m-d H:i:s');
