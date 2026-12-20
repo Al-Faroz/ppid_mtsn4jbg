@@ -15,20 +15,23 @@ foreach ($labels as $index => $label) {
 $labels = array_column($validPairs, 'label');
 $values = array_column($validPairs, 'value');
 $kind = in_array($data['jenis'] ?? '', ['bar', 'line', 'pie'], true) ? $data['jenis'] : 'bar';
-$numericValues = $values;
-$minValue = $numericValues === [] ? 0.0 : min(array_merge([0.0], $numericValues));
-$maxValue = $numericValues === [] ? 1.0 : max(array_merge([0.0], $numericValues));
-if ($minValue === $maxValue) $maxValue = $minValue + 1;
+// Normalize finite inputs before geometry and pie calculations. Two individually
+// finite floats can still overflow when subtracted or summed (for example ±1.7e308).
+$absoluteMax = max(array_merge([1.0], array_map(static fn ($v) => abs((float) $v), $values)));
+$scaledValues = array_map(static fn ($value): float => (float) $value / $absoluteMax, $values);
+$minValue = $scaledValues === [] ? 0.0 : min(array_merge([0.0], $scaledValues));
+$maxValue = $scaledValues === [] ? 1.0 : max(array_merge([0.0], $scaledValues));
+if ($minValue === $maxValue) $maxValue = $minValue + 1.0;
 $valueRange = $maxValue - $minValue;
-$absoluteMax = max(array_merge([1], array_map(static fn ($v) => abs((float) $v), $numericValues)));
 $palette = ['forest' => '#145b49', 'emerald' => '#16845d', 'teal' => '#168c91', 'mint' => '#69a98d', 'gold' => '#c18b2b', 'white' => '#64748b'];
 $color = $palette[$config['warna'] ?? 'forest'] ?? $palette['forest'];
-$total = array_sum($values);
+$pieWeights = array_map(static fn ($value): float => max(0.0, (float) $value) / $absoluteMax, $values);
+$total = array_sum($pieWeights);
 $pieHasNegative = $kind === 'pie' && count(array_filter($values, static fn ($value): bool => $value < 0)) > 0;
 $pieColors = ['#145b49', '#16845d', '#168c91', '#69a98d', '#c18b2b', '#64748b', '#7c5cbf', '#c05b75', '#3d78a8', '#9a7048'];
 $segments = []; $cursor = 0;
 foreach ($values as $index => $value) {
-    $next = $cursor + ($total > 0 ? max(0, $value) / $total * 100 : 0);
+    $next = $cursor + ($total > 0 ? $pieWeights[$index] / $total * 100 : 0);
     $segmentColor = $pieColors[$index % count($pieColors)];
     $segments[] = $segmentColor . ' ' . $cursor . '% ' . $next . '%';
     $cursor = $next;
@@ -37,7 +40,8 @@ $points = [];
 $count = count($values);
 foreach ($values as $index => $value) {
     $x = $count > 1 ? 20 + ($index * 560 / ($count - 1)) : 300;
-    $y = 20 + (($maxValue - $value) / $valueRange * 180);
+    $scaledValue = (float) $value / $absoluteMax;
+    $y = 20 + (($maxValue - $scaledValue) / $valueRange * 180);
     $points[] = round($x, 2) . ',' . round($y, 2);
 }
 $zeroY = 20 + ($maxValue / $valueRange * 180);
@@ -63,7 +67,7 @@ $zeroY = 20 + ($maxValue / $valueRange * 180);
         </svg></div>
         <ul><?php foreach ($labels as $i => $label): ?><li><?= esc($label) ?>: <?= esc((string) $values[$i]) ?></li><?php endforeach ?></ul>
     <?php else: ?>
-        <div class="chart-list"><?php foreach ($labels as $i => $label): ?><?php $barValue = $values[$i]; $barWidth = abs($barValue) / $absoluteMax * 50; $barLeft = $barValue < 0 ? 50 - $barWidth : 50; ?><div class="chart-row"><span><?= esc($label) ?></span><div class="chart-track"><div class="chart-bar" style="left:<?= esc((string) $barLeft, 'attr') ?>%;width:<?= esc((string) $barWidth, 'attr') ?>%;background:<?= esc($color, 'attr') ?>"></div></div><strong><?= esc((string) $barValue) ?></strong></div><?php endforeach ?></div>
+        <div class="chart-list"><?php foreach ($labels as $i => $label): ?><?php $barValue = $values[$i]; $barWidth = abs((float) $barValue) / $absoluteMax * 50; $barLeft = $barValue < 0 ? 50 - $barWidth : 50; ?><div class="chart-row"><span><?= esc($label) ?></span><div class="chart-track"><div class="chart-bar" style="left:<?= esc((string) $barLeft, 'attr') ?>%;width:<?= esc((string) $barWidth, 'attr') ?>%;background:<?= esc($color, 'attr') ?>"></div></div><strong><?= esc((string) $barValue) ?></strong></div><?php endforeach ?></div>
     <?php endif ?>
     <?php if (!empty($object['is_mockup'])): ?><span class="mockup-note">Data simulasi</span><?php endif ?>
 </section>
