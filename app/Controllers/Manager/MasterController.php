@@ -411,7 +411,7 @@ class MasterController extends BaseController
             if ($background !== '') {
                 $mediaId = (int) substr($background, strlen('/media/'));
                 $validMedia = db_connect()->table('file')->where('id', $mediaId)->where('jenis', 'lokal')
-                    ->like('mime_type', 'image/', 'after')->where('deleted_at', null)->countAllResults();
+                    ->whereIn('mime_type', ['image/jpeg', 'image/png', 'image/gif', 'image/webp'])->where('deleted_at', null)->countAllResults();
                 if ($validMedia !== 1) return redirect()->back()->withInput()->with('error', 'Gambar background tidak ditemukan di Media Library.');
             }
             $fields = ['slide_judul','slide_deskripsi','slide_portal_label','slide_portal_url','slide_manajemen_label','slide_manajemen_url'];
@@ -590,7 +590,7 @@ class MasterController extends BaseController
                     throw new \\RuntimeException('Referensi Media Library tidak valid.');
                 }
                 $mediaId = (int) $match[1];
-                $mimeCondition = $mediaType === 'png' ? "mime_type = 'image/png'" : "mime_type LIKE 'image/%'";
+                $mimeCondition = $mediaType === 'png' ? "mime_type = 'image/png'" : "mime_type IN ('image/jpeg', 'image/png', 'image/gif', 'image/webp')";
                 $media = $db->query(
                     'SELECT id FROM file WHERE id = ? AND jenis = ? AND deleted_at IS NULL AND ' . $mimeCondition . ' FOR UPDATE',
                     [$mediaId, 'lokal']
