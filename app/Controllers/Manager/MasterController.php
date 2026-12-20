@@ -219,6 +219,29 @@ class MasterController extends BaseController
             ->with('message', $deleted.' catatan Activity Log berusia lebih dari satu tahun dihapus.');
     }
 
+    public function syncIntegration(string $source)
+    {
+        if (! auth()->loggedIn() || ! (auth()->user()->inGroup('superadmin') || auth()->user()->inGroup('operator'))) {
+            return $this->forbidden();
+        }
+        $serviceClass = match ($source) {
+            'wp' => \\App\\Services\\WordPressNewsSyncService::class,
+            'sapa' => \\App\\Services\\SapaStatisticsSyncService::class,
+            default => null,
+        };
+        if ($serviceClass === null) return $this->response->setStatusCode(404);
+        $result = (new $serviceClass())->sync('manual');
+        if (! ($result['success'] ?? false)) {
+            return redirect()->to(site_url('manager/master/setting/' . $source))
+                ->with('error', 'Sinkronisasi gagal: ' . (string) ($result['message'] ?? 'Kesalahan tidak diketahui.'));
+        }
+        $count = $source === 'sapa' ? (int) ($result['review_count'] ?? 0) : (int) ($result['count'] ?? 0);
+        (new AuditLogger())->record('sinkronisasi', 'integrasi_' . $source, null,
+            'Sinkronisasi ' . strtoupper($source) . ' berhasil; ' . $count . ($source === 'sapa' ? ' ulasan terbaru' : ' artikel'));
+        return redirect()->to(site_url('manager/master/setting/' . $source))
+            ->with('message', 'Sinkronisasi berhasil. ' . $count . ($source === 'sapa' ? ' ulasan terbaru tersimpan.' : ' artikel tersimpan.'));
+    }
+
     public function settings(string $group)
     {
         if ($group === 'beranda') {
@@ -228,9 +251,9 @@ class MasterController extends BaseController
                 : redirect()->to(site_url('manager/halaman'))->with('error', 'Landing Page belum tersedia. Buat atau pulihkan halaman Beranda terlebih dahulu.');
         }
         if (! isset(self::SETTINGS[$group])) return $this->response->setStatusCode(404);
-        if (! in_array($group, ['beranda', 'integrasi'], true) && ! $this->isSuperAdmin()) return $this->forbidden();
+        if (! in_array($group, ['beranda', 'integrasi', 'wp', 'sapa'], true) && ! $this->isSuperAdmin()) return $this->forbidden();
         $values=[]; foreach(self::SETTINGS[$group] as $key) $values[$key]=service('settings')->get('Ppid.'.$key);
-        return view('manager/master/settings',['group'=>$group,'keys'=>self::SETTINGS[$group],'values'=>$values]);
+        return view('manager/master/settings',['group'=>$group,'keys'=>self::SETTINGS[$group],'values'=>$values,'canEdit'=>$this->isSuperAdmin()]);
     }
 
     public function saveSettings(string $group)
