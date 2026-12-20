@@ -20,8 +20,9 @@ final class IntegrationDatasetServiceTest extends CIUnitTestCase
     {
         $source = file_get_contents(APPPATH . 'Services/IntegrationDatasetService.php');
         $this->assertStringContainsString("table('wp_cache_post')", $source);
-        $this->assertStringContainsString("table('wp_log_sinkron')", $source);
+        $this->assertStringContainsString("syncMetadata('wp_log_sinkron','wp_ttl')", $source);
         $this->assertStringContainsString("table('sapa_metrik')", $source);
+        $this->assertStringContainsString("syncMetadata('sapa_log_sinkron','sapa_ttl')", $source);
         $this->assertStringContainsString('matsafour.mtsn4jombang.sch.id', $source);
         $this->assertStringNotContainsString('curlrequest', $source);
     }
