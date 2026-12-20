@@ -150,7 +150,7 @@ body.layout-landing main{width:min(1200px,calc(100% - 2rem));margin:1.4rem auto 
 .datatable-pagination{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;margin-top:1rem}
 .datatable-pagination a{display:inline-grid;place-items:center;min-width:2.2rem;min-height:2.2rem;padding:.3rem .55rem;border:1px solid #d7e3db;border-radius:.5rem;text-decoration:none}
 .datatable-pagination a[aria-current=page]{background:#17634c;color:#fff;border-color:#17634c}
-.album-photo-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem}
+.album-photo-grid{display:grid;grid-template-columns:repeat(var(--album-columns,4),minmax(0,1fr));gap:1rem}
 .album-photo-item{min-width:0}
 .album-photo-trigger{display:block;width:100%;padding:0;border:0;border-radius:.75rem;background:#edf3ef;overflow:hidden;cursor:zoom-in}
 .album-photo-trigger:focus-visible{outline:3px solid #78b895;outline-offset:3px}
