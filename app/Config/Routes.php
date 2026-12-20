@@ -51,6 +51,8 @@ $routes->group('manager/halaman', ['filter' => ['session', 'ppidSession', 'group
     $routes->get('(:num)/edit', 'Manager\\HalamanController::edit/$1');
     $routes->get('(:num)/editor', 'Manager\\HalamanController::editor/$1');
     $routes->get('(:num)/preview', 'Manager\\PagePreviewController::show/$1');
+    $routes->post('(:num)/publish', 'Manager\\HalamanController::publish/$1');
+    $routes->post('(:num)/unpublish', 'Manager\\HalamanController::unpublish/$1');
     $routes->post('(:num)/editor', 'Manager\\HalamanController::saveEditor/$1');
     $routes->post('(:num)', 'Manager\\HalamanController::update/$1');
     $routes->post('(:num)/delete', 'Manager\\HalamanController::delete/$1');
