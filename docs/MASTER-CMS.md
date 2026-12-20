@@ -362,7 +362,7 @@ Page Editor wajib mengunci baris induk Halaman dengan `SELECT ... FOR UPDATE` di
 - Patch database `007_submenu_restore_ownership.sql` menambahkan penanda secara idempotent; patch dipanggil oleh skrip upgrade. Database lokal tidak otomatis dimigrasikan oleh perubahan kode ini.
 
 
-Urutan row lock navigasi harus konsisten: Menu induk, Halaman tujuan, lalu Sub-menu. Restore Sub-menu mengikuti urutan yang sama agar tidak membentuk deadlock dengan penghapusan Menu atau perubahan Sub-menu. Skrip upgrade harus menormalkan path Windows menjadi slash tunggal sebelum menjalankan perintah `source` MySQL.
+Urutan row lock navigasi harus konsisten: Menu induk (termasuk baris Menu yang sedang diubah/dihapus/dipulihkan), Halaman tujuan, lalu Sub-menu. Perubahan Menu wajib mengunci baris Menu sebelum Halaman tujuan; perubahan/penghapusan/pemulihan Sub-menu wajib mengunci Menu induk, Halaman tujuan, lalu baris Sub-menu. Penghapusan Menu mengunci seluruh Halaman tujuan dalam urutan ID sebelum seluruh baris Sub-menu anak. Urutan yang sama wajib dipakai semua jalur mutasi agar tidak membentuk deadlock. Skrip upgrade harus menormalkan path Windows menjadi slash tunggal sebelum menjalankan perintah `source` MySQL.
 
 
 Catatan kompatibilitas data lama: Sub-menu yang sudah terhapus sebelum kolom `deleted_with_menu` tersedia akan memperoleh nilai default 0. Sistem sengaja tidak menebak kepemilikan cascade berdasarkan kesamaan timestamp karena berisiko memulihkan Sub-menu yang dahulu dihapus mandiri. Setelah Menu lama dipulihkan, Sub-menu lama yang tetap terhapus dapat dipulihkan satu per satu setelah Menu induk dan Halaman tujuannya aktif.
