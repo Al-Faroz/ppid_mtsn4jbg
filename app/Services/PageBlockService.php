@@ -95,23 +95,67 @@ class PageBlockService
 
     public function createRichText(int $pageId, string $html = ''): int
     {
-        $this->assertEditablePage($pageId);
-        $now = date('Y-m-d H:i:s');
-        $nextOrder = $this->nextOrder($pageId);
+        $safeHtml = $this->sanitizeRichText($html);
+        $mediaIds = array_values(array_unique($this->inlineMediaIds($safeHtml)));
+        sort($mediaIds);
 
-        $this->db->table('halaman_blok')->insert([
-            'halaman_id' => $pageId,
-            'jenis_blok' => 'teks_kaya',
-            'objek_id' => null,
-            'konten' => $this->sanitizeRichText($html),
-            'konfigurasi_override' => null,
-            'urutan' => $nextOrder,
-            'aktif' => 1,
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
+        $this->db->transBegin();
+        try {
+            $this->assertEditablePage($pageId);
+            $this->lockEditablePage($pageId);
 
-        return (int) $this->db->insertID();
+            // Match updateRichText and MediaController::delete lock ordering.
+            if ($mediaIds !== []) {
+                $placeholders = implode(',', array_fill(0, count($mediaIds), '?'));
+                $mimeTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+                $mimePlaceholders = implode(',', array_fill(0, count($mimeTypes), '?'));
+                $lockedFiles = $this->db->query(
+                    'SELECT id FROM file
+                     WHERE id IN (' . $placeholders . ')
+                       AND jenis = ? AND deleted_at IS NULL
+                       AND path_lokal IS NOT NULL
+                       AND mime_type IN (' . $mimePlaceholders . ')
+                     ORDER BY id ASC FOR UPDATE',
+                    array_merge($mediaIds, ['lokal'], $mimeTypes)
+                )->getResultArray();
+                $lockedIds = array_map('intval', array_column($lockedFiles, 'id'));
+                if ($lockedIds !== $mediaIds) {
+                    throw new RuntimeException('Satu atau lebih gambar Media Library sudah tidak tersedia. Periksa kembali gambar sebelum menyimpan.');
+                }
+            }
+
+            $now = date('Y-m-d H:i:s');
+            $this->db->table('halaman_blok')->insert([
+                'halaman_id' => $pageId,
+                'jenis_blok' => 'teks_kaya',
+                'objek_id' => null,
+                'konten' => $safeHtml,
+                'konfigurasi_override' => null,
+                'urutan' => $this->nextOrder($pageId),
+                'aktif' => 1,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]);
+            $blockId = (int) $this->db->insertID();
+            if ($blockId < 1) throw new RuntimeException('Blok Teks Kaya gagal dibuat.');
+
+            foreach ($mediaIds as $mediaId) {
+                $this->db->table('halaman_blok_media')->insert([
+                    'halaman_blok_id' => $blockId,
+                    'file_id' => $mediaId,
+                    'created_at' => $now,
+                ]);
+            }
+
+            if ($this->db->transStatus() === false) {
+                throw new RuntimeException('Penyimpanan blok Teks Kaya dan referensi media gagal.');
+            }
+            $this->db->transCommit();
+            return $blockId;
+        } catch (Throwable $exception) {
+            $this->db->transRollback();
+            throw $exception;
+        }
     }
 
     public function updateRichText(int $pageId, int $blockId, string $html): void
