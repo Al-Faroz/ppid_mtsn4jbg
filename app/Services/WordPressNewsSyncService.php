@@ -20,7 +20,14 @@ class WordPressNewsSyncService
         $limit = max(1, min(24, (int) ($settings->get('Ppid.wp_jumlah_beranda') ?? 6)));
 
         $transactionStarted = false;
+        $syncLockAcquired = false;
+        $lockName = 'ppid_sync_wordpress';
         try {
+            $lockRow = $db->query('SELECT GET_LOCK(?, 0) AS acquired', [$lockName])->getRowArray();
+            if ((int) ($lockRow['acquired'] ?? 0) !== 1) {
+                throw new RuntimeException('Sinkronisasi sedang berjalan. Coba lagi setelah proses sebelumnya selesai.');
+            }
+            $syncLockAcquired = true;
             $this->assertBaseUrl($baseUrl);
             $url = $baseUrl . '/wp-json/wp/v2/posts?per_page=' . $limit . '&_embed=wp%3Afeaturedmedia&_fields=id,date,title,excerpt,link,content,_embedded';
             $response = service('curlrequest')->get($url, [
@@ -150,6 +157,14 @@ class WordPressNewsSyncService
             }
             log_message('warning', 'Sinkronisasi WordPress gagal: {message}', ['message' => $message]);
             return ['success' => false, 'message' => $message];
+        } finally {
+            if ($syncLockAcquired) {
+                try {
+                    $db->query('SELECT RELEASE_LOCK(?)', [$lockName]);
+                } catch (Throwable $releaseException) {
+                    log_message('error', 'Gagal melepas lock sinkronisasi: {message}', ['message' => $releaseException->getMessage()]);
+                }
+            }
         }
     }
 
