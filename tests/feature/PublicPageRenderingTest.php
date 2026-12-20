@@ -521,10 +521,12 @@ final class PublicPageRenderingTest extends CIUnitTestCase
         $response->assertSee('PPID');
         $response->assertSee('Kanal Layanan');
         $body = $response->getBody();
-        $this->assertStringContainsString('details[open]>ul', $body);
-        $this->assertStringContainsString('other.open = false', $body);
-        $this->assertStringContainsString('Escape', $body);
-        $this->assertStringContainsString('max-width:760px', $body);
+        $stylesheet = file_get_contents(ROOTPATH . 'assets/css/public-site.css');
+        $navigation = file_get_contents(APPPATH . 'Views/public/navigation.php');
+        $this->assertStringContainsString('details[open]>ul', $stylesheet);
+        $this->assertStringContainsString('other.open = false', $navigation);
+        $this->assertStringContainsString('Escape', $navigation);
+        $this->assertStringContainsString('max-width:760px', str_replace(' ', '', $stylesheet));
     }
 
     public function testCanonicalBerandaRendersPublicLandingShellEvenWhenLegacyMockupFlagRemains(): void
@@ -574,7 +576,8 @@ final class PublicPageRenderingTest extends CIUnitTestCase
         $this->assertStringContainsString('class="page-heading"', $html);
         $this->assertStringContainsString('class="page-content"', $html);
         $this->assertStringContainsString('is-first-block', $html);
-        $this->assertStringContainsString('layout-landing .page-heading', $html);
+        $stylesheet = file_get_contents(ROOTPATH . 'assets/css/public-site.css');
+        $this->assertStringContainsString('layout-landing .page-heading', $stylesheet);
         $this->assertStringContainsString('site-header-inner', $html);
         $this->assertStringNotContainsString('landing_slot_order', $html);
         $this->assertStringNotContainsString('hero_judul', $html);
@@ -636,7 +639,8 @@ final class PublicPageRenderingTest extends CIUnitTestCase
         $this->assertSame(1, substr_count($html, 'Portal Layanan Digital Madrasah'));
         $this->assertLessThanOrEqual(1, substr_count($html, 'landing-contact-title'));
         $this->assertSame(1, substr_count($html, '<footer class="site-footer">'));
-        $this->assertStringContainsString('grid-template-columns:minmax(0,1fr) minmax(0,1fr)', $html);
+        $stylesheet = file_get_contents(ROOTPATH . 'assets/css/public-site.css');
+        $this->assertStringContainsString('grid-template-columns:minmax(0,1fr)minmax(0,1fr)', str_replace(' ', '', $stylesheet));
     }
 
     public function testLandingKeepsRealManualStatisticsAndPreviewShowsMockupObjects(): void

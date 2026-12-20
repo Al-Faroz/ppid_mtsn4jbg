@@ -3,9 +3,8 @@
 - Seluruh aturan CSS lama dari layout dan navigasi dipindahkan keluar dari PHP view ke `assets/css/public-site.css`; view publik tidak lagi menyisipkan blok `<style>`. CSS komponen Kalender juga berada di stylesheet yang sama.
 - Layout publik menyediakan skip navigation dan pembungkus area konten yang konsisten. Header/footer full-width termasuk pada template Landing dan Wide; halaman Landing kosong memakai empty state dengan identitas visual yang sama.
 - Tampilan agenda otomatis digunakan pada layar kecil. Skrip yang mengubah inline style gambar saat runtime dihapus; aturan Hero dirapikan tanpa deklarasi properti berulang.
-- Regression contract mengunci pemuatan stylesheet, tidak adanya CSS inline di layout/navigasi/Kalender, skip navigation, breakpoint responsif, dan empty state.
-- CI run 50636863129 lulus: MySQL 5.7 dan MariaDB 10.4 masing-masing 294 tes / 1.630 assertions; pemeriksaan sintaks PHP dan seed assertions juga lulus. Tidak ada konten dummy atau data aplikasi yang ditambahkan/diubah.
-
+- Regression contract mengunci pemuatan stylesheet, tidak adanya CSS inline di layout/navigasi/Kalender, skip navigation, breakpoint responsif, dan empty state. Pengujian render lama diselaraskan agar memeriksa stylesheet eksternal, bukan mengharuskan CSS tertanam di HTML.
+- CI run 50636863129 lulus sebelum pemindahan akhir CSS: MySQL 5.7 dan MariaDB 10.4 masing-masing 294 tes / 1.630 assertions. CI untuk pemindahan CSS dan penyelarasan tes sedang berjalan. Tidak ada konten dummy atau data aplikasi yang ditambahkan/diubah.
 ## 20 Desember 2026 — Pembatasan kewenangan sumber tepercaya
 - Pengaturan integrasi kini membedakan kewenangan sesuai Master CMS v3.4: Super Admin dan Operator dapat mengelola sumber folder Google Drive; hanya Super Admin yang dapat mengubah allowlist origin/path Embed Internal.
 - Form menampilkan field Drive yang dapat diedit Operator dan field Embed Internal dalam mode terkunci. Permintaan Operator yang mencoba mengirim field Embed ditolak; penyimpanan Drive tidak menimpa konfigurasi Embed yang sudah ada.

@@ -28,7 +28,7 @@ final class ObjekV3RegistryContractTest extends CIUnitTestCase
         $controller = file_get_contents(APPPATH . 'Controllers/Manager/ObjekController.php');
         $datatable = file_get_contents(APPPATH . 'Views/public/objects/datatable.php');
         $album = file_get_contents(APPPATH . 'Views/public/objects/album_foto_drive.php');
-        $albumLayout = file_get_contents(APPPATH . 'Views/public/layout.php');
+        $publicStylesheet = file_get_contents(ROOTPATH . 'assets/css/public-site.css');
         $chart = file_get_contents(APPPATH . 'Views/public/objects/grafik.php');
         $embed = file_get_contents(APPPATH . 'Views/public/objects/embed_internal.php');
         $seeder = file_get_contents(APPPATH . 'Database/Seeds/PpidRegistrySeeder.php');
@@ -39,7 +39,7 @@ final class ObjekV3RegistryContractTest extends CIUnitTestCase
         $this->assertStringContainsString("(\$config['tampilan'] ?? '') === 'kartu'", $datatable);
         $this->assertStringContainsString("'tampilan' => 'tabel'", $seeder);
         $this->assertStringContainsString('album-columns-<?= $columns ?>', $album);
-        $this->assertStringContainsString('.album-photo-grid.album-columns-6', $albumLayout);
+        $this->assertStringContainsString('.album-photo-grid.album-columns-6', $publicStylesheet);
         $this->assertStringContainsString('$chartHeight', $chart);
         $this->assertStringContainsString("!empty(\$object['config']['tampilkan_tautan'])", $embed);
         $this->assertStringNotContainsString('style=', $album);

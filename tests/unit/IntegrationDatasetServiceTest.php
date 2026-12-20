@@ -64,15 +64,15 @@ final class IntegrationDatasetServiceTest extends CIUnitTestCase
     {
         $seed = file_get_contents(APPPATH . 'Database/Seeds/PpidPagesSeeder.php');
         $renderer = file_get_contents(APPPATH . 'Views/public/objects/datatable.php');
-        $layout = file_get_contents(APPPATH . 'Views/public/layout.php');
+        $stylesheet = file_get_contents(ROOTPATH . 'assets/css/public-site.css');
 
         $this->assertStringContainsString("'dataset_kode' => 'sapa.overview'", $seed);
         $this->assertStringContainsString('$objectId, 2, $now', $seed);
         $this->assertStringContainsString("'tampilan' => 'kartu'", $seed);
         $this->assertStringContainsString('news-card-grid', $renderer);
         $this->assertStringContainsString('loading="lazy"', $renderer);
-        $this->assertStringContainsString('.layout-landing .page-content{display:grid', $layout);
-        $this->assertStringContainsString('.layout-landing .sapa-dashboard', $layout);
+        $this->assertStringContainsString('.layout-landing .page-content{display:grid', str_replace(' ', '', $stylesheet));
+        $this->assertStringContainsString('.layout-landing .sapa-dashboard', $stylesheet);
     }
 
 

@@ -45,7 +45,7 @@ final class LandingPageContractTest extends CIUnitTestCase
     {
         $renderer = file_get_contents(APPPATH . 'Services/PageRendererService.php');
         $hero = file_get_contents(APPPATH . 'Views/public/landing_hero.php');
-        $layout = file_get_contents(APPPATH . 'Views/public/layout.php');
+        $stylesheet = file_get_contents(ROOTPATH . 'assets/css/public-site.css');
 
         $this->assertStringContainsString("view('public/landing_hero'", $renderer);
         $this->assertStringContainsString("=== 'sapa.overview'", $renderer);
@@ -227,7 +227,7 @@ final class LandingPageContractTest extends CIUnitTestCase
         $this->assertStringContainsString("service('settings')->get('Ppid.telepon')", $renderer);
         $this->assertStringContainsString('filter_var($email, FILTER_VALIDATE_EMAIL)', $view);
         $this->assertStringContainsString('landing-contact-details', $view);
-        $this->assertStringContainsString('.landing-contact{', $layout);
+        $this->assertStringContainsString('.landing-contact{', str_replace(' ', '', $stylesheet));
     }
 
 }
