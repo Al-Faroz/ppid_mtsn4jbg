@@ -31,7 +31,7 @@ $currentPath = trim(service('uri')->getPath(), '/');
             <div class="app-brand demo">
                 <a href="<?= url_to('manager') ?>" class="app-brand-link">
                     <?php $managerLogoPath = trim((string) ($managerSettings->get('Ppid.logo_path') ?? '')); if (!preg_match('~^/media/[1-9][0-9]*$~D', $managerLogoPath)) $managerLogoPath = ''; ?>
-                    <span class="app-brand-logo demo"><span class="ppid-brand-mark"><?php if ($managerLogoPath !== ''): ?><img src="<?= esc(site_url(ltrim($managerLogoPath, '/')), 'attr') ?>" alt="Logo madrasah"><?php else: ?>P<?php endif ?></span></span>
+                    <span class="ppid-brand-logo"><?php if ($managerLogoPath !== ''): ?><img src="<?= esc(site_url(ltrim($managerLogoPath, '/')), 'attr') ?>" alt="Logo madrasah"><?php else: ?><span class="ppid-brand-mark">P</span><?php endif ?></span>
                     <span class="app-brand-text demo menu-text fw-bold ms-2">PPID MTsN 4</span>
                 </a>
                 <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large ms-auto" aria-label="Tutup navigasi">
