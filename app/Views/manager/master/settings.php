@@ -1,7 +1,12 @@
 <?= $this->extend('manager/layout') ?>
 <?= $this->section('title') ?>Pengaturan <?= esc($group) ?><?= $this->endSection() ?>
 <?= $this->section('content') ?>
-<?php $canEdit = (bool) ($canEdit ?? false); $locked = $canEdit ? '' : 'disabled'; ?>
+<?php
+$canEdit = (bool) ($canEdit ?? false);
+$canEditDriveSources = (bool) ($canEditDriveSources ?? false);
+$canEditEmbedSources = (bool) ($canEditEmbedSources ?? false);
+$locked = $canEdit ? '' : 'disabled';
+?>
 <h4 class="fw-bold mb-4">Pengaturan <?= esc(strtoupper($group)) ?></h4>
 <?php if (session('message')): ?><div class="alert alert-success"><?= esc(session('message')) ?></div><?php endif ?>
 <?php if (session('error')): ?><div class="alert alert-danger"><?= esc(session('error')) ?></div><?php endif ?>
@@ -142,8 +147,9 @@ $currentAsset = (string) ($values[$key] ?? '');
 </datalist>
 <div class="form-text">Isi URL gambar HTTP(S) atau pilih alamat gambar dari Media Library dengan format /media/ID. Hanya JPEG, PNG, GIF, dan WebP yang didukung.</div>
 <?php elseif (in_array($key, ['drive_album_sources', 'embed_internal_sources'], true)): ?>
-<textarea class="form-control font-monospace" id="<?= esc($key) ?>" name="<?= esc($key) ?>" rows="6" <?= $locked ?>><?= esc((string) $values[$key]) ?></textarea>
-<div class="form-text"><?php if ($key === 'drive_album_sources'): ?>Satu folder per baris: kode|nama|folder_id. Super Admin dan Operator dapat mengelola sumber. Folder harus dibagikan kepada siapa saja yang memiliki link dengan izin Viewer (anyone: reader); foto publik tersedia setelah sinkronisasi.<?php else: ?>Satu sumber per baris: kode|nama|https://subdomain.example|/path-awalan. Hanya origin HTTPS dan path yang diizinkan.<?php endif ?></div>
+<?php $sourceLocked = $key === 'drive_album_sources' ? ($canEditDriveSources ? '' : 'disabled') : ($canEditEmbedSources ? '' : 'disabled'); ?>
+<textarea class="form-control font-monospace" id="<?= esc($key) ?>" name="<?= esc($key) ?>" rows="6" <?= $sourceLocked ?>><?= esc((string) $values[$key]) ?></textarea>
+<div class="form-text"><?php if ($key === 'drive_album_sources'): ?>Satu folder per baris: kode|nama|folder_id. Super Admin dan Operator dapat mengelola sumber. Folder harus dibagikan kepada siapa saja yang memiliki link dengan izin Viewer (anyone: reader); foto publik tersedia setelah sinkronisasi.<?php else: ?>Satu sumber per baris: kode|nama|https://subdomain.example|/path-awalan. Hanya origin HTTPS dan path yang diizinkan. <?php if (!$canEditEmbedSources): ?><strong>Hanya Super Admin yang dapat mengubah allowlist Embed Internal.</strong><?php endif ?><?php endif ?></div>
 <?php elseif ($key === 'sapa_url_sumber'): ?>
 <input class="form-control" type="url" id="<?= esc($key) ?>" name="<?= esc($key) ?>" value="<?= esc((string) $values[$key]) ?>" placeholder="Kosongkan untuk memakai endpoint SAPA bawaan" <?= $locked ?>>
 <div class="form-text">Endpoint HTTPS Google Apps Script. Hanya data publik SAPA yang disinkronkan.</div>

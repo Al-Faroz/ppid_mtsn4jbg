@@ -541,7 +541,20 @@ class MasterController extends BaseController
                 ->where('jenis', 'lokal')->whereIn('mime_type', ['image/jpeg', 'image/png', 'image/gif', 'image/webp'])
                 ->where('deleted_at', null)->orderBy('judul', 'ASC')->get()->getResultArray();
         }
-        return view('manager/master/settings',['group'=>$group,'keys'=>self::SETTINGS[$group],'values'=>$values,'canEdit'=>$this->isSuperAdmin() || in_array($group, ['integrasi', 'landing'], true),'syncStatus'=>$syncStatus,'mediaFiles'=>$mediaFiles,'wpPosts'=>$wpPosts]);
+        $isSuperAdmin = $this->isSuperAdmin();
+        $canEditDriveSources = $group === 'integrasi'
+            && (auth()->user()->inGroup('superadmin') || auth()->user()->inGroup('operator'));
+        return view('manager/master/settings', [
+            'group' => $group,
+            'keys' => self::SETTINGS[$group],
+            'values' => $values,
+            'canEdit' => $isSuperAdmin || in_array($group, ['integrasi', 'landing'], true),
+            'canEditDriveSources' => $canEditDriveSources,
+            'canEditEmbedSources' => $isSuperAdmin,
+            'syncStatus' => $syncStatus,
+            'mediaFiles' => $mediaFiles,
+            'wpPosts' => $wpPosts,
+        ]);
     }
 
     public function saveSettings(string $group)
@@ -551,6 +564,10 @@ class MasterController extends BaseController
         }
         if (! isset(self::SETTINGS[$group])) return $this->response->setStatusCode(404);
         if (! in_array($group, ['beranda', 'integrasi', 'landing'], true) && ! $this->isSuperAdmin()) return $this->forbidden();
+        if ($group === 'integrasi' && ! $this->isSuperAdmin()
+            && $this->request->getPost('embed_internal_sources') !== null) {
+            return $this->forbidden();
+        }
         if ($group === 'landing') {
             $background = trim((string) $this->request->getPost('landing_hero_background'));
             if ($background !== '' && ! preg_match('~^/media/[1-9][0-9]*$~D', $background)) {
@@ -602,6 +619,12 @@ class MasterController extends BaseController
         }
         $validated = [];
         foreach(self::SETTINGS[$group] as $key) {
+            // Operators manage Drive folders, but only Super Admins may change
+            // the Embed Internal origin/path allowlist. Omitting this key from
+            // setMany() preserves the current trusted Embed configuration.
+            if ($group === 'integrasi' && $key === 'embed_internal_sources' && ! $this->isSuperAdmin()) {
+                continue;
+            }
             $value=$this->request->getPost($key);
             $value = is_string($value) ? trim($value) : $value;
             if ($key === 'logo_path') {

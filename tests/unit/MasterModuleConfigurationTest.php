@@ -295,7 +295,7 @@ final class MasterModuleConfigurationTest extends CIUnitTestCase
         $this->assertStringNotContainsString("disiapkan untuk pengelolaan", $source);
     }
 
-    public function testTrustedDriveAndEmbedSourcesAreManageableByBothRoles(): void
+    public function testDriveSourcesAreManageableByBothRolesButEmbedAllowlistIsSuperAdminOnly(): void
     {
         $controller = file_get_contents(APPPATH . 'Controllers/Manager/MasterController.php');
         $layout = file_get_contents(APPPATH . 'Views/manager/layout.php');
@@ -304,9 +304,16 @@ final class MasterModuleConfigurationTest extends CIUnitTestCase
         $this->assertStringContainsString("'landing' => ['landing_hero_background','landing_hero_slides','landing_hero_autoplay']", $controller);
         $this->assertStringContainsString("! in_array(\$group, ['beranda', 'integrasi', 'wp', 'sapa', 'landing'], true)", $controller);
         $this->assertStringContainsString("! in_array(\$group, ['beranda', 'integrasi', 'landing'], true)", $controller);
+        $this->assertStringContainsString("'canEditDriveSources' => \$canEditDriveSources", $controller);
+        $this->assertStringContainsString("'canEditEmbedSources' => \$isSuperAdmin", $controller);
+        $this->assertStringContainsString("if (\$group === 'integrasi' && \$key === 'embed_internal_sources' && ! \$this->isSuperAdmin())", $controller);
+        $this->assertStringContainsString("if (\$group === 'integrasi' && ! \$this->isSuperAdmin()", $controller);
         $this->assertStringContainsString('manager/master/setting/integrasi', $layout);
         $this->assertStringContainsString('Sumber Tepercaya', $layout);
         $this->assertStringContainsString('anyone: reader', $settings);
+        $this->assertStringContainsString('\$canEditDriveSources', $settings);
+        $this->assertStringContainsString('\$canEditEmbedSources', $settings);
+        $this->assertStringContainsString('Hanya Super Admin yang dapat mengubah allowlist Embed Internal.', $settings);
     }
 
     public function testSettingsKeysAndValidationFollowMasterDocument(): void

@@ -1,3 +1,9 @@
+## 20 Desember 2026 — Pembatasan kewenangan sumber tepercaya
+- Pengaturan integrasi kini membedakan kewenangan sesuai Master CMS v3.4: Super Admin dan Operator dapat mengelola sumber folder Google Drive; hanya Super Admin yang dapat mengubah allowlist origin/path Embed Internal.
+- Form menampilkan field Drive yang dapat diedit Operator dan field Embed Internal dalam mode terkunci. Permintaan Operator yang mencoba mengirim field Embed ditolak; penyimpanan Drive tidak menimpa konfigurasi Embed yang sudah ada.
+- Memperbarui tes kontrak agar mengunci perbedaan hak akses tersebut.
+- CI untuk commit ini menunggu; belum mengklaim lulus. Database aplikasi tidak disentuh.
+
 ## 20 Desember 2026 — Validasi tipe field ulasan SAPA
 - Audit menemukan field teks ulasan nama, layanan, komentar, dan waktu langsung di-cast menjadi string. Payload array/objek dapat berubah menjadi teks generik dan lolos sebagian validasi.
 - Sinkronisasi kini menolak tipe non-string untuk field teks wajib dan opsional yang dikirim. Snapshot lama tetap dilindungi oleh alur validasi sebelum transaksi.
