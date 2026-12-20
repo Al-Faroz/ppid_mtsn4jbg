@@ -68,12 +68,12 @@ final class MasterModuleConfigurationTest extends CIUnitTestCase
         $this->assertNotFalse($end);
         $method = substr($source, $start, $end - $start);
         $dedupe = strpos($method, 'ORDER BY id DESC FOR UPDATE');
-        $upsert = strpos($method, "service('settings')->setMany($settings)");
+        $upsert = strpos($method, "service('settings')->setMany(\$settings)");
         $this->assertNotFalse($dedupe);
         $this->assertNotFalse($upsert);
         $this->assertLessThan($upsert, $dedupe);
         $this->assertStringContainsString('$duplicateSettingIds[]', $method);
-        $this->assertStringContainsString("->whereIn('id', $duplicateSettingIds)->delete()", $method);
+        $this->assertStringContainsString("->whereIn('id', \$duplicateSettingIds)->delete()", $method);
     }
 
     public function testSuperAdminRemovalUsesRowLocksInsideTheMutationTransaction(): void
