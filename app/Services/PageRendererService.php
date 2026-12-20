@@ -318,7 +318,8 @@ class PageRendererService
                 }
                 return true;
             }));
-            foreach ($blocks as &$landingBlock) {
+            $statisticsHeadingRendered = false;
+            foreach ($blocks as $blockIndex => &$landingBlock) {
                 if (($landingBlock['jenis_blok'] ?? '') !== 'teks_kaya') continue;
                 $landingBlock['konten'] = str_replace([
                     'Naskah ini merupakan konten simulasi yang dapat diperbarui melalui Page Editor.',
@@ -331,8 +332,26 @@ class PageRendererService
                     '',
                     $landingBlock['konten']
                 ) ?? $landingBlock['konten'];
+
+                // Keep the first Statistik Madrasah heading; remove repeated copies but retain any distinct paragraph content.
+                if (preg_match('~<h[1-6]\\b[^>]*>\\s*Statistik\\s+Madrasah\\s*</h[1-6]>~iu', $landingBlock['konten'])) {
+                    if ($statisticsHeadingRendered) {
+                        $landingBlock['konten'] = preg_replace(
+                            '~<h[1-6]\\b[^>]*>\\s*Statistik\\s+Madrasah\\s*</h[1-6]>~iu',
+                            '',
+                            $landingBlock['konten']
+                        ) ?? $landingBlock['konten'];
+                    } else {
+                        $statisticsHeadingRendered = true;
+                    }
+                }
+                $landingBlock['konten'] = trim($landingBlock['konten']);
             }
             unset($landingBlock);
+            $blocks = array_values(array_filter($blocks, static function (array $block): bool {
+                return ($block['jenis_blok'] ?? '') !== 'teks_kaya'
+                    || trim(strip_tags((string) ($block['konten'] ?? ''))) !== '';
+            }));
         }
         if (($page['rezim'] ?? '') === 'landing') {
             // The starter announcement table is explicitly simulated; never publish it on the public homepage.
