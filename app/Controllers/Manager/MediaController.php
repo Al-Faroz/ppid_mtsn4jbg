@@ -238,9 +238,13 @@ class MediaController extends BaseController
         $usedAsOg = $db->table('halaman')->where('og_file_id', $id)->countAllResults();
         $usedByItems = $db->table('item_konten')->where('file_id', $id)->countAllResults();
         $usedByOrganization = $db->table('struktur_organisasi')->where('foto_file_id', $id)->countAllResults();
-        if ($usedByBlocks + $usedAsOg + $usedByItems + $usedByOrganization > 0) {
+        $mediaPath = '/media/' . $id;
+        $settings = service('settings');
+        $usedAsLogo = (string) ($settings->get('Ppid.logo_path') ?? '') === $mediaPath;
+        $usedAsFavicon = (string) ($settings->get('Ppid.favicon_path') ?? '') === $mediaPath;
+        if ($usedByBlocks + $usedAsOg + $usedByItems + $usedByOrganization > 0 || $usedAsLogo || $usedAsFavicon) {
             return redirect()->to(site_url('manager/media'))
-                ->with('error', 'Gambar masih digunakan oleh konten. Lepaskan seluruh referensi sebelum menghapusnya.');
+                ->with('error', 'Gambar masih digunakan oleh konten atau identitas situs (logo/favicon). Lepaskan seluruh referensi sebelum menghapusnya.');
         }
 
         $now = date('Y-m-d H:i:s');
