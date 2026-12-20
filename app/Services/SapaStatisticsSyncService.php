@@ -253,7 +253,10 @@ class SapaStatisticsSyncService
             ];
         }
 
-        $recent = $payload['terbaru'] ?? [];
+        if (!array_key_exists('terbaru', $payload) || !is_array($payload['terbaru'])) {
+            throw new RuntimeException('Respons SAPA tidak menyertakan daftar ulasan terbaru. Snapshot sebelumnya dipertahankan.');
+        }
+        $recent = $payload['terbaru'];
         if (!is_array($recent) || ($recent !== [] && !array_is_list($recent))) {
             throw new RuntimeException('Daftar ulasan terbaru SAPA tidak valid.');
         }
