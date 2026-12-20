@@ -1,0 +1,30 @@
+<?php
+
+use CodeIgniter\Test\CIUnitTestCase;
+
+/** @internal */
+final class BrandingSettingsTest extends CIUnitTestCase
+{
+    public function testBrandingSettingsExposeLogoAndFaviconInGeneralSettings(): void
+    {
+        $controller = file_get_contents(APPPATH . 'Controllers/Manager/MasterController.php');
+        $view = file_get_contents(APPPATH . 'Views/manager/master/settings.php');
+
+        $this->assertStringContainsString("'favicon_path'", $controller);
+        $this->assertStringContainsString("'logo_path','favicon_path'", $controller);
+        $this->assertStringContainsString("in_array($key, ['logo_path', 'favicon_path'], true)", $view);
+        $this->assertStringContainsString("($media['mime_type'] ?? '') === 'image/png'", $view);
+    }
+
+    public function testPublicAndAdminLayoutsReadBrandingFromSettings(): void
+    {
+        $public = file_get_contents(APPPATH . 'Views/public/layout.php');
+        $admin = file_get_contents(APPPATH . 'Views/manager/layout.php');
+
+        foreach ([$public, $admin] as $layout) {
+            $this->assertStringContainsString('Ppid.favicon_path', $layout);
+            $this->assertStringContainsString('Ppid.logo_path', $layout);
+            $this->assertStringContainsString('/media/', $layout);
+        }
+    }
+}
