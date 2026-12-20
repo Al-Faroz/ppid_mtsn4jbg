@@ -67,7 +67,7 @@ class PageRendererService
                 ->join('jenis_objek jo', 'jo.id=o.jenis_objek_id')
                 ->where('o.id', (int) $block['objek_id'])
                 ->where('o.aktif', 1)->where('o.deleted_at', null)
-                ->where('jo.aktif', 1)
+                ->where('jo.aktif', 1)->where('o.is_mockup', 0)
                 ->whereIn('jo.kode', self::OBJECT_CODES)
                 ->get()->getRowArray();
             if (!$object) continue;
