@@ -7,12 +7,13 @@ $photos = array_values(array_filter(
         && trim((string) ($photo['web_view_url'] ?? '')) !== ''
 ));
 $dialogId = 'album-dialog-' . bin2hex(random_bytes(6));
+$columns = max(2, min(6, (int) ($object['config']['kolom'] ?? 4)));
 ?>
 <section class="page-block object-card album-foto-drive">
     <h2><?= esc($data['judul'] ?? $object['nama']) ?></h2>
     <?php if (!empty($data['deskripsi'])): ?><p><?= esc($data['deskripsi']) ?></p><?php endif ?>
     <?php if ($photos): ?>
-        <div class="album-photo-grid">
+        <div class="album-photo-grid" style="--album-columns: <?= $columns ?>">
             <?php foreach ($photos as $photo): ?>
                 <?php $imageUrl = $photo['thumbnail_url']; $openUrl = $photo['web_view_url']; ?>
                 <div class="album-photo-item">
