@@ -1,3 +1,10 @@
+## 20 Desember 2026 — Validasi bentuk root snapshot WordPress
+
+- Menolak respons JSON berbentuk object (termasuk `{}`) yang sebelumnya dapat terbaca sebagai daftar kosong setelah associative decoding.
+- Mempertahankan perilaku daftar kosong yang valid (`[]`) dan menambahkan tes regresi untuk kedua bentuk respons.
+- Respons dengan struktur salah kini gagal sebelum transaksi penggantian snapshot, sehingga cache artikel sukses terakhir tetap utuh.
+- CI untuk perubahan ini menunggu hasil; database aplikasi lokal tidak disentuh.
+
 ## 20 Desember 2026 — Fix background Hero yang diblokir CSP
 
 - Akar masalah ditemukan pada CSP: `style-src-attr` memblokir inline `background-image` pada elemen Hero.
