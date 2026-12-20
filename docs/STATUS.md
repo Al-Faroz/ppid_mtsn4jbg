@@ -1,7 +1,7 @@
 # STATUS TERKINI — 20 Desember 2026
 
 **Acuan normatif tunggal:** `docs/MASTER-CMS.md` v3.2. **Branch:** `main` (main-only, tanpa force push).
-**Commit implementasi terakhir:** `b9685cf8b6a25680bdec5934654f7911b46e29f4`.
+**Commit implementasi terakhir:** `ee50a225e27a9514a318e1d464b5110d4eb60540`.
 
 ## Batch pengembangan prioritas 1–7
 
@@ -17,14 +17,14 @@ Perubahan berikut sudah dikirim ke `main` sebagai implementasi awal dan harus di
 
 ## Status verifikasi batch
 
-- CI GitHub Actions **#1088** pada commit `b9685cf8b6a25680bdec5934654f7911b46e29f4`: **PASS MySQL 5.7 dan MariaDB 10.4**.
-- Kedua mesin menjalankan **197 tests / 1.001 assertions, 0 failure, 0 error**. Termasuk tes Dashboard Operator, publikasi halaman, template halaman, dan perlindungan foto Struktur Organisasi di Media Library.
-- PHPUnit lokal pada commit ini belum dijalankan ulang oleh pemilik proyek. Hasil lokal sebelumnya (193 tests / 977 assertions pada commit `6259dbc85ebf5cddf655c236ec2dc711c4387b82`) adalah baseline, bukan bukti untuk perubahan terbaru.
+- CI GitHub Actions **#1097** pada commit `ee50a225e27a9514a318e1d464b5110d4eb60540`: **PASS MySQL 5.7 dan MariaDB 10.4**.
+- Kedua mesin menjalankan **198 tests / 1.015 assertions, 0 failure, 0 error**. Termasuk pengujian seluruh template (`default`, `article`, `wide`) dan navigasi publik yang memastikan label submenu aktual dirender tanpa placeholder generik.
+- PHPUnit lokal pada commit sebelumnya `72e529eb0c73bbee86c5a36989ed0b4dc3066744` lulus 197 tes / 1.001 assertions. Perubahan navigasi dan penguatan tes terakhir sudah lulus CI; pull lokal terbaru masih diperlukan.
 - **Belum dinyatakan diterima:** acceptance browser desktop/mobile untuk Super Admin dan Operator.
 
 ## Langkah acceptance berikutnya
 
-1. Pemilik proyek pull `main` dan menjalankan PHPUnit lokal.
+1. Pemilik proyek pull `main` dan menjalankan PHPUnit lokal untuk commit `ee50a22`.
 2. Acceptance browser: Dashboard, buat/edit halaman, Teks Kaya, gambar inline, pemilihan template, preview draft, terbitkan/tarik publikasi, Media Library, seluruh tujuh tipe Library Objek, Menu/Sub-menu, dan tampilan publik pada desktop/mobile.
 3. Catat bug hasil acceptance dan perbaiki sebelum menyatakan prioritas 1–7 selesai.
 
