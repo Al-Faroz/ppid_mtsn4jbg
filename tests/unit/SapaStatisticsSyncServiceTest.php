@@ -6,24 +6,52 @@ use CodeIgniter\Test\CIUnitTestCase;
 /** @internal */
 final class SapaStatisticsSyncServiceTest extends CIUnitTestCase
 {
-    public function testOnlyPublicAggregateStatisticsAreNormalizedForStorage(): void
+    public function testPublicAggregateAndLatestReviewPayloadIsNormalizedSafely(): void
     {
         $service = new SapaStatisticsSyncService();
         $method = new ReflectionMethod($service, 'normalizePayload');
-        $metrics = $method->invoke($service, [
+        $normalized = $method->invoke($service, [
             'success' => true,
             'jumlah' => 8,
             'rata' => 4.375,
             'sebaran' => [1, 0, 1, 2, 4],
-            'terbaru' => [['nama' => 'Tidak boleh disimpan', 'isi' => 'Ulasan individual']],
+            'perLayanan' => ['layanan-alumni' => ['jumlah' => 8, 'rata' => 4.4]],
+            'terbaru' => [[
+                'nama' => 'Nama Publik',
+                'layanan' => 'Layanan Alumni',
+                'bintang' => 5,
+                'komentar' => '<b>Pelayanan baik</b>',
+                'waktu' => '20 Dec 2026, 10:00',
+                'urut' => 1797770400000,
+                'data_internal' => 'Tidak boleh disimpan',
+            ]],
         ]);
 
-        $this->assertCount(7, $metrics);
-        $this->assertSame(8, $metrics['jumlah_ulasan']['value']);
-        $this->assertSame(4.38, $metrics['rata_ulasan']['value']);
-        $this->assertSame(4, $metrics['ulasan_bintang_5']['value']);
-        $this->assertArrayNotHasKey('terbaru', $metrics);
-        $this->assertArrayNotHasKey('isi', $metrics);
+        $this->assertCount(9, $normalized['metrics']);
+        $this->assertSame(8, $normalized['metrics']['jumlah_ulasan']['value']);
+        $this->assertSame(4.38, $normalized['metrics']['rata_ulasan']['value']);
+        $this->assertSame(4, $normalized['metrics']['ulasan_bintang_5']['value']);
+        $this->assertSame('perLayanan.layanan-alumni.rata', $normalized['metrics']['layanan_' . substr(sha1('layanan-alumni'), 0, 12) . '_rata']['source']);
+        $this->assertCount(1, $normalized['reviews']);
+        $this->assertSame('Pelayanan baik', $normalized['reviews'][0]['komentar']);
+        $this->assertArrayNotHasKey('data_internal', $normalized['reviews'][0]);
+    }
+
+    public function testRejectsInconsistentAggregateTotals(): void
+    {
+        $service = new SapaStatisticsSyncService();
+        $method = new ReflectionMethod($service, 'normalizePayload');
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('tidak konsisten');
+        $method->invoke($service, [
+            'success' => true,
+            'jumlah' => 8,
+            'rata' => 4.2,
+            'sebaran' => [1, 0, 1, 2, 3],
+            'perLayanan' => ['layanan-alumni' => ['jumlah' => 8, 'rata' => 4.2]],
+            'terbaru' => [],
+        ]);
     }
 
     public function testInvalidAggregatePayloadIsRejected(): void
@@ -37,6 +65,8 @@ final class SapaStatisticsSyncServiceTest extends CIUnitTestCase
             'jumlah' => 3,
             'rata' => 4.2,
             'sebaran' => [1, 1, 1],
+            'perLayanan' => [],
+            'terbaru' => [],
         ]);
     }
 
@@ -55,13 +85,15 @@ final class SapaStatisticsSyncServiceTest extends CIUnitTestCase
         $this->assertStringContainsString("'sapa_ttl'", $view);
     }
 
-    public function testSyncServiceUsesOnlyPublicAggregateActionAndPersistsCacheAndLogs(): void
+    public function testSyncServiceUsesPublicSapaActionAndStoresValidatedPublicReviews(): void
     {
         $source = file_get_contents(APPPATH . 'Services/SapaStatisticsSyncService.php');
         $this->assertStringContainsString("'action' => 'ulasanPublik'", $source);
         $this->assertStringContainsString("table('sapa_metrik')", $source);
+        $this->assertStringContainsString("table('sapa_ulasan')", $source);
         $this->assertStringContainsString("table('sapa_log_sinkron')", $source);
-        $this->assertStringNotContainsString('$payload[\'terbaru\']', $source);
+        $this->assertStringContainsString("$"."payload['terbaru']", $source);
         $this->assertStringContainsString('strtolower((string) ($parts[\'host\'] ?? \'\')) !== \'script.google.com\'', $source);
+        $this->assertStringContainsString('$distributionTotal !== $total || $serviceTotal !== $total', $source);
     }
 }
