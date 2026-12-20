@@ -106,7 +106,7 @@ $driveSnapshotMigration = "database/patches/004_google_drive_album_snapshot.sql"
 if (-not (Test-Path -LiteralPath $driveSnapshotMigration -PathType Leaf)) {
     throw "Patch $driveSnapshotMigration tidak ditemukan."
 }
-$driveSnapshotMigrationPath = (Resolve-Path -LiteralPath $driveSnapshotMigration).Path.Replace("\\", "/")
+$driveSnapshotMigrationPath = (Resolve-Path -LiteralPath $driveSnapshotMigration).Path.Replace("\", "/")
 Write-Host "Memastikan tabel snapshot Google Drive tersedia..." -ForegroundColor Yellow
 & $mysql @mysqlArgs $DatabaseName -e "source $driveSnapshotMigrationPath"
 if ($LASTEXITCODE -ne 0) {
@@ -117,7 +117,7 @@ $sapaSnapshotMigration = "database/patches/005_sapa_public_reviews_snapshot.sql"
 if (-not (Test-Path -LiteralPath $sapaSnapshotMigration -PathType Leaf)) {
     throw "Patch $sapaSnapshotMigration tidak ditemukan."
 }
-$sapaSnapshotMigrationPath = (Resolve-Path -LiteralPath $sapaSnapshotMigration).Path.Replace("\\", "/")
+$sapaSnapshotMigrationPath = (Resolve-Path -LiteralPath $sapaSnapshotMigration).Path.Replace("\", "/")
 Write-Host "Memastikan tabel snapshot ulasan SAPA tersedia..." -ForegroundColor Yellow
 & $mysql @mysqlArgs $DatabaseName -e "source $sapaSnapshotMigrationPath"
 if ($LASTEXITCODE -ne 0) {
