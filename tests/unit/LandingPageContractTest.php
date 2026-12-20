@@ -97,7 +97,7 @@ final class LandingPageContractTest extends CIUnitTestCase
         $this->assertStringContainsString("where('konfigurasi_override', \$marker)", $seed);
         $this->assertStringContainsString('Never claim an operator block merely because it occupies the seed\'s old order.', $seed);
         $this->assertStringContainsString('if ($existing) return;', $seed);
-        $this->assertStringNotContainsString("'urutan' => $order, 'aktif' => 1, 'updated_at' => $now", $seed);
+        $this->assertStringNotContainsString("'urutan' => \$order, 'aktif' => 1, 'updated_at' => \$now", $seed);
     }
 
     public function testBerandaSettingsAliasUsesTheSameCanonicalPageAsPublicHomepage(): void
