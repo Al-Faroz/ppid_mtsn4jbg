@@ -14,11 +14,11 @@ class DashboardController extends BaseController
             'pages' => $this->countActive($db, 'halaman'),
             'publishedPages' => $this->countStatus($db, 'halaman', 'publish'),
             'draftPages' => $this->countStatus($db, 'halaman', 'draft'),
-            'objects' => $this->countActive($db, 'objek'),
+            'objects' => $this->countActive($db, 'objek', true),
             'media' => $this->countActive($db, 'file'),
             'items' => $this->countActive($db, 'item_konten'),
-            'menus' => $this->countActive($db, 'menu'),
-            'submenus' => $this->countActive($db, 'sub_menu'),
+            'menus' => $this->countActive($db, 'menu', true),
+            'submenus' => $this->countActive($db, 'sub_menu', true),
             'draftItems' => $this->countStatus($db, 'item_konten', 'draft'),
             'unverified' => $this->countMockups($db, 'halaman')
                 + $this->countMockups($db, 'objek')
@@ -43,11 +43,13 @@ class DashboardController extends BaseController
         return view('manager/system');
     }
 
-    private function countActive($db, string $table): int
+    private function countActive($db, string $table, bool $hasActiveFlag = false): int
     {
-        return (int) $db->table($table)
-            ->where('deleted_at', null)
-            ->countAllResults();
+        $builder = $db->table($table)->where('deleted_at', null);
+        if ($hasActiveFlag) {
+            $builder->where('aktif', 1);
+        }
+        return (int) $builder->countAllResults();
     }
 
     private function countStatus($db, string $table, string $status): int
