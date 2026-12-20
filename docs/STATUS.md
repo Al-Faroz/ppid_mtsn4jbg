@@ -1,3 +1,24 @@
+# STATUS TERKINI — 20 Desember 2026 (penyegaran tampilan publik)
+
+**Acuan normatif:** [MASTER-CMS.md](MASTER-CMS.md) v3.4 · **Branch:** `main` · **Commit tampilan:** `d8c1f899fd5819e3a32177aa92bfcd3e978c107c`, `5cfc5527d10c87d90a361726bb347f2b34874786`, `ef287aaf0e58a8fdec5040b35e57fb9ac2930f38`.
+
+## Perubahan
+- `app/Views/public/layout.php`: penyegaran identitas visual publik dengan palet hijau hutan, ivory, dan aksen emas lembut; tipografi, jarak, kartu, tombol, Hero, SAPA, berita, footer, dan responsivitas diselaraskan.
+- `app/Views/public/navigation.php`: dropdown desktop dan navigasi mobile dirapikan; hierarki menu dan submenu tetap berasal dari data navigasi CMS.
+- Menghapus fallback kalimat generik pada header/footer. Teks footer hanya tampil bila memang diisi pada Settings.
+- Tidak mengubah isi halaman, susunan `halaman_blok`, sumber data berita/SAPA, tautan layanan, maupun mekanisme publikasi.
+- Foto gedung yang dikirim menjadi referensi visual. Tidak mengganti aset Hero yang sudah tersimpan di Media Library.
+
+## Verifikasi
+- Workflow CI untuk HEAD `ef287aaf0e58a8fdec5040b35e57fb9ac2930f38` terdeteksi queued saat pencatatan; hasil belum diklaim.
+- Browser acceptance dan pemeriksaan visual di localhost belum dilakukan. Belum mengklaim tampilan final diterima.
+- Database aplikasi tidak disentuh.
+
+## Langkah penerapan
+`git pull --ff-only origin main`, lalu buka Beranda dan beberapa halaman isi pada desktop serta ponsel. Periksa menu bertingkat, Hero, Portal Layanan, SAPA, berita, dan footer.
+
+---
+
 # STATUS TERKINI — 20 Desember 2026 (perbaikan renderer Landing Page)
 
 **Acuan normatif:** [MASTER-CMS.md](MASTER-CMS.md) v3.4 · **Branch:** `main` · **Commit kode/tes:** `af0b07df105ddbdaa727fcfd5ce76aca0f664bf3`, `2a1add4fd82b560cefb9b9b2b3724041209d3e48`, `4e7a0eb6ccd7d6b134436c7c9edebcb80e7acffa`.
