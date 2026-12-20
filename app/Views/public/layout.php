@@ -161,6 +161,27 @@ body.layout-landing main{width:min(1200px,calc(100% - 2rem));margin:1.4rem auto 
 @media(max-width:600px){.album-photo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}.public-cta-button{width:100%;margin:.25rem 0}.datatable-search button{width:100%}}
 @media(prefers-reduced-motion:reduce){.public-cta-button,.album-photo-image{transition:none}}
 
+    
+.sapa-dashboard{padding:clamp(1.15rem,2.5vw,1.8rem);background:linear-gradient(145deg,#fff 0%,#f5faf7 100%);border-color:#dcebe2}
+.sapa-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;margin-bottom:1.25rem}
+.sapa-heading h2{margin:.1rem 0 .35rem;font-size:clamp(1.35rem,2.5vw,1.8rem)}
+.sapa-heading p{margin:.25rem 0}.sapa-eyebrow{color:#087653;font-size:.76rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.sapa-source{flex:0 0 auto;padding:.4rem .7rem;border:1px solid #cce6d8;border-radius:999px;background:#eaf7ef;color:#176348;font-size:.78rem;font-weight:750}
+.sapa-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem;margin:1rem 0}
+.sapa-kpi{padding:1rem 1.1rem;border:1px solid #e1ece5;border-radius:.8rem;background:#fff}
+.sapa-kpi>span,.sapa-kpi>small{display:block;color:#64756b;font-size:.82rem}.sapa-kpi>strong{display:block;margin:.2rem 0;color:#123f32;font-size:clamp(1.8rem,4vw,2.55rem);line-height:1.15;font-weight:850;font-variant-numeric:tabular-nums}
+.sapa-kpi>strong small{font-size:.95rem;color:#64756b}.sapa-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.sapa-panel{min-width:0;padding:1rem;border:1px solid #e3ece6;border-radius:.8rem;background:#fff}
+.sapa-panel h3{margin:0 0 .9rem;font-size:1rem}
+.sapa-distribution-row{display:grid;grid-template-columns:4.6rem minmax(2rem,1fr) 2.4rem;align-items:center;gap:.55rem;margin:.68rem 0;font-size:.82rem;color:#53665b}
+.sapa-distribution-row strong{text-align:right;color:#284a39;font-variant-numeric:tabular-nums}
+.sapa-bar{height:.52rem;overflow:hidden;border-radius:99px;background:#edf2ee}.sapa-bar span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#0b7655,#58b98a)}
+.sapa-service-row{display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.62rem 0;border-bottom:1px solid #edf1ee}
+.sapa-service-row:last-child{border-bottom:0}.sapa-service-row>div{min-width:0}.sapa-service-row strong,.sapa-service-row small{display:block}.sapa-service-row strong{font-size:.88rem;color:#294b3b}.sapa-service-row small{margin-top:.12rem;color:#7b8980;font-size:.76rem}.sapa-service-row>span{flex:0 0 auto;color:#0b7655;font-weight:850;font-variant-numeric:tabular-nums}.sapa-service-row>span small{display:inline;color:#75847b;font-weight:500}
+.sapa-more-note{margin:.6rem 0 0;color:#7b8980;font-size:.78rem}.sapa-footnote{margin:1rem 0 0}
+@media(max-width:720px){.sapa-detail-grid{grid-template-columns:1fr}.sapa-heading{flex-direction:column}.sapa-source{align-self:flex-start}}
+@media(max-width:460px){.sapa-kpis{grid-template-columns:1fr}.sapa-distribution-row{grid-template-columns:4.2rem minmax(2rem,1fr) 2rem;gap:.4rem}}
+
     </style>
 </head>
 <body class="layout-<?= esc(($template ?? 'default'), 'attr') ?>">
