@@ -226,6 +226,14 @@ class MasterController extends BaseController
                     $db->transRollback();
                     return redirect()->back()->with('error', 'Pulihkan Menu induk sebelum memulihkan Sub-menu.');
                 }
+                $targetPage = $db->query(
+                    "SELECT id FROM halaman WHERE id = ? AND rezim = 'dinamis' AND deleted_at IS NULL FOR UPDATE",
+                    [(int) $candidate['halaman_id']]
+                )->getRowArray();
+                if (! $targetPage) {
+                    $db->transRollback();
+                    return redirect()->back()->with('error', 'Pulihkan Halaman tujuan sebelum memulihkan Sub-menu.');
+                }
             }
 
             $row = $db->query(
