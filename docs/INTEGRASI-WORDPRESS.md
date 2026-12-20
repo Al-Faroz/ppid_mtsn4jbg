@@ -42,3 +42,15 @@ Perintah tanpa `--force` akan melewati sinkronisasi jika cache masih berada dala
 ## Batas verifikasi
 
 Endpoint standar WordPress telah digunakan sebagai kontrak awal, tetapi akses API situs Matsafour belum dapat dikonfirmasi dari lingkungan pemeriksaan ini. Jalankan perintah manual setelah aplikasi ditarik ke lokal. Jika WordPress menonaktifkan REST API, memakai proteksi WAF, atau mengubah route, log sinkronisasi akan mencatat kegagalan dan berita lama tetap tampil.
+
+
+## Gambar lokal per artikel
+
+Admin dan Operator dapat mengganti gambar unggulan per artikel dari **Pengaturan WP → Gambar berita WordPress**. Pilih berkas gambar aktif dari Media Library, lalu simpan. Opsi kosong mengembalikan tampilan ke gambar unggulan asli dari Matsafour.
+
+- Referensi disimpan pada `wp_cache_post.gambar_path_lokal` dalam format `/media/{id}`; file fisik tetap berada di `WRITEPATH/uploads/media` dan hanya disajikan melalui controller Media Library.
+- Hanya file lokal aktif dengan MIME JPEG, PNG, GIF, atau WebP yang dapat dipilih.
+- Gambar lokal mengungguli gambar WordPress pada dataset publik dan pilihan tersebut dipertahankan saat sinkronisasi metadata berikutnya.
+- Penghapusan Media Library ditolak selama file masih dipakai artikel WordPress.
+- Penyimpanan pilihan dan Audit Log berada dalam satu transaksi. Sinkronisasi mengunci baris artikel ketika membaca/mempertahankan pilihan gambar untuk menghindari race condition.
+- Tidak ada path fisik atau URL upload yang diekspos ke publik.

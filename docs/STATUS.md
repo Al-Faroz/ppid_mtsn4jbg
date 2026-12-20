@@ -670,3 +670,13 @@ CI #1377 (commit normalisasi grafik) gagal pada dua ekspektasi tes, bukan pada P
 - Tes CI yang gagal sebelumnya diperbaiki agar sesuai dengan ekspresi gambar lokal WordPress dan query pemulihan Menu/Sub-menu saat ini. SAPA kini membatasi ulasan terbaru maksimal lima selain lima layanan teratas.
 - Commit: `9ab736a`, `fe8ae0f` (koreksi audit), `4a124a7`, `d2c3024`, `0182f35`, `527168b` (assertion dan batas SAPA), `b1b9b23` (uji batas query).
 - Workflow ulang untuk commit terbaru sedang dijalankan; hasil PHPUnit belum terkonfirmasi.
+
+
+### Integrasi gambar lokal berita WordPress — 20 Desember 2026
+
+- Pengaturan WP kini memuat daftar artikel cache dan pemilih gambar pengganti dari Media Library; Admin dan Operator dapat menyimpan pilihan atau kembali ke gambar unggulan asli.
+- Kontrak gambar diperbaiki: `gambar_path_lokal` menyimpan `/media/{id}`. Dataset memvalidasi record file lokal aktif dan mengeluarkan URL melalui controller `/media/{id}`, bukan `base_url(uploads/...)` yang tidak sesuai lokasi penyimpanan Media Library.
+- Penghapusan file Media Library memeriksa referensi pada `wp_cache_post`; file yang masih dipakai tidak dapat dihapus. Penyimpanan pilihan gambar beserta Audit Log atomik, dan sinkronisasi mengunci baris artikel saat mempertahankan override.
+- CI pertama mengungkap dua assertion kontrak usang. Tes diperbarui untuk menguji pemilih Media Library dan query row-lock aktual. CI final untuk commit `f282f74` lulus pada MySQL 5.7 dan MariaDB 10.4: **275 tests, 1509 assertions** pada masing-masing engine.
+- Perubahan implementasi utama: `f17452a`, `69c6d0c`, `c482952`, `d1c3e60`, `4ad9a8b`, `631c39e`, `98561eb`, `220113a`, `4c07ecc`, `9ff31ce`, `7c38bc7`, `911e837`. Koreksi tes: `9aa28ec`, `f282f74`.
+- Database lokal tidak diubah dan sinkronisasi ke endpoint eksternal belum dijalankan.
