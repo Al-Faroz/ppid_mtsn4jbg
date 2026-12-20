@@ -108,6 +108,17 @@ final class LandingPageContractTest extends CIUnitTestCase
         $this->assertStringNotContainsString("->where('rezim', 'landing')->where('deleted_at', null)->orderBy('id', 'ASC')", $controller);
     }
 
+    public function testOperatorCanNavigateToWordPressAndSapaIntegrations(): void
+    {
+        $layout = file_get_contents(APPPATH . 'Views/manager/layout.php');
+        $controller = file_get_contents(APPPATH . 'Controllers/Manager/MasterController.php');
+
+        $this->assertStringContainsString("manager/master/setting/wp", $layout);
+        $this->assertStringContainsString("manager/master/setting/sapa", $layout);
+        $this->assertStringContainsString("['beranda', 'integrasi', 'wp', 'sapa', 'landing']", $controller);
+        $this->assertStringNotContainsString("'wp'=>'WordPress','sapa'=>'SAPA'", $layout);
+    }
+
     public function testLandingSeederDefinesAllDefaultSectionsBelowHero(): void
     {
         $seed = file_get_contents(APPPATH . 'Database/Seeds/PpidPagesSeeder.php');
