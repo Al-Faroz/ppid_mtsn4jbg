@@ -1,6 +1,5 @@
 <?= $this->extend('manager/layout') ?>
 <?= $this->section('title') ?>Pengaturan <?= esc($group) ?><?= $this->endSection() ?>
-<?= $this->endSection() ?>
 <?= $this->section('content') ?>
 <?php $canEdit = (bool) ($canEdit ?? false); $locked = $canEdit ? '' : 'disabled'; ?>
 <h4 class="fw-bold mb-4">Pengaturan <?= esc(strtoupper($group)) ?></h4>
