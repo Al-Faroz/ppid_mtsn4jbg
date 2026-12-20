@@ -269,3 +269,14 @@ Akun, autentikasi Shield, Settings, konfigurasi, secret, dan audit log diperlaku
 - Daftar enam ulasan terbaru ditampilkan dengan gaya visual tersendiri.
 - Renderer memeriksa keberadaan tabel `sapa_ulasan` sebelum membaca snapshot, sehingga halaman publik tidak gagal hanya karena patch 005 belum diterapkan. Tombol sinkronisasi SAPA baru dapat berhasil setelah patch diterapkan.
 - Database lokal tetap tidak disentuh. Patch 005 masih perlu diterapkan setelah backup dan verifikasi target database.
+
+
+## Audit integrasi WordPress dan SAPA — 20 Desember 2026
+
+- SAPA: validasi snapshot kini memastikan total ulasan sama dengan jumlah sebaran bintang dan akumulasi jumlah per layanan. Ketidaksesuaian membatalkan transaksi sehingga snapshot lama tetap dipakai.
+- SAPA: kontrak ulasan publik terbaru diuji sesuai field `nama`, `layanan`, `bintang`, `komentar`, `waktu`, dan `urut`. Hanya field publik yang dipetakan ke tabel snapshot.
+- WordPress: jumlah posting beranda kini benar-benar mengikuti pengaturan 1–24; sebelumnya service memaksa minimum enam meskipun form dan validasi menerima satu.
+- Panel pengaturan WordPress/SAPA menampilkan percobaan terakhir, sinkronisasi sukses terakhir, dan pesan kegagalan terakhir.
+- Unit test SAPA diperbarui untuk kontrak review publik dan konsistensi agregat; unit test WordPress menegaskan rentang jumlah posting.
+- CI run #1179 berhasil melewati setup container, checkout, dan setup PHP, tetapi dibatalkan saat instalasi dependensi Composer. PHP lint dan PHPUnit belum berjalan; hasil tes belum dapat dinyatakan lulus.
+- Database lokal tidak diubah. Patch `005_sapa_public_reviews_snapshot.sql` tetap harus diterapkan pada database target setelah backup dan verifikasi.
