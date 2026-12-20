@@ -147,6 +147,10 @@ final class ObjectRegistryContractTest extends CIUnitTestCase
         $this->assertStringContainsString('SELECT id FROM file WHERE id = ? AND jenis = ?', $persist);
         $this->assertStringContainsString('FOR UPDATE', $persist);
         $this->assertLessThan(strpos($persist, "service('settings')->setMany"), strpos($persist, 'SELECT id FROM file WHERE id = ?'));
+        $this->assertStringContainsString('SELECT GET_LOCK(?, 10)', $persist);
+        $this->assertStringContainsString('SELECT RELEASE_LOCK(?)', $persist);
+        $this->assertStringContainsString('finally {', $persist);
+        $this->assertLessThan(strpos($persist, '$db->transBegin()'), strpos($persist, 'SELECT GET_LOCK(?, 10)'));
     }
 
     public function testMediaRestoreAndSiteIdentityUseDeliverableImageTypes(): void
