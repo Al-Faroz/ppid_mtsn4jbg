@@ -1,3 +1,9 @@
+## 20 Desember 2026 — Penyelarasan urutan lock update Menu
+- Audit lintas jalur menemukan update Menu mengunci Halaman tujuan sebelum baris Menu, sedangkan delete/restore mengunci Menu sebelum Halaman. Dua transaksi bersamaan dapat membentuk deadlock.
+- Update Menu kini mengunci baris Menu terlebih dahulu, lalu Halaman tujuan. Update Sub-menu tetap mengikuti Menu induk → Halaman tujuan → baris Sub-menu.
+- Master CMS v3.4 memperjelas urutan lock wajib untuk seluruh jalur mutasi navigasi.
+- Regression contract memeriksa urutan update Menu dan Sub-menu. CI pada HEAD terbaru belum selesai; tidak ada klaim kelulusan.
+
 ## 20 Desember 2026 — Penguncian penghapusan Menu dan Sub-menu
 - Audit silang terhadap invarian navigasi Master CMS v3.4 menemukan penghapusan Sub-menu belum mengunci Menu induk dan Halaman tujuan sebelum mengubah baris Sub-menu. Penghapusan Menu juga melakukan cascade tanpa mengunci seluruh Halaman tujuan dan baris anak terlebih dahulu.
 - Penghapusan Sub-menu kini mengikuti urutan Menu induk → Halaman dinamis tujuan → baris Sub-menu, lalu memeriksa ulang referensi sebelum soft delete.
