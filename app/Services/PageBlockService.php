@@ -85,9 +85,9 @@ class PageBlockService
             ->select('halaman_blok.*, o.nama AS objek_nama, jo.nama AS jenis_objek_nama, jo.aktif AS jenis_objek_aktif')
             ->join('objek o', 'o.id = halaman_blok.objek_id', 'left')
             ->join('jenis_objek jo', 'jo.id = o.jenis_objek_id', 'left')
-            ->where('halaman_id', $pageId)
-            ->orderBy('urutan', 'ASC')
-            ->orderBy('id', 'ASC');
+            ->where('halaman_blok.halaman_id', $pageId)
+            ->orderBy('halaman_blok.urutan', 'ASC')
+            ->orderBy('halaman_blok.id', 'ASC');
 
         if (! $includeDeleted) {
             $builder->where('halaman_blok.deleted_at', null);
