@@ -128,7 +128,7 @@ class IntegrationDatasetService
         return [
             'code'=>'wordpress.berita',
             'source'=>'WordPress Matsafour',
-            'fields'=>['judul'=>'string','ringkasan'=>'string','tanggal'=>'datetime|null','tautan'=>'https-url','gambar'=>'https-url|null'],
+            'fields'=>['judul'=>'string','ringkasan'=>'string','tanggal'=>'datetime|null','tautan'=>'https-url','gambar'=>'url|null'],
             'rows'=>$items,
             'meta'=>$this->syncMetadata('wp_log_sinkron','wp_ttl'),
         ];
