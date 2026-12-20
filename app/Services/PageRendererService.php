@@ -300,7 +300,9 @@ class PageRendererService
             'navigation' => $this->navigation(),
             'preview' => $preview,
             // Landing is a curated presentation variant; content still comes from the shared block renderer.
-            'template' => ($page['rezim'] ?? 'dinamis') === 'landing' ? 'landing' : 'default',
+            'template' => ($page['rezim'] ?? 'dinamis') === 'landing'
+                ? 'landing'
+                : (in_array(($page['template'] ?? 'default'), ['article', 'wide'], true) ? $page['template'] : 'default'),
         ]);
     }
 }
