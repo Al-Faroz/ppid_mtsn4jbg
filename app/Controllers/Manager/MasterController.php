@@ -564,8 +564,15 @@ class MasterController extends BaseController
     private function persistSettings(array $values, string $auditSummary, string $successMessage)
     {
         $db = db_connect();
-        $db->transBegin();
+        // The Settings package performs read-then-insert upserts. Serialize
+        // CMS writers because the vendor table has no unique nullable-context key.
+        $settingsLockName = 'ppid_settings_writer';
+        $settingsLock = $db->query('SELECT GET_LOCK(?, 10) AS acquired', [$settingsLockName])->getRowArray();
+        if ((int) ($settingsLock['acquired'] ?? 0) !== 1) {
+            return redirect()->back()->withInput()->with('error', 'Pengaturan sedang disimpan oleh permintaan lain. Coba lagi sebentar.');
+        }
 
+        $db->transBegin();
         try {
             // Serialize allowlist changes with object creation, update, and restore.
             // Object mutations lock the same jenis_objek row before reading the allowlist.
@@ -633,6 +640,12 @@ class MasterController extends BaseController
             $db->transRollback();
             log_message('error', 'Penyimpanan pengaturan gagal: {message}', ['message' => $exception->getMessage()]);
             return redirect()->back()->withInput()->with('error', 'Pengaturan gagal disimpan. Tidak ada perubahan yang disimpan.');
+        } finally {
+            try {
+                $db->query('SELECT RELEASE_LOCK(?)', [$settingsLockName]);
+            } catch (\Throwable $releaseException) {
+                log_message('error', 'Gagal melepas lock Pengaturan: {message}', ['message' => $releaseException->getMessage()]);
+            }
         }
 
         return redirect()->back()->with('message', $successMessage);
