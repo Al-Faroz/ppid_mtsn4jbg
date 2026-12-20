@@ -38,6 +38,18 @@ $statColor = $palette[$object['config']['warna'] ?? 'emerald'] ?? $palette['emer
                 <?php endif ?>
             </section>
         </div>
+        <?php if (!empty($overview['ulasan_terbaru'])): ?>
+            <section class="sapa-panel sapa-recent-reviews" aria-label="Ulasan terbaru masyarakat">
+                <h3>Ulasan terbaru</h3>
+                <?php foreach ($overview['ulasan_terbaru'] as $review): ?>
+                    <article class="sapa-review">
+                        <header><strong><?= esc($review['nama']) ?></strong><span><?= str_repeat('★', (int) $review['bintang']) ?><?= str_repeat('☆', 5 - (int) $review['bintang']) ?></span></header>
+                        <p class="muted small"><?= esc($review['layanan']) ?> · <?= esc($review['waktu_label']) ?></p>
+                        <?php if ($review['komentar'] !== ''): ?><blockquote><?= nl2br(esc($review['komentar'])) ?></blockquote><?php endif ?>
+                    </article>
+                <?php endforeach ?>
+            </section>
+        <?php endif ?>
         <p class="muted small sapa-footnote">Sumber: SAPA · Snapshot terakhir: <?= esc($overview['meta']['last_success'] ?? 'belum tersedia') ?><?php if (!empty($overview['meta']['stale'])): ?> · Data mungkin kedaluwarsa<?php endif ?></p>
     <?php endif ?>
     <?php if (!empty($object['is_mockup'])): ?><span class="mockup-note">Data simulasi</span><?php endif ?>
