@@ -109,15 +109,27 @@ class HalamanController extends BaseController
             ->select('h.*')
             ->orderBy('h.updated_at', 'DESC');
 
-        if ($this->request->getGet('terhapus') === '1') {
+        $showDeleted = $this->request->getGet('terhapus') === '1';
+        if ($showDeleted) {
             $builder->where('h.deleted_at IS NOT NULL', null, false);
         } else {
             $builder->where('h.deleted_at', null);
         }
 
+        $query = mb_substr(trim((string) $this->request->getGet('q')), 0, 100);
+        $status = (string) $this->request->getGet('status');
+        if ($query !== '') {
+            $builder->groupStart()->like('h.judul', $query)->orLike('h.slug', $query)->groupEnd();
+        }
+        if (! $showDeleted && in_array($status, ['draft', 'publish'], true)) {
+            $builder->where('h.status', $status);
+        }
+
         return view('manager/halaman/index', [
             'rows' => $builder->get()->getResultArray(),
-            'showDeleted' => $this->request->getGet('terhapus') === '1',
+            'showDeleted' => $showDeleted,
+            'query' => $query,
+            'selectedStatus' => $status,
         ]);
     }
 
