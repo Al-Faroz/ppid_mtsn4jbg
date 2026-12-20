@@ -516,10 +516,10 @@ class MasterController extends BaseController
         if ($group === 'landing') {
             $values['landing_hero_background'] ??= '';
             $values['landing_hero_autoplay'] ??= '7';
-            $values['landing_hero_slides'] ??= json_encode([
-                ['judul'=>'Selamat Datang di PPID MTsN 4 Jombang','deskripsi'=>'Pusat informasi publik, dokumentasi, dan layanan MTsN 4 Jombang. Konten simulasi yang dapat diubah melalui Dashboard.','portal_label'=>'Portal Utama','portal_url'=>'/','manajemen_label'=>'Manajemen','manajemen_url'=>'/manager'],
-                ['judul'=>'Informasi Publik Lebih Mudah Diakses','deskripsi'=>'Temukan informasi, publikasi, dan kanal layanan madrasah dalam satu portal. Konten simulasi.','portal_label'=>'Jelajahi Portal','portal_url'=>'/','manajemen_label'=>'Manajemen','manajemen_url'=>'/manager'],
-            ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            $values['landing_hero_slides'] = json_encode(
+                \App\Libraries\LandingHeroSlides::decode($values['landing_hero_slides'] ?? null),
+                JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+            );
         }
         $syncStatus = null;
         if (in_array($group, ['wp', 'sapa'], true)) {
@@ -570,7 +570,7 @@ class MasterController extends BaseController
             }
             $count = count($posted['slide_judul']);
             foreach ($fields as $field) if (count($posted[$field]) !== $count) return redirect()->back()->withInput()->with('error', 'Isian slide tidak konsisten.');
-            if ($count < 1 || $count > 8) return redirect()->back()->withInput()->with('error', 'Hero harus memiliki 1 sampai 8 slide.');
+            if ($count > 8) return redirect()->back()->withInput()->with('error', 'Hero maksimal memiliki 8 slide. Konten boleh dikosongkan sampai data tersedia.');
             $slides = [];
             for ($i = 0; $i < $count; $i++) {
                 $slide = [
