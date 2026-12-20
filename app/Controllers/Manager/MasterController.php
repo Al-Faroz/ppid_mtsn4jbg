@@ -261,7 +261,13 @@ class MasterController extends BaseController
                 'success' => db_connect()->table($table)->where('status', 'sukses')->orderBy('id', 'DESC')->get(1)->getRowArray(),
             ];
         }
-        return view('manager/master/settings',['group'=>$group,'keys'=>self::SETTINGS[$group],'values'=>$values,'canEdit'=>$this->isSuperAdmin() || in_array($group, ['integrasi', 'landing'], true),'syncStatus'=>$syncStatus]);
+        $mediaFiles = [];
+        if ($group === 'landing') {
+            $mediaFiles = db_connect()->table('file')->select('id,judul,path_lokal,teks_alt')
+                ->where('jenis', 'lokal')->like('mime_type', 'image/', 'after')
+                ->where('deleted_at', null)->orderBy('judul', 'ASC')->get()->getResultArray();
+        }
+        return view('manager/master/settings',['group'=>$group,'keys'=>self::SETTINGS[$group],'values'=>$values,'canEdit'=>$this->isSuperAdmin() || in_array($group, ['integrasi', 'landing'], true),'syncStatus'=>$syncStatus,'mediaFiles'=>$mediaFiles]);
     }
 
     public function saveSettings(string $group)
