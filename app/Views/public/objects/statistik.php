@@ -31,10 +31,9 @@ $statColor = $palette[$object['config']['warna'] ?? 'emerald'] ?? $palette['emer
                 <h3>Penilaian per layanan</h3>
                 <?php if (empty($overview['per_layanan'])): ?><p class="muted">Belum ada rincian penilaian per layanan.</p>
                 <?php else: ?>
-                    <?php foreach (array_slice($overview['per_layanan'], 0, 6) as $service): ?>
+                    <?php foreach ($overview['per_layanan'] as $service): ?>
                         <div class="sapa-service-row"><div><strong><?= esc($service['layanan']) ?></strong><small><?= number_format((int) $service['jumlah'], 0, ',', '.') ?> ulasan</small></div><span><?= number_format((float) $service['rata_rata'], 1, ',', '.') ?><small> / 5</small></span></div>
                     <?php endforeach ?>
-                    <?php if (count($overview['per_layanan']) > 6): ?><p class="sapa-more-note">Menampilkan 6 dari <?= count($overview['per_layanan']) ?> layanan.</p><?php endif ?>
                 <?php endif ?>
             </section>
         </div>
