@@ -124,6 +124,8 @@ final class LandingPageContractTest extends CIUnitTestCase
         $this->assertStringContainsString('@media (max-width: 760px)', $stylesheet);
         $this->assertStringContainsString('@media (max-width: 520px)', $stylesheet);
         $this->assertStringContainsString('layout-landing .landing-hero', $stylesheet);
+        $this->assertStringContainsString('body.layout-landing .site-header', $stylesheet);
+        $this->assertStringContainsString('body.layout-wide .site-footer', $stylesheet);
         $this->assertStringContainsString('landing-unavailable-card', $empty);
         $this->assertStringNotContainsString('<style>', $calendar);
     }
