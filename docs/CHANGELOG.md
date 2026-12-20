@@ -727,3 +727,12 @@ Master Dokumen asli (file 01–10).
 
 - 20 Desember 2026: memperketat pemulihan Menu/Sub-menu dengan penanda kepemilikan cascade, validasi dan row lock referensi navigasi; mencegah soft-delete Halaman yang masih dipakai navigasi; pemulihan Objek memvalidasi sumber Drive/Embed dan jenis registry.
 - Audit lanjutan: menyeragamkan urutan row lock navigasi (Menu → Halaman → Sub-menu) dan memperbaiki normalisasi path Windows pada skrip upgrade SQL.
+
+
+## 20 Desember 2026 — Serialisasi perubahan sumber integrasi dan Objek
+
+- Memperbaiki kesalahan sintaks Throwable pada pemulihan Menu yang menghentikan PHP syntax check.
+- Menambahkan row lock bersama pada jenis Objek Drive/Embed untuk menyerialisasi perubahan allowlist dengan pembuatan/perubahan Objek.
+- Pemeriksaan apakah sumber masih direferensikan dipindahkan ke dalam transaksi penyimpanan Settings; Objek membaca allowlist setelah memperoleh lock jenisnya.
+- Menambahkan tes kontrak untuk memastikan lock diperoleh sebelum validasi dan mutasi.
+- CI untuk commit terakhir masih harus dikonfirmasi pada MySQL 5.7 dan MariaDB 10.4.
