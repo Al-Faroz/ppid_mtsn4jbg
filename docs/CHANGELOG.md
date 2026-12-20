@@ -723,3 +723,6 @@ Master Dokumen asli (file 01–10).
 
 - 20 Desember 2026: mencegah race condition pemasangan Objek terhadap penghapusan Halaman dengan row lock pada Halaman dalam transaksi; tes kontrak ditambahkan. Menunggu CI terbaru.
 - Page Editor kini mengunci baris induk Halaman sebelum menjalankan semua mutasi blok, sehingga operasi editor terserialisasi terhadap soft-delete Halaman; tes kontrak ditambahkan.
+
+
+- 20 Desember 2026: memperketat pemulihan Menu/Sub-menu dengan penanda kepemilikan cascade, validasi dan row lock referensi navigasi; mencegah soft-delete Halaman yang masih dipakai navigasi; pemulihan Objek memvalidasi sumber Drive/Embed dan jenis registry.
