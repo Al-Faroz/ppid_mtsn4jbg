@@ -348,3 +348,12 @@ Pemasangan Objek ke Halaman harus mengunci baris Halaman dengan `SELECT ... FOR 
 
 
 Page Editor wajib mengunci baris induk Halaman dengan `SELECT ... FOR UPDATE` di dalam transaksi sebelum menjalankan aksi apa pun (buat/perbarui/nonaktifkan/hapus/pulihkan/urutkan blok). Penghapusan Halaman memperbarui baris induk yang sama di dalam transaksi. Lock ini mencegah operasi editor yang berjalan bersamaan membuat atau mengubah blok setelah Halaman dinyatakan terhapus.
+
+
+### Invarian pemulihan Menu, Sub-menu, dan Objek
+
+- Penghapusan Menu menandai Sub-menu yang ikut terhapus dengan `deleted_with_menu=1`; Sub-menu yang sebelumnya dihapus secara mandiri tetap memiliki penanda 0. Pemulihan Menu hanya memulihkan anak yang ditandai sebagai bagian dari penghapusan induk, sehingga kesamaan timestamp tidak menyebabkan Sub-menu mandiri ikut aktif.
+- Pemulihan Menu/Sub-menu mengunci baris induk dan Halaman tujuan, serta memvalidasi bahwa tujuan masih aktif dan sesuai rezim. Sub-menu yang tujuan Halamannya belum aktif tetap terhapus dan dilaporkan.
+- Mutasi Menu/Sub-menu mengunci referensi induk dan Halaman tujuan dalam transaksi. Penghapusan Halaman ditolak selama masih direferensikan oleh Menu atau Sub-menu, termasuk referensi arsip yang masih dapat dipulihkan.
+- Pemulihan Objek mengunci baris Objek, memvalidasi JSON, jenis Objek yang didukung, dan sumber Google Drive/Embed Internal. Objek dari jenis registry yang nonaktif hanya dapat dipulihkan dalam keadaan nonaktif.
+- Patch database `007_submenu_restore_ownership.sql` menambahkan penanda secara idempotent; patch dipanggil oleh skrip upgrade. Database lokal tidak otomatis dimigrasikan oleh perubahan kode ini.
