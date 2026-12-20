@@ -244,6 +244,9 @@ body.layout-landing main{width:min(1200px,calc(100% - 2rem));margin:1.4rem auto 
 }
 @media(prefers-reduced-motion:reduce){.layout-landing .news-card{transition:none}.layout-landing .news-card:hover{transform:none}}
 
+/* Disable archived positional Opsi B grid rules; block order is semantic content order. */
+.layout-landing .page-content>.page-block-wrap:nth-child(n){display:block;grid-column:1/-1;grid-row:auto}
+.layout-landing .page-content>.page-block-wrap:first-child,.layout-landing .page-content>.page-block-wrap:first-child .rich-content{display:block}
 /* Landing Page v3.3 semantic hero */
 .layout-landing .page-heading{display:none}.layout-landing article{display:block}
 .layout-landing .page-content{display:grid;grid-template-columns:minmax(0,1fr);gap:1.5rem}
