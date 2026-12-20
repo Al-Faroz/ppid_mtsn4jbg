@@ -40,6 +40,7 @@ $currentPath = trim(service('uri')->getPath(), '/');
                 </li>
                 <li class="menu-header small text-uppercase"><span class="menu-header-text">Pengelolaan</span></li>
                 <li class="menu-item <?= str_starts_with($currentPath, 'manager/halaman') ? 'active' : '' ?>"><a href="<?= site_url('manager/halaman') ?>" class="menu-link"><i class="menu-icon tf-icons">▤</i><div>Halaman</div></a></li>
+                <li class="menu-item <?= str_starts_with($currentPath, 'manager/master/setting/landing') ? 'active' : '' ?>"><a href="<?= site_url('manager/master/setting/landing') ?>" class="menu-link"><i class="menu-icon tf-icons">▰</i><div>Hero Landing Page</div></a></li>
                 <li class="menu-item <?= str_starts_with($currentPath, 'manager/objek') ? 'active' : '' ?>"><a href="<?= site_url('manager/objek') ?>" class="menu-link"><i class="menu-icon tf-icons">▣</i><div>Objek</div></a></li>
                 <li class="menu-item <?= str_starts_with($currentPath, 'manager/media') ? 'active' : '' ?>"><a href="<?= site_url('manager/media') ?>" class="menu-link"><i class="menu-icon tf-icons">▧</i><div>Media Library</div></a></li>
                 <li class="menu-item <?= str_starts_with($currentPath, 'manager/master/setting/integrasi') ? 'active' : '' ?>"><a href="<?= site_url('manager/master/setting/integrasi') ?>" class="menu-link"><i class="menu-icon tf-icons">☁</i><div>Sumber Tepercaya</div></a></li>
