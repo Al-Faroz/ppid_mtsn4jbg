@@ -29,9 +29,13 @@
         if ($canonicalUrl === '' && empty($preview)) {
             $canonicalUrl = site_url(uri_string());
         }
-        $ogImage = filter_var($seoDefaultImage, FILTER_VALIDATE_URL) && in_array(strtolower((string) parse_url($seoDefaultImage, PHP_URL_SCHEME)), ['http', 'https'], true)
-            ? $seoDefaultImage
-            : '';
+        $ogImage = '';
+        if (preg_match('~^/media/[1-9][0-9]*$~D', $seoDefaultImage)) {
+            $ogImage = site_url(ltrim($seoDefaultImage, '/'));
+        } elseif (filter_var($seoDefaultImage, FILTER_VALIDATE_URL)
+            && in_array(strtolower((string) parse_url($seoDefaultImage, PHP_URL_SCHEME)), ['http', 'https'], true)) {
+            $ogImage = $seoDefaultImage;
+        }
     ?>
     <?php
         $publicFaviconPath = trim((string) ($seoSettings->get('Ppid.favicon_path') ?? ''));
