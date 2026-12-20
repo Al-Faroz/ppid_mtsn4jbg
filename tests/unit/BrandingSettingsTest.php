@@ -23,7 +23,14 @@ final class BrandingSettingsTest extends CIUnitTestCase
         $this->assertStringContainsString('$usedAsFavicon', $media);
     }
 
-    public function testHeroBackgroundUsesApplicationBaseUrlForMediaAssets(): void\n    {\n        $hero = file_get_contents(APPPATH . 'Views/public/landing_hero.php');\n        $this->assertStringContainsString('site_url(ltrim($background,', $hero);\n        $this->assertStringContainsString('background-image:', $hero);\n    }\n\n    public function testPublicAndAdminLayoutsReadBrandingFromSettings(): void
+    public function testHeroBackgroundUsesApplicationBaseUrlForMediaAssets(): void
+    {
+        $hero = file_get_contents(APPPATH . 'Views/public/landing_hero.php');
+        $this->assertStringContainsString('site_url(ltrim($background,', $hero);
+        $this->assertStringContainsString('background-image:', $hero);
+    }
+
+    public function testPublicAndAdminLayoutsReadBrandingFromSettings(): void
     {
         $public = file_get_contents(APPPATH . 'Views/public/layout.php');
         $admin = file_get_contents(APPPATH . 'Views/manager/layout.php');
