@@ -341,6 +341,21 @@ final class MasterModuleConfigurationTest extends CIUnitTestCase
         $this->assertLessThan($folderPatch, $sapaPatch);
     }
 
+    public function testWordPressImageOverridesUseActiveMediaLibraryAndProtectReferencedFiles(): void
+    {
+        $controller = file_get_contents(APPPATH . 'Controllers/Manager/MasterController.php');
+        $routes = file_get_contents(APPPATH . 'Config/Routes.php');
+        $media = file_get_contents(APPPATH . 'Controllers/Manager/MediaController.php');
+        $view = file_get_contents(APPPATH . 'Views/manager/master/settings.php');
+
+        $this->assertStringContainsString('saveWordPressImage', $controller);
+        $this->assertStringContainsString("where('jenis', 'lokal')", $controller);
+        $this->assertStringContainsString("wp-image/(:num)", $routes);
+        $this->assertStringContainsString("where('gambar_path_lokal', '/media/' . $id)", $media);
+        $this->assertStringContainsString('Gambar berita WordPress', $view);
+        $this->assertStringContainsString('wpPosts', $controller);
+    }
+
     public function testShieldFiltersRemainRegistered(): void
     {
         $filters=new Filters();
