@@ -92,7 +92,7 @@ class SapaStatisticsSyncService
                 }
             }
 
-            $db->table('sapa_ulasan')->emptyTable();
+            $db->table('sapa_ulasan')->where('id >', 0)->delete();
             foreach ($reviews as $review) {
                 $db->table('sapa_ulasan')->insert($review + ['created_at' => $now, 'updated_at' => $now]);
             }
