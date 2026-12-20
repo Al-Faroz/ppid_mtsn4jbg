@@ -274,10 +274,9 @@ class PageBlockService
         $this->db->transBegin();
         try {
             $this->assertEditablePage($pageId);
-                $this->lockEditablePage($pageId);
+            $this->lockEditablePage($pageId);
 
-            // Read the candidate without taking a child-row lock. The lock order
-            // is page -> object type -> object -> block, matching other mutations.
+            // Lock order: page -> object type -> object -> block.
             $candidate = $this->db->table('halaman_blok')
                 ->select('objek_id,jenis_blok')
                 ->where(['id' => $blockId, 'halaman_id' => $pageId])
@@ -327,12 +326,12 @@ class PageBlockService
                 'aktif' => 1,
                 'updated_at' => date('Y-m-d H:i:s'),
             ]);
-                if ($this->db->transStatus() === false) {
-                    throw new RuntimeException('Pemulihan blok gagal disimpan.');
-                }
-                $this->db->transCommit();
-            } catch (Throwable $exception) {
-                $this->db->transRollback();
+            if ($this->db->transStatus() === false) {
+                throw new RuntimeException('Pemulihan blok gagal disimpan.');
+            }
+            $this->db->transCommit();
+        } catch (Throwable $exception) {
+            $this->db->transRollback();
             throw $exception;
         }
     }
