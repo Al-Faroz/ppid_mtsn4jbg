@@ -112,14 +112,20 @@ class PageRendererService
             }
 
             if ($object['kode'] === 'statistik') {
-                $metric = $datasets->sapaMetric((string)($object['config']['dataset_kode'] ?? ''));
-                if ($metric !== null) {
-                    $object['data']['label']=$metric['label'];
-                    $object['data']['nilai']=$metric['value'];
-                    $object['data']['satuan']=$metric['unit'];
-                    $object['dataset_meta']=$metric['meta'];
+                $datasetCode = (string) ($object['config']['dataset_kode'] ?? '');
+                if ($datasetCode === 'sapa.overview') {
+                    $object['sapa_overview'] = $datasets->sapaOverview();
+                    $object['dataset_meta'] = $object['sapa_overview']['meta'];
+                } else {
+                    $metric = $datasets->sapaMetric($datasetCode);
+                    if ($metric !== null) {
+                        $object['data']['label'] = $metric['label'];
+                        $object['data']['nilai'] = $metric['value'];
+                        $object['data']['satuan'] = $metric['unit'];
+                        $object['dataset_meta'] = $metric['meta'];
+                    }
                 }
-                $block['object']=$object;
+                $block['object'] = $object;
             }
 
             if ($object['kode'] === 'kalender') {
