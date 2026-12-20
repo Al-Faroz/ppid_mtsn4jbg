@@ -189,23 +189,25 @@ class MediaController extends BaseController
 
     public function update(int $id)
     {
-        $db = db_connect();
-        $row = $db->table('file')->where('id', $id)->where('jenis', 'lokal')
-            ->where('deleted_at', null)->get()->getRowArray();
-        if (! $row) {
-            return $this->response->setStatusCode(404)->setBody('404 Not Found');
-        }
-
-        $rules = [
+        if (! $this->validate([
             'judul' => 'required|max_length[200]',
             'teks_alt' => 'permit_empty|max_length[255]',
-        ];
-        if (! $this->validate($rules)) {
+        ])) {
             return redirect()->back()->withInput()->with('error', implode(' ', $this->validator->getErrors()));
         }
 
+        $db = db_connect();
         $db->transBegin();
         try {
+            $row = $db->query(
+                'SELECT id FROM file WHERE id = ? AND jenis = ? AND deleted_at IS NULL FOR UPDATE',
+                [$id, 'lokal']
+            )->getRowArray();
+            if (! $row) {
+                $db->transRollback();
+                return $this->response->setStatusCode(404)->setBody('404 Not Found');
+            }
+
             $db->table('file')->where('id', $id)->update([
                 'judul' => trim((string) $this->request->getPost('judul')),
                 'teks_alt' => trim((string) $this->request->getPost('teks_alt')) ?: null,
@@ -224,6 +226,7 @@ class MediaController extends BaseController
 
         return redirect()->to(site_url('manager/media'))->with('message', 'Metadata gambar berhasil diperbarui.');
     }
+
 
     public function delete(int $id)
     {
@@ -286,43 +289,47 @@ class MediaController extends BaseController
     public function restore(int $id)
     {
         $db = db_connect();
-        $row = $db->table('file')->where('id', $id)->where('jenis', 'lokal')
-            ->where('deleted_at IS NOT NULL', null, false)->get()->getRowArray();
-        if (! $row) {
-            return $this->response->setStatusCode(404)->setBody('404 Not Found');
-        }
-
-        // Do not reactivate an archive record whose physical image is missing,
-        // outside the media directory, or no longer matches its stored MIME type.
-        $relativePath = str_replace('\\', '/', trim((string) ($row['path_lokal'] ?? '')));
-        $mediaRoot = realpath(WRITEPATH . 'uploads/media');
-        $imagePath = realpath(WRITEPATH . $relativePath);
-        $imageInfo = $imagePath !== false && is_file($imagePath) ? @getimagesize($imagePath) : false;
-        $imageSize = $imagePath !== false && is_file($imagePath) ? filesize($imagePath) : false;
-        $imageWidth = is_array($imageInfo) ? (int) ($imageInfo[0] ?? 0) : 0;
-        $imageHeight = is_array($imageInfo) ? (int) ($imageInfo[1] ?? 0) : 0;
-        if (
-            $mediaRoot === false
-            || $imagePath === false
-            || ! str_starts_with($imagePath, $mediaRoot . DIRECTORY_SEPARATOR)
-            || ! is_file($imagePath)
-            || $imageInfo === false
-            || ! isset(self::IMAGE_TYPES[$row['mime_type'] ?? ''])
-            || ($imageInfo['mime'] ?? null) !== ($row['mime_type'] ?? null)
-            || $imageSize === false
-            || $imageSize < 1
-            || $imageSize > self::MAX_UPLOAD_BYTES
-            || $imageWidth < 1
-            || $imageHeight < 1
-            || $imageWidth > 6000
-            || $imageHeight > 6000
-            || ($imageWidth * $imageHeight) > 20000000
-        ) {
-            return redirect()->to(site_url('manager/media'))->with('error', 'Berkas gambar arsip tidak ditemukan atau tidak valid; gambar tidak dipulihkan.');
-        }
-
         $db->transBegin();
         try {
+            $row = $db->query(
+                'SELECT * FROM file WHERE id = ? AND jenis = ? AND deleted_at IS NOT NULL FOR UPDATE',
+                [$id, 'lokal']
+            )->getRowArray();
+            if (! $row) {
+                $db->transRollback();
+                return $this->response->setStatusCode(404)->setBody('404 Not Found');
+            }
+
+            // Do not reactivate an archive record whose physical image is missing,
+            // outside the media directory, or no longer matches its stored MIME type.
+            $relativePath = str_replace('\\\\', '/', trim((string) ($row['path_lokal'] ?? '')));
+            $mediaRoot = realpath(WRITEPATH . 'uploads/media');
+            $imagePath = realpath(WRITEPATH . $relativePath);
+            $imageInfo = $imagePath !== false && is_file($imagePath) ? @getimagesize($imagePath) : false;
+            $imageSize = $imagePath !== false && is_file($imagePath) ? filesize($imagePath) : false;
+            $imageWidth = is_array($imageInfo) ? (int) ($imageInfo[0] ?? 0) : 0;
+            $imageHeight = is_array($imageInfo) ? (int) ($imageInfo[1] ?? 0) : 0;
+            if (
+                $mediaRoot === false
+                || $imagePath === false
+                || ! str_starts_with($imagePath, $mediaRoot . DIRECTORY_SEPARATOR)
+                || ! is_file($imagePath)
+                || $imageInfo === false
+                || ! isset(self::IMAGE_TYPES[$row['mime_type'] ?? ''])
+                || ($imageInfo['mime'] ?? null) !== ($row['mime_type'] ?? null)
+                || $imageSize === false
+                || $imageSize < 1
+                || $imageSize > self::MAX_UPLOAD_BYTES
+                || $imageWidth < 1
+                || $imageHeight < 1
+                || $imageWidth > 6000
+                || $imageHeight > 6000
+                || ($imageWidth * $imageHeight) > 20000000
+            ) {
+                $db->transRollback();
+                return redirect()->to(site_url('manager/media'))->with('error', 'Berkas gambar arsip tidak ditemukan atau tidak valid; gambar tidak dipulihkan.');
+            }
+
             $db->table('file')->where('id', $id)->update([
                 'deleted_at' => null,
                 'updated_at' => date('Y-m-d H:i:s'),
@@ -340,6 +347,7 @@ class MediaController extends BaseController
 
         return redirect()->to(site_url('manager/media'))->with('message', 'Gambar berhasil dipulihkan ke Media Library.');
     }
+
 
     /**
      * Public image delivery. Only active local image records can be served.
