@@ -137,7 +137,7 @@ jobs:
           landing_count="$(mysql --batch --skip-column-names --host=127.0.0.1 --user=root --password=root ppid_test -e "SELECT COUNT(*) FROM halaman WHERE rezim='landing' AND is_mockup=1 AND status='publish';")"
           mockup_page_count="$(mysql --batch --skip-column-names --host=127.0.0.1 --user=root --password=root ppid_test -e "SELECT COUNT(*) FROM halaman WHERE is_mockup=1 AND status='publish';")"
           echo "Seed assertions: item_konten=$item_count landing=$landing_count published_mockup_pages=$mockup_page_count"
-          test "$item_count" = "21"
+          test "$item_count" = "24"
           test "$landing_count" = "1"
           test "$mockup_page_count" = "35"
           unlinked_menu_count="$(mysql --batch --skip-column-names --host=127.0.0.1 --user=root --password=root ppid_test -e "SELECT COUNT(*) FROM menu m LEFT JOIN halaman h ON h.id=m.halaman_id WHERE m.halaman_id IS NOT NULL AND h.id IS NULL;")"
