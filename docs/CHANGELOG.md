@@ -1,3 +1,13 @@
+## 20 Desember 2026 — Logo madrasah, favicon, dan audit repository
+
+- Menambahkan pilihan Logo Madrasah dan Favicon pada Dashboard → Pengaturan → Umum.
+- Logo digunakan pada header publik dan sidebar dashboard; favicon digunakan pada tab browser publik dan dashboard.
+- Aset dipilih dari Media Library; favicon kustom menggunakan PNG sesuai format upload yang didukung.
+- Menambahkan kontrak test branding dan laporan analisa repository/koding.
+- Menyelaraskan AGENTS, README, dan header Master ke CMS v3.3.
+- CI masih berjalan saat perubahan dikirim; PHPUnit lokal dan acceptance browser belum dilakukan.
+- Database aplikasi tidak disentuh.
+
 # Changelog
 
 ## 20 Desember 2026 — Landing Page v3.3
