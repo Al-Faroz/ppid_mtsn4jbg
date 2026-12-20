@@ -253,6 +253,14 @@ class MasterController extends BaseController
         if (! isset(self::SETTINGS[$group])) return $this->response->setStatusCode(404);
         if (! in_array($group, ['beranda', 'integrasi', 'wp', 'sapa', 'landing'], true) && ! $this->isSuperAdmin()) return $this->forbidden();
         $values=[]; foreach(self::SETTINGS[$group] as $key) $values[$key]=service('settings')->get('Ppid.'.$key);
+        if ($group === 'landing') {
+            $values['landing_hero_background'] ??= '';
+            $values['landing_hero_autoplay'] ??= '7';
+            $values['landing_hero_slides'] ??= json_encode([
+                ['judul'=>'Selamat Datang di PPID MTsN 4 Jombang','deskripsi'=>'Pusat informasi publik, dokumentasi, dan layanan MTsN 4 Jombang. Konten simulasi yang dapat diubah melalui Dashboard.','portal_label'=>'Portal Utama','portal_url'=>'/','manajemen_label'=>'Manajemen','manajemen_url'=>'/manager'],
+                ['judul'=>'Informasi Publik Lebih Mudah Diakses','deskripsi'=>'Temukan informasi, publikasi, dan kanal layanan madrasah dalam satu portal. Konten simulasi.','portal_label'=>'Jelajahi Portal','portal_url'=>'/','manajemen_label'=>'Manajemen','manajemen_url'=>'/manager'],
+            ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        }
         $syncStatus = null;
         if (in_array($group, ['wp', 'sapa'], true)) {
             $table = $group === 'wp' ? 'wp_log_sinkron' : 'sapa_log_sinkron';
