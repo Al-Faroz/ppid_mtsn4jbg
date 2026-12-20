@@ -42,6 +42,11 @@ final class GoogleDriveApiClientTest extends CIUnitTestCase
                             'name' => 'Bukan gambar',
                             'mimeType' => 'application/pdf',
                         ],
+                        [
+                            'id' => 'CcCdEfGhIjKlMnOpQrStUvWx',
+                            'name' => 'Ilustrasi.svg',
+                            'mimeType' => 'image/svg+xml',
+                        ],
                     ],
                 ], JSON_THROW_ON_ERROR),
             ];
@@ -60,6 +65,21 @@ final class GoogleDriveApiClientTest extends CIUnitTestCase
         $this->assertSame('page-2', $query['pageToken']);
         $this->assertSame('Bearer unit-test-token', $captured[1]['headers']['Authorization']);
         $this->assertFalse($captured[1]['allow_redirects']);
+    }
+
+    public function testMalformedDriveFileMetadataRejectsTheWholeSnapshot(): void
+    {
+        $client = new GoogleDriveApiClient($this->tokenProvider(), static fn (): array => [
+            'status' => 200,
+            'body' => json_encode(['files' => [
+                ['id' => 'AbCdEfGhIjKlMnOpQrStUvWx', 'name' => 'Foto valid.jpg', 'mimeType' => 'image/jpeg'],
+                ['id' => '../invalid', 'name' => 'Metadata rusak', 'mimeType' => 'image/jpeg'],
+            ]], JSON_THROW_ON_ERROR),
+        ]);
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('snapshot dibatalkan');
+        $client->listImageFiles('1AbCdEfGhIjKlMnOpQrStUvWx');
     }
 
     public function testRejectsInvalidFolderBeforeMakingRequest(): void
