@@ -30,6 +30,13 @@ final class BrandingSettingsTest extends CIUnitTestCase
         $this->assertStringContainsString('background-image:', $hero);
     }
 
+    public function testLandingHeroUsesImageElementInsteadOfCspBlockedInlineBackgroundStyle(): void
+    {
+        $hero = file_get_contents(APPPATH . 'Views/public/landing_hero.php');
+        $this->assertStringContainsString('class="landing-hero-background"', $hero);
+        $this->assertStringNotContainsString('style="', $hero);
+    }
+
     public function testPublicAndAdminLayoutsReadBrandingFromSettings(): void
     {
         $public = file_get_contents(APPPATH . 'Views/public/layout.php');
