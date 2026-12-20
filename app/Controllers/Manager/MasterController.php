@@ -390,7 +390,7 @@ class MasterController extends BaseController
         $mediaFiles = [];
         if (in_array($group, ['landing', 'umum'], true)) {
             $mediaFiles = db_connect()->table('file')->select('id,judul,path_lokal,teks_alt,mime_type')
-                ->where('jenis', 'lokal')->like('mime_type', 'image/', 'after')
+                ->where('jenis', 'lokal')->whereIn('mime_type', ['image/jpeg', 'image/png', 'image/gif', 'image/webp'])
                 ->where('deleted_at', null)->orderBy('judul', 'ASC')->get()->getResultArray();
         }
         return view('manager/master/settings',['group'=>$group,'keys'=>self::SETTINGS[$group],'values'=>$values,'canEdit'=>$this->isSuperAdmin() || in_array($group, ['integrasi', 'landing'], true),'syncStatus'=>$syncStatus,'mediaFiles'=>$mediaFiles]);
@@ -504,6 +504,18 @@ class MasterController extends BaseController
                     return redirect()->back()->withInput()->with('error','Endpoint SAPA harus berupa URL HTTPS Google Apps Script yang valid.');
                 }
             }
+            if ($key === 'seo_og_default' && $value !== '') {
+                if (preg_match('~^/media/([1-9][0-9]*)$~D', (string) $value, $match)) {
+                    $mediaId = (int) $match[1];
+                    $validImage = db_connect()->table('file')->where('id', $mediaId)->where('jenis', 'lokal')
+                        ->whereIn('mime_type', ['image/jpeg', 'image/png', 'image/gif', 'image/webp'])
+                        ->where('deleted_at', null)->countAllResults();
+                    if ($validImage !== 1) return redirect()->back()->withInput()->with('error', 'Gambar Open Graph tidak ditemukan di Media Library.');
+                } elseif (! filter_var((string) $value, FILTER_VALIDATE_URL)
+                    || ! in_array(strtolower((string) parse_url((string) $value, PHP_URL_SCHEME)), ['http', 'https'], true)) {
+                    return redirect()->back()->withInput()->with('error', 'Gambar Open Graph harus berupa URL HTTP(S) atau gambar Media Library.');
+                }
+            }
             if (str_starts_with($key,'link_') || str_ends_with($key,'_url') || in_array($key,['wp_base_url','sapa_url_sumber','seo_og_default'],true)) {
                 if ($value !== '' && ! $this->isAllowedSettingUrl((string) $value)) {
                     return redirect()->back()->withInput()->with('error','URL harus menggunakan HTTP/HTTPS atau path lokal yang valid.');
@@ -582,10 +594,16 @@ class MasterController extends BaseController
 
             // Serialize logo/favicon assignment with Media Library deletion.
             // MediaController::delete locks the same file row before checking usage.
-            foreach (['logo_path' => 'image', 'favicon_path' => 'png'] as $settingKey => $mediaType) {
+            $mediaSettings = [
+                'logo_path' => 'image',
+                'favicon_path' => 'png',
+                'landing_hero_background' => 'image',
+                'seo_og_default' => 'optional_image',
+            ];
+            foreach ($mediaSettings as $settingKey => $mediaType) {
                 if (! array_key_exists($settingKey, $values)) continue;
                 $mediaPath = trim((string) $values[$settingKey]);
-                if ($mediaPath === '') continue;
+                if ($mediaPath === '' || ($mediaType === 'optional_image' && ! preg_match('~^/media/[1-9][0-9]*$~D', $mediaPath))) continue;
                 if (! preg_match('~^/media/([1-9][0-9]*)$~D', $mediaPath, $match)) {
                     throw new \RuntimeException('Referensi Media Library tidak valid.');
                 }
