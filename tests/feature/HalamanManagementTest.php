@@ -24,6 +24,7 @@ final class HalamanManagementTest extends CIUnitTestCase
     private array $objectIds = [];
     private array $pageIds = [];
     private array $ownedFileIds = [];
+    private array $ownedWpCacheIds = [];
     private array $ownedOrganizationIds = [];
     private array $ownedMediaPaths = [];
     private array $menuIds = [];
@@ -89,7 +90,14 @@ final class HalamanManagementTest extends CIUnitTestCase
                 if (is_file($mediaPath)) @unlink($mediaPath);
             }
             if ($this->ownedOrganizationIds !== []) $this->fixtureDb->table('struktur_organisasi')->whereIn('id', $this->ownedOrganizationIds)->delete();
-            if ($this->ownedFileIds !== []) $this->fixtureDb->table('file')->whereIn('id', $this->ownedFileIds)->delete();
+            if ($this->ownedWpCacheIds !== []) {
+                $this->fixtureDb->table('log_audit')->where('entitas', 'wp_cache_post')->whereIn('entitas_id', $this->ownedWpCacheIds)->delete();
+                $this->fixtureDb->table('wp_cache_post')->whereIn('id', $this->ownedWpCacheIds)->delete();
+            }
+            if ($this->ownedFileIds !== []) {
+                $this->fixtureDb->table('log_audit')->where('entitas', 'file')->whereIn('entitas_id', $this->ownedFileIds)->delete();
+                $this->fixtureDb->table('file')->whereIn('id', $this->ownedFileIds)->delete();
+            }
             if ($this->objectIds !== []) $this->fixtureDb->table('objek')->whereIn('id', $this->objectIds)->delete();
             if ($this->ownedObjectTypeIds !== []) $this->fixtureDb->table('jenis_objek')->whereIn('id', $this->ownedObjectTypeIds)->delete();
             if ($this->operatorId !== null) {
@@ -286,6 +294,56 @@ final class HalamanManagementTest extends CIUnitTestCase
 
         $this->assertNull($this->fixtureDb->table('file')->where('id', $fileId)->get()->getRow('deleted_at'));
         $this->assertSame(1, $this->fixtureDb->table('halaman_blok_media')->where('file_id', $fileId)->countAllResults());
+    }
+
+    public function testOperatorCanSetAndClearWordPressImageOverrideAndReferencedMediaCannotBeDeleted(): void
+    {
+        $this->fixtureDb->table('file')->insert([
+            'jenis' => 'lokal',
+            'judul' => 'Gambar berita ' . $this->suffix,
+            'mime_type' => 'image/png',
+            'path_lokal' => 'uploads/media/wp-' . $this->suffix . '.png',
+            'lebar' => 1,
+            'tinggi' => 1,
+            'ukuran_byte' => 68,
+            'created_at' => date('Y-m-d H:i:s'),
+        ]);
+        $fileId = (int) $this->fixtureDb->insertID();
+        $this->ownedFileIds[] = $fileId;
+
+        $wpId = random_int(100000000, 1900000000);
+        $this->fixtureDb->table('wp_cache_post')->insert([
+            'wp_id' => $wpId,
+            'judul' => 'Berita uji ' . $this->suffix,
+            'ringkasan' => 'Ringkasan uji',
+            'tautan' => 'https://matsafour.mtsn4jombang.sch.id/berita-uji/',
+            'tanggal_terbit' => date('Y-m-d H:i:s'),
+            'gambar_url_asli' => 'https://matsafour.mtsn4jombang.sch.id/wp-content/uploads/foto-asli.jpg',
+            'gambar_path_lokal' => null,
+            'diambil_pada' => date('Y-m-d H:i:s'),
+        ]);
+        $cacheId = (int) $this->fixtureDb->insertID();
+        $this->ownedWpCacheIds[] = $cacheId;
+
+        $this->postWithCsrf('/manager/master/wp-image/' . $wpId, [
+            'gambar_path_lokal' => '/media/' . $fileId,
+        ])->assertRedirectTo('/manager/master/setting/wp');
+
+        $this->assertSame('/media/' . $fileId, $this->fixtureDb->table('wp_cache_post')
+            ->where('id', $cacheId)->get()->getRow('gambar_path_lokal'));
+
+        $this->postWithCsrf('/manager/media/' . $fileId . '/delete')->assertRedirectTo('/manager/media');
+        $this->assertNull($this->fixtureDb->table('file')->where('id', $fileId)->get()->getRow('deleted_at'));
+
+        $this->postWithCsrf('/manager/master/wp-image/' . $wpId, [
+            'gambar_path_lokal' => '',
+        ])->assertRedirectTo('/manager/master/setting/wp');
+
+        $this->assertNull($this->fixtureDb->table('wp_cache_post')
+            ->where('id', $cacheId)->get()->getRow('gambar_path_lokal'));
+
+        $this->postWithCsrf('/manager/media/' . $fileId . '/delete')->assertRedirectTo('/manager/media');
+        $this->assertNotNull($this->fixtureDb->table('file')->where('id', $fileId)->get()->getRow('deleted_at'));
     }
 
     public function testMediaCannotBeDeletedWhileUsedAsOrganizationPhoto(): void
