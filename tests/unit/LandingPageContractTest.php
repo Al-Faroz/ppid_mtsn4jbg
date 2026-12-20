@@ -165,4 +165,18 @@ final class LandingPageContractTest extends CIUnitTestCase
         $this->assertStringNotContainsString('https://pengumuman.mtsn4jombang.sch.id/', $seed);
     }
 
+    public function testLandingContactUsesGeneralSettingsAndDoesNotInventContactDetails(): void
+    {
+        $renderer = file_get_contents(APPPATH . 'Services/PageRendererService.php');
+        $view = file_get_contents(APPPATH . 'Views/public/landing_contact.php');
+        $layout = file_get_contents(APPPATH . 'Views/public/layout.php');
+
+        $this->assertStringContainsString("service('settings')->get('Ppid.alamat')", $renderer);
+        $this->assertStringContainsString("service('settings')->get('Ppid.email')", $renderer);
+        $this->assertStringContainsString("service('settings')->get('Ppid.telepon')", $renderer);
+        $this->assertStringContainsString('filter_var($email, FILTER_VALIDATE_EMAIL)', $view);
+        $this->assertStringContainsString('landing-contact-details', $view);
+        $this->assertStringContainsString('.landing-contact{', $layout);
+    }
+
 }
