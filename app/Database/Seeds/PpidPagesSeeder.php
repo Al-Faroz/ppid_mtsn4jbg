@@ -175,6 +175,7 @@ class PpidPagesSeeder extends Seeder
             $this->seedSpecialObjects($db, $pageIds, $now);
             $this->seedLandingCtas($db, $pageIds, $now);
             $this->seedLandingNews($db, $pageIds, $now);
+            $this->seedLandingSapa($db, $pageIds, $now);
 
             if ($db->transStatus() === false) {
                 throw new RuntimeException('Transaksi seed halaman gagal.');
@@ -226,7 +227,7 @@ class PpidPagesSeeder extends Seeder
                 'pengantar' => 'Konten simulasi untuk pengujian; bukan pengumuman resmi.',
                 'kolom' => [['field' => 'judul', 'label' => 'Pengumuman'], ['field' => 'ringkasan', 'label' => 'Keterangan']],
                 'search' => false,
-                'jumlah_baris' => 3,
+                'jumlah_baris' => 6,
             ], [
                 ['[SIMULASI] Informasi Layanan Publik', 'SIMULASI — Contoh pengumuman untuk menguji tampilan Beranda.'],
                 ['[SIMULASI] Agenda Kegiatan Madrasah', 'SIMULASI — Jadwal kegiatan belum berasal dari sumber resmi.'],
@@ -406,16 +407,57 @@ class PpidPagesSeeder extends Seeder
                     'jumlah_baris' => 3,
                 ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
                 'aktif' => 1,
-                'is_mockup' => 1,
+                'is_mockup' => 0,
                 'created_at' => $now,
                 'updated_at' => $now,
             ]);
             $objectId = (int) $db->insertID();
         } else {
             $objectId = (int) $object['id'];
+            $config = json_decode((string) ($object['konfigurasi'] ?? '{}'), true) ?: [];
+            $config['dataset_sumber'] = 'wordpress.berita';
+            $config['jumlah_baris'] = 6;
+            $db->table('objek')->where('id', $objectId)->update([
+                'konfigurasi' => json_encode($config, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                'is_mockup' => 0,
+                'updated_at' => $now,
+            ]);
         }
 
         $this->attachSeedObject($db, (int) $pageIds['1'], $objectId, 30, $now);
+    }
+
+    private function seedLandingSapa($db, array $pageIds, string $now): void
+    {
+        $type = $db->table('jenis_objek')->where('kode', 'statistik')->where('aktif', 1)->get()->getRowArray();
+        if (! $type) throw new RuntimeException('Registry statistik belum tersedia.');
+
+        $name = 'SEED:1:Beranda — Statistik SAPA';
+        $object = $db->table('objek')->where('nama', $name)->where('deleted_at', null)->get()->getRowArray();
+        if (! $object) {
+            $db->table('objek')->insert([
+                'jenis_objek_id' => (int) $type['id'],
+                'nama' => $name,
+                'data' => json_encode(['label' => 'Penilaian Layanan SAPA'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                'konfigurasi' => json_encode(['dataset_kode' => 'sapa.overview', 'warna' => 'forest']),
+                'aktif' => 1,
+                'is_mockup' => 0,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]);
+            $objectId = (int) $db->insertID();
+        } else {
+            $objectId = (int) $object['id'];
+            $config = json_decode((string) ($object['konfigurasi'] ?? '{}'), true) ?: [];
+            $config['dataset_kode'] = 'sapa.overview';
+            $db->table('objek')->where('id', $objectId)->update([
+                'konfigurasi' => json_encode($config, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                'is_mockup' => 0,
+                'updated_at' => $now,
+            ]);
+        }
+
+        $this->attachSeedObject($db, (int) $pageIds['1'], $objectId, 3, $now);
     }
 
     private function attachSeedObject($db, int $pageId, int $objectId, int $order, string $now): void
