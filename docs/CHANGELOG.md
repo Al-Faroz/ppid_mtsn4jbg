@@ -775,3 +775,13 @@ Master Dokumen asli (file 01–10).
 - Penghapusan media kini melindungi referensi Settings logo, favicon, background Hero Landing Page, dan Open Graph.
 - Settings mengunci file ketika menambah referensi; SEO Open Graph mendukung URL HTTP(S) atau media lokal `/media/ID`.
 - Menyamakan dukungan MIME pada picker, validasi, renderer, dan restore: JPEG, PNG, GIF, WebP; favicon PNG.
+
+
+## 20 Desember 2026 — Konsistensi editor, media, dan CSP
+
+- Page Editor memfilter pilihan Objek berdasarkan status aktif jenis Master dan menandai blok lama yang memakai jenis nonaktif.
+- Daftar Objek menampilkan status efektif berdasarkan status instance dan jenis Master.
+- Rich Text create/update/restore mengunci Media Library; referensi gambar duplikat tetap dicatat.
+- Renderer Grafik, Statistik, Album Foto, dan Page Editor media picker diselaraskan dengan CSP tanpa inline style attributes.
+- Embed Internal mempertahankan tautan buka-tab untuk konfigurasi legacy yang belum memiliki `tampilkan_tautan`.
+- CI MySQL 5.7 dan MariaDB 10.4 lulus pada commit `3ff9801435202f904ca05849011c8209df7c18f7`.
