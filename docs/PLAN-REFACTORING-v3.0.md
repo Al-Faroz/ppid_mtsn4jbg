@@ -1,4 +1,6 @@
 # PLAN REFACTORING CMS PPID MTsN 4 Jombang
+
+> **ARSIP HISTORIS — BUKAN PLAN AKTIF.** Dokumen ini disusun untuk Master v3.0/v3.1 dan memuat keputusan, baseline dump, serta arsitektur yang sudah kedaluwarsa. Acuan tunggal saat ini adalah `docs/MASTER-CMS.md` v3.2. Jangan menjalankan tahapan, asumsi schema, angka dump, atau instruksi dalam isi dokumen ini tanpa audit ulang terhadap repository dan dump SQL terkini. Perubahan dashboard/sidebar Desember 2026 dicatat pada `docs/STATUS.md` dan `docs/CHANGELOG.md`.
 ## Plan Refactoring — Revisi wajib mengikuti Master v3.1 (19 Desember 2026)
 
 > **Status: DOKUMEN TURUNAN — WAJIB DIREKONSILIASI DENGAN MASTER-CMS.md v3.1 SEBELUM DIPAKAI.**
