@@ -14,6 +14,7 @@ final class AdminAccessTest extends CIUnitTestCase
 
     private $fixtureDb;
     private ?int $operatorId = null;
+    private array $fixtureUserIds = [];
     private string $suffix;
 
     protected function setUp(): void
@@ -30,6 +31,13 @@ final class AdminAccessTest extends CIUnitTestCase
         }
         $_SESSION = [];
         $this->withSession([]);
+
+        foreach ($this->fixtureUserIds as $fixtureUserId) {
+            foreach (['auth_groups_users', 'auth_identities', 'auth_logins', 'auth_remember_tokens', 'auth_token_logins'] as $table) {
+                $this->fixtureDb->table($table)->where('user_id', $fixtureUserId)->delete();
+            }
+            $this->fixtureDb->table('users')->where('id', $fixtureUserId)->delete();
+        }
 
         if ($this->operatorId !== null) {
             foreach (['auth_groups_users', 'auth_identities', 'auth_logins', 'auth_remember_tokens', 'auth_token_logins'] as $table) {
