@@ -76,14 +76,15 @@ final class LandingPageContractTest extends CIUnitTestCase
         $this->assertStringContainsString('!empty($hasPageContent)', $layout);
     }
 
-    public function testLandingSeederReconcilesExistingSeedOwnedPortalAndProgramLinks(): void
+    public function testLandingSeederCreatesBlankDraftPagesWithoutSimulatedContent(): void
     {
         $seed = file_get_contents(APPPATH . 'Database/Seeds/PpidPagesSeeder.php');
 
-        $this->assertStringContainsString('Reconcile only this seeder-owned instance', $seed);
-        $this->assertStringContainsString('Keep the starter program links aligned', $seed);
+        $this->assertStringContainsString("'status' => 'draft'", $seed);
         $this->assertStringContainsString("'is_mockup' => 1", $seed);
-        $this->assertStringContainsString("'updated_at' => \$now", $seed);
+        $this->assertStringContainsString('Starter pages are intentionally blank.', $seed);
+        $this->assertStringNotContainsString('seedLandingSupplementary', $seed);
+        $this->assertStringNotContainsString('seedLandingCtas', $seed);
     }
 
     public function testPublicNavigationWrapsOnDesktopInsteadOfForcingHorizontalScroll(): void
@@ -93,16 +94,16 @@ final class LandingPageContractTest extends CIUnitTestCase
         $this->assertStringNotContainsString('overflow-x:auto', $navigation);
     }
 
-    public function testLandingSeederUsesStableKeysAndNeverClaimsOperatorBlocksByOrder(): void
+    public function testLandingSeederOnlyAttachesLiveIntegrationObjectsAndPreservesExistingPlacements(): void
     {
         $seed = file_get_contents(APPPATH . 'Database/Seeds/PpidPagesSeeder.php');
 
-        $this->assertStringContainsString("'landing.portal_heading'", $seed);
-        $this->assertStringContainsString("'_seed_key' => \$seedKey", $seed);
-        $this->assertStringContainsString("where('konfigurasi_override', \$marker)", $seed);
-        $this->assertStringContainsString('Never claim an operator block merely because it occupies the seed\'s old order.', $seed);
+        $this->assertStringContainsString('seedLandingNews($db, $pageIds, $now)', $seed);
+        $this->assertStringContainsString('seedLandingSapa($db, $pageIds, $now)', $seed);
         $this->assertStringContainsString('if ($existing) return;', $seed);
-        $this->assertStringNotContainsString("'urutan' => \$order, 'aktif' => 1, 'updated_at' => \$now", $seed);
+        $this->assertStringContainsString("'is_mockup' => 0", $seed);
+        $this->assertStringNotContainsString("'landing.portal_heading'", $seed);
+        $this->assertStringNotContainsString("'_seed_key' =>", $seed);
     }
 
     public function testBerandaSettingsAliasUsesTheSameCanonicalPageAsPublicHomepage(): void
@@ -124,39 +125,24 @@ final class LandingPageContractTest extends CIUnitTestCase
         $this->assertStringNotContainsString("'wp'=>'WordPress','sapa'=>'SAPA'", $layout);
     }
 
-    public function testLandingSeederDefinesAllDefaultSectionsBelowHero(): void
+    public function testLandingSeederDoesNotInventEditorialSectionsOrContent(): void
     {
         $seed = file_get_contents(APPPATH . 'Database/Seeds/PpidPagesSeeder.php');
-        foreach ([
-            'Portal Layanan Digital Madrasah',
-            'Program Madrasah',
-            'Kabar Terbaru',
-            'Statistik Madrasah',
-            'Galeri dan Dokumentasi',
-            'Kontak dan Kanal Resmi',
-        ] as $section) {
-            $this->assertStringContainsString($section, $seed);
+
+        foreach (['Portal Layanan Digital Madrasah', 'Program Madrasah', 'Galeri dan Dokumentasi', 'Kontak dan Kanal Resmi'] as $section) {
+            $this->assertStringNotContainsString($section, $seed);
         }
-        $this->assertStringContainsString('seedLandingSupplementary($db, $pageIds, $now)', $seed);
+        $this->assertStringContainsString('seedLandingNews($db, $pageIds, $now)', $seed);
+        $this->assertStringContainsString('seedLandingSapa($db, $pageIds, $now)', $seed);
     }
 
-    public function testLandingSeedRetainsEveryLegacyPortalServiceDestination(): void
+    public function testLandingSeederDoesNotHardcodeUnverifiedPortalDestinations(): void
     {
         $seed = file_get_contents(APPPATH . 'Database/Seeds/PpidPagesSeeder.php');
-        foreach ([
-            'https://matsafour.mtsn4jombang.sch.id/',
-            'https://sla-sks.mtsn4jombang.sch.id/',
-            'https://sapa.mtsn4jombang.sch.id/',
-            'https://pengumuman.mtsn4jombang.sch.id/',
-            'https://cbt.mtsn4jombang.sch.id/',
-            'https://sisfour.mtsn4jombang.sch.id/',
-            'https://proguru.mtsn4jombang.sch.id/',
-            'https://sarpras.mtsn4jombang.sch.id/',
-            'https://kantin.mtsn4jombang.sch.id/',
-            'https://rdm.mtsn4jombang.sch.id/',
-            'https://kmp-rdm.mtsn4jombang.sch.id/',
-        ] as $url) {
-            $this->assertStringContainsString($url, $seed);
-        }
+
+        $this->assertStringNotContainsString('https://matsafour.mtsn4jombang.sch.id/', $seed);
+        $this->assertStringNotContainsString('https://sla-sks.mtsn4jombang.sch.id/', $seed);
+        $this->assertStringNotContainsString('https://pengumuman.mtsn4jombang.sch.id/', $seed);
     }
+
 }
