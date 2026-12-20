@@ -415,11 +415,11 @@ class MasterController extends BaseController
                     "SELECT id FROM file WHERE id = ? AND jenis = 'lokal' AND deleted_at IS NULL AND mime_type IN ('image/jpeg','image/png','image/gif','image/webp') FOR UPDATE",
                     [$mediaId]
                 )->getRowArray();
-                if (! $media) throw new \\RuntimeException('Gambar tidak tersedia di Media Library.');
+                if (! $media) throw new \RuntimeException('Gambar tidak tersedia di Media Library.');
             }
 
             $post = $db->query('SELECT id,judul FROM wp_cache_post WHERE wp_id = ? FOR UPDATE', [$postId])->getRowArray();
-            if (! $post) throw new \\RuntimeException('Artikel WordPress tidak ditemukan.');
+            if (! $post) throw new \RuntimeException('Artikel WordPress tidak ditemukan.');
 
             $db->table('wp_cache_post')->where('id', (int) $post['id'])->update([
                 'gambar_path_lokal' => $mediaId === null ? null : '/media/' . $mediaId,
@@ -430,9 +430,9 @@ class MasterController extends BaseController
                 (int) $post['id'],
                 'Mengubah gambar lokal artikel WordPress #' . $postId
             );
-            if ($db->transStatus() === false) throw new \\RuntimeException('Transaksi gambar artikel gagal.');
+            if ($db->transStatus() === false) throw new \RuntimeException('Transaksi gambar artikel gagal.');
             $db->transCommit();
-        } catch (\\Throwable $exception) {
+        } catch (\Throwable $exception) {
             $db->transRollback();
             log_message('error', 'Pengaturan gambar WordPress gagal: {message}', ['message' => $exception->getMessage()]);
             return redirect()->back()->with('error', 'Gambar artikel gagal diperbarui: ' . $exception->getMessage());
