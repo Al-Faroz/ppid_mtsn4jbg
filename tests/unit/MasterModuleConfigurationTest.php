@@ -82,6 +82,21 @@ final class MasterModuleConfigurationTest extends CIUnitTestCase
         $this->assertStringContainsString('Sub-menu hanya boleh merujuk halaman dinamis', $source);
     }
 
+    public function testMenuRestoreTracksCascadeOwnershipAndValidatesRetainedReferences(): void
+    {
+        $source = file_get_contents(APPPATH . 'Controllers/Manager/MasterController.php');
+        $schema = file_get_contents(ROOTPATH . 'database/schema.sql');
+        $patch = file_get_contents(ROOTPATH . 'database/patches/007_submenu_restore_ownership.sql');
+        $this->assertStringContainsString("'deleted_with_menu' => 1", $source);
+        $this->assertStringContainsString("'deleted_with_menu' => 0", $source);
+        $this->assertStringContainsString('deleted_with_menu = 1 FOR UPDATE', $source);
+        $this->assertStringContainsString("pageReferenceExists((int) \$row['halaman_id'], ['dinamis'])", $source);
+        $this->assertStringContainsString("pageReferenceExists((int) \$row['halaman_id'], ['dinamis', 'landing'])", $source);
+        $this->assertStringContainsString('deleted_with_menu TINYINT(1) NOT NULL DEFAULT 0', $schema);
+        $this->assertStringContainsString('information_schema.columns', $patch);
+        $this->assertStringContainsString('deleted_with_menu', $patch);
+    }
+
     public function testAuditLoggerDoesNotAcceptOldOrNewValues(): void
     {
         $source=file_get_contents(APPPATH.'Libraries/AuditLogger.php');
