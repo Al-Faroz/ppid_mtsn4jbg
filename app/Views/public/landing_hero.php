@@ -15,7 +15,7 @@ foreach ($slides as $slide) {
 }
 $slides = $uniqueSlides;
 if ($slides === []) $slides = [['judul'=>'Selamat Datang','deskripsi'=>'Portal informasi publik dan layanan madrasah.','portal_label'=>'Portal Utama','portal_url'=>'/','manajemen_label'=>'Manajemen','manajemen_url'=>'/manager']];
-$backgroundStyle = $background !== '' ? "background-image:linear-gradient(90deg,rgba(8,39,29,.88),rgba(8,39,29,.62)),url('" . esc($background, 'attr') . "')" : '';
+$backgroundUrl = $background !== '' ? site_url(ltrim($background, '/')) : '';\n$backgroundStyle = $backgroundUrl !== '' ? "background-image:linear-gradient(90deg,rgba(8,39,29,.72),rgba(8,39,29,.42)),url('" . esc($backgroundUrl, 'attr') . "')" : '';
 $resolveHeroUrl = static function (string $url): string {
     $url = trim($url);
     if (str_starts_with($url, '/') && !str_starts_with($url, '//') && !preg_match('/[\\x00-\\x20\\\\]/', $url)) return site_url(ltrim($url, '/'));
