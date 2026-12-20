@@ -513,3 +513,4 @@ CI #1377 (commit normalisasi grafik) gagal pada dua ekspektasi tes, bukan pada P
 - Skema menambah `sub_menu.deleted_with_menu`; patch idempotent `database/patches/007_submenu_restore_ownership.sql` ditambahkan ke `scripts/db-upgrade-v3.1.ps1`.
 - Tes kontrak ditambahkan pada MasterModuleConfigurationTest dan ObjectRegistryContractTest. CI terbaru menunggu.
 - Perubahan belum diterapkan ke database lokal `ppid`; acceptance lokal/browser tetap pending.
+- Urutan lock diseragamkan menjadi Menu induk → Halaman tujuan → Sub-menu pada mutasi navigasi. Restore Sub-menu mengunci Menu dan Halaman sebelum row Sub-menu. Skrip upgrade juga diperbaiki agar normalisasi path Windows mengganti satu separator backslash, bukan dua.
