@@ -62,8 +62,10 @@ final class MasterModuleConfigurationTest extends CIUnitTestCase
     public function testIntegrationAllowlistUpdatesProtectReferencedTargetsIncludingArchivedObjects(): void
     {
         $source = file_get_contents(APPPATH . 'Controllers/Manager/MasterController.php');
-        $this->assertStringContainsString("referencedIntegrationSourceChanges('drive_album_sources'", $source);
-        $this->assertStringContainsString("referencedIntegrationSourceChanges('embed_internal_sources'", $source);
+        $this->assertStringContainsString("'drive_album_sources' => 'album_foto_drive'", $source);
+        $this->assertStringContainsString("'embed_internal_sources' => 'embed_internal'", $source);
+        $this->assertStringContainsString('$this->referencedIntegrationSourceChanges($settingKey', $source);
+        $this->assertStringContainsString('SELECT id FROM jenis_objek WHERE kode = ? FOR UPDATE', $source);
         $this->assertStringContainsString("->where('jo.kode', \$objectCode)", $source);
         $this->assertStringContainsString("TrustedSourceRegistry::findReferencedSourceChanges", $source);
         $this->assertStringContainsString('Soft-deleted objects are included', $source);
