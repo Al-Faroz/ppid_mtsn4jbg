@@ -161,7 +161,6 @@ class PpidPagesSeeder extends Seeder
             // Real integrations (WordPress/SAPA) remain available as live datasets.
             $this->seedLandingNews($db, $pageIds, $now);
             $this->seedLandingSapa($db, $pageIds, $now);
-            $this->seedLandingSettings($db, $now);
 
             if ($db->transStatus() === false) {
                 throw new RuntimeException('Transaksi seed halaman gagal.');
