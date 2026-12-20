@@ -171,6 +171,7 @@ class PpidPagesSeeder extends Seeder
             $this->seedIndexButtons($db, $pageIds, $now);
             $this->seedSpecialObjects($db, $pageIds, $now);
             $this->seedLandingCtas($db, $pageIds, $now);
+            $this->seedLandingNews($db, $pageIds, $now);
 
             if ($db->transStatus() === false) {
                 throw new RuntimeException('Transaksi seed halaman gagal.');
@@ -349,6 +350,43 @@ class PpidPagesSeeder extends Seeder
 
             $this->attachSeedObject($db, (int) $pageIds['1'], $objectId, 10 + $index, $now);
         }
+    }
+
+    private function seedLandingNews($db, array $pageIds, string $now): void
+    {
+        $type = $db->table('jenis_objek')->where('kode', 'datatable')->where('aktif', 1)->get()->getRowArray();
+        if (! $type) throw new RuntimeException('Registry datatable belum tersedia.');
+
+        $name = 'SEED:1:Beranda — Kabar Terbaru WordPress';
+        $object = $db->table('objek')->where('nama', $name)->where('deleted_at', null)->get()->getRowArray();
+        if (! $object) {
+            $db->table('objek')->insert([
+                'jenis_objek_id' => (int) $type['id'],
+                'nama' => $name,
+                'data' => json_encode([], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                'konfigurasi' => json_encode([
+                    'judul_tabel' => 'Kabar Terbaru',
+                    'pengantar' => 'Artikel terbaru dari sumber WordPress yang telah disinkronkan.',
+                    'dataset_sumber' => 'wordpress.berita',
+                    'kolom' => [
+                        ['field' => 'judul', 'label' => 'Judul'],
+                        ['field' => 'ringkasan', 'label' => 'Ringkasan'],
+                        ['field' => 'tautan', 'label' => 'Artikel'],
+                    ],
+                    'search' => false,
+                    'jumlah_baris' => 3,
+                ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                'aktif' => 1,
+                'is_mockup' => 1,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]);
+            $objectId = (int) $db->insertID();
+        } else {
+            $objectId = (int) $object['id'];
+        }
+
+        $this->attachSeedObject($db, (int) $pageIds['1'], $objectId, 30, $now);
     }
 
     private function attachSeedObject($db, int $pageId, int $objectId, int $order, string $now): void
