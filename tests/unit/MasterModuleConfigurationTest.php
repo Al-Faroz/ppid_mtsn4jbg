@@ -154,7 +154,8 @@ final class MasterModuleConfigurationTest extends CIUnitTestCase
         $patch = file_get_contents(ROOTPATH . 'database/patches/007_submenu_restore_ownership.sql');
         $this->assertStringContainsString("'deleted_with_menu' => 1", $source);
         $this->assertStringContainsString("'deleted_with_menu' => 0", $source);
-        $this->assertStringContainsString('deleted_with_menu = 1 FOR UPDATE', $source);
+        $this->assertStringContainsString("->where('deleted_with_menu', 1)", $source);
+        $this->assertStringContainsString('ORDER BY id ASC FOR UPDATE', $source);
         $this->assertStringContainsString('$this->lockNavigationReferences($db, $resource, $row)', $source);
         $this->assertStringContainsString("['dinamis', 'landing'] : ['dinamis']", $source);
         $this->assertStringContainsString('deleted_with_menu TINYINT(1) NOT NULL DEFAULT 0', $schema);
@@ -181,7 +182,8 @@ final class MasterModuleConfigurationTest extends CIUnitTestCase
         $this->assertStringContainsString('SELECT id FROM halaman WHERE id = ? AND rezim IN (', $master);
         $this->assertStringContainsString('SELECT id FROM halaman WHERE id = ? AND deleted_at IS NULL FOR UPDATE', $pages);
         $this->assertStringContainsString('$menuReferences > 0 || $submenuReferences > 0', $pages);
-        $this->assertStringContainsString('deleted_with_menu = 1 FOR UPDATE', $master);
+        $this->assertStringContainsString("->where('deleted_with_menu', 1)", $master);
+        $this->assertStringContainsString('ORDER BY id ASC FOR UPDATE', $master);
     }
 
     public function testAuditLoggerDoesNotAcceptOldOrNewValues(): void
