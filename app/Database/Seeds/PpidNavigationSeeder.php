@@ -7,8 +7,8 @@ use RuntimeException;
 use Throwable;
 
 /**
- * Creates the approved primary navigation and child links.
- * Safe to run repeatedly; records are matched by their stable menu code.
+ * Installs missing default navigation records without overwriting operator edits.
+ * Safe to run repeatedly; existing and soft-deleted records are preserved by stable code.
  */
 class PpidNavigationSeeder extends Seeder
 {
