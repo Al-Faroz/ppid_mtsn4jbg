@@ -74,7 +74,7 @@ class PpidPagesSeeder extends Seeder
                             'kode' => $code,
                             'rezim' => $regime,
                             'template' => $regime === 'landing' ? 'landing' : 'default',
-                            'status' => ENVIRONMENT === 'production' ? 'draft' : 'publish',
+                            'status' => 'draft',
                             'updated_at' => $now,
                         ];
                         if (trim((string) ($existing['ringkasan'] ?? '')) === '') {
@@ -90,7 +90,7 @@ class PpidPagesSeeder extends Seeder
                         'rezim' => $regime,
                         'template' => $regime === 'landing' ? 'landing' : 'default',
                         'ringkasan' => $summary,
-                        'status' => ENVIRONMENT === 'production' ? 'draft' : 'publish',
+                        'status' => 'draft',
                         'is_mockup' => 1,
                         'meta_title' => $title . ' | PPID MTsN 4 Jombang',
                         'meta_description' => $summary,
