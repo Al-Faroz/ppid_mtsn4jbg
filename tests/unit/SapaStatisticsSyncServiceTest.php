@@ -37,6 +37,27 @@ final class SapaStatisticsSyncServiceTest extends CIUnitTestCase
         $this->assertArrayNotHasKey('data_internal', $normalized['reviews'][0]);
     }
 
+    public function testSapaReviewSnapshotMustRemainAJsonList(): void
+    {
+        $service = new SapaStatisticsSyncService();
+        $method = new ReflectionMethod($service, 'decodePayload');
+
+        $this->assertSame(
+            ['success' => true, 'terbaru' => []],
+            $method->invoke($service, '{"success":true,"terbaru":[]}')
+        );
+
+        try {
+            $method->invoke($service, '{"success":true,"terbaru":{}}');
+            $this->fail('Objek JSON kosong tidak boleh diterima sebagai daftar ulasan kosong.');
+        } catch (ReflectionException $exception) {
+            throw $exception;
+        } catch (Throwable $exception) {
+            $this->assertInstanceOf(RuntimeException::class, $exception->getPrevious() ?? $exception);
+            $this->assertStringContainsString('JSON list', $exception->getMessage());
+        }
+    }
+
     public function testRejectsInconsistentAggregateTotals(): void
     {
         $service = new SapaStatisticsSyncService();
