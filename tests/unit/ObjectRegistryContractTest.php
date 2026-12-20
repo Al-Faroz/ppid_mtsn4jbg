@@ -22,6 +22,8 @@ final class ObjectRegistryContractTest extends CIUnitTestCase
         $attach = substr($service, $attachStart, $attachEnd - $attachStart);
         $this->assertStringContainsString('FOR UPDATE', $delete);
         $this->assertStringContainsString('FOR UPDATE', $attach);
+        $this->assertStringContainsString('lockEditablePage($pageId)', $attach);
+        $this->assertStringContainsString('SELECT id FROM halaman WHERE id = ? AND deleted_at IS NULL FOR UPDATE', $service);
         $this->assertStringContainsString('$db->transBegin()', $delete);
         $this->assertStringContainsString('$this->db->transBegin()', $attach);
         $this->assertStringContainsString('$this->db->transCommit()', $attach);
