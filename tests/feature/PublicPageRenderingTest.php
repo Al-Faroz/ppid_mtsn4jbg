@@ -251,7 +251,8 @@ final class PublicPageRenderingTest extends CIUnitTestCase
 
         $pie = $this->get('/graph-pie-' . $this->suffix);
         $pie->assertOK();
-        $this->assertStringContainsString('conic-gradient(', $pie->getBody());
+        $this->assertStringContainsString('<svg class="chart-pie"', $pie->getBody());
+        $this->assertStringContainsString('<path d=', $pie->getBody());
         $this->assertStringContainsString('Merah: 2', $pie->getBody());
 
         $negativePie = $this->get('/graph-negative-pie-' . $this->suffix);
@@ -287,7 +288,7 @@ final class PublicPageRenderingTest extends CIUnitTestCase
         $body = $response->getBody();
         $this->assertStringContainsString('&lt;script&gt;', $body);
         $this->assertStringContainsString('125', $body);
-        $this->assertStringContainsString('style="color:#168c91"', $body);
+        $this->assertStringContainsString('stat-color-teal', $body);
         $this->assertStringContainsString('dokumen', $body);
         $this->assertStringContainsString('Data simulasi', $body);
         $this->assertStringNotContainsString('<script>alert(1)</script>', $body);
