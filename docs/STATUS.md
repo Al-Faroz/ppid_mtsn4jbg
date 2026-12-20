@@ -1,9 +1,9 @@
-# STATUS TERKINI — 20 Desember 2026 (hardening snapshot integrasi Drive, SAPA, dan dataset)
+# STATUS TERKINI — 20 Desember 2026 (hardening integrasi Drive dan SAPA; overview lima layanan teratas)
 
-**Acuan normatif:** [MASTER-CMS.md](MASTER-CMS.md) v3.3 · **Branch:** `main` · **Commit kode/tes:** `c4f81376f14f428aeb2eab32854421c650daf57e`.
+**Acuan normatif:** [MASTER-CMS.md](MASTER-CMS.md) v3.3 · **Branch:** `main` · **Commit kode/tes terbaru:** `973379af992568e808ab83709b3326329561c84e` (kode SAPA lima teratas: `30237c8a8376852670f3fe48d652c673f8cce84a`).
 
 - Google Drive: metadata file malformed membatalkan snapshot; tipe gambar dibatasi ke JPEG, PNG, GIF, WebP, dan AVIF; SVG/non-image tidak ditampilkan. Tes regresi metadata rusak ditambahkan.
-- SAPA/Dataset: seluruh layanan valid dari snapshot SAPA kini diteruskan ke renderer tanpa pemotongan enam layanan; urutan ranking dipertahankan.
+- SAPA/Dataset: snapshot tetap menyimpan data layanan yang valid; Landing Page hanya menampilkan maksimal lima layanan teratas setelah pengurutan berdasarkan rating rata-rata dan jumlah ulasan.
 - SAPA: bentuk kontainer JSON untuk daftar ulasan terbaru kini diperiksa sebelum associative decoding. Objek kosong `{}` tidak lagi dapat disalahartikan sebagai daftar kosong `[]` yang berpotensi menghapus cache ulasan terakhir.
 - Tes regresi ditambahkan untuk metadata Drive malformed, SVG, dataset layanan SAPA lengkap, dan bentuk JSON daftar ulasan SAPA.
 - Perubahan kode dan tes sudah dikirim ke `main`. **CI/PHPUnit untuk rangkaian ini belum terkonfirmasi.**
