@@ -63,6 +63,16 @@ final class LandingPageContractTest extends CIUnitTestCase
         $this->assertStringContainsString('!empty($hasPageContent)', $layout);
     }
 
+    public function testLandingSeederReconcilesExistingSeedOwnedPortalAndProgramLinks(): void
+    {
+        $seed = file_get_contents(APPPATH . 'Database/Seeds/PpidPagesSeeder.php');
+
+        $this->assertStringContainsString('Reconcile only this seeder-owned instance', $seed);
+        $this->assertStringContainsString('Keep the starter program links aligned', $seed);
+        $this->assertStringContainsString("'is_mockup' => 1", $seed);
+        $this->assertStringContainsString("'updated_at' => \$now", $seed);
+    }
+
     public function testLandingSeedRetainsEveryLegacyPortalServiceDestination(): void
     {
         $seed = file_get_contents(APPPATH . 'Database/Seeds/PpidPagesSeeder.php');
