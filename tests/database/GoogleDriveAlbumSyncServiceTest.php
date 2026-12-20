@@ -35,6 +35,16 @@ final class GoogleDriveAlbumSyncServiceTest extends CIUnitTestCase
         $db = Database::connect('tests');
         $db->table('drive_album_file')->where('source_key', 'test-album')->delete();
         $db->table('drive_album_sync_log')->where('source_key', 'test-album')->delete();
+        $db->table('settings')->where('class', 'Ppid')->where('key', 'drive_album_sources')->where('context', null)->delete();
+        $db->table('settings')->insert([
+            'class' => 'Ppid',
+            'key' => 'drive_album_sources',
+            'value' => 'test-album|Test Album|' . self::FOLDER,
+            'type' => 'string',
+            'context' => null,
+            'created_at' => date('Y-m-d H:i:s'),
+            'updated_at' => date('Y-m-d H:i:s'),
+        ]);
     }
 
     public function testSyncAutomaticallyMakesPubliclyReadableFolderPhotosAvailable(): void
@@ -139,6 +149,50 @@ final class GoogleDriveAlbumSyncServiceTest extends CIUnitTestCase
         $this->assertSame('Foto lama.jpg', $row['nama_file']);
         $this->assertSame(1, (int) $row['available']);
         $this->assertSame(1, (int) $row['public_readable']);
+    }
+
+    public function testSnapshotIsRejectedWhenTrustedFolderChangesDuringRemoteRead(): void
+    {
+        $db = Database::connect('tests');
+        $id = 'AbCdEfGhIjKlMnOpQrStUvWx';
+        $db->table('drive_album_file')->insert([
+            'source_key' => 'test-album', 'folder_id' => self::FOLDER, 'drive_file_id' => $id,
+            'nama_file' => 'Foto lama.jpg', 'mime_type' => 'image/jpeg',
+            'available' => 1, 'public_readable' => 1, 'synced_at' => date('Y-m-d H:i:s'),
+        ]);
+        $db->table('settings')->where('class', 'Ppid')->where('key', 'drive_album_sources')->where('context', null)
+            ->update(['value' => 'test-album|Test Album|1ZyXwVuTsRqPoNmLkJiHgFeDcBa']);
+
+        $service = new GoogleDriveAlbumSyncService($this->client(['first' => ['files' => [[
+            'id' => $id, 'name' => 'Foto baru.jpg', 'mimeType' => 'image/jpeg',
+        ]]]], [$id => [['type' => 'anyone', 'role' => 'reader']]]), $db);
+
+        $result = $service->sync('test-album', self::FOLDER);
+        $this->assertFalse($result['success']);
+        $row = $db->table('drive_album_file')->where('source_key', 'test-album')->where('drive_file_id', $id)->get()->getRowArray();
+        $this->assertSame('Foto lama.jpg', $row['nama_file']);
+        $this->assertSame(1, (int) $row['available']);
+        $this->assertStringContainsString('berubah selama sinkronisasi', $result['message']);
+    }
+
+    public function testSyncUsesPerSourceAdvisoryLockToRejectOverlappingRuns(): void
+    {
+        $lockDb = Database::connect('tests', false);
+        $serviceDb = Database::connect('tests', false);
+        $lockName = 'ppid_drive_' . substr(hash('sha256', 'test-album'), 0, 48);
+        $lock = $lockDb->query('SELECT GET_LOCK(?, 0) AS acquired', [$lockName])->getRowArray();
+        $this->assertSame(1, (int) ($lock['acquired'] ?? 0));
+
+        try {
+            $service = new GoogleDriveAlbumSyncService($this->client(['first' => ['files' => []]], []), $serviceDb);
+            $result = $service->sync('test-album', self::FOLDER);
+            $this->assertFalse($result['success']);
+            $this->assertStringContainsString('sedang berjalan', $result['message']);
+        } finally {
+            $lockDb->query('SELECT RELEASE_LOCK(?)', [$lockName]);
+            $lockDb->close();
+            $serviceDb->close();
+        }
     }
 
     public function testApiFailurePreservesPreviousSnapshot(): void
