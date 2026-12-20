@@ -1,6 +1,6 @@
 <?php
 
-use CodeIgniter\\Test\\CIUnitTestCase;
+use CodeIgniter\Test\CIUnitTestCase;
 
 /** @internal */
 final class ButtonCtaRendererTest extends CIUnitTestCase
