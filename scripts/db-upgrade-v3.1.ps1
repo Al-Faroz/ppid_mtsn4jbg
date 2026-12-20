@@ -104,7 +104,7 @@ $tautanMigration = "database/patches/006_item_konten_tautan.sql"
 if (-not (Test-Path -LiteralPath $tautanMigration -PathType Leaf)) {
     throw "Patch $tautanMigration tidak ditemukan."
 }
-$tautanMigrationPath = (Resolve-Path -LiteralPath $tautanMigration).Path.Replace("\\", "/")
+$tautanMigrationPath = (Resolve-Path -LiteralPath $tautanMigration).Path.Replace("\", "/")
 Write-Host "Memastikan kolom tautan item konten tersedia..." -ForegroundColor Yellow
 & $mysql @mysqlArgs $DatabaseName -e "source $tautanMigrationPath"
 if ($LASTEXITCODE -ne 0) {
@@ -115,7 +115,7 @@ $submenuMigration = "database/patches/007_submenu_restore_ownership.sql"
 if (-not (Test-Path -LiteralPath $submenuMigration -PathType Leaf)) {
     throw "Patch $submenuMigration tidak ditemukan."
 }
-$submenuMigrationPath = (Resolve-Path -LiteralPath $submenuMigration).Path.Replace("\\", "/")
+$submenuMigrationPath = (Resolve-Path -LiteralPath $submenuMigration).Path.Replace("\", "/")
 Write-Host "Memastikan penanda pemulihan Sub-menu tersedia..." -ForegroundColor Yellow
 & $mysql @mysqlArgs $DatabaseName -e "source $submenuMigrationPath"
 if ($LASTEXITCODE -ne 0) {
