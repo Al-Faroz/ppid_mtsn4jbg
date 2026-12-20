@@ -136,6 +136,7 @@ class GoogleDriveAlbumSyncService
 
             $this->db->table('drive_album_sync_log')->insert([
                 'source_key' => $sourceKey,
+                'folder_id' => $folderId,
                 'pemicu' => $trigger === 'otomatis' ? 'otomatis' : 'manual',
                 'status' => 'sukses',
                 'jumlah_file' => count($files),
@@ -158,6 +159,7 @@ class GoogleDriveAlbumSyncService
             try {
                 $this->db->table('drive_album_sync_log')->insert([
                     'source_key' => preg_match('/^[a-z0-9][a-z0-9_-]{1,49}$/', $sourceKey) ? $sourceKey : 'invalid',
+                    'folder_id' => preg_match('/^[A-Za-z0-9_-]{10,200}$/', $folderId) ? $folderId : null,
                     'pemicu' => $trigger === 'otomatis' ? 'otomatis' : 'manual',
                     'status' => 'gagal',
                     'jumlah_file' => 0,
