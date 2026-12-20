@@ -252,7 +252,7 @@ class MasterController extends BaseController
         if (! isset(self::SETTINGS[$group])) return $this->response->setStatusCode(404);
         if (! in_array($group, ['beranda', 'integrasi', 'wp', 'sapa'], true) && ! $this->isSuperAdmin()) return $this->forbidden();
         $values=[]; foreach(self::SETTINGS[$group] as $key) $values[$key]=service('settings')->get('Ppid.'.$key);
-        return view('manager/master/settings',['group'=>$group,'keys'=>self::SETTINGS[$group],'values'=>$values,'canEdit'=>$this->isSuperAdmin()]);
+        return view('manager/master/settings',['group'=>$group,'keys'=>self::SETTINGS[$group],'values'=>$values,'canEdit'=>$this->isSuperAdmin() || $group === 'integrasi']);
     }
 
     public function saveSettings(string $group)
