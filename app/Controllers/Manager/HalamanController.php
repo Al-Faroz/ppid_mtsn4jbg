@@ -326,11 +326,6 @@ class HalamanController extends BaseController
         $page = $db->table('halaman')->where('id', $id)->where('deleted_at', null)->get()->getRowArray();
         if (! $page) return $this->response->setStatusCode(404)->setBody('404 Not Found');
         if (! in_array($status, ['draft', 'publish'], true)) return $this->response->setStatusCode(400);
-        if ($page['status'] === $status && ! ($status === 'publish' && (int) ($page['is_mockup'] ?? 0) === 1)) {
-            return redirect()->to(site_url('manager/halaman/' . $id . '/editor'))
-                ->with('message', $status === 'publish' ? 'Halaman sudah berstatus terbit.' : 'Halaman sudah berstatus draft.');
-        }
-
         $now = date('Y-m-d H:i:s');
         $db->transBegin();
         try {
