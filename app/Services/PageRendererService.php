@@ -75,7 +75,9 @@ class PageRendererService
                 ->where('o.aktif', 1)->where('o.deleted_at', null)
                 ->where('jo.aktif', 1)
                 ->whereIn('jo.kode', self::OBJECT_CODES);
-            if (! $preview) $objectQuery->where('o.is_mockup', 0);
+            if (! $preview) {
+                $objectQuery->groupStart()->where('o.is_mockup', 0)->orWhere('jo.kode', 'tombol_cta')->groupEnd();
+            }
             $object = $objectQuery->get()->getRowArray();
             if (!$object) continue;
 
@@ -337,23 +339,53 @@ class PageRendererService
             $blocks = array_values(array_filter($blocks, static function (array $block): bool {
                 $object = $block['object'] ?? null;
                 if (is_array($object)) {
-                    if (($object['kode'] ?? '') === 'statistik' && ! empty($object['is_mockup'])) return false;
-                    if (($object['kode'] ?? '') === 'album_foto_drive'
-                        && empty($object['album_photos'])) return false;
-                    if (($object['kode'] ?? '') === 'datatable'
+                    $code = (string) ($object['kode'] ?? '');
+                    // Galeri is a dedicated page, never a Landing Page section.
+                    if ($code === 'album_foto_drive') return false;
+                    if ($code === 'statistik' && ! empty($object['is_mockup'])) return false;
+                    if ($code === 'datatable'
                         && (!empty($object['is_mockup'])
                             || str_contains((string) ($object['nama'] ?? ''), 'Pengumuman Simulasi')
                             || str_contains((string) ($object['config']['pengantar'] ?? ''), 'Konten simulasi untuk pengujian'))) return false;
+                    if ($code === 'tombol_cta'
+                        && str_contains((string) ($object['data']['url'] ?? ''), '/program-madrasah')) return false;
                 }
                 if (($block['jenis_blok'] ?? '') === 'teks_kaya') {
                     $marker = json_decode((string) ($block['konfigurasi_override'] ?? ''), true) ?: [];
-                    if (in_array($marker['_seed_key'] ?? '', [
-                        'landing.statistics_heading',
-                        'landing.gallery_heading',
-                    ], true)) return false;
+                    $seedKey = (string) ($marker['_seed_key'] ?? '');
+                    if (in_array($seedKey, ['landing.gallery_heading', 'landing.contact_heading'], true)) return false;
                 }
                 return true;
             }));
+
+            // Program content belongs to its own page. The homepage only gets one
+            // CTA, and only when the canonical program page is publicly available.
+            $programPage = $this->db->table('halaman')
+                ->where('slug', 'program-madrasah')->where('rezim', 'dinamis')
+                ->where('status', 'publish')->where('is_mockup', 0)->where('deleted_at', null)
+                ->get()->getRowArray();
+            if ($programPage) {
+                $programCta = [
+                    'jenis_blok' => 'objek',
+                    'objek_id' => null,
+                    'urutan' => 30,
+                    'object' => [
+                        'kode' => 'tombol_cta',
+                        'data' => ['label' => 'Lihat Program Madrasah', 'url' => '/program-madrasah', 'teks_aksesibilitas' => 'Buka halaman Program Madrasah'],
+                        'config' => ['gaya' => 'primary', 'buka_tab_baru' => false],
+                    ],
+                    'items' => [],
+                ];
+                $insertAt = count($blocks);
+                foreach ($blocks as $index => $candidate) {
+                    $marker = json_decode((string) ($candidate['konfigurasi_override'] ?? ''), true) ?: [];
+                    if (($marker['_seed_key'] ?? '') === 'landing.program.heading') {
+                        $insertAt = $index + 1;
+                        break;
+                    }
+                }
+                array_splice($blocks, $insertAt, 0, [$programCta]);
+            }
             $statisticsHeadingRendered = false;
             foreach ($blocks as $blockIndex => &$landingBlock) {
                 if (($landingBlock['jenis_blok'] ?? '') !== 'teks_kaya') continue;
@@ -388,6 +420,11 @@ class PageRendererService
                 return ($block['jenis_blok'] ?? '') !== 'teks_kaya'
                     || trim(strip_tags((string) ($block['konten'] ?? ''))) !== '';
             }));
+        }
+        if (($page['rezim'] ?? '') === 'landing' && ! $preview) {
+            // The canonical homepage shell is production content; the legacy
+            // is_mockup flag describes seeded starter blocks, not the shell.
+            $page['is_mockup'] = 0;
         }
         $landingHero = null;
         if (($page['rezim'] ?? '') === 'landing') {
