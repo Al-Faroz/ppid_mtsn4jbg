@@ -296,6 +296,45 @@ class PageRendererService
     {
         $blocks = $this->blocksForPage((int) $page['id']);
         if (($page['rezim'] ?? '') === 'landing') {
+            // Public landing pages must not expose starter/mockup content.
+            $blocks = array_values(array_filter($blocks, static function (array $block): bool {
+                $object = $block['object'] ?? null;
+                if (is_array($object)) {
+                    if (($object['kode'] ?? '') === 'statistik'
+                        && (($object['config']['dataset_kode'] ?? '') !== 'sapa.overview')) return false;
+                    if (($object['kode'] ?? '') === 'album_foto_drive'
+                        && empty($object['album_photos'])) return false;
+                    if (($object['kode'] ?? '') === 'datatable'
+                        && (!empty($object['is_mockup'])
+                            || str_contains((string) ($object['nama'] ?? ''), 'Pengumuman Simulasi')
+                            || str_contains((string) ($object['config']['pengantar'] ?? ''), 'Konten simulasi untuk pengujian'))) return false;
+                }
+                if (($block['jenis_blok'] ?? '') === 'teks_kaya') {
+                    $marker = json_decode((string) ($block['konfigurasi_override'] ?? ''), true) ?: [];
+                    if (in_array($marker['_seed_key'] ?? '', [
+                        'landing.statistics_heading',
+                        'landing.gallery_heading',
+                    ], true)) return false;
+                }
+                return true;
+            }));
+            foreach ($blocks as &$landingBlock) {
+                if (($landingBlock['jenis_blok'] ?? '') !== 'teks_kaya') continue;
+                $landingBlock['konten'] = str_replace([
+                    'Naskah ini merupakan konten simulasi yang dapat diperbarui melalui Page Editor.',
+                    'Seluruh keterangan awal merupakan konten simulasi dan dapat diperbarui melalui CMS.',
+                    'Seluruh keterangan awal merupakan konten simulasi.',
+                    'Tautan awal ini perlu diverifikasi sebelum publikasi.',
+                ], '', (string) ($landingBlock['konten'] ?? ''));
+                $landingBlock['konten'] = preg_replace(
+                    '~<p>Alamat:\s*\[SIMULASI.*?</p>~isu',
+                    '',
+                    $landingBlock['konten']
+                ) ?? $landingBlock['konten'];
+            }
+            unset($landingBlock);
+        }
+        if (($page['rezim'] ?? '') === 'landing') {
             // The starter announcement table is explicitly simulated; never publish it on the public homepage.
             $blocks = array_values(array_filter($blocks, static function (array $block): bool {
                 $object = $block['object'] ?? null;
@@ -317,7 +356,7 @@ class PageRendererService
             if (!is_array($slides) || $slides === []) {
                 $slides = [[
                     'judul' => 'Selamat Datang di PPID MTsN 4 Jombang',
-                    'deskripsi' => 'Pusat informasi publik, dokumentasi, dan layanan MTsN 4 Jombang. Data simulasi.',
+                    'deskripsi' => 'Pusat informasi publik, dokumentasi, dan layanan MTsN 4 Jombang.',
                     'portal_label' => 'Portal Utama', 'portal_url' => '/',
                     'manajemen_label' => 'Manajemen', 'manajemen_url' => '/manager',
                 ]];
@@ -346,7 +385,7 @@ class PageRendererService
             $landingHero = view('public/landing_hero', [
                 'slides' => $slides, 'background' => $background,
                 'autoplay' => $autoplay, 'sapaContent' => $sapaContent,
-                'isMockup' => !empty($page['is_mockup']),
+                'isMockup' => $preview && !empty($page['is_mockup']),
             ]);
             $blocks = $bodyBlocks;
         }
