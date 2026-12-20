@@ -30,7 +30,7 @@ $safeItemUrl = static function ($value): ?string {
     return filter_var($url, FILTER_VALIDATE_URL) !== false
         && is_array($parts)
         && isset($parts['scheme'], $parts['host'])
-        && in_array(strtolower($parts['scheme']), ['http', 'https'], true)
+        && strtolower($parts['scheme']) === 'https'
         && ! isset($parts['user']) && ! isset($parts['pass'])
         ? $url
         : null;
