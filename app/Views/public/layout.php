@@ -183,6 +183,42 @@ body.layout-landing main{width:min(1200px,calc(100% - 2rem));margin:1.4rem auto 
 @media(max-width:720px){.sapa-detail-grid{grid-template-columns:1fr}.sapa-heading{flex-direction:column}.sapa-source{align-self:flex-start}}
 @media(max-width:460px){.sapa-kpis{grid-template-columns:1fr}.sapa-distribution-row{grid-template-columns:4.2rem minmax(2rem,1fr) 2rem;gap:.4rem}}
 
+
+
+/* Landing Page Opsi B: hero narrative and reusable SAPA dataset panel share one responsive grid. */
+.layout-landing .page-content{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(300px,.88fr);align-items:start;column-gap:1.35rem;row-gap:1.1rem}
+.layout-landing .page-content>.page-block-wrap:first-child{display:contents}
+.layout-landing .page-content>.page-block-wrap:first-child .rich-content{display:contents}
+.layout-landing .page-content>.page-block-wrap:first-child .rich-content>section:first-child{grid-column:1;align-self:stretch;padding:clamp(1.25rem,3vw,2rem);border:1px solid #dcebe1;border-radius:1rem;background:linear-gradient(145deg,#f7fbf8,#edf6f0);color:#294b3b}
+.layout-landing .page-content>.page-block-wrap:first-child .rich-content>section:first-child h2{margin-top:0;color:#123f32;font-size:clamp(1.35rem,2.5vw,1.8rem)}
+.layout-landing .page-content>.page-block-wrap:first-child .rich-content>section:not(:first-child){grid-column:1/-1;padding:1.1rem 0;border-bottom:1px solid #e4ece6}
+.layout-landing .page-content>.page-block-wrap:nth-child(2){grid-column:2;grid-row:1}
+.layout-landing .page-content>.page-block-wrap:nth-child(n+3){grid-column:1/-1}
+.layout-landing .sapa-dashboard{height:100%;padding:clamp(1rem,2vw,1.35rem);border:1px solid #d8e9de;border-radius:1rem;background:linear-gradient(160deg,#fff 0%,#f1f8f3 100%);box-shadow:0 12px 30px rgba(16,63,44,.07)}
+.layout-landing .sapa-heading{display:block;margin-bottom:.8rem}
+.layout-landing .sapa-heading h2{font-size:1.25rem}
+.layout-landing .sapa-source{display:inline-flex;margin-top:.35rem}
+.layout-landing .sapa-kpis{grid-template-columns:1fr 1fr;gap:.55rem;margin:.75rem 0}
+.layout-landing .sapa-kpi{padding:.75rem;border-radius:.7rem}
+.layout-landing .sapa-kpi>strong{font-size:clamp(1.55rem,3vw,2rem)}
+.layout-landing .sapa-detail-grid{grid-template-columns:1fr;gap:.65rem}
+.layout-landing .sapa-panel{padding:.8rem;border-radius:.7rem}
+.layout-landing .sapa-recent-reviews{max-height:18rem;overflow:auto}
+.news-card-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.news-card{display:flex;min-width:0;flex-direction:column;overflow:hidden;border:1px solid #e2ebe5;border-radius:.9rem;background:#fff;box-shadow:0 8px 24px rgba(22,54,39,.045)}
+.news-card-image-link{display:block;overflow:hidden;background:#edf3ef}
+.news-card-image{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.news-card-image--empty{display:grid;place-items:center;color:#668073;font-size:.85rem;background:linear-gradient(135deg,#eaf3ed,#dcebe1)}
+.news-card-body{display:flex;flex:1;flex-direction:column;align-items:flex-start;padding:1rem}
+.news-card-date{color:#718078;font-size:.78rem}
+.news-card h3{margin:.45rem 0 .55rem;font-size:1.05rem;line-height:1.35}
+.news-card h3 a{color:#214b39;text-decoration:none}
+.news-card h3 a:hover{text-decoration:underline}
+.news-card-body p{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:3;margin:.1rem 0 .9rem;color:#617168;font-size:.9rem}
+.news-card-readmore{margin-top:auto;padding-top:.4rem;color:#087653;font-weight:750;text-decoration:none}
+@media(max-width:820px){.layout-landing .page-content{grid-template-columns:minmax(0,1fr)}.layout-landing .page-content>.page-block-wrap:nth-child(2){grid-column:1;grid-row:auto}.layout-landing .page-content>.page-block-wrap:first-child .rich-content>section:first-child,.layout-landing .page-content>.page-block-wrap:first-child .rich-content>section:not(:first-child){grid-column:1}.layout-landing .sapa-detail-grid{grid-template-columns:1fr 1fr}.news-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.layout-landing .sapa-detail-grid{grid-template-columns:1fr}.news-card-grid{grid-template-columns:1fr}}
+
     </style>
 </head>
 <body class="layout-<?= esc(($template ?? 'default'), 'attr') ?>">
