@@ -1,3 +1,13 @@
+## 20 Desember 2026 — Koreksi struktur Landing Page
+- Mengganti deretan CTA berbasis slider JavaScript yang rapuh menjadi grid responsif berbasis CSS: 3 kolom desktop, 2 kolom tablet/ponsel.
+- Renderer Landing Page menghilangkan kartu CTA duplikat berdasarkan kombinasi tujuan dan label, tanpa mengubah data sumber.
+- Judul Statistik Madrasah yang tidak memiliki data statistik valid tidak ditampilkan.
+- Blok teks kontak lama yang menduplikasi panel kontak Settings tidak ditampilkan; panel kontak resmi tetap dirender satu kali.
+- Grid berita WordPress diselaraskan dengan class aktual `news-card-grid`.
+- Menambahkan regression test untuk duplikasi CTA, judul statistik/kontak yatim, panel kontak, footer, dan grid.
+- Acuan estetika: Jumper (ThemeWagon), diadaptasi untuk identitas PPID madrasah; bukan menyalin template.
+- CI HEAD `9da045a35836e01d58a9cf53b34270e36cd89fe7` masih berjalan saat pencatatan; hasil belum dinyatakan lulus. Browser acceptance lokal belum dilakukan.
+
 # STATUS TERKINI — 20 Desember 2026 (penyegaran tampilan publik)
 
 **Acuan normatif:** [MASTER-CMS.md](MASTER-CMS.md) v3.4 · **Branch:** `main` · **Commit tampilan:** `d8c1f899fd5819e3a32177aa92bfcd3e978c107c`, `5cfc5527d10c87d90a361726bb347f2b34874786`, `ef287aaf0e58a8fdec5040b35e57fb9ac2930f38`.
