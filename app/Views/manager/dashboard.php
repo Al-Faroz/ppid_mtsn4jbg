@@ -14,9 +14,8 @@
         ['label' => 'Halaman', 'value' => $summary['pages'], 'detail' => number_format($summary['publishedPages'], 0, ',', '.') . ' terbit · ' . number_format($summary['draftPages'], 0, ',', '.') . ' draft', 'url' => 'manager/halaman', 'tone' => 'primary', 'icon' => '▤'],
         ['label' => 'Library Objek', 'value' => $summary['objects'], 'detail' => 'Instance objek aktif', 'url' => 'manager/objek', 'tone' => 'info', 'icon' => '▣'],
         ['label' => 'Media Library', 'value' => $summary['media'], 'detail' => 'Aset media tersimpan', 'url' => 'manager/media', 'tone' => 'success', 'icon' => '▧'],
-        ['label' => 'Item Konten', 'value' => $summary['items'], 'detail' => number_format($summary['draftItems'], 0, ',', '.') . ' item draft', 'url' => 'manager/item-konten', 'tone' => 'warning', 'icon' => '▦'],
     ] as $card): ?>
-    <div class="col-sm-6 col-xl-3">
+    <div class="col-sm-6 col-xl-4">
         <a class="text-reset text-decoration-none" href="<?= site_url($card['url']) ?>">
             <div class="card h-100">
                 <div class="card-body">
