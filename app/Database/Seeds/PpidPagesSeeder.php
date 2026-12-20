@@ -214,6 +214,19 @@ class PpidPagesSeeder extends Seeder
     private function seedSpecialObjects($db, array $pageIds, string $now): void
     {
         $specs = [
+            // Beranda uses the same halaman_blok + Library renderer as every page.
+            // This local Datatable is explicitly simulated, never presented as official data.
+            '1' => ['datatable', 'Beranda — Pengumuman Simulasi', [], [
+                'judul_tabel' => 'Pengumuman Terbaru',
+                'pengantar' => 'Konten simulasi untuk pengujian; bukan pengumuman resmi.',
+                'kolom' => [['field' => 'judul', 'label' => 'Pengumuman'], ['field' => 'ringkasan', 'label' => 'Keterangan']],
+                'search' => false,
+                'jumlah_baris' => 3,
+            ], [
+                ['[SIMULASI] Informasi Layanan Publik', 'SIMULASI — Contoh pengumuman untuk menguji tampilan Beranda.'],
+                ['[SIMULASI] Agenda Kegiatan Madrasah', 'SIMULASI — Jadwal kegiatan belum berasal dari sumber resmi.'],
+                ['[SIMULASI] Pembaruan Informasi PPID', 'SIMULASI — Contoh informasi; bukan pemberitahuan resmi.'],
+            ]],
             '2_E' => ['embed_internal', 'Struktur Organisasi — Embed', ['judul' => 'Bagan Struktur Organisasi', 'sumber_kode' => '', 'path' => ''], [], null],
             '4_A' => ['embed_internal', 'PTSP — Formulir', ['judul' => 'Formulir Layanan PTSP', 'sumber_kode' => '', 'path' => ''], [], null],
             '4_B' => ['embed_internal', 'Pengaduan — Formulir', ['judul' => 'Formulir Pengaduan', 'sumber_kode' => '', 'path' => ''], [], null],
