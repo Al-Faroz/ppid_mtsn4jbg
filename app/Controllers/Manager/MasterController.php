@@ -280,7 +280,7 @@ class MasterController extends BaseController
             (new AuditLogger($db))->record('pulihkan', $resource, $id, 'Memulihkan '.$resource);
             if ($db->transStatus() === false) throw new \RuntimeException('Transaksi pemulihan data gagal.');
             $db->transCommit();
-        } catch (\\Throwable $exception) {
+        } catch (\Throwable $exception) {
             $db->transRollback();
             log_message('error', 'Master restore gagal: {message}', ['message' => $exception->getMessage()]);
             return redirect()->back()->with('error','Data gagal dipulihkan.');
