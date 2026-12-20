@@ -16,6 +16,15 @@ final class IntegrationDatasetServiceTest extends CIUnitTestCase
         $this->assertNotContains('sapa.ulasan_individual', $codes);
     }
 
+    public function testSapaOverviewKeepsEveryValidServiceInRankedOrder(): void
+    {
+        $source = file_get_contents(APPPATH . 'Services/IntegrationDatasetService.php');
+
+        $this->assertStringContainsString('$serviceCount = count($services);', $source);
+        $this->assertStringNotContainsString('array_slice($services, 0, 6)', $source);
+        $this->assertStringContainsString('usort($services', $source);
+    }
+
     public function testDatasetFacadeReadsSnapshotsAndNeverCallsRemoteApis(): void
     {
         $source = file_get_contents(APPPATH . 'Services/IntegrationDatasetService.php');
