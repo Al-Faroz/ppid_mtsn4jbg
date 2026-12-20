@@ -169,16 +169,24 @@ class PageBlockService
             $this->lockEditablePage($pageId);
 
             // Match ObjekController::delete() lock order to serialize attach/delete.
+            $candidate = $this->db->table('objek')->select('jenis_objek_id')
+                ->where('id', $objectId)->where('deleted_at', null)->get()->getRowArray();
+            if (! $candidate) {
+                throw new RuntimeException('Objek tidak aktif atau bukan jenis Objek CMS yang didukung.');
+            }
+
+            // Match object create/update/restore lock order: type first, object second.
+            $type = $this->db->query(
+                'SELECT id, kode, aktif FROM jenis_objek WHERE id = ? FOR UPDATE',
+                [(int) $candidate['jenis_objek_id']]
+            )->getRowArray();
             $object = $this->db->query(
-                'SELECT o.id, o.aktif, jo.kode
-                 FROM objek AS o
-                 INNER JOIN jenis_objek AS jo ON jo.id = o.jenis_objek_id
-                 WHERE o.id = ? AND o.deleted_at IS NULL
-                 FOR UPDATE',
+                'SELECT id, aktif FROM objek WHERE id = ? AND deleted_at IS NULL FOR UPDATE',
                 [$objectId]
             )->getRowArray();
 
-            if (! $object || (int) $object['aktif'] !== 1 || ! in_array($object['kode'], self::OBJECT_TYPES, true)) {
+            if (! $object || ! $type || (int) $object['aktif'] !== 1
+                || (int) $type['aktif'] !== 1 || ! in_array($type['kode'], self::OBJECT_TYPES, true)) {
                 throw new RuntimeException('Objek tidak aktif atau bukan jenis Objek CMS yang didukung.');
             }
 
