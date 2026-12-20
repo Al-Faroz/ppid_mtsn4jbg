@@ -63,13 +63,33 @@ final class ObjectRegistryContractTest extends CIUnitTestCase
         $this->assertNotFalse($end);
         $restore = substr($source, $start, $end - $start);
         $this->assertStringContainsString('FOR UPDATE', $restore);
-        $this->assertStringContainsString('jo.aktif AS jenis_aktif', $restore);
+        $this->assertStringContainsString("$type = $this->lockObjectTypeRow($db, (int) $candidate['jenis_objek_id'])", $restore);
+        $this->assertStringContainsString("$row['jenis_aktif'] = $type['aktif']", $restore);
         $this->assertStringContainsString("(int) \$row['jenis_aktif'] !== 1", $restore);
         $this->assertStringContainsString('TrustedSourceRegistry::driveSources()', $restore);
         $this->assertStringContainsString('TrustedSourceRegistry::resolveEmbedUrl($sourceKey, $path)', $restore);
         $this->assertStringContainsString("! in_array(\$code, self::ACTIVE_TYPES, true)", $restore);
         $this->assertStringContainsString("! in_array(\$activeInput, ['0', '1'], true)", $restore);
         $this->assertStringContainsString("->where('deleted_at', null)", $source);
+    }
+
+    public function testObjectRestoreLocksTypeBeforeObjectAndTrustedSourceValidation(): void
+    {
+        $source = file_get_contents(APPPATH . 'Controllers/Manager/ObjekController.php');
+        $start = strpos($source, 'public function restore(int $id)');
+        $end = strpos($source, 'private function validatedObject', $start);
+        $this->assertNotFalse($start);
+        $this->assertNotFalse($end);
+        $restore = substr($source, $start, $end - $start);
+
+        $typeLock = strpos($restore, '$this->lockObjectTypeRow($db');
+        $objectLock = strpos($restore, 'SELECT * FROM objek WHERE id = ? AND deleted_at IS NOT NULL FOR UPDATE');
+        $sourceValidation = strpos($restore, 'TrustedSourceRegistry::driveSources()');
+        $this->assertNotFalse($typeLock);
+        $this->assertNotFalse($objectLock);
+        $this->assertNotFalse($sourceValidation);
+        $this->assertLessThan($objectLock, $typeLock);
+        $this->assertLessThan($sourceValidation, $objectLock);
     }
 
     public function testAllSevenMasterObjectTypesHaveValidRegistrySchemaDefaultsAndRenderer(): void
