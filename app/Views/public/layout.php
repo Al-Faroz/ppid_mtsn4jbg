@@ -569,6 +569,50 @@ body.layout-landing main{width:min(1200px,calc(100% - 2rem));margin:1.4rem auto 
 .layout-landing .landing-hero>.landing-hero-copy,.layout-landing .landing-hero>.landing-hero-sapa{position:relative;z-index:1}
 
 
+
+/* Jumper-inspired editorial layout: full-width rhythm, deliberate grids, no carousel clones. */
+.layout-landing main{width:min(1320px,calc(100% - 4rem));padding:2.4rem 0 3.4rem}
+.layout-landing main article{width:100%;max-width:none}
+.layout-landing .page-content{display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:1.35rem;row-gap:2rem;align-items:start}
+.layout-landing .page-content>.page-block-wrap{grid-column:1/-1;min-width:0;margin:0!important}
+.layout-landing .page-content>.page-block-wrap.is-cta{grid-column:span 4;align-self:stretch}
+.layout-landing .page-content>.page-block-wrap.is-cta .page-block{height:100%;min-height:5rem;display:flex;align-items:center;justify-content:center;padding:1rem 1.1rem;border:1px solid #e5ebe5;border-radius:.25rem;background:#fff;box-shadow:0 4px 18px rgba(14,48,33,.035);transition:border-color .2s ease,transform .2s ease,box-shadow .2s ease}
+.layout-landing .page-content>.page-block-wrap.is-cta .page-block:hover{transform:translateY(-3px);border-color:#b9cbbb;box-shadow:0 12px 28px rgba(14,48,33,.09)}
+.layout-landing .page-content>.page-block-wrap.is-cta .public-cta-button{width:100%;min-height:3rem;border-radius:.2rem;letter-spacing:.06em;text-transform:uppercase;font-size:.76rem}
+.layout-landing .page-content>.page-block-wrap.is-news{grid-column:1/-1}
+.layout-landing .page-content>.page-block-wrap.is-statistic{grid-column:span 4}
+.layout-landing .page-content>.page-block-wrap.is-news .page-block{margin:0}
+.layout-landing .page-content>.page-block-wrap.is-news .news-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:1.25rem}
+.layout-landing .page-content>.page-block-wrap.is-news .news-card{height:100%;border-radius:.25rem;box-shadow:0 4px 18px rgba(14,48,33,.04)}
+.layout-landing .page-content>.page-block-wrap.is-news .news-card-image{aspect-ratio:16/9;object-fit:cover}
+.layout-landing .page-content>.page-block-wrap.is-news .news-card-body{padding:1.15rem}
+.layout-landing .page-content>.page-block-wrap.is-news .news-card h3{font-size:1rem;line-height:1.45}
+.layout-landing .page-content>.page-block-wrap.is-news .news-card p{font-size:.88rem;line-height:1.65}
+.layout-landing .page-content>.page-block-wrap.is-statistic .page-block{height:100%;border-radius:.25rem}
+.layout-landing .page-content>.page-block-wrap.is-cta:first-of-type{margin-top:.25rem}
+.layout-landing .landing-contact{margin:2.5rem auto 0;width:min(1320px,calc(100% - 4rem));border:1px solid #e3eae3;border-radius:.25rem;box-shadow:none}
+.layout-landing .site-footer{margin-top:0}
+.layout-landing .site-footer-inner{display:grid;grid-template-columns:1fr 1fr;gap:2rem}
+.layout-landing .site-footer-bottom{grid-column:1/-1}
+@media(max-width:900px){
+ .layout-landing main{width:calc(100% - 2rem)}
+ .layout-landing .page-content>.page-block-wrap.is-cta{grid-column:span 6}
+ .layout-landing .page-content>.page-block-wrap.is-news .news-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .layout-landing .landing-contact{width:calc(100% - 2rem)}
+}
+@media(max-width:600px){
+ .layout-landing main{width:calc(100% - 1.25rem);padding:1.3rem 0 2rem}
+ .layout-landing .page-content{row-gap:1.1rem;column-gap:.65rem}
+ .layout-landing .page-content>.page-block-wrap.is-cta{grid-column:span 6}
+ .layout-landing .page-content>.page-block-wrap.is-cta .page-block{min-height:4.1rem;padding:.55rem}
+ .layout-landing .page-content>.page-block-wrap.is-cta .public-cta-button{font-size:.68rem}
+ .layout-landing .page-content>.page-block-wrap.is-news .news-grid{grid-template-columns:1fr}
+ .layout-landing .page-content>.page-block-wrap.is-statistic{grid-column:1/-1}
+ .layout-landing .landing-contact{width:calc(100% - 1.25rem)}
+ .layout-landing .site-footer-inner{grid-template-columns:1fr}
+ .layout-landing .site-footer-bottom{grid-column:auto}
+}
+
 /* PPID visual identity — editorial, restrained, consistent across public pages. */
 :root{--ppid-forest:#123f32;--ppid-forest-deep:#0a2d24;--ppid-leaf:#34785a;--ppid-gold:#b99a5c;--ppid-paper:#f5f5ef;--ppid-ink:#26382f;--ppid-muted:#68786e;--ppid-line:#e2e8e1}
 html{scroll-behavior:smooth;scroll-padding-top:6rem}
@@ -709,43 +753,6 @@ document.querySelectorAll('article figure.shape-left,article figure.shape-right'
     if(image.complete)applyShape();else image.addEventListener('load',applyShape,{once:true});
 });
 </script>
-<script>
-(function(){
- const content=document.querySelector('body.layout-landing .page-content');
- if(!content)return;
- const children=Array.from(content.children);
- const start=children.findIndex(el=>el.classList.contains('is-cta'));
- if(start<0)return;
- const group=[];
- for(let i=start;i<children.length;i++){
-   const el=children[i];
-   if(!el.classList.contains('is-cta'))break;
-   group.push(el);
- }
- if(group.length<4)return;
- const slider=document.createElement('section');
- slider.className='portal-services-slider';
- slider.setAttribute('aria-label','Slider Portal Layanan Digital Madrasah');
- const track=document.createElement('div');
- track.className='portal-services-track';
- track.setAttribute('tabindex','0');
- track.setAttribute('aria-label','Daftar portal layanan');
- const controls=document.createElement('div');
- controls.className='portal-services-controls';
- const prev=document.createElement('button');
- prev.type='button';prev.setAttribute('aria-label','Portal sebelumnya');prev.textContent='‹';
- const next=document.createElement('button');
- next.type='button';next.setAttribute('aria-label','Portal berikutnya');next.textContent='›';
- controls.append(prev,next);slider.append(track,controls);
- content.insertBefore(slider,group[0]);
- group.forEach(item=>track.appendChild(item));
- const step=()=>{const item=track.querySelector('.page-block-wrap');return item?item.getBoundingClientRect().width+16:300};
- const update=()=>{const max=track.scrollWidth-track.clientWidth;prev.disabled=track.scrollLeft<=2;next.disabled=track.scrollLeft>=max-2;slider.classList.toggle('is-overflowing',max>2)};
- prev.addEventListener('click',()=>track.scrollBy({left:-step(),behavior:'smooth'}));
- next.addEventListener('click',()=>track.scrollBy({left:step(),behavior:'smooth'}));
- track.addEventListener('scroll',update,{passive:true});
- window.addEventListener('resize',update);
- requestAnimationFrame(()=>{update();requestAnimationFrame(update)});
-})();</script>
+
 </body>
 </html>
