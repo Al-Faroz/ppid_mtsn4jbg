@@ -153,18 +153,66 @@ class MasterController extends BaseController
         try {
             if ($resource === 'menu') {
                 $lockedMenu = $db->query(
-                    'SELECT id FROM menu WHERE id = ? AND deleted_at IS NULL FOR UPDATE',
+                    'SELECT id, halaman_id FROM menu WHERE id = ? AND deleted_at IS NULL FOR UPDATE',
                     [$id]
                 )->getRowArray();
-                if (! $lockedMenu) throw new \RuntimeException('Menu tidak ditemukan atau sudah dihapus.');
+                if (! $lockedMenu) throw new \\RuntimeException('Menu tidak ditemukan atau sudah dihapus.');
+
+                // Canonical navigation lock order: Menu -> all target Pages -> Sub-menu rows.
+                $pageIds = [];
+                if ((int) ($lockedMenu['halaman_id'] ?? 0) > 0) {
+                    $pageIds[] = (int) $lockedMenu['halaman_id'];
+                }
+                $children = $db->table('sub_menu')->select('id, halaman_id')
+                    ->where('menu_id', $id)->where('deleted_at', null)
+                    ->orderBy('halaman_id', 'ASC')->orderBy('id', 'ASC')
+                    ->get()->getResultArray();
+                foreach ($children as $child) {
+                    $pageId = (int) ($child['halaman_id'] ?? 0);
+                    if ($pageId > 0) $pageIds[] = $pageId;
+                }
+                $pageIds = array_values(array_unique($pageIds));
+                sort($pageIds, SORT_NUMERIC);
+                foreach ($pageIds as $pageId) {
+                    $db->query('SELECT id FROM halaman WHERE id = ? FOR UPDATE', [$pageId])->getRowArray();
+                }
+                $lockedChildren = $db->query(
+                    'SELECT id FROM sub_menu WHERE menu_id = ? AND deleted_at IS NULL ORDER BY id ASC FOR UPDATE',
+                    [$id]
+                )->getResultArray();
 
                 // Mark only children deleted by this cascade. A submenu deleted
                 // independently must never be restored with its parent.
-                $db->table('sub_menu')->where('menu_id', $id)->where('deleted_at', null)->update([
-                    'deleted_at' => $deletedAt,
-                    'deleted_with_menu' => 1,
-                    'updated_at' => $deletedAt,
-                ]);
+                if ($lockedChildren !== []) {
+                    $db->table('sub_menu')->where('menu_id', $id)->where('deleted_at', null)->update([
+                        'deleted_at' => $deletedAt,
+                        'deleted_with_menu' => 1,
+                        'updated_at' => $deletedAt,
+                    ]);
+                }
+            } elseif ($resource === 'submenu') {
+                // Match update/restore lock order: parent Menu -> target Page -> Sub-menu.
+                $candidate = $db->table('sub_menu')->select('menu_id, halaman_id')
+                    ->where('id', $id)->where('deleted_at', null)->get()->getRowArray();
+                if (! $candidate) throw new \\RuntimeException('Sub-menu tidak ditemukan atau sudah dihapus.');
+
+                $parent = $db->query(
+                    'SELECT id FROM menu WHERE id = ? AND deleted_at IS NULL FOR UPDATE',
+                    [(int) $candidate['menu_id']]
+                )->getRowArray();
+                if (! $parent) throw new \\RuntimeException('Menu induk tidak ditemukan atau sudah dihapus.');
+
+                $page = $db->query(
+                    "SELECT id FROM halaman WHERE id = ? AND rezim = 'dinamis' AND deleted_at IS NULL FOR UPDATE",
+                    [(int) $candidate['halaman_id']]
+                )->getRowArray();
+                if (! $page) throw new \\RuntimeException('Halaman tujuan Sub-menu tidak ditemukan atau sudah dihapus.');
+
+                $lockedSubmenu = $db->query(
+                    'SELECT id FROM sub_menu WHERE id = ? AND menu_id = ? AND halaman_id = ? AND deleted_at IS NULL FOR UPDATE',
+                    [$id, (int) $candidate['menu_id'], (int) $candidate['halaman_id']]
+                )->getRowArray();
+                if (! $lockedSubmenu) throw new \\RuntimeException('Sub-menu berubah selama proses penghapusan.');
             }
             $db->table($table)->where('id',$id)->update(['deleted_at'=>$deletedAt,'updated_at'=>$deletedAt]);
             (new AuditLogger($db))->record('hapus',$resource,$id,'Menghapus (soft delete) '.$resource);
