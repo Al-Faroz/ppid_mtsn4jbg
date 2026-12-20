@@ -33,6 +33,10 @@ $configuredDatabase = Get-EnvValue "database.default.database"
 if ($configuredDatabase -ne $DatabaseName) {
     throw "Target tidak cocok. Argumen=$DatabaseName, .env database.default.database=$configuredDatabase. Tidak ada perubahan dilakukan."
 }
+$ciEnvironment = Get-EnvValue "CI_ENVIRONMENT" "development"
+if ($ciEnvironment -eq "testing" -or $env:PPID_DB_GROUP -eq "tests") {
+    throw "Upgrade database aplikasi tidak boleh dijalankan dengan CI_ENVIRONMENT=testing atau PPID_DB_GROUP=tests."
+}
 
 $mysql = if ($env:MYSQL_BIN) { $env:MYSQL_BIN } else { "E:\xampp\mysql\bin\mysql.exe" }
 $mysqldump = if ($env:MYSQLDUMP_BIN) { $env:MYSQLDUMP_BIN } else { "E:\xampp\mysql\bin\mysqldump.exe" }
