@@ -26,6 +26,8 @@ final class HalamanManagementTest extends CIUnitTestCase
     private array $ownedFileIds = [];
     private array $ownedOrganizationIds = [];
     private array $ownedMediaPaths = [];
+    private array $menuIds = [];
+    private array $subMenuIds = [];
 
     protected function setUp(): void
     {
@@ -60,6 +62,8 @@ final class HalamanManagementTest extends CIUnitTestCase
         $this->withSession([]);
 
         if ($this->fixtureDb !== null) {
+            if ($this->subMenuIds !== []) $this->fixtureDb->table('sub_menu')->whereIn('id', $this->subMenuIds)->delete();
+            if ($this->menuIds !== []) $this->fixtureDb->table('menu')->whereIn('id', $this->menuIds)->delete();
             $matchedRows = $this->fixtureDb->table('halaman')->select('id')
                 ->like('slug', '-' . $this->suffix, 'before')->get()->getResultArray();
             $allPageIds = array_values(array_unique(array_merge(
@@ -119,22 +123,60 @@ final class HalamanManagementTest extends CIUnitTestCase
         $this->get('/publication-' . $this->suffix)->assertNotFound();
     }
 
-    public function testPageTemplateIsSavedAndAppliedToPublicLayout(): void
+    public function testAllPageTemplatesAreSavedAndAppliedToPublicLayout(): void
     {
-        $input = $this->pageInput('article-template');
-        $input['template'] = 'article';
-        $response = $this->postWithCsrf('/manager/halaman', $input);
-        $response->assertRedirect();
+        foreach (['default', 'article', 'wide'] as $template) {
+            $input = $this->pageInput($template . '-template');
+            $input['template'] = $template;
+            $response = $this->postWithCsrf('/manager/halaman', $input);
+            $response->assertRedirect();
 
-        $page = $this->fixtureDb->table('halaman')->where('slug', 'article-template-' . $this->suffix)->get()->getRowArray();
-        $this->assertIsArray($page);
-        $this->pageIds[] = (int) $page['id'];
-        $this->assertSame('article', $page['template']);
+            $slug = $template . '-template-' . $this->suffix;
+            $page = $this->fixtureDb->table('halaman')->where('slug', $slug)->get()->getRowArray();
+            $this->assertIsArray($page);
+            $this->pageIds[] = (int) $page['id'];
+            $this->assertSame($template, $page['template']);
 
-        $this->fixtureDb->table('halaman')->where('id', (int) $page['id'])->update(['status' => 'publish']);
-        $public = $this->get('/article-template-' . $this->suffix);
-        $public->assertOK();
-        $this->assertStringContainsString('body class="layout-article"', (string) $public->response()->getBody());
+            $this->fixtureDb->table('halaman')->where('id', (int) $page['id'])->update(['status' => 'publish']);
+            $public = $this->get('/' . $slug);
+            $public->assertOK();
+            $this->assertStringContainsString('body class="layout-' . $template . '"', (string) $public->response()->getBody());
+        }
+    }
+
+    public function testPublicNavigationUsesActualSubmenuNamesAndKeepsGroups(): void
+    {
+        $pageId = $this->createPage('navigation-child');
+        $this->fixtureDb->table('halaman')->where('id', $pageId)->update(['status' => 'publish']);
+
+        $now = date('Y-m-d H:i:s');
+        $this->fixtureDb->table('menu')->insert([
+            'nama' => 'Menu Pengelompokan ' . $this->suffix,
+            'halaman_id' => null,
+            'urutan' => 900,
+            'aktif' => 1,
+            'created_at' => $now,
+            'updated_at' => $now,
+        ]);
+        $menuId = (int) $this->fixtureDb->insertID();
+        $this->menuIds[] = $menuId;
+
+        $this->fixtureDb->table('sub_menu')->insert([
+            'menu_id' => $menuId,
+            'nama' => 'Nama Submenu Aktual ' . $this->suffix,
+            'halaman_id' => $pageId,
+            'urutan' => 1,
+            'aktif' => 1,
+            'created_at' => $now,
+            'updated_at' => $now,
+        ]);
+        $this->subMenuIds[] = (int) $this->fixtureDb->insertID();
+
+        $response = $this->get('/navigation-child-' . $this->suffix);
+        $response->assertOK();
+        $response->assertSee('Menu Pengelompokan ' . $this->suffix);
+        $response->assertSee('Nama Submenu Aktual ' . $this->suffix);
+        $response->assertDontSee('<summary>Submenu</summary>', false);
     }
 
     public function testOperatorCanPreviewDraftWithoutPublishingOrCachingIt(): void
