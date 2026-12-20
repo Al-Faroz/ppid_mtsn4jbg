@@ -14,7 +14,7 @@ if ($managerFaviconPath !== '') {
     $managerFaviconId = (int) substr($managerFaviconPath, strlen('/media/'));
     $managerFaviconMime = (string) (db_connect()->table('file')->select('mime_type')->where('id', $managerFaviconId)->where('deleted_at', null)->get()->getRow('mime_type') ?? '');
 }
-$managerFaviconType = in_array($managerFaviconMime, ['image/png','image/svg+xml'], true) ? $managerFaviconMime : 'image/x-icon';
+$managerFaviconType = $managerFaviconPath !== '' ? 'image/png' : 'image/x-icon';
 $managerFaviconUrl = $managerFaviconPath !== '' ? site_url(ltrim($managerFaviconPath, '/')) : base_url('assets/sneat/img/favicon/favicon.ico');
 ?>
 <link rel="icon" href="<?= esc($managerFaviconUrl, 'attr') ?>" type="<?= esc($managerFaviconType, 'attr') ?>">
