@@ -16,7 +16,14 @@ final class BrandingSettingsTest extends CIUnitTestCase
         $this->assertStringContainsString("image/png", $view);
     }
 
-    public function testMediaLibraryPreventsDeletingAssetsCurrentlyUsedForBranding(): void\n    {\n        $media = file_get_contents(APPPATH . 'Controllers/Manager/MediaController.php');\n        $this->assertStringContainsString('$usedAsLogo', $media);\n        $this->assertStringContainsString('$usedAsFavicon', $media);\n    }\n\n    public function testPublicAndAdminLayoutsReadBrandingFromSettings(): void
+    public function testMediaLibraryPreventsDeletingAssetsCurrentlyUsedForBranding(): void
+    {
+        $media = file_get_contents(APPPATH . 'Controllers/Manager/MediaController.php');
+        $this->assertStringContainsString('$usedAsLogo', $media);
+        $this->assertStringContainsString('$usedAsFavicon', $media);
+    }
+
+    public function testPublicAndAdminLayoutsReadBrandingFromSettings(): void
     {
         $public = file_get_contents(APPPATH . 'Views/public/layout.php');
         $admin = file_get_contents(APPPATH . 'Views/manager/layout.php');
