@@ -338,7 +338,7 @@ class PpidPagesSeeder extends Seeder
             if ($row) {
                 if (trim((string) ($row['value'] ?? '')) === '') {
                     $db->table('settings')->where('id', (int) $row['id'])->update([
-                        'value' => $value, 'type' => $key === 'landing_hero_slides' ? 'json' : 'integer',
+                        'value' => $value, 'type' => 'string',
                         'updated_at' => $now,
                     ]);
                 }
@@ -346,7 +346,7 @@ class PpidPagesSeeder extends Seeder
             }
             $db->table('settings')->insert([
                 'class' => 'Ppid', 'key' => $key, 'value' => $value,
-                'type' => $key === 'landing_hero_slides' ? 'json' : 'integer',
+                'type' => 'string',
                 'created_at' => $now, 'updated_at' => $now,
             ]);
         }
