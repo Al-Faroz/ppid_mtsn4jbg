@@ -9,6 +9,7 @@
 2. Penghapusan atau penurunan peran Super Admin aktif wajib mengunci roster Super Admin aktif di dalam transaksi (`SELECT ... FOR UPDATE`) sebelum memutuskan apakah akun tersebut merupakan Super Admin terakhir. Pemeriksaan di luar transaksi tidak cukup untuk mencegah dua permintaan bersamaan.
 3. Pemasangan referensi Objek ke Halaman dan penghapusan Objek wajib mengunci baris induk Objek yang sama dalam transaksi. Pemeriksaan jumlah referensi dilakukan setelah lock diperoleh; blok nonaktif/terhapus dan item konten yang masih tersimpan tetap dihitung sebagai referensi.
 4. Setiap perubahan yang memiliki efek samping pada lebih dari satu tabel wajib menyertakan Audit Log dalam transaksi yang sama bila operasi tersebut diaudit. Kegagalan audit membatalkan mutasi data.
+5. Renderer Objek wajib menerima konteks Halaman (termasuk rezim Landing Page/dinamis) agar perilaku judul dan presentasi sesuai konteks. Tautan item Datatable hanya boleh berupa path internal atau URL HTTPS; validasi harus dilakukan saat penyimpanan dan kembali saat render.
 
 ## 0. Otoritas, istilah, dan aturan perubahan
 
