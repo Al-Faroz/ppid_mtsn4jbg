@@ -790,6 +790,7 @@ footer{color:#6d7c72}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
 </style>
+    <link rel="stylesheet" href="<?= esc(base_url('assets/css/public-site.css'), 'attr') ?>">
 </head>
 <?php
 $publicSettings = service('settings');
@@ -804,8 +805,10 @@ $publicEmail = trim((string) ($publicSettings->get('Ppid.email') ?? ''));
 $publicPhone = trim((string) ($publicSettings->get('Ppid.telepon') ?? ''));
 ?>
 <body class="layout-<?= esc(($template ?? 'default'), 'attr') ?>">
+<a class="skip-link" href="#site-content">Lewati ke konten utama</a>
 <header class="site-header"><div class="site-header-inner"><a class="site-brand" href="<?= site_url('/') ?>"><span class="site-brand-mark" aria-hidden="true"><?php if ($publicLogoPath !== ''): ?><img src="<?= esc(site_url(ltrim($publicLogoPath, '/')), 'attr') ?>" alt=""><?php else: ?><?= esc(mb_substr($publicSiteName, 0, 1)) ?><?php endif ?></span><span class="site-brand-copy"><strong><?= esc($publicSiteName) ?></strong><small><?= esc($publicSchoolName) ?></small></span></a><span class="site-header-note">PPID</span></div></header>
 <?= view('public/navigation', ['navigation' => $navigation ?? []]) ?>
+<div class="site-content" id="site-content">
 <?php if (($template ?? '') === 'landing' && !empty($landingHero)): ?><?= $landingHero ?><?php endif ?>
 <?php if (!empty($preview) || !empty($hasPageContent)): ?>
 <main>
@@ -822,6 +825,7 @@ $publicPhone = trim((string) ($publicSettings->get('Ppid.telepon') ?? ''));
     </article>
 </main>
 <?php endif ?>
+</div>
 <?php $officialChannels = [
 ['Website','https://mtsn4jombang.sch.id'],['Instagram','https://www.instagram.com/mtsn4jombang/'],
 ['TikTok','https://www.tiktok.com/@mtsn4jombang'],['Facebook','https://www.facebook.com/KabarMatsaFour'],
@@ -843,14 +847,5 @@ $publicPhone = trim((string) ($publicSettings->get('Ppid.telepon') ?? ''));
         <div class="site-footer-bottom"><span>© <?= date('Y') ?> <?= esc($publicSchoolName) ?>. Hak cipta dilindungi.</span><?php if ($publicFooterCredit !== ''): ?><span><?= esc($publicFooterCredit) ?></span><?php endif ?></div>
     </div>
 </footer>
-<script>
-document.querySelectorAll('article figure.shape-left,article figure.shape-right').forEach(function(figure){
-    const image=figure.querySelector('img');
-    if(!image)return;
-    const applyShape=function(){if(image.naturalWidth>0)figure.style.shapeOutside='url("'+image.currentSrc.replace(/["\\]/g,'')+'")';};
-    if(image.complete)applyShape();else image.addEventListener('load',applyShape,{once:true});
-});
-</script>
-
 </body>
 </html>

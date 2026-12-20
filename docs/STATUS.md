@@ -1,3 +1,11 @@
+## 20 Desember 2026 — Penyatuan tampilan publik Landing Page dan halaman dinamis
+- Menambahkan stylesheet publik bersama yang memoles identitas situs, navigasi, Hero, konten teks kaya, kartu objek, tabel/pencarian/paginasi, berita, SAPA, grafik, kalender, album foto, kontak, dan footer dengan tata letak responsif desktop/tablet/ponsel.
+- Layout publik kini memuat stylesheet tersebut, menyediakan tautan aksesibilitas untuk melewati navigasi, dan membungkus area konten secara konsisten. Header dan footer dirapikan agar membentang penuh layar.
+- Halaman Landing Page yang belum dikonfigurasi memakai gaya empty-state yang sama. CSS khusus Kalender dipindahkan dari view ke stylesheet bersama; tampilan agenda otomatis digunakan pada layar kecil.
+- Menghapus skrip presentasi yang mengubah inline style gambar saat runtime; pembungkusan gambar kini tetap memakai aturan CSS yang dapat diprediksi.
+- Menambahkan regression contract untuk pemuatan stylesheet, skip navigation, breakpoint responsif, empty state, dan tidak adanya CSS inline khusus Kalender.
+- CI untuk perubahan ini menunggu; belum mengklaim lulus. Tidak ada konten dummy atau data aplikasi yang ditambahkan/diubah.
+
 ## 20 Desember 2026 — Pembatasan kewenangan sumber tepercaya
 - Pengaturan integrasi kini membedakan kewenangan sesuai Master CMS v3.4: Super Admin dan Operator dapat mengelola sumber folder Google Drive; hanya Super Admin yang dapat mengubah allowlist origin/path Embed Internal.
 - Form menampilkan field Drive yang dapat diedit Operator dan field Embed Internal dalam mode terkunci. Permintaan Operator yang mencoba mengirim field Embed ditolak; penyimpanan Drive tidak menimpa konfigurasi Embed yang sudah ada.

@@ -36,14 +36,6 @@ foreach ($items as $item) {
     <h2><?= esc($object['nama']) ?></h2>
     <?php if (!$items): ?><p class="muted">Belum ada agenda yang dipublikasikan.</p><?php else: ?>
         <?php if ($mode === 'bulan'): ?>
-            <style>
-                .calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.35rem}
-                .calendar-cell{min-height:5rem;padding:.4rem;border:1px solid #e2e8e5;border-radius:.35rem;min-width:0}
-                .calendar-weekday{font-weight:600;text-align:center;padding:.35rem;font-size:.85rem}
-                .calendar-event{display:block;margin-top:.25rem;font-size:.78rem;overflow-wrap:anywhere}
-                .calendar-agenda-fallback{display:none}
-                @media(max-width:640px){.calendar-month-view{display:none}.calendar-agenda-fallback{display:block}}
-            </style>
             <div class="calendar-month-view">
                 <?php foreach ($months as $month): ?>
                     <?php $first = $month['date']; $daysInMonth = (int) $first->format('t'); $offset = (int) $first->format('N') - 1; ?>

@@ -1,1 +1,17 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Beranda — PPID MTsN 4 Jombang</title><style>body{font-family:system-ui,sans-serif;margin:0;background:#f7f8fa;color:#17212b;display:grid;min-height:100vh;place-items:center;padding:1rem}.box{max-width:42rem;background:#fff;padding:2.5rem;border-radius:1rem;text-align:center}p{color:#65727d}</style></head><body><main class="box"><h1>Beranda sedang disiapkan</h1><p>Landing Page belum dikonfigurasi. Silakan kembali lagi nanti.</p></main></body></html>
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Beranda — PPID MTsN 4 Jombang</title>
+    <link rel="stylesheet" href="<?= esc(base_url('assets/css/public-site.css'), 'attr') ?>">
+</head>
+<body>
+    <main class="landing-unavailable">
+        <section class="landing-unavailable-card" aria-labelledby="landing-unavailable-title">
+            <h1 id="landing-unavailable-title">Beranda sedang disiapkan</h1>
+            <p>Landing Page belum dikonfigurasi. Silakan kembali lagi nanti.</p>
+        </section>
+    </main>
+</body>
+</html>

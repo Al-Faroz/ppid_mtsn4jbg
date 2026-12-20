@@ -110,6 +110,24 @@ final class LandingPageContractTest extends CIUnitTestCase
         $this->assertStringNotContainsString('seedLandingCtas', $seed);
     }
 
+    public function testPublicPagesLoadSharedResponsiveStylesAndProvideSkipNavigation(): void
+    {
+        $layout = file_get_contents(APPPATH . 'Views/public/layout.php');
+        $stylesheet = file_get_contents(ROOTPATH . 'assets/css/public-site.css');
+        $empty = file_get_contents(APPPATH . 'Views/public/landing_empty.php');
+        $calendar = file_get_contents(APPPATH . 'Views/public/objects/kalender.php');
+
+        $this->assertStringContainsString("assets/css/public-site.css", $layout);
+        $this->assertStringContainsString('class="skip-link" href="#site-content"', $layout);
+        $this->assertStringContainsString('id="site-content"', $layout);
+        $this->assertStringContainsString('--ppid-content: 1180px', $stylesheet);
+        $this->assertStringContainsString('@media (max-width: 760px)', $stylesheet);
+        $this->assertStringContainsString('@media (max-width: 520px)', $stylesheet);
+        $this->assertStringContainsString('layout-landing .landing-hero', $stylesheet);
+        $this->assertStringContainsString('landing-unavailable-card', $empty);
+        $this->assertStringNotContainsString('<style>', $calendar);
+    }
+
     public function testPublicNavigationWrapsOnDesktopInsteadOfForcingHorizontalScroll(): void
     {
         $navigation = file_get_contents(APPPATH . 'Views/public/navigation.php');
