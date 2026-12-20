@@ -78,12 +78,12 @@ class GoogleDriveApiClient
                 || ! is_string($file['name'] ?? null)
                 || trim($file['name']) === ''
                 || ! is_string($file['mimeType'] ?? null)
-                || ! str_starts_with(strtolower($file['mimeType']), 'image/')
                 || (isset($file['trashed']) && ! is_bool($file['trashed']))
             ) {
                 throw new RuntimeException('Metadata file Google Drive tidak lengkap atau tidak valid; snapshot dibatalkan.');
             }
             if (($file['trashed'] ?? false) === true
+                || ! str_starts_with(strtolower($file['mimeType']), 'image/')
                 || ! in_array(strtolower($file['mimeType']), $allowedImageTypes, true)
             ) {
                 continue;
