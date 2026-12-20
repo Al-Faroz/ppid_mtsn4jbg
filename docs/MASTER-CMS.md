@@ -340,3 +340,8 @@ Penggantian menyeluruh Master v3.0. Menetapkan satu sumber normatif; mengunci `h
 
 ### v3.0 — 18 Desember 2026 (arsip historis)
 Versi pendahulu yang digantikan oleh v3.1.
+
+
+### Penguncian referensi Halaman saat memasang Objek
+
+Pemasangan Objek ke Halaman harus mengunci baris Halaman dengan `SELECT ... FOR UPDATE` di dalam transaksi sebelum mengunci baris Objek. Penghapusan Halaman memperbarui baris induk yang sama di dalam transaksi. Dengan demikian, jika penghapusan Halaman lebih dahulu memperoleh lock, pemasangan Objek akan membaca status terhapus dan dibatalkan; jika pemasangan lebih dahulu, penghapusan menunggu transaksi pemasangan selesai. Tujuannya mencegah blok baru tertaut ke Halaman yang sudah dihapus akibat race condition.
