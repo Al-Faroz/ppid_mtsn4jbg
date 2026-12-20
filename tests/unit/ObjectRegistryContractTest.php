@@ -156,6 +156,8 @@ final class ObjectRegistryContractTest extends CIUnitTestCase
         $this->assertStringContainsString("whereIn('key', ['logo_path', 'favicon_path', 'landing_hero_background', 'seo_og_default'])", $media);
         $this->assertStringContainsString('site_url(ltrim($seoDefaultImage', file_get_contents(APPPATH . 'Views/public/layout.php'));
         $this->assertStringContainsString('Gambar Open Graph harus berupa URL HTTP(S) atau gambar Media Library.', $master);
+        $this->assertStringContainsString("in_array($group, ['landing', 'umum', 'seo'], true)", $master);
+        $this->assertStringContainsString("id=\"seo-og-media-options\"", file_get_contents(APPPATH . 'Views/manager/master/settings.php'));
     }
 
     public function testPageBlockRestoreLocksAndValidatesTypeBeforeRestoringReference(): void
