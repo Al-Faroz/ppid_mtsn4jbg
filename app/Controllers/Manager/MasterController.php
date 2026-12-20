@@ -211,7 +211,7 @@ class MasterController extends BaseController
         try {
             // Match menu deletion lock order: parent Menu before Sub-menu row.
             if ($resource === 'submenu') {
-                $candidate = $db->table('sub_menu')->select('menu_id')
+                $candidate = $db->table('sub_menu')->select('menu_id, halaman_id')
                     ->where('id', $id)->where('deleted_at IS NOT NULL', null, false)
                     ->get()->getRowArray();
                 if (! $candidate) {
