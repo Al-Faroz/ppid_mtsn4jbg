@@ -131,7 +131,7 @@ Menampilkan data dalam tabel; mendukung judul/pengantar, kolom, urutan, pencaria
 Data diinput melalui form terstruktur, bukan JSON mentah. Jenis minimal batang, garis, pie; field judul, label, nilai, legenda, palet. Validasi konsistensi label/nilai. Grafik halaman manual kecuali sumber lain disetujui; jangan otomatis mengambil data SAPA.
 
 ### 6.4 Statistik
-Komponen angka utama/number card dengan label, nilai, satuan/keterangan, dan gaya warna terkurasi. Nilai dummy wajib ditandai dan tidak boleh dipresentasikan sebagai angka resmi.
+Komponen angka utama/number card dengan label, nilai, satuan/keterangan, dan gaya warna terkurasi. Nilai hanya berasal dari sumber nyata yang dapat diverifikasi; bila tidak tersedia, tampilkan empty state.
 
 ### 6.5 Kalender
 Agenda dengan judul, tanggal mulai/selesai, deskripsi, dan lokasi bila diperlukan. Desktop dapat memakai kalender; mobile menyediakan daftar kronologis.
@@ -204,7 +204,7 @@ Landing Page menggabungkan dua sumber visual yang diberikan pemilik proyek:
 
 ### 8.2 Komposisi Hero split
 1. Hero memiliki dua kolom pada desktop: kolom kiri untuk pesan dan aksi; kolom kanan untuk panel **Statistik Layanan Publik** yang bersumber dari dataset SAPA.
-2. Panel SAPA tetap statis saat konten hero berganti. Statistik tidak boleh memakai angka contoh seolah data resmi; nilai dummy harus memiliki penanda dan sumber/tanggal sinkronisasi.
+2. Panel SAPA tetap statis saat konten hero berganti. Statistik hanya memakai snapshot sumber SAPA yang nyata beserta metadata sinkronisasi; bila snapshot tidak tersedia, tampilkan empty state tanpa angka contoh.
 3. **Background hero adalah satu gambar tetap** untuk seluruh slide. Gambar dipilih/diubah melalui Media Library dan pengaturan Landing Page, tidak di-hardcode.
 4. Hero memakai content slider, bukan image slider. Pergantian slide hanya mengganti satu paket konten: pesan (judul dan deskripsi), tombol **Portal Utama**, dan tombol **Manajemen**. Background, panel SAPA, dan elemen identitas tidak ikut bergeser.
 5. Setiap slide dapat dikelola di backend: urutan, aktif/nonaktif, judul, deskripsi, label/URL Portal Utama, label/URL Manajemen, dan status tampil. Admin/Operator mengelola konten sesuai kewenangan CMS; tidak perlu approval berlapis.
@@ -251,7 +251,7 @@ Tombol pergantian tampilan **Manajemen** pada portal lama juga harus dipertahank
 3. Konfigurasi presentasi ini tidak menjadi mekanisme penempatan konten: seluruh section di bawah Hero tetap memakai `halaman_blok` dan Library Objek yang sama.
 4. Tidak ada judul, deskripsi, tombol, URL, foto, logo, urutan section, statistik manual, kartu berita, kontak, sosial media, maupun isi footer yang boleh dikunci sebagai konten hardcode di view/controller.
 5. Konten section disimpan melalui halaman/blok, instance Library, Media Library, pengaturan tampilan yang terstruktur, atau dataset integrasi yang sudah ditetapkan. `halaman_blok` tetap satu-satunya mekanisme penempatan konten dan objek pada halaman.
-6. Data yang belum tersedia boleh diisi dummy realistis untuk pengembangan, tetapi setiap record/konten dummy diberi `is_mockup`/penanda yang sesuai dan label visual "Data simulasi" pada preview/publikasi pengembangan. Jangan menampilkan angka atau klaim dummy sebagai data resmi.
+6. Data yang belum tersedia tidak boleh diganti dummy. Halaman dan Objek mockup tidak dirender publik; teks seed placeholder disembunyikan. Gunakan empty state. Fixture sintetis hanya boleh dibuat pada database tes yang terisolasi.
 7. Semua link eksternal divalidasi; gambar memiliki alt text; statistik menampilkan sumber dan tanggal; integrasi gagal memakai cache/empty/error state yang ramah.
 
 ### 8.6 Responsive dan acceptance Landing Page
