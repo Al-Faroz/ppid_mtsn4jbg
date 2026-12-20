@@ -162,26 +162,8 @@ class PageBlockService
                 throw new RuntimeException('Blok Teks Kaya tidak ditemukan pada halaman ini.');
             }
 
-            // Lock every referenced Media Library row before writing the
-            // junction rows. Media deletion takes the same file-row lock first.
-            if ($mediaIds !== []) {
-                $placeholders = implode(',', array_fill(0, count($mediaIds), '?'));
-                $mimeTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
-                $mimePlaceholders = implode(',', array_fill(0, count($mimeTypes), '?'));
-                $lockedFiles = $this->db->query(
-                    'SELECT id FROM file
-                     WHERE id IN (' . $placeholders . ')
-                       AND jenis = ? AND deleted_at IS NULL
-                       AND path_lokal IS NOT NULL
-                       AND mime_type IN (' . $mimePlaceholders . ')
-                     ORDER BY id ASC FOR UPDATE',
-                    array_merge($mediaIds, ['lokal'], $mimeTypes)
-                )->getResultArray();
-                $lockedIds = array_map('intval', array_column($lockedFiles, 'id'));
-                if ($lockedIds !== $mediaIds) {
-                    throw new RuntimeException('Satu atau lebih gambar Media Library sudah tidak tersedia. Periksa kembali gambar sebelum menyimpan.');
-                }
-            }
+            // Lock unique media rows while preserving duplicate junction entries.
+            $this->lockInlineMediaFiles($mediaIds);
 
             $this->db->table('halaman_blok')->where('id', $blockId)->where('halaman_id', $pageId)->update([
                 'konten' => $safeHtml,
