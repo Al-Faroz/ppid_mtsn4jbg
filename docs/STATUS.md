@@ -525,3 +525,12 @@ CI #1377 (commit normalisasi grafik) gagal pada dua ekspektasi tes, bukan pada P
 - Tes kontrak ditambahkan untuk urutan penguncian dan perlindungan referensi.
 - Validasi CI untuk rangkaian perbaikan ini masih berjalan; jangan anggap lulus sampai kedua matriks MySQL 5.7 dan MariaDB 10.4 selesai.
 - Database lokal ppid tidak disentuh; acceptance browser tetap pending.
+
+
+### Audit lanjutan Album Foto Google Drive — 20 Desember 2026
+
+- Pemulihan Objek sebelumnya belum memakai mutex jenis Objek yang dipakai perubahan allowlist. Restore kini mengunci jenis Objek terlebih dahulu, kemudian row Objek, baru memvalidasi sumber tepercaya.
+- Sinkronisasi Drive kini memakai advisory lock per source key untuk menolak sinkronisasi manual/terjadwal yang tumpang tindih.
+- Setelah remote API selesai, proses mengunci jenis Objek album, membaca ulang allowlist dari tabel Settings, dan memastikan folder ID belum berubah sebelum menerbitkan snapshot. Snapshot ditolak jika identitas sumber berubah selama pengambilan data.
+- Tes ditambahkan untuk source/folder mismatch, advisory lock, dan urutan lock restore.
+- Validasi CI untuk rangkaian ini belum dikonfirmasi. Database lokal ppid dan pengujian browser tidak disentuh.
