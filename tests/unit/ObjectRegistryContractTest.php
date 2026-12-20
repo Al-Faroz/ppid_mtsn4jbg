@@ -54,6 +54,22 @@ final class ObjectRegistryContractTest extends CIUnitTestCase
         $this->assertStringNotContainsString("['http', 'https']", $datatable);
     }
 
+    public function testObjectRestoreLocksRowAndValidatesTrustedIntegrationReferences(): void
+    {
+        $source = file_get_contents(APPPATH . 'Controllers/Manager/ObjekController.php');
+        $start = strpos($source, 'public function restore(int $id)');
+        $end = strpos($source, 'private function validatedObject', $start);
+        $this->assertNotFalse($start);
+        $this->assertNotFalse($end);
+        $restore = substr($source, $start, $end - $start);
+        $this->assertStringContainsString('FOR UPDATE', $restore);
+        $this->assertStringContainsString('TrustedSourceRegistry::driveSources()', $restore);
+        $this->assertStringContainsString('TrustedSourceRegistry::resolveEmbedUrl($sourceKey, $path)', $restore);
+        $this->assertStringContainsString("! in_array(\$code, self::ACTIVE_TYPES, true)", $restore);
+        $this->assertStringContainsString("! in_array(\$activeInput, ['0', '1'], true)", $restore);
+        $this->assertStringContainsString("->where('deleted_at', null)", $source);
+    }
+
     public function testAllSevenMasterObjectTypesHaveValidRegistrySchemaDefaultsAndRenderer(): void
     {
         $db = Database::connect('tests');
