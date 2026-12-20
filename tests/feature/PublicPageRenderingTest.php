@@ -580,6 +580,32 @@ final class PublicPageRenderingTest extends CIUnitTestCase
         $this->assertStringNotContainsString('hero_judul', $html);
     }
 
+    public function testLandingSuppressesDuplicatePortalCardsAndOrphanContactAndStatisticsSections(): void
+    {
+        $pageId = $this->createPage('landing-deduplicate', 'publish');
+        $this->createObjectBlock($pageId, 'tombol_cta', ['gaya' => 'primary'], [
+            'label' => 'Portal SAPA ' . $this->suffix,
+            'url' => 'https://example.com/sapa',
+        ]);
+        $this->createObjectBlock($pageId, 'tombol_cta', ['gaya' => 'outline'], [
+            'label' => 'Portal SAPA ' . $this->suffix,
+            'url' => 'https://example.com/sapa',
+        ]);
+        $this->createTextBlock($pageId, '<h2>Statistik Madrasah</h2><p>Gambaran data madrasah.</p>', 3, 1);
+        $this->createTextBlock($pageId, '<h2>Hubungi MTsN 4 Jombang</h2><p>Informasi kontak lama.</p>', 4, 1);
+        $page = $this->db->table('halaman')->where('id', $pageId)->get()->getRowArray();
+
+        $html = (new \\App\\Services\\PageRendererService($this->db))->renderPage($page);
+
+        $this->assertSame(1, substr_count($html, 'Portal SAPA ' . $this->suffix));
+        $this->assertStringNotContainsString('Statistik Madrasah', $html);
+        $this->assertStringNotContainsString('Informasi kontak lama.', $html);
+        $this->assertSame(1, substr_count($html, 'id="landing-contact-title"'));
+        $this->assertSame(1, substr_count($html, '<footer class="site-footer">'));
+        $this->assertStringContainsString('grid-template-columns:repeat(12,minmax(0,1fr))', $html);
+        $this->assertStringNotContainsString('portal-services-slider', $html);
+    }
+
     public function testLandingKeepsRealManualStatisticsAndPreviewShowsMockupObjects(): void
     {
         $this->db->table('halaman')->insert([
