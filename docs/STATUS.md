@@ -1,3 +1,15 @@
+# STATUS TERKINI — 20 Desember 2026 (integritas pemulihan navigasi dan idempotensi seeder)
+
+**Acuan normatif:** [MASTER-CMS.md](MASTER-CMS.md) v3.3 · **Branch:** `main` · **Commit kode:** `4278adfa8c45dff9a257e92908a54a9a084d608a` (seeder), `ad746a1f56c2d4e172848266f7a5d365581d9c09` (pemulihan Menu).
+
+- Audit ulang `MasterController::restore()` terhadap invarian Master v3.3 menemukan pemulihan Menu belum mengunci Halaman tujuan semua Sub-menu sebelum mengunci baris anak. Perbaikan menerapkan urutan lock deterministik Menu → Halaman (ID naik) → Sub-menu; hanya anak cascade yang tujuan halamannya masih aktif dan ber-rezim dinamis yang dipulihkan.
+- Audit `PpidNavigationSeeder` menemukan pencarian record hanya mengecualikan record soft-deleted. Menjalankan seeder setelah Menu/Sub-menu dihapus dapat membuat record baru dengan kode sama dan menghidupkan navigasi secara tidak langsung. Seeder kini mencocokkan kode termasuk record terhapus dan mempertahankan penghapusan tersebut, tanpa membuat duplikat baru.
+- Tidak ada perubahan skema, patch SQL, atau database lokal. Tidak ada sinkronisasi SAPA/Drive/WordPress yang dijalankan.
+- **CI/PHPUnit belum terkonfirmasi** untuk dua commit ini; workflow push belum mengembalikan run/status. Jangan menganggap perubahan lulus pengujian sampai tes dijalankan di lokal/CI.
+- Acceptance berikutnya: uji restore Menu dengan kombinasi halaman aktif/terhapus, submenu mandiri vs cascade, urutan lock; jalankan `db:seed` berulang setelah penghapusan manual dan pastikan tidak ada duplikasi atau pemulihan tak disengaja.
+
+---
+
 # STATUS TERKINI — 20 Desember 2026 (tautan Datatable, validasi akun, dan perbaikan CI)
 
 **Acuan normatif:** [MASTER-CMS.md](MASTER-CMS.md) v3.3 · **Branch:** `main` · **Commit terakhir yang diverifikasi:** menunggu CI setelah rangkaian perbaikan ini.
