@@ -14,6 +14,12 @@ final class WordPressNewsSyncServiceTest extends CIUnitTestCase
         $this->assertSame('Berita Madrasah terbaru', $plainText->invoke($service, '<p>Berita <strong>Madrasah</strong> terbaru</p>'));
     }
 
+    public function testConfiguredHomepagePostCountCanBeBetweenOneAndTwentyFour(): void
+    {
+        $source = file_get_contents(APPPATH . 'Services/WordPressNewsSyncService.php');
+        $this->assertStringContainsString("$"."limit = max(1, min(24,", $source);
+    }
+
     public function testWordPressSourceIsRestrictedToTheConfiguredMatsafourHttpsHost(): void
     {
         $service = new WordPressNewsSyncService();
