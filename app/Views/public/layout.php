@@ -244,11 +244,31 @@ body.layout-landing main{width:min(1200px,calc(100% - 2rem));margin:1.4rem auto 
 }
 @media(prefers-reduced-motion:reduce){.layout-landing .news-card{transition:none}.layout-landing .news-card:hover{transform:none}}
 
+/* Landing Page v3.3 semantic hero */
+.layout-landing .page-heading{display:none}.layout-landing article{display:block}
+.layout-landing .page-content{display:grid;grid-template-columns:minmax(0,1fr);gap:1.5rem}
+.layout-landing .page-content>.page-block-wrap{grid-column:1/-1;min-width:0}
+.layout-landing .landing-hero{width:min(1200px,calc(100% - 2rem));margin:1.5rem auto 2.25rem;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(320px,.92fr);gap:1.25rem;align-items:stretch;padding:clamp(1.25rem,3vw,2.2rem);border-radius:1.35rem;background-color:#123f32;background-image:linear-gradient(120deg,#123f32,#176b52);background-size:cover;background-position:center;box-shadow:0 18px 48px rgba(17,66,45,.16);color:#fff;min-height:390px}
+.layout-landing .landing-hero-copy{display:flex;flex-direction:column;justify-content:center;min-width:0;padding:clamp(.25rem,2vw,1.2rem)}
+.layout-landing .landing-simulation{align-self:flex-start;padding:.25rem .6rem;border-radius:99px;background:#fff2d8;color:#775116;font-size:.76rem;font-weight:700;margin-bottom:1rem}
+.layout-landing .landing-slide[hidden]{display:none!important}.layout-landing .landing-slide h1{font-size:clamp(2.1rem,4.6vw,3.65rem);line-height:1.08;letter-spacing:-.04em;color:#fff;max-width:15ch;margin:0 0 1rem}
+.layout-landing .landing-slide p{max-width:58ch;color:#e1eee8;font-size:clamp(1rem,1.5vw,1.14rem);margin:0 0 1.6rem}
+.layout-landing .landing-hero-actions{display:flex;flex-wrap:wrap;gap:.7rem}.layout-landing .landing-btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:.7rem 1.15rem;border-radius:.65rem;text-decoration:none;font-weight:700}
+.layout-landing .landing-btn-primary{background:#fff;color:#123f32}.layout-landing .landing-btn-secondary{border:1px solid #ffffff9c;color:#fff;background:#ffffff12}
+.layout-landing .landing-slider-controls{display:flex;align-items:center;gap:.65rem;margin-top:2rem}.layout-landing .landing-slider-controls button{width:36px;height:36px;border:1px solid #ffffff75;border-radius:50%;background:#ffffff12;color:#fff;font-size:1.3rem;cursor:pointer}
+.layout-landing .landing-slide-dots{display:flex;gap:.4rem}.layout-landing .landing-slide-dots button{width:9px;height:9px;min-width:9px;min-height:9px;padding:0;border:0;background:#ffffff70}.layout-landing .landing-slide-dots button[aria-current=true]{width:24px;border-radius:99px;background:#fff}
+.layout-landing .landing-hero-sapa{min-width:0;align-self:stretch}.layout-landing .landing-hero-sapa>.page-content{display:block}.layout-landing .landing-hero-sapa .page-block-wrap{margin:0}
+.layout-landing .landing-hero-sapa .sapa-dashboard{height:100%;background:#fff;border:1px solid #d8e9de;border-radius:1rem;padding:clamp(1rem,2vw,1.35rem);box-shadow:0 12px 30px rgba(16,63,44,.12)}.layout-landing .landing-hero-sapa .sapa-dashboard h2{color:#123f32}
+.layout-landing .landing-hero-sapa .sapa-kpis,.layout-landing .landing-hero-sapa .sapa-detail-grid{grid-template-columns:1fr 1fr}.layout-landing .landing-hero-sapa .sapa-recent-reviews{max-height:13rem;overflow:auto}
+@media(max-width:860px){.layout-landing .landing-hero{grid-template-columns:minmax(0,1fr);min-height:0}}
+@media(max-width:560px){.layout-landing .landing-hero{width:calc(100% - 1rem);margin:1rem auto 1.5rem;padding:1.1rem;gap:1rem;border-radius:1rem}.layout-landing .landing-slide h1{font-size:clamp(2rem,10vw,2.8rem)}.layout-landing .landing-hero-actions{display:grid;grid-template-columns:1fr}.layout-landing .landing-hero-sapa .sapa-detail-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.layout-landing .landing-slide,.layout-landing .landing-btn{transition:none!important}}
     </style>
 </head>
 <body class="layout-<?= esc(($template ?? 'default'), 'attr') ?>">
 <header class="site-header"><div class="site-header-inner"><a class="site-brand" href="<?= site_url('/') ?>"><span class="site-brand-mark" aria-hidden="true">P</span><span class="site-brand-copy"><strong>PPID MTsN 4 Jombang</strong><small>Informasi, dokumentasi, dan layanan publik</small></span></a><span class="site-header-note">Portal Informasi Publik MTsN 4 Jombang</span></div></header>
 <?= view('public/navigation', ['navigation' => $navigation ?? []]) ?>
+<?php if (($template ?? '') === 'landing' && !empty($landingHero)): ?><?= $landingHero ?><?php endif ?>
 <main>
     <?php if (!empty($preview)): ?><div class="preview-banner">Mode pratinjau — konten ini belum tentu tampil untuk pengunjung publik.</div><?php endif ?>
     <article>
