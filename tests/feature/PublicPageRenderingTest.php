@@ -528,6 +528,9 @@ final class PublicPageRenderingTest extends CIUnitTestCase
 
     public function testCanonicalBerandaRendersPublicLandingShellEvenWhenLegacyMockupFlagRemains(): void
     {
+        // Earlier navigation tests deliberately promote starter pages. Recreate
+        // the legacy homepage flag here so this regression remains order-safe.
+        $this->db->table('halaman')->where('slug', 'beranda')->where('rezim', 'landing')->update(['is_mockup' => 1]);
         $beranda = $this->db->table('halaman')
             ->where('slug', 'beranda')
             ->where('rezim', 'landing')
