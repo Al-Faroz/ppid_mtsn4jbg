@@ -154,9 +154,12 @@ final class MasterModuleConfigurationTest extends CIUnitTestCase
         $this->assertLessThan($pageLock, $menuLock, 'Menu must be locked before referenced pages.');
         $this->assertLessThan($childLock, $pageLock, 'Referenced pages must be locked before submenu rows.');
 
-        $submenuParentLock = strpos($delete, 'SELECT id FROM menu WHERE id = ? AND deleted_at IS NULL FOR UPDATE');
-        $submenuPageLock = strpos($delete, "SELECT id FROM halaman WHERE id = ? AND rezim = 'dinamis' AND deleted_at IS NULL FOR UPDATE");
-        $submenuRowLock = strpos($delete, 'SELECT id FROM sub_menu WHERE id = ? AND menu_id = ? AND halaman_id = ? AND deleted_at IS NULL FOR UPDATE');
+        $submenuBranchStart = strpos($delete, "} elseif (\$resource === 'submenu') {");
+        $this->assertNotFalse($submenuBranchStart);
+        $submenuDelete = substr($delete, $submenuBranchStart);
+        $submenuParentLock = strpos($submenuDelete, 'SELECT id FROM menu WHERE id = ? AND deleted_at IS NULL FOR UPDATE');
+        $submenuPageLock = strpos($submenuDelete, "SELECT id FROM halaman WHERE id = ? AND rezim = 'dinamis' AND deleted_at IS NULL FOR UPDATE");
+        $submenuRowLock = strpos($submenuDelete, 'SELECT id FROM sub_menu WHERE id = ? AND menu_id = ? AND halaman_id = ? AND deleted_at IS NULL FOR UPDATE');
         $this->assertNotFalse($submenuParentLock);
         $this->assertNotFalse($submenuPageLock);
         $this->assertNotFalse($submenuRowLock);
