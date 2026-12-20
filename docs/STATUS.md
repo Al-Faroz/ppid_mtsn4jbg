@@ -1,7 +1,7 @@
 # STATUS TERKINI — 20 Desember 2026
 
 **Acuan normatif tunggal:** `docs/MASTER-CMS.md` v3.2. **Branch:** `main` (main-only, tanpa force push).
-**Commit implementasi terakhir sebelum pembaruan status:** `c049bff701715cfd9b1ffe06a50212d076be4afa`.
+**Commit implementasi terakhir:** `b9685cf8b6a25680bdec5934654f7911b46e29f4`.
 
 ## Batch pengembangan prioritas 1–7
 
