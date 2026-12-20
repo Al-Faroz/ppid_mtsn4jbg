@@ -20,11 +20,19 @@ final class LandingHeroSlides
             return [];
         }
 
-        return array_values(array_filter(
-            $slides,
-            static fn ($slide): bool => is_array($slide)
-                && trim((string) ($slide['judul'] ?? '')) !== ''
-        ));
+        return array_values(array_filter($slides, static function ($slide): bool {
+            if (! is_array($slide)) {
+                return false;
+            }
+
+            foreach (['judul', 'deskripsi', 'portal_label', 'portal_url', 'manajemen_label', 'manajemen_url'] as $field) {
+                if (! isset($slide[$field]) || ! is_string($slide[$field]) || trim($slide[$field]) === '') {
+                    return false;
+                }
+            }
+
+            return true;
+        }));
     }
 
     private static function isLegacySample(array $slides): bool
@@ -33,9 +41,14 @@ final class LandingHeroSlides
             return false;
         }
 
+        $firstDescription = $slides[0]['deskripsi'] ?? null;
+        $secondDescription = $slides[1]['deskripsi'] ?? null;
+
         return ($slides[0]['judul'] ?? null) === 'Selamat Datang di PPID MTsN 4 Jombang'
             && ($slides[1]['judul'] ?? null) === 'Informasi Publik Lebih Mudah Diakses'
-            && str_contains(strtolower((string) ($slides[0]['deskripsi'] ?? '')), 'simulasi')
-            && str_contains(strtolower((string) ($slides[1]['deskripsi'] ?? '')), 'simulasi');
+            && is_string($firstDescription)
+            && is_string($secondDescription)
+            && str_contains(strtolower($firstDescription), 'simulasi')
+            && str_contains(strtolower($secondDescription), 'simulasi');
     }
 }
