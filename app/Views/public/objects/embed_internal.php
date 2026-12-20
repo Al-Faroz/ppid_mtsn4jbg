@@ -7,14 +7,16 @@ $title = trim((string) ($data['judul'] ?? '')) ?: (string) ($object['nama'] ?? '
 <section class="page-block object-card embed-internal">
     <h2><?= esc($title) ?></h2>
     <?php if (is_string($embedUrl) && $embedUrl !== ''): ?>
-        <div class="embed-frame" style="height: <?= $height ?>px">
+        <div class="embed-frame">
             <iframe
                 src="<?= esc($embedUrl, 'attr') ?>"
                 title="<?= esc($title . ' — Embed Internal', 'attr') ?>"
+                width="100%"
+                height="<?= $height ?>"
                 loading="lazy"
                 referrerpolicy="no-referrer"
                 sandbox="allow-forms allow-scripts allow-same-origin"
-                style="width:100%;height:100%;border:0"
+                frameborder="0"
             ></iframe>
         </div>
         <p class="muted"><a href="<?= esc($embedUrl, 'attr') ?>" target="_blank" rel="noopener noreferrer">Buka di tab baru</a></p>
