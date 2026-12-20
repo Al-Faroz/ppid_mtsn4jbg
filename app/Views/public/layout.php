@@ -353,6 +353,56 @@ body.layout-landing main{width:min(1200px,calc(100% - 2rem));margin:1.4rem auto 
  .layout-landing .site-footer-channels{display:flex;flex-wrap:wrap}
 }
 
+
+        /* Compact SAPA dashboard height on desktop */
+        .layout-landing .landing-hero-sapa .sapa-dashboard{
+            padding:.85rem 1rem!important;
+            height:auto!important;
+            min-height:0!important;
+        }
+        .layout-landing .landing-hero-sapa .sapa-heading{margin:0 0 .35rem!important}
+        .layout-landing .landing-hero-sapa .sapa-heading .sapa-eyebrow{
+            margin:0!important;font-size:.72rem!important;line-height:1.25!important;letter-spacing:.06em!important
+        }
+        .layout-landing .landing-hero-sapa .sapa-kpis{
+            gap:.4rem!important;margin:.4rem 0!important
+        }
+        .layout-landing .landing-hero-sapa .sapa-kpi{
+            padding:.42rem .55rem!important;border-radius:.55rem!important
+        }
+        .layout-landing .landing-hero-sapa .sapa-kpi>span,
+        .layout-landing .landing-hero-sapa .sapa-kpi>small{font-size:.66rem!important;line-height:1.2!important}
+        .layout-landing .landing-hero-sapa .sapa-kpi>strong{font-size:1.45rem!important;line-height:1.05!important}
+        .layout-landing .landing-hero-sapa .sapa-detail-grid{
+            grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)!important;gap:.45rem!important
+        }
+        .layout-landing .landing-hero-sapa .sapa-panel{
+            padding:.5rem .55rem!important;border-radius:.55rem!important
+        }
+        .layout-landing .landing-hero-sapa .sapa-panel h3{
+            margin:0 0 .3rem!important;font-size:.68rem!important;line-height:1.2!important
+        }
+        .layout-landing .landing-hero-sapa .sapa-distribution-row{
+            gap:.3rem!important;margin:.22rem 0!important;font-size:.62rem!important
+        }
+        .layout-landing .landing-hero-sapa .sapa-bar{height:.3rem!important}
+        .layout-landing .landing-hero-sapa .sapa-distribution-row strong{font-size:.62rem!important}
+        .layout-landing .landing-hero-sapa .sapa-service-row{
+            gap:.35rem!important;padding:.28rem 0!important;line-height:1.15!important
+        }
+        .layout-landing .landing-hero-sapa .sapa-service-row strong{font-size:.62rem!important;line-height:1.15!important}
+        .layout-landing .landing-hero-sapa .sapa-service-row small{font-size:.54rem!important;margin-top:0!important}
+        .layout-landing .landing-hero-sapa .sapa-service-row>span{font-size:.64rem!important}
+        .layout-landing .landing-hero-sapa .sapa-more-note{font-size:.58rem!important;margin:.25rem 0 0!important}
+        .layout-landing .landing-hero-sapa .sapa-recent-reviews{display:none!important}
+        @media(max-width:860px){
+            .layout-landing .landing-hero-sapa .sapa-dashboard{max-width:100%}
+            .layout-landing .landing-hero-sapa .sapa-detail-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+        }
+        @media(max-width:560px){
+            .layout-landing .landing-hero-sapa .sapa-detail-grid{grid-template-columns:1fr!important}
+        }
+
 </style>
 </head>
 <?php
