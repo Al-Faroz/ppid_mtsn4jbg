@@ -568,6 +568,9 @@ $publicLogoPath = trim((string) ($publicSettings->get('Ppid.logo_path') ?? ''));
 if (!preg_match('~^/media/[1-9][0-9]*$~D', $publicLogoPath)) $publicLogoPath = '';
 $publicFooterText = trim((string) ($publicSettings->get('Ppid.footer_teks') ?? ''));
 $publicFooterCredit = trim((string) ($publicSettings->get('Ppid.footer_kredit') ?? ''));
+$publicAddress = trim((string) ($publicSettings->get('Ppid.alamat') ?? ''));
+$publicEmail = trim((string) ($publicSettings->get('Ppid.email') ?? ''));
+$publicPhone = trim((string) ($publicSettings->get('Ppid.telepon') ?? ''));
 ?>
 <body class="layout-<?= esc(($template ?? 'default'), 'attr') ?>">
 <header class="site-header"><div class="site-header-inner"><a class="site-brand" href="<?= site_url('/') ?>"><span class="site-brand-mark" aria-hidden="true"><?php if ($publicLogoPath !== ''): ?><img src="<?= esc(site_url(ltrim($publicLogoPath, '/')), 'attr') ?>" alt=""><?php else: ?><?= esc(mb_substr($publicSiteName, 0, 1)) ?><?php endif ?></span><span class="site-brand-copy"><strong><?= esc($publicSiteName) ?></strong><small><?= esc($publicSchoolName) ?></small></span></a><span class="site-header-note">Portal Informasi Publik <?= esc($publicSchoolName) ?></span></div></header>
@@ -579,8 +582,10 @@ $publicFooterCredit = trim((string) ($publicSettings->get('Ppid.footer_kredit') 
     <article>
         <div class="page-heading">
             <?php if (!empty($page['is_mockup'])): ?><p><span class="mockup-note">Konten simulasi</span></p><?php endif ?>
-            <h1><?= esc($page['judul']) ?></h1>
-            <?php if (!empty($page['ringkasan'])): ?><p class="page-summary"><?= esc($page['ringkasan']) ?></p><?php endif ?>
+            <?php if (($template ?? '') !== 'landing'): ?>
+                <h1><?= esc($page['judul']) ?></h1>
+                <?php if (!empty($page['ringkasan'])): ?><p class="page-summary"><?= esc($page['ringkasan']) ?></p><?php endif ?>
+            <?php endif ?>
         </div>
         <?= $content ?? '' ?>
     </article>
@@ -590,7 +595,7 @@ $publicFooterCredit = trim((string) ($publicSettings->get('Ppid.footer_kredit') 
 ['Website','https://mtsn4jombang.sch.id'],['Instagram','https://www.instagram.com/mtsn4jombang/'],
 ['TikTok','https://www.tiktok.com/@mtsn4jombang'],['Facebook','https://www.facebook.com/KabarMatsaFour'],
 ['YouTube','https://www.youtube.com/@MTsN4JBG'],['WhatsApp','https://wa.me/6285646409921'],
-['Email','mailto:mtsnegeri4jombang@gmail.com'],['Telepon','tel:+62321862263'],
+['Email',$publicEmail !== '' ? 'mailto:'.$publicEmail : ''],['Telepon',$publicPhone !== '' ? 'tel:'.preg_replace('/[^0-9+]/', '', $publicPhone) : ''],
 ]; ?>
 <footer class="site-footer">
     <div class="site-footer-inner">
@@ -599,8 +604,10 @@ $publicFooterCredit = trim((string) ($publicSettings->get('Ppid.footer_kredit') 
             <p><?= esc($publicFooterText !== '' ? $publicFooterText : 'Portal Informasi Publik dan Layanan Madrasah') ?></p>
         </div>
         <div class="site-footer-links">
+            <h2>Kontak Resmi</h2>
+            <?php if ($publicAddress !== ''): ?><p class="site-footer-address"><?= esc($publicAddress) ?></p><?php endif ?>
             <h2>Kanal Resmi</h2>
-            <nav aria-label="Kanal resmi madrasah"><ul class="site-footer-channels"><?php foreach ($officialChannels as [$label,$url]): ?><li><a href="<?= esc($url, 'attr') ?>"<?= str_starts_with($url, 'https://') ? ' target="_blank" rel="noopener noreferrer"' : '' ?>><?= esc($label) ?></a></li><?php endforeach ?></ul></nav>
+            <nav aria-label="Kanal resmi madrasah"><ul class="site-footer-channels"><?php foreach ($officialChannels as [$label,$url]): ?><?php if ($url !== ''): ?><li><a href="<?= esc($url, 'attr') ?>"<?= str_starts_with($url, 'https://') ? ' target="_blank" rel="noopener noreferrer"' : '' ?>><?= esc($label) ?></a></li><?php endif ?><?php endforeach ?></ul></nav>
         </div>
         <div class="site-footer-bottom"><span>© <?= date('Y') ?> <?= esc($publicSchoolName) ?>. Hak cipta dilindungi.</span><?php if ($publicFooterCredit !== ''): ?><span><?= esc($publicFooterCredit) ?></span><?php endif ?></div>
     </div>
