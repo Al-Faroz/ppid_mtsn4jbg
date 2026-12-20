@@ -100,6 +100,30 @@ if ($legacyTables -eq 3 -and $legacyColumns -eq 2) {
     throw "Skema legacy terdeteksi dalam kondisi parsial (tabel=$legacyTables, kolom=$legacyColumns). Jangan lanjutkan; pulihkan backup atau audit manual."
 }
 
+# Reconcile optional snapshot tables before later patches and seeders use them.
+# Both patches are CREATE TABLE IF NOT EXISTS and preserve existing data.
+$driveSnapshotMigration = "database/patches/004_google_drive_album_snapshot.sql"
+if (-not (Test-Path -LiteralPath $driveSnapshotMigration -PathType Leaf)) {
+    throw "Patch $driveSnapshotMigration tidak ditemukan."
+}
+$driveSnapshotMigrationPath = (Resolve-Path -LiteralPath $driveSnapshotMigration).Path.Replace("\\", "/")
+Write-Host "Memastikan tabel snapshot Google Drive tersedia..." -ForegroundColor Yellow
+& $mysql @mysqlArgs $DatabaseName -e "source $driveSnapshotMigrationPath"
+if ($LASTEXITCODE -ne 0) {
+    throw "Pembuatan tabel snapshot Drive gagal. Gunakan backup $backupPath untuk pemulihan bila diperlukan."
+}
+
+$sapaSnapshotMigration = "database/patches/005_sapa_public_reviews_snapshot.sql"
+if (-not (Test-Path -LiteralPath $sapaSnapshotMigration -PathType Leaf)) {
+    throw "Patch $sapaSnapshotMigration tidak ditemukan."
+}
+$sapaSnapshotMigrationPath = (Resolve-Path -LiteralPath $sapaSnapshotMigration).Path.Replace("\\", "/")
+Write-Host "Memastikan tabel snapshot ulasan SAPA tersedia..." -ForegroundColor Yellow
+& $mysql @mysqlArgs $DatabaseName -e "source $sapaSnapshotMigrationPath"
+if ($LASTEXITCODE -ne 0) {
+    throw "Pembuatan tabel snapshot SAPA gagal. Gunakan backup $backupPath untuk pemulihan bila diperlukan."
+}
+
 $tautanMigration = "database/patches/006_item_konten_tautan.sql"
 if (-not (Test-Path -LiteralPath $tautanMigration -PathType Leaf)) {
     throw "Patch $tautanMigration tidak ditemukan."
