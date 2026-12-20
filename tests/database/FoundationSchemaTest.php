@@ -46,5 +46,6 @@ final class FoundationSchemaTest extends CIUnitTestCase
 
         $this->assertFalse($db->fieldExists('jenis_konten_id', 'halaman'));
         $this->assertFalse($db->fieldExists('kategori_id', 'item_konten'));
+        $this->assertTrue($db->fieldExists('folder_id', 'drive_album_sync_log'));
     }
 }
