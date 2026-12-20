@@ -1,3 +1,11 @@
+## 20 Desember 2026 — Audit dan perbaikan Dashboard Admin serta Sidebar
+- Memperbaiki batas tinggi sidebar desktop/mobile agar area `.menu-inner` dapat di-scroll di dalam viewport.
+- Memuat stylesheet PerfectScrollbar yang sebelumnya belum disertakan pada layout admin.
+- Mengamankan handler bayangan scrollbar ketika elemen thumb belum tersedia.
+- Menghapus metrik/kartu `item_konten` dan tautan menu Item Konten/Tahun dari dashboard/sidebar agar tidak menampilkan jalur legacy yang tidak menjadi modul aktif Master CMS v3.2.
+- Menandai Plan Refactoring v3.0 dan Laporan Audit Teknis v3.0 sebagai arsip historis, bukan instruksi aktif.
+- CI #1117 dan #1121 lulus. Uji browser desktop/mobile masih menunggu acceptance lokal.
+
 ## 20 Desember 2026 — Perbaikan navigasi publik dan penguatan acceptance template
 - Tombol pembuka submenu publik tidak lagi menampilkan label placeholder `Submenu`; diganti indikator panah dengan nama aksesibel yang menyebut menu induk.
 - Penyesuaian struktur CSS dropdown untuk desktop dan mobile; nama submenu aktual tetap dirender dari data anak menu.
