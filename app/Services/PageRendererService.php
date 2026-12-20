@@ -501,7 +501,7 @@ class PageRendererService
         $landingHero = null;
         if (($page['rezim'] ?? '') === 'landing') {
             $settings = service('settings');
-            $slides = \\App\\Libraries\\LandingHeroSlides::decode($settings->get('Ppid.landing_hero_slides') ?? null);
+            $slides = \App\Libraries\LandingHeroSlides::decode($settings->get('Ppid.landing_hero_slides') ?? null);
             $background = trim((string) ($settings->get('Ppid.landing_hero_background') ?? ''));
             if (!preg_match('~^/media/[1-9][0-9]*$~D', $background)) $background = '';
             $autoplay = (int) ($settings->get('Ppid.landing_hero_autoplay') ?? 7);
