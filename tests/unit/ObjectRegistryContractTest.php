@@ -73,6 +73,21 @@ final class ObjectRegistryContractTest extends CIUnitTestCase
         $this->assertStringContainsString("->where('deleted_at', null)", $source);
     }
 
+    public function testInactiveMasterObjectTypeIsBlockedFromAttachAndPublicRendering(): void
+    {
+        $pageBlocks = file_get_contents(APPPATH . 'Services/PageBlockService.php');
+        $renderer = file_get_contents(APPPATH . 'Services/PageRendererService.php');
+        $attachStart = strpos($pageBlocks, 'public function attachObject');
+        $attachEnd = strpos($pageBlocks, 'public function reorder', $attachStart);
+        $this->assertNotFalse($attachStart);
+        $this->assertNotFalse($attachEnd);
+        $attach = substr($pageBlocks, $attachStart, $attachEnd - $attachStart);
+
+        $this->assertStringContainsString('SELECT id, kode, aktif FROM jenis_objek WHERE id = ? FOR UPDATE', $attach);
+        $this->assertStringContainsString("(int) $type['aktif'] !== 1", $attach);
+        $this->assertStringContainsString("->where('jo.aktif', 1)", $renderer);
+    }
+
     public function testObjectRestoreLocksTypeBeforeObjectAndTrustedSourceValidation(): void
     {
         $source = file_get_contents(APPPATH . 'Controllers/Manager/ObjekController.php');
