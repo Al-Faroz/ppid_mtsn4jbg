@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Libraries\AuditLogger;
 use CodeIgniter\HTTP\CURLRequest;
 use RuntimeException;
 use Throwable;
@@ -115,6 +116,15 @@ class SapaStatisticsSyncService
                 'durasi_ms' => (int) round((microtime(true) - $started) * 1000),
                 'created_at' => $now,
             ]);
+            // The snapshot, success log, last-sync setting, and audit event
+            // represent one successful publication and must commit together.
+            $settings->set('Ppid.sapa_terakhir_sinkron', $now);
+            (new AuditLogger($db))->record(
+                'sinkronisasi',
+                'integrasi_sapa',
+                null,
+                'Sinkronisasi statistik SAPA: ' . count($metrics) . ' metrik dan ' . count($reviews) . ' ulasan'
+            );
 
             if ($db->transStatus() === false) {
                 $this->assertDatabaseWrite($db, 'transaksi snapshot SAPA');
@@ -122,7 +132,6 @@ class SapaStatisticsSyncService
             }
             $db->transCommit();
             $transactionStarted = false;
-            $settings->set('Ppid.sapa_terakhir_sinkron', $now);
 
             return ['success' => true, 'count' => count($metrics), 'review_count' => count($reviews), 'synced_at' => $now, 'metrics' => $metrics];
         } catch (Throwable $exception) {
