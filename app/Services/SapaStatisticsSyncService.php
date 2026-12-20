@@ -253,6 +253,23 @@ class SapaStatisticsSyncService
             ];
         }
 
+        $distributionTotal = array_sum(array_map(
+            static fn (mixed $value): int => (int) $value,
+            $distribution
+        ));
+        $serviceTotal = 0;
+        foreach ($services as $service) {
+            if (is_array($service)) {
+                $serviceCount = filter_var($service['jumlah'] ?? null, FILTER_VALIDATE_INT);
+                if ($serviceCount !== false && $serviceCount >= 0) {
+                    $serviceTotal += $serviceCount;
+                }
+            }
+        }
+        if ($distributionTotal !== $total || $serviceTotal !== $total) {
+            throw new RuntimeException('Jumlah ulasan SAPA tidak konsisten antara total, sebaran bintang, dan rincian layanan.');
+        }
+
         if (!array_key_exists('terbaru', $payload) || !is_array($payload['terbaru'])) {
             throw new RuntimeException('Respons SAPA tidak menyertakan daftar ulasan terbaru. Snapshot sebelumnya dipertahankan.');
         }
