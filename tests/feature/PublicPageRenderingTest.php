@@ -153,6 +153,7 @@ final class PublicPageRenderingTest extends CIUnitTestCase
         $safeBody = $safe->getBody();
         $this->assertStringContainsString('href="https://example.com/layanan"', $safeBody);
         $this->assertStringContainsString('public-cta-button', $safeBody);
+        $this->assertStringContainsString('class="page-block object-card"', $safeBody);
         $this->assertStringContainsString('target="_blank" rel="noopener noreferrer"', $safeBody);
         $this->assertStringContainsString('aria-label="Buka situs layanan resmi"', $safeBody);
     }
