@@ -539,6 +539,13 @@ body.layout-landing main{width:min(1200px,calc(100% - 2rem));margin:1.4rem auto 
         @media(max-width:900px){.layout-landing .portal-services-track>.page-block-wrap{flex-basis:calc((100% - 1rem)/2)!important;width:calc((100% - 1rem)/2)!important}}
         @media(max-width:560px){.layout-landing .portal-services-slider{padding:0 2.2rem!important}.layout-landing .portal-services-track>.page-block-wrap{flex-basis:100%!important;width:100%!important}}
 
+
+/* Hero media is an image element because CSP blocks inline style attributes. */
+.layout-landing .landing-hero{position:relative;isolation:isolate;overflow:hidden;background-image:linear-gradient(120deg,#123f32,#176b52)!important}
+.layout-landing .landing-hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(8,39,29,.78),rgba(8,39,29,.48))}
+.layout-landing .landing-hero>.landing-hero-background{position:absolute;inset:0;z-index:-2;display:block;width:100%;height:100%;object-fit:cover;object-position:center;border-radius:inherit}
+.layout-landing .landing-hero>.landing-hero-copy,.layout-landing .landing-hero>.landing-hero-sapa{position:relative;z-index:1}
+
 </style>
 </head>
 <?php
