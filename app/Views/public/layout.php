@@ -684,6 +684,33 @@ body.layout-landing main{width:min(1200px,calc(100% - 2rem));margin:1.4rem auto 
  .layout-landing .page-content>.page-block-wrap.is-cta{grid-column:span 4!important}
 }
 
+
+/* Contact block: prevent inherited heading effects from colliding with the text. */
+.layout-landing .landing-contact{align-items:center!important;min-width:0!important;overflow:hidden!important}
+.layout-landing .landing-contact-copy{display:block!important;min-width:0!important;max-width:100%!important;overflow:visible!important}
+.layout-landing .landing-contact-copy .landing-contact-eyebrow{display:block!important;margin:0 0 .55rem!important;font-size:.7rem!important;line-height:1.4!important;letter-spacing:.12em!important}
+.layout-landing .landing-contact-copy h2,
+.layout-landing .landing-contact h2#landing-contact-title{
+ display:block!important;position:static!important;inset:auto!important;
+ width:auto!important;height:auto!important;max-width:22ch!important;
+ margin:0!important;padding:0!important;
+ font-family:inherit!important;font-size:clamp(1.35rem,2vw,1.85rem)!important;
+ font-weight:750!important;line-height:1.22!important;letter-spacing:-.025em!important;
+ color:#174b3a!important;text-align:left!important;text-transform:none!important;
+ text-shadow:none!important;transform:none!important;filter:none!important;
+ white-space:normal!important;overflow:visible!important;overflow-wrap:normal!important;
+ animation:none!important;
+}
+.layout-landing .landing-contact-copy h2::before,
+.layout-landing .landing-contact-copy h2::after{content:none!important;display:none!important}
+.layout-landing .landing-contact-details{align-self:stretch!important;align-content:center!important;min-width:0!important}
+.layout-landing .landing-contact-item{min-width:0!important;overflow-wrap:anywhere!important}
+.layout-landing .landing-hero-sapa>.page-content .sapa-dashboard>p:last-child{margin:.65rem 0 0!important;padding-top:.55rem!important;border-top:1px solid #edf1ed!important;font-size:.68rem!important;line-height:1.4!important;color:#718078!important}
+@media(max-width:700px){
+ .layout-landing .landing-contact{grid-template-columns:1fr!important}
+ .layout-landing .landing-contact-copy h2{max-width:26ch!important}
+}
+
 /* PPID visual identity — editorial, restrained, consistent across public pages. */
 :root{--ppid-forest:#123f32;--ppid-forest-deep:#0a2d24;--ppid-leaf:#34785a;--ppid-gold:#b99a5c;--ppid-paper:#f5f5ef;--ppid-ink:#26382f;--ppid-muted:#68786e;--ppid-line:#e2e8e1}
 html{scroll-behavior:smooth;scroll-padding-top:6rem}
