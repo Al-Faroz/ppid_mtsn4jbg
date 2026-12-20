@@ -403,6 +403,116 @@ body.layout-landing main{width:min(1200px,calc(100% - 2rem));margin:1.4rem auto 
             .layout-landing .landing-hero-sapa .sapa-detail-grid{grid-template-columns:1fr!important}
         }
 
+
+        /* Final desktop polish: balanced hero and refined SAPA card */
+        @media(min-width:861px){
+            .layout-landing .landing-hero{
+                min-height:390px!important;
+                grid-template-columns:minmax(0,1fr) minmax(500px,1.02fr)!important;
+                align-items:center!important;
+                gap:clamp(1.5rem,3vw,3rem)!important;
+                padding:clamp(1.6rem,3.2vw,2.8rem)!important;
+                border-radius:1.35rem!important;
+            }
+            .layout-landing .landing-hero-copy{
+                align-self:stretch!important;
+                justify-content:center!important;
+                padding:clamp(.5rem,1.2vw,1rem)!important;
+            }
+            .layout-landing .landing-slide h1{
+                max-width:14ch!important;
+                font-size:clamp(2rem,3.15vw,2.85rem)!important;
+                line-height:1.08!important;
+                letter-spacing:-.045em!important;
+                margin-bottom:.85rem!important;
+            }
+            .layout-landing .landing-slide p{
+                max-width:48ch!important;
+                font-size:1rem!important;
+                line-height:1.65!important;
+                margin-bottom:1.25rem!important;
+            }
+            .layout-landing .landing-hero-sapa{
+                align-self:center!important;
+                min-width:0!important;
+            }
+            .layout-landing .landing-hero-sapa .sapa-dashboard{
+                width:100%!important;
+                max-width:100%!important;
+                padding:1rem 1.1rem!important;
+                border:1px solid rgba(19,91,67,.12)!important;
+                border-radius:1rem!important;
+                box-shadow:0 14px 34px rgba(12,54,39,.10)!important;
+            }
+            .layout-landing .landing-hero-sapa .sapa-heading{
+                margin-bottom:.65rem!important;
+            }
+            .layout-landing .landing-hero-sapa .sapa-heading .sapa-eyebrow{
+                color:#176b50!important;
+                font-size:.78rem!important;
+                font-weight:850!important;
+                letter-spacing:.075em!important;
+            }
+            .layout-landing .landing-hero-sapa .sapa-kpis{
+                margin:.55rem 0!important;
+                gap:.55rem!important;
+            }
+            .layout-landing .landing-hero-sapa .sapa-kpi{
+                min-height:4.15rem!important;
+                padding:.55rem .7rem!important;
+                border:1px solid #e7eee9!important;
+                background:linear-gradient(180deg,#fff,#fbfdfb)!important;
+            }
+            .layout-landing .landing-hero-sapa .sapa-kpi>strong{
+                font-size:1.65rem!important;
+                line-height:1.08!important;
+            }
+            .layout-landing .landing-hero-sapa .sapa-detail-grid{
+                grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr)!important;
+                gap:.55rem!important;
+            }
+            .layout-landing .landing-hero-sapa .sapa-panel{
+                padding:.65rem .7rem!important;
+                border:1px solid #e8efea!important;
+                background:#fff!important;
+            }
+            .layout-landing .landing-hero-sapa .sapa-panel h3{
+                margin-bottom:.45rem!important;
+                color:#294b3b!important;
+                font-size:.72rem!important;
+                font-weight:800!important;
+            }
+            .layout-landing .landing-hero-sapa .sapa-distribution-row{
+                grid-template-columns:3.8rem minmax(2rem,1fr) 1.25rem!important;
+                gap:.45rem!important;
+                margin:.3rem 0!important;
+                color:#65756c!important;
+                font-size:.67rem!important;
+            }
+            .layout-landing .landing-hero-sapa .sapa-bar{height:.34rem!important}
+            .layout-landing .landing-hero-sapa .sapa-service-row{
+                padding:.36rem 0!important;
+                gap:.5rem!important;
+            }
+            .layout-landing .landing-hero-sapa .sapa-service-row strong{
+                font-size:.68rem!important;
+                line-height:1.25!important;
+            }
+            .layout-landing .landing-hero-sapa .sapa-service-row small{
+                font-size:.59rem!important;
+            }
+            .layout-landing .landing-hero-sapa .sapa-service-row>span{
+                font-size:.69rem!important;
+                white-space:nowrap!important;
+            }
+            .layout-landing .landing-hero-sapa .sapa-more-note{
+                font-size:.62rem!important;
+            }
+        }
+        @media(min-width:861px) and (max-width:1100px){
+            .layout-landing .landing-hero{grid-template-columns:minmax(0,.85fr) minmax(430px,1.15fr)!important}
+        }
+
 </style>
 </head>
 <?php
