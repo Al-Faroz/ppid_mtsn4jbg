@@ -360,6 +360,20 @@ class PageRendererService
                 return true;
             }));
 
+            // Legacy seed revisions can leave the same Rich Text section
+            // attached more than once. Keep the first occurrence in page order.
+            $seenLandingText = [];
+            $blocks = array_values(array_filter($blocks, static function (array $block) use (&$seenLandingText): bool {
+                if (($block['jenis_blok'] ?? '') !== 'teks_kaya') return true;
+                $plain = html_entity_decode(strip_tags((string) ($block['konten'] ?? '')), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                $plain = mb_strtolower(preg_replace('/\\s+/u', ' ', trim($plain)) ?? trim($plain));
+                if ($plain === '') return false;
+                $fingerprint = hash('sha256', $plain);
+                if (isset($seenLandingText[$fingerprint])) return false;
+                $seenLandingText[$fingerprint] = true;
+                return true;
+            }));
+
             // Repeated portal cards can exist in legacy landing data. Render one
             // public card per destination while preserving distinct services.
             $seenLandingCtas = [];
