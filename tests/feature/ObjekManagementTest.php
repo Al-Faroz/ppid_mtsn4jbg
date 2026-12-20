@@ -612,12 +612,16 @@ final class ObjekManagementTest extends CIUnitTestCase
         $this->fixtureDb->table('objek')->insert(['jenis_objek_id'=>$this->albumTypeId,'nama'=>'Album '.$this->suffix,'data'=>json_encode(['judul'=>'Album Uji','sumber_kode'=>$key]),'konfigurasi'=>'{}','aktif'=>1,'created_at'=>date('Y-m-d H:i:s'),'updated_at'=>date('Y-m-d H:i:s')]);
         $id = (int) $this->fixtureDb->insertID();
         $this->objectIds[] = $id;
-        $this->fixtureDb->table('drive_album_file')->insert(['source_key'=>$key,'folder_id'=>'1AbCdEfGhIjKlMnOpQrStUvWx','drive_file_id'=>'AbCdEfGhIjKlMnOpQrStUvWx','nama_file'=>'Foto.jpg','mime_type'=>'image/jpeg','public_readable'=>1,'available'=>1,'synced_at'=>date('Y-m-d H:i:s')]);
+        $this->fixtureDb->table('drive_album_file')->insert([
+            ['source_key'=>$key,'folder_id'=>'1AbCdEfGhIjKlMnOpQrStUvWx','drive_file_id'=>'AbCdEfGhIjKlMnOpQrStUvWx','nama_file'=>'Foto.jpg','mime_type'=>'image/jpeg','public_readable'=>1,'available'=>1,'synced_at'=>date('Y-m-d H:i:s')],
+            ['source_key'=>$key,'folder_id'=>'1ZyXwVuTsRqPoNmLkJiHgFeDcBa','drive_file_id'=>'ZyXwVuTsRqPoNmLkJiHgFeDcBa','nama_file'=>'Foto folder lama.jpg','mime_type'=>'image/jpeg','public_readable'=>1,'available'=>1,'synced_at'=>date('Y-m-d H:i:s')],
+        ]);
         $this->fixtureDb->table('drive_album_sync_log')->insert(['source_key'=>$key,'folder_id'=>'1AbCdEfGhIjKlMnOpQrStUvWx','pemicu'=>'manual','status'=>'sukses','jumlah_file'=>1,'pesan'=>'OK','durasi_ms'=>5,'created_at'=>'2026-12-19 10:00:00']);
         $response = $this->get('/manager/objek/' . $id . '/edit');
+        service('settings')->forget('Ppid.drive_album_sources');
         $response->assertOK();
         $response->assertSee('Sinkronkan Sekarang');
-        $response->assertSee('Foto tersedia:');
+        $response->assertSee('Foto tersedia: <strong>1</strong>');
         $response->assertSee('2026-12-19 10:00:00');
         $response->assertSee('tanpa persetujuan foto satu per satu');
     }
