@@ -77,12 +77,15 @@ class IntegrationDatasetService
         }
         $services = array_values(array_filter($services, static fn (array $service): bool => $service['rata_rata'] !== null));
         usort($services, static fn (array $a, array $b): int => ($b['rata_rata'] <=> $a['rata_rata']) ?: ($b['jumlah'] <=> $a['jumlah']));
+        $serviceCount = count($services);
+        $services = array_slice($services, 0, 6);
 
         return [
             'jumlah_ulasan' => (int) ($summary['jumlah_ulasan'] ?? 0),
             'rata_rata' => $summary['rata_ulasan'],
             'sebaran_bintang' => $distribution,
             'per_layanan' => $services,
+            'jumlah_layanan' => $serviceCount,
             'ulasan_terbaru' => $this->sapaRecentReviews(6),
             'meta' => $this->syncMetadata('sapa_log_sinkron', 'sapa_ttl'),
             'available' => $summary['jumlah_ulasan'] !== null && $summary['rata_ulasan'] !== null,
