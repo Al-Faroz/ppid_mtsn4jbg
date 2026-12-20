@@ -17,7 +17,7 @@
     box-shadow: 0 3px 8px rgba(15, 74, 51, .2);
 }
 
-.ppid-user-avatar {
+.ppid-brand-mark img {\n    display: block;\n    max-width: 100%;\n    max-height: 100%;\n    object-fit: contain;\n    border-radius: .45rem;\n    background: #fff;\n}\n\n.ppid-user-avatar {
     display: inline-flex;
     width: 2.35rem;
     height: 2.35rem;
