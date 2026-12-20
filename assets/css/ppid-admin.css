@@ -72,3 +72,29 @@
         min-width: 0;
     }
 }
+
+/*
+ * Keep the admin navigation usable when the menu is taller than the viewport.
+ * Sneat initializes PerfectScrollbar on .menu-inner; the flex child must be
+ * allowed to shrink so the scrollbar receives a real, bounded scroll area.
+ */
+#layout-menu {
+    display: flex;
+    flex-direction: column;
+    block-size: 100vh;
+    min-block-size: 0;
+}
+
+#layout-menu > .menu-inner {
+    flex: 1 1 auto;
+    block-size: auto;
+    min-block-size: 0;
+    overflow: hidden;
+}
+
+@media (max-width: 1199.98px) {
+    #layout-menu {
+        block-size: 100vh;
+        block-size: 100dvh;
+    }
+}
