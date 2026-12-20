@@ -261,3 +261,11 @@ Akun, autentikasi Shield, Settings, konfigurasi, secret, dan audit log diperlaku
 - Menu Sumber Tepercaya menggabungkan registry folder Google Drive dan Embed Internal. Super Admin maupun Operator dapat menambah/mengelola kedua jenis sumber melalui satu halaman; perlindungan referensi Objek tetap berlaku.
 - Aksi sinkronisasi WordPress/SAPA memakai POST dengan autentikasi sesi, filter grup, CSRF global, dan pencatatan Activity Log.
 - CI untuk perubahan sebelumnya sempat berjalan, tetapi hasil final belum terkonfirmasi. Perubahan lanjutan setelahnya belum memiliki hasil CI yang dapat dinyatakan lulus. Acceptance browser dan uji sinkronisasi ke layanan eksternal belum dilakukan.
+
+
+### Penyempurnaan tampilan SAPA dan kompatibilitas patch
+
+- Landing Page menampilkan seluruh statistik per layanan yang diterima dari API SAPA, bukan hanya enam layanan teratas. Kode layanan berbentuk slug diformat menjadi label yang mudah dibaca tanpa mengubah identitas sumber.
+- Daftar enam ulasan terbaru ditampilkan dengan gaya visual tersendiri.
+- Renderer memeriksa keberadaan tabel `sapa_ulasan` sebelum membaca snapshot, sehingga halaman publik tidak gagal hanya karena patch 005 belum diterapkan. Tombol sinkronisasi SAPA baru dapat berhasil setelah patch diterapkan.
+- Database lokal tetap tidak disentuh. Patch 005 masih perlu diterapkan setelah backup dan verifikasi target database.
