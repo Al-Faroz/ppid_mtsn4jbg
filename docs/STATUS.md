@@ -1,3 +1,14 @@
+# STATUS TERKINI — 20 Desember 2026 (rekonsiliasi dump database PPID)
+
+- Dump lokal `ppid` bertanggal 20 Desember 2026 diperiksa terhadap `database/schema.sql` dan implementasi Google Drive Album.
+- Ditemukan dua tabel snapshot Album Foto yang sudah digunakan oleh `GoogleDriveAlbumSyncService`, `ObjekController`, dan `PageRendererService`, tetapi belum ada pada dump/database lokal: `drive_album_file` dan `drive_album_sync_log`.
+- Ditambahkan patch idempoten `database/patches/004_google_drive_album_snapshot.sql` untuk menyelaraskan database yang sudah ada. Patch hanya membuat tabel yang belum ada dan tidak mengubah akun, autentikasi, Settings, atau konten.
+- Patch belum dijalankan pada database lokal. Database `ppid` tetap tidak disentuh; jalankan setelah backup terverifikasi dan saat sinkronisasi lokal dilakukan.
+- Temuan lain dari dump: halaman Beranda (id 41) berstatus publish tetapi belum memiliki blok aktif; data menu/halaman dan item legacy masih ada. Belum dilakukan reset atau penghapusan data.
+- Audit dan refactoring berikutnya tetap mengikuti `docs/MASTER-CMS.md` v3.2. Browser acceptance belum diklaim.
+
+---
+
 # STATUS TERKINI — 20 Desember 2026 (pembaruan dashboard admin)
 
 **Acuan normatif:** `docs/MASTER-CMS.md` v3.2 · **Branch:** `main` · **Head implementasi:** `5f8d39030e46ea07b48e83d7dfb51bafa770052d`.
