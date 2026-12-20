@@ -661,3 +661,12 @@ CI #1377 (commit normalisasi grafik) gagal pada dua ekspektasi tes, bukan pada P
 - Assertion tes diperbarui agar menguji implementasi saat ini, bukan mengembalikan kode ke pola lama. Batas ulasan SAPA publik diseragamkan menjadi maksimum 5, sama dengan batas lima layanan teratas.
 - Perubahan tes: `4a124a7`, `d2c3024`; batas SAPA: `527168b`; tes batas SAPA: `0182f35`.
 - CI ulang berjalan setelah commit terakhir; hasil PHPUnit belum diklaim lulus sampai workflow selesai.
+
+
+### Koreksi audit log sinkronisasi integrasi — 20 Desember 2026
+
+- Ditemukan audit log ganda untuk sinkronisasi SAPA dan WordPress: service sudah mencatat audit dalam transaksi snapshot, tetapi controller juga menulis event kedua setelah transaksi selesai. Event controller dihapus; service menjadi satu-satunya pemilik event audit sehingga snapshot, log sinkronisasi, dan audit tetap atomik.
+- Tes kontrak ditambahkan untuk memastikan controller tidak menulis audit duplikat dan kedua service tetap menulis audit transaksi.
+- Tes CI yang gagal sebelumnya diperbaiki agar sesuai dengan ekspresi gambar lokal WordPress dan query pemulihan Menu/Sub-menu saat ini. SAPA kini membatasi ulasan terbaru maksimal lima selain lima layanan teratas.
+- Commit: `9ab736a`, `fe8ae0f` (koreksi audit), `4a124a7`, `d2c3024`, `0182f35`, `527168b` (assertion dan batas SAPA), `b1b9b23` (uji batas query).
+- Workflow ulang untuk commit terbaru sedang dijalankan; hasil PHPUnit belum terkonfirmasi.
