@@ -121,6 +121,9 @@ class PpidPagesSeeder extends Seeder
                     ];
                     if ((int) ($existing['is_mockup'] ?? 0) === 1) {
                         $reconcile['status'] = ENVIRONMENT === 'production' ? 'draft' : 'publish';
+                        if (trim((string) ($existing['ringkasan'] ?? '')) === '') {
+                            $reconcile['ringkasan'] = $summary;
+                        }
                     }
                     $db->table('halaman')->where('id', $pageId)->update($reconcile);
                 } else {
