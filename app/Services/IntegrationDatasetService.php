@@ -77,8 +77,10 @@ class IntegrationDatasetService
         }
         $services = array_values(array_filter($services, static fn (array $service): bool => $service['rata_rata'] !== null));
         usort($services, static fn (array $a, array $b): int => ($b['rata_rata'] <=> $a['rata_rata']) ?: ($b['jumlah'] <=> $a['jumlah']));
+        // The public SAPA overview must expose every valid service received
+        // from the snapshot. Ranking is retained, but presentation must not
+        // silently truncate the dataset to the former six-service limit.
         $serviceCount = count($services);
-        $services = array_slice($services, 0, 6);
 
         return [
             'jumlah_ulasan' => (int) ($summary['jumlah_ulasan'] ?? 0),
