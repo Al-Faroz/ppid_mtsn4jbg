@@ -379,3 +379,11 @@ Catatan kompatibilitas data lama: Sub-menu yang sudah terhapus sebelum kolom `de
 - Setelah seluruh pembacaan API selesai, sinkronisasi mengunci baris jenis Objek `album_foto_drive`, membaca ulang allowlist Drive dari tabel Settings, dan memastikan folder ID masih sama sebelum menulis snapshot. Jika sumber dihapus atau dialihkan selama proses API, snapshot ditolak dan snapshot sebelumnya dipertahankan.
 - Perubahan allowlist menggunakan lock jenis Objek yang sama; pemulihan Objek juga mengunci jenis sebelum mengunci Objek dan memvalidasi sumber. Ini menyatukan urutan serialisasi konfigurasi, restore, dan publikasi snapshot.
 - Advisory lock dilepas pada blok `finally`, termasuk saat API, validasi, atau transaksi gagal.
+
+
+### Konsistensi status Master Jenis Objek dan pemulihan blok
+
+- `jenis_objek.aktif` menjadi gerbang global: instance dari jenis nonaktif tidak dapat dipasang ke halaman, tidak dirender pada halaman publik, dan tidak dapat diaktifkan kembali melalui form edit.
+- Page Editor memulihkan blok Objek dengan urutan lock halaman → jenis Objek → instance Objek → blok. Jenis dan instance harus tetap aktif sampai transaksi pemulihan selesai. Restore blok berjalan dalam transaksi, termasuk saat dipanggil dari transaksi Page Editor yang lebih besar.
+- Riwayat sinkronisasi Album Foto kini menyimpan `folder_id`, bukan hanya `source_key`. Panel operator membatasi jumlah foto dan riwayat sinkronisasi pada folder yang saat ini terdaftar. Riwayat lama bermigrasi dengan `folder_id = NULL` karena identitas folder historis tidak dapat dipastikan.
+- Patch database `008_drive_sync_log_folder_identity.sql` menambahkan kolom dan indeks secara idempotent dan terdaftar pada skrip upgrade.
