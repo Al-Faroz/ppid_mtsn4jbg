@@ -324,10 +324,10 @@ final class PublicPageRenderingTest extends CIUnitTestCase
         ]);
         $pieResponse = $this->get('/grafik-pie-extreme-' . $this->suffix);
         $pieResponse->assertOK();
-        $this->assertStringContainsString('conic-gradient(', $pieResponse->getBody());
-        preg_match('/conic-gradient\\(([^)]*)\\)/i', $pieResponse->getBody(), $pieGeometry);
-        $this->assertNotEmpty($pieGeometry[1] ?? '');
-        $this->assertDoesNotMatchRegularExpression('/INF|NAN/i', $pieGeometry[1]);
+        $this->assertStringContainsString('<svg class="chart-pie"', $pieResponse->getBody());
+        preg_match_all('/<path d="([^"]+)"/i', $pieResponse->getBody(), $pieGeometry);
+        $this->assertNotEmpty($pieGeometry[1] ?? []);
+        $this->assertDoesNotMatchRegularExpression('/INF|NAN/i', implode(' ', $pieGeometry[1]));
     }
 
     public function testDatatableAppliesConfiguredSortDirectionToPublishedRows(): void
