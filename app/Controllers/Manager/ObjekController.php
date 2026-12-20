@@ -543,14 +543,14 @@ class ObjekController extends BaseController
     private function availableImages(): array
     {
         return db_connect()->table('file')->select('id,judul,path_lokal,teks_alt')
-            ->where('jenis','lokal')->like('mime_type','image/','after')->where('path_lokal IS NOT NULL',null,false)->where('deleted_at',null)
+            ->where('jenis','lokal')->whereIn('mime_type',['image/jpeg','image/png','image/gif','image/webp'])->where('path_lokal IS NOT NULL',null,false)->where('deleted_at',null)
             ->orderBy('judul')->get()->getResultArray();
     }
 
     private function imageFileExists(int $id): bool
     {
         return db_connect()->table('file')->where('id',$id)->where('jenis','lokal')
-            ->like('mime_type','image/','after')->where('path_lokal IS NOT NULL',null,false)->where('deleted_at',null)->countAllResults() === 1;
+            ->whereIn('mime_type',['image/jpeg','image/png','image/gif','image/webp'])->where('path_lokal IS NOT NULL',null,false)->where('deleted_at',null)->countAllResults() === 1;
     }
 
     private function objectTypes(?int $selected = null): array
