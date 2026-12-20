@@ -130,16 +130,16 @@ jobs:
           counts="$(mysql --batch --skip-column-names --host=127.0.0.1 --user=root --password=root ppid_test -e "SELECT (SELECT COUNT(*) FROM menu), (SELECT COUNT(*) FROM sub_menu), (SELECT COUNT(*) FROM tahun), (SELECT COUNT(*) FROM jenis_objek), (SELECT COUNT(*) FROM halaman), (SELECT COUNT(*) FROM objek), (SELECT COUNT(*) FROM halaman_blok), (SELECT COUNT(*) FROM struktur_organisasi), (SELECT COUNT(*) FROM indeks_pencarian);")"
           actual="$(printf '%s' "$counts" | tr '\t' ' ')"
           echo "Seeded row counts (menu submenu tahun jenis_objek halaman objek halaman_blok struktur_organisasi indeks_pencarian): $actual"
-          test "$actual" = "7 29 0 7 35 55 96 0 0"
-          # The starter website is installed as explicitly marked mockup data.
-          # No legacy PPID taxonomy or halaman_objek placement is used.
+          test "$actual" = "7 29 0 7 35 2 2 0 0"
+          # The starter website contains blank draft pages and only live
+          # integration objects. No simulated editorial records are seeded.
           item_count="$(mysql --batch --skip-column-names --host=127.0.0.1 --user=root --password=root ppid_test -e "SELECT COUNT(*) FROM item_konten;")"
-          landing_count="$(mysql --batch --skip-column-names --host=127.0.0.1 --user=root --password=root ppid_test -e "SELECT COUNT(*) FROM halaman WHERE rezim='landing' AND is_mockup=1 AND status='publish';")"
-          mockup_page_count="$(mysql --batch --skip-column-names --host=127.0.0.1 --user=root --password=root ppid_test -e "SELECT COUNT(*) FROM halaman WHERE is_mockup=1 AND status='publish';")"
-          echo "Seed assertions: item_konten=$item_count landing=$landing_count published_mockup_pages=$mockup_page_count"
-          test "$item_count" = "24"
+          landing_count="$(mysql --batch --skip-column-names --host=127.0.0.1 --user=root --password=root ppid_test -e "SELECT COUNT(*) FROM halaman WHERE slug='beranda' AND rezim='landing' AND is_mockup=1 AND status='draft' AND deleted_at IS NULL;")"
+          published_mockup_count="$(mysql --batch --skip-column-names --host=127.0.0.1 --user=root --password=root ppid_test -e "SELECT COUNT(*) FROM halaman WHERE is_mockup=1 AND status='publish';")"
+          echo "Seed assertions: item_konten=$item_count canonical_draft_landing=$landing_count published_mockup_pages=$published_mockup_count"
+          test "$item_count" = "0"
           test "$landing_count" = "1"
-          test "$mockup_page_count" = "35"
+          test "$published_mockup_count" = "0"
           unlinked_menu_count="$(mysql --batch --skip-column-names --host=127.0.0.1 --user=root --password=root ppid_test -e "SELECT COUNT(*) FROM menu m LEFT JOIN halaman h ON h.id=m.halaman_id WHERE m.halaman_id IS NOT NULL AND h.id IS NULL;")"
           test "$unlinked_menu_count" = "0"
           unlinked_submenu_count="$(mysql --batch --skip-column-names --host=127.0.0.1 --user=root --password=root ppid_test -e "SELECT COUNT(*) FROM sub_menu sm LEFT JOIN halaman h ON h.id=sm.halaman_id WHERE h.id IS NULL;")"
