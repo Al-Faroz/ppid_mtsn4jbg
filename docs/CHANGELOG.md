@@ -677,3 +677,10 @@ Master Dokumen asli (file 01–10).
 - Tes kontrak diperbarui untuk memastikan pengurutan dilakukan sebelum `array_slice(..., 0, 5)` dan jumlah yang dilaporkan sesuai daftar yang ditampilkan.
 - Perubahan ini membatalkan perubahan sebelumnya yang meneruskan seluruh layanan ke tampilan publik; keputusan tampilan mengikuti kebutuhan produk.
 - CI/PHPUnit belum dikonfirmasi pada saat pencatatan.
+
+## 20 Desember 2026 — Koreksi batas tampilan SAPA dan atomisitas retensi Activity Log
+
+- Landing Page SAPA kembali dibatasi maksimal lima layanan teratas; urutan berdasarkan rating rata-rata lalu jumlah ulasan. Snapshot integrasi tetap menyimpan seluruh layanan valid.
+- Purge Activity Log kini menghapus catatan lama dan mencatat peristiwa retensi dalam satu transaksi. Jika pencatatan audit gagal, penghapusan dibatalkan.
+- Tes akses Operator memastikan Activity Log penuh dan aksi purge hanya dapat dilakukan Super Admin.
+- CI/PHPUnit belum dikonfirmasi untuk rangkaian perubahan ini.
