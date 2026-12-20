@@ -124,6 +124,19 @@ final class MasterModuleConfigurationTest extends CIUnitTestCase
         $this->assertStringContainsString("type=" . '"number"', $view);
     }
 
+    public function testWordPressBaseUrlSettingsRejectNonOriginUrlsAndCustomPorts(): void
+    {
+        $source = file_get_contents(APPPATH . 'Controllers/Manager/MasterController.php');
+        $start = strpos($source, "if ($key === 'wp_base_url'");
+        $end = strpos($source, "if ($key === 'sapa_url_sumber'", $start);
+        $this->assertNotFalse($start);
+        $this->assertNotFalse($end);
+        $validation = substr($source, $start, $end - $start);
+        foreach (["isset($parts['port'])", "isset($parts['query'])", "isset($parts['fragment'])", "! in_array($parts['path'], ['', '/'], true)"] as $rule) {
+            $this->assertStringContainsString($rule, $validation);
+        }
+    }
+
     public function testLegacyHomepageSettingsRedirectToSharedPageEditor(): void
     {
         $source = file_get_contents(APPPATH.'Controllers/Manager/MasterController.php');
