@@ -255,13 +255,49 @@ class MasterController extends BaseController
             ]);
 
             if ($resource === 'menu') {
+                // Lock target pages before child rows: Menu -> Halaman -> Sub-menu.
+                // This is the canonical navigation lock order shared with submenu
+                // updates/restores and prevents a page from being deleted while a
+                // cascaded child is being reconsidered for restoration.
+                $candidates = $db->table('sub_menu')
+                    ->select('id, halaman_id')
+                    ->where('menu_id', $id)
+                    ->where('deleted_at IS NOT NULL', null, false)
+                    ->where('deleted_with_menu', 1)
+                    ->orderBy('halaman_id', 'ASC')
+                    ->orderBy('id', 'ASC')
+                    ->get()->getResultArray();
+
+                $pageIds = array_values(array_unique(array_map(
+                    'intval',
+                    array_column($candidates, 'halaman_id')
+                )));
+                sort($pageIds, SORT_NUMERIC);
+
+                $restorablePageIds = [];
+                foreach ($pageIds as $pageId) {
+                    $targetPage = $db->query(
+                        'SELECT id, rezim, deleted_at FROM halaman WHERE id = ? FOR UPDATE',
+                        [$pageId]
+                    )->getRowArray();
+
+                    if ($targetPage
+                        && $targetPage['rezim'] === 'dinamis'
+                        && $targetPage['deleted_at'] === null) {
+                        $restorablePageIds[$pageId] = true;
+                    }
+                }
+
+                // Acquire child locks only after every target page lock.
                 $children = $db->query(
-                    'SELECT id, halaman_id FROM sub_menu WHERE menu_id = ? AND deleted_at IS NOT NULL AND deleted_with_menu = 1 FOR UPDATE',
+                    'SELECT id, halaman_id FROM sub_menu
+                     WHERE menu_id = ? AND deleted_at IS NOT NULL AND deleted_with_menu = 1
+                     ORDER BY id ASC FOR UPDATE',
                     [$id]
                 )->getResultArray();
 
                 foreach ($children as $child) {
-                    if ($this->pageReferenceExists((int) $child['halaman_id'], ['dinamis'])) {
+                    if (isset($restorablePageIds[(int) $child['halaman_id']])) {
                         $db->table('sub_menu')->where('id', (int) $child['id'])->update([
                             'deleted_at' => null,
                             'deleted_with_menu' => 0,
