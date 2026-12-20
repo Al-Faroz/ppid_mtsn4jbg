@@ -95,7 +95,7 @@ final class ObjectRegistryContractTest extends CIUnitTestCase
         $blocks = file_get_contents(APPPATH . 'Services/PageBlockService.php');
         $master = file_get_contents(APPPATH . 'Controllers/Manager/MasterController.php');
 
-        $itemLock = strpos($items, 'private function lockManageableObject');
+        $itemLock = strpos($items, '$this->lockManageableObject($db, $objekId)');
         $itemInsert = strpos($items, "->table('item_konten')->insert(\$data)");
         $typeLock = strpos($items, 'SELECT id, kode, aktif FROM jenis_objek WHERE id = ? FOR UPDATE');
         $objectLock = strpos($items, 'WHERE o.id = ? AND o.deleted_at IS NULL');
@@ -181,7 +181,7 @@ final class ObjectRegistryContractTest extends CIUnitTestCase
         $pageLock = strpos($restore, '$this->lockEditablePage($pageId)');
         $typeLock = strpos($restore, 'SELECT id, kode, aktif FROM jenis_objek WHERE id = ? FOR UPDATE');
         $objectLock = strpos($restore, 'SELECT id, aktif FROM objek WHERE id = ? AND deleted_at IS NULL FOR UPDATE');
-        $blockLock = strpos($restore, 'SELECT id FROM halaman_blok');
+        $blockLock = strpos($restore, 'SELECT id,konten FROM halaman_blok');
         $activationCheck = strpos($restore, '(int) $type[\'aktif\'] !== 1');
         foreach ([$pageLock, $typeLock, $objectLock, $blockLock, $activationCheck] as $position) {
             $this->assertNotFalse($position);
