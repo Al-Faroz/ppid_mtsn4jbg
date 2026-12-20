@@ -32,6 +32,15 @@ final class BrandingSettingsTest extends CIUnitTestCase
         $this->assertStringNotContainsString('style="', $hero);
     }
 
+    public function testInternalEmbedUsesCspCompatibleSizingAttributes(): void
+    {
+        $embed = file_get_contents(APPPATH . 'Views/public/objects/embed_internal.php');
+        $this->assertStringContainsString('class="embed-frame"', $embed);
+        $this->assertStringContainsString('height="<?= $height ?>"', $embed);
+        $this->assertStringContainsString('width="100%"', $embed);
+        $this->assertStringNotContainsString('style=', $embed);
+    }
+
     public function testPublicAndAdminLayoutsReadBrandingFromSettings(): void
     {
         $public = file_get_contents(APPPATH . 'Views/public/layout.php');
