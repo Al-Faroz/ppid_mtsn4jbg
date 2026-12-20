@@ -3,6 +3,7 @@ $config = $object['config'];
 $columns = $config['kolom'] ?? [['field' => 'judul', 'label' => 'Judul']];
 $pagination = $pagination ?? [];
 $searchEnabled = ! empty($pagination['search_enabled']);
+$isWordPressCards = ($object['dataset_source'] ?? '') === 'WordPress Matsafour' && ($config['tampilan'] ?? '') === 'kartu';
 $baseUrl = site_url(uri_string());
 $searchUrl = $baseUrl . '?' . http_build_query(array_merge(service('request')->getGet() ?? [], [$pagination['query_key'] ?? '' => $pagination['search'] ?? '', $pagination['page_key'] ?? '' => 1]));
 ?>
@@ -23,10 +24,25 @@ $searchUrl = $baseUrl . '?' . http_build_query(array_merge(service('request')->g
             <?php if ($pagination['search'] !== ''): ?><a href="<?= esc($baseUrl, 'attr') ?>">Reset</a><?php endif ?>
         </form>
     <?php endif ?>
-    <?php if (!$items): ?><p class="muted"><?= $searchEnabled && $pagination['search'] !== '' ? 'Tidak ada data yang cocok dengan pencarian.' : 'Belum ada data yang dipublikasikan.' ?></p><?php else: ?>
+    <?php if (!$items): ?><p class="muted"><?= $searchEnabled && $pagination['search'] !== '' ? 'Tidak ada data yang cocok dengan pencarian.' : 'Belum ada data yang dipublikasikan.' ?></p><?php elseif ($isWordPressCards): ?>
+        <div class="news-card-grid">
+            <?php foreach ($items as $item): ?>
+                <article class="news-card">
+                    <?php if (!empty($item['gambar'])): ?><a class="news-card-image-link" href="<?= esc($item['tautan'], 'attr') ?>" target="_blank" rel="noopener noreferrer"><img class="news-card-image" src="<?= esc($item['gambar'], 'attr') ?>" alt="<?= esc($item['judul'], 'attr') ?>" loading="lazy" decoding="async"></a><?php else: ?><div class="news-card-image news-card-image--empty" aria-hidden="true"><span>Berita Matsafour</span></div><?php endif ?>
+                    <div class="news-card-body">
+                        <?php if (!empty($item['tanggal'])): ?><time class="news-card-date" datetime="<?= esc(date('c', strtotime((string) $item['tanggal'])), 'attr') ?>"><?= esc(date('d M Y', strtotime((string) $item['tanggal']))) ?></time><?php endif ?>
+                        <h3><a href="<?= esc($item['tautan'], 'attr') ?>" target="_blank" rel="noopener noreferrer"><?= esc($item['judul']) ?></a></h3>
+                        <?php if (!empty($item['ringkasan'])): ?><p><?= esc($item['ringkasan']) ?></p><?php endif ?>
+                        <a class="news-card-readmore" href="<?= esc($item['tautan'], 'attr') ?>" target="_blank" rel="noopener noreferrer">Baca berita</a>
+                    </div>
+                </article>
+            <?php endforeach ?>
+        </div>
+    <?php else: ?>
         <div class="responsive-table"><table><thead><tr><?php foreach ($columns as $column): ?><th><?= esc($column['label'] ?? '') ?></th><?php endforeach ?></tr></thead><tbody>
         <?php foreach ($items as $item): ?><tr><?php foreach ($columns as $column): $field = $column['field'] ?? 'judul'; ?><td><?php if ($field === 'file_id' && !empty($item['file_id'])): ?><?= !empty($item['file_verified']) && (string) $item['file_status'] === 'ok' ? 'Dokumen tersedia' : 'Dokumen tidak tersedia' ?><?php elseif ($field === 'tautan' && !empty($item['tautan'])): ?><a href="<?= esc($item['tautan'], 'attr') ?>" target="_blank" rel="noopener noreferrer">Baca artikel</a><?php elseif ($field === 'isi'): ?><?= esc(strip_tags((string)($item[$field] ?? ''))) ?><?php else: ?><?= esc((string)($item[$field] ?? '')) ?><?php endif ?></td><?php endforeach ?></tr><?php endforeach ?>
         </tbody></table></div>
+    <?php endif ?>
         <?php if ($pagination['pages'] > 1): ?>
             <nav class="datatable-pagination" aria-label="Paginasi tabel">
                 <span>Halaman <?= (int) $pagination['page'] ?> dari <?= (int) $pagination['pages'] ?> · <?= (int) $pagination['total'] ?> data</span>
