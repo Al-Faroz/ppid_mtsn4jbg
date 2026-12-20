@@ -560,3 +560,11 @@ CI #1377 (commit normalisasi grafik) gagal pada dua ekspektasi tes, bukan pada P
 - Penghapusan Media Library kini mengunci file sebelum memeriksa referensi. Rich Text dan pengaturan logo/favicon mengunci file yang direferensikan sebelum menyimpan perubahan.
 - `profil_dokumen` bukan konfigurasi mati: tetap dipertahankan dan diuji karena dipakai untuk mewajibkan/menolak lampiran pada Item Konten.
 - CI untuk kumpulan perubahan terbaru masih menunggu.
+
+
+### Penutupan audit referensi Media Library — 20 Desember 2026
+
+- Audit menemukan referensi Settings lain selain logo/favicon: `landing_hero_background` dan `seo_og_default`. Keduanya kini diperiksa saat penghapusan media dan dikunci saat Settings menambahkan referensi.
+- `seo_og_default` sekarang menerima URL HTTP(S) atau `/media/ID`; layout publik menghasilkan URL absolut untuk media lokal. Path internal sembarang ditolak.
+- Media picker, validasi logo, pemilihan gambar Objek, dan pemulihan media diselaraskan pada MIME JPEG/PNG/GIF/WebP; favicon hanya PNG.
+- Penguncian media mencakup Rich Text, Item Konten, logo, favicon, Hero, dan Open Graph.
