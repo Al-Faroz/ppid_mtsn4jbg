@@ -235,6 +235,22 @@ class HalamanController extends BaseController
         $now = date('Y-m-d H:i:s');
         $db->transBegin();
         try {
+            $lockedPage = $db->query(
+                'SELECT id FROM halaman WHERE id = ? AND deleted_at IS NULL FOR UPDATE',
+                [$id]
+            )->getRowArray();
+            if (! $lockedPage) {
+                $db->transRollback();
+                return $this->response->setStatusCode(404)->setBody('404 Not Found');
+            }
+
+            $menuReferences = $db->table('menu')->where('halaman_id', $id)->countAllResults();
+            $submenuReferences = $db->table('sub_menu')->where('halaman_id', $id)->countAllResults();
+            if ($menuReferences > 0 || $submenuReferences > 0) {
+                $db->transRollback();
+                return redirect()->back()->with('error', 'Halaman masih menjadi tujuan navigasi ('.$menuReferences.' Menu, '.$submenuReferences.' Sub-menu). Ubah atau lepaskan referensi navigasi sebelum menghapus Halaman.');
+            }
+
             $db->table('halaman')->where('id', $id)->update(['status' => 'draft', 'deleted_at' => $now, 'updated_at' => $now]);
             (new AuditLogger($db))->record('hapus', 'halaman', $id, 'Menghapus Halaman (soft delete)');
             if ($db->transStatus() === false) {
