@@ -145,7 +145,7 @@ class MasterController extends BaseController
                     'SELECT id FROM menu WHERE id = ? AND deleted_at IS NULL FOR UPDATE',
                     [$id]
                 )->getRowArray();
-                if (! $lockedMenu) throw new \\RuntimeException('Menu tidak ditemukan atau sudah dihapus.');
+                if (! $lockedMenu) throw new \RuntimeException('Menu tidak ditemukan atau sudah dihapus.');
 
                 // Mark only children deleted by this cascade. A submenu deleted
                 // independently must never be restored with its parent.
