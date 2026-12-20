@@ -357,3 +357,6 @@ Page Editor wajib mengunci baris induk Halaman dengan `SELECT ... FOR UPDATE` di
 - Mutasi Menu/Sub-menu mengunci referensi induk dan Halaman tujuan dalam transaksi. Penghapusan Halaman ditolak selama masih direferensikan oleh Menu atau Sub-menu, termasuk referensi arsip yang masih dapat dipulihkan.
 - Pemulihan Objek mengunci baris Objek, memvalidasi JSON, jenis Objek yang didukung, dan sumber Google Drive/Embed Internal. Objek dari jenis registry yang nonaktif hanya dapat dipulihkan dalam keadaan nonaktif.
 - Patch database `007_submenu_restore_ownership.sql` menambahkan penanda secara idempotent; patch dipanggil oleh skrip upgrade. Database lokal tidak otomatis dimigrasikan oleh perubahan kode ini.
+
+
+Urutan row lock navigasi harus konsisten: Menu induk, Halaman tujuan, lalu Sub-menu. Restore Sub-menu mengikuti urutan yang sama agar tidak membentuk deadlock dengan penghapusan Menu atau perubahan Sub-menu. Skrip upgrade harus menormalkan path Windows menjadi slash tunggal sebelum menjalankan perintah `source` MySQL.
