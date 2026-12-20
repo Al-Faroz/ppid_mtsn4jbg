@@ -6,6 +6,28 @@ use Config\Database;
 /** @internal */
 final class ObjectRegistryContractTest extends CIUnitTestCase
 {
+    public function testObjectAttachAndDeletionSerializeOnTheObjectRow(): void
+    {
+        $controller = file_get_contents(APPPATH . 'Controllers/Manager/ObjekController.php');
+        $service = file_get_contents(APPPATH . 'Services/PageBlockService.php');
+        $deleteStart = strpos($controller, 'public function delete(int $id)');
+        $deleteEnd = strpos($controller, 'public function restore(int $id)', $deleteStart);
+        $this->assertNotFalse($deleteStart);
+        $this->assertNotFalse($deleteEnd);
+        $delete = substr($controller, $deleteStart, $deleteEnd - $deleteStart);
+        $attachStart = strpos($service, 'public function attachObject');
+        $attachEnd = strpos($service, 'public function reorder', $attachStart);
+        $this->assertNotFalse($attachStart);
+        $this->assertNotFalse($attachEnd);
+        $attach = substr($service, $attachStart, $attachEnd - $attachStart);
+        $this->assertStringContainsString('FOR UPDATE', $delete);
+        $this->assertStringContainsString('FOR UPDATE', $attach);
+        $this->assertStringContainsString('$db->transBegin()', $delete);
+        $this->assertStringContainsString('$this->db->transBegin()', $attach);
+        $this->assertStringContainsString('$this->db->transCommit()', $attach);
+        $this->assertStringContainsString('$this->db->transRollback()', $attach);
+    }
+
     public function testAllSevenMasterObjectTypesHaveValidRegistrySchemaDefaultsAndRenderer(): void
     {
         $db = Database::connect('tests');
