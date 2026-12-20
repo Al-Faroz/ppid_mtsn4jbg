@@ -96,6 +96,43 @@ final class GoogleDriveApiClientTest extends CIUnitTestCase
         $this->assertTrue($publicClient->isPubliclyReadable('AbCdEfGhIjKlMnOpQrStUvWx'));
     }
 
+    public function testPublicPermissionIsFoundOnLaterSharedDrivePage(): void
+    {
+        $requests = [];
+        $client = new GoogleDriveApiClient($this->tokenProvider(), static function (string $url, array $options) use (&$requests): array {
+            $requests[] = $url;
+            parse_str((string) parse_url($url, PHP_URL_QUERY), $query);
+            if (($query['pageToken'] ?? null) === 'second-page') {
+                return [
+                    'status' => 200,
+                    'body' => '{"permissions":[{"type":"anyone","role":"reader"}]}',
+                ];
+            }
+            return [
+                'status' => 200,
+                'body' => '{"nextPageToken":"second-page","permissions":[{"type":"user","role":"writer"}]}',
+            ];
+        });
+
+        $this->assertTrue($client->isPubliclyReadable('AbCdEfGhIjKlMnOpQrStUvWx'));
+        $this->assertCount(2, $requests);
+        parse_str((string) parse_url($requests[0], PHP_URL_QUERY), $firstQuery);
+        parse_str((string) parse_url($requests[1], PHP_URL_QUERY), $secondQuery);
+        $this->assertSame('100', $firstQuery['pageSize']);
+        $this->assertSame('second-page', $secondQuery['pageToken']);
+    }
+
+    public function testRepeatedPermissionPageTokenIsRejected(): void
+    {
+        $client = new GoogleDriveApiClient($this->tokenProvider(), static fn (): array => [
+            'status' => 200,
+            'body' => '{"nextPageToken":"repeat","permissions":[]}',
+        ]);
+
+        $this->expectException(RuntimeException::class);
+        $client->isPubliclyReadable('AbCdEfGhIjKlMnOpQrStUvWx');
+    }
+
     public function testApiErrorsAndMalformedPayloadsAreRejected(): void
     {
         $denied = new GoogleDriveApiClient($this->tokenProvider(), static fn (): array => [
