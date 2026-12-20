@@ -20,6 +20,28 @@ final class WordPressNewsSyncServiceTest extends CIUnitTestCase
         $this->assertStringContainsString("$"."limit = max(1, min(24,", $source);
     }
 
+    public function testWordPressSnapshotMustBeAJsonList(): void
+    {
+        $service = new WordPressNewsSyncService();
+        $method = new ReflectionMethod($service, 'decodePostList');
+
+        $this->assertSame([], $method->invoke($service, '[]'));
+        $this->assertSame(
+            [['id' => 42, 'title' => ['rendered' => 'Berita']]],
+            $method->invoke($service, '[{"id":42,"title":{"rendered":"Berita"}}]')
+        );
+
+        try {
+            $method->invoke($service, '{}');
+            $this->fail('Objek JSON tidak boleh diterima sebagai daftar artikel kosong.');
+        } catch (ReflectionException $exception) {
+            throw $exception;
+        } catch (Throwable $exception) {
+            $this->assertInstanceOf(RuntimeException::class, $exception->getPrevious() ?? $exception);
+            $this->assertStringContainsString('daftar artikel', $exception->getMessage());
+        }
+    }
+
     public function testWordPressSourceIsRestrictedToTheConfiguredMatsafourHttpsHost(): void
     {
         $service = new WordPressNewsSyncService();
@@ -113,6 +135,8 @@ final class WordPressNewsSyncServiceTest extends CIUnitTestCase
         $this->assertStringContainsString("select('id,gambar_path_lokal')", $source);
         $this->assertStringContainsString('cacheValues($post, $existing, $now)', $source);
         $this->assertStringContainsString('count($normalized) !== count($posts)', $source);
+        $this->assertStringContainsString('decodePostList($response->getBody())', $source);
+        $this->assertStringContainsString('if (! is_array($decoded))', $source);
         $this->assertStringContainsString("'on_redirect' => function", $source);
         $this->assertStringContainsString('assertRedirectUrl', $source);
         $this->assertStringContainsString('strip_tags(', $source);
