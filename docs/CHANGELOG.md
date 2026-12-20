@@ -1,3 +1,10 @@
+## 20 Desember 2026 — Validasi bentuk snapshot ulasan SAPA
+
+- Memeriksa tipe kontainer JSON sebelum associative decoding; field `terbaru` wajib berupa JSON list.
+- Respons `terbaru: {}` kini ditolak sebelum transaksi sehingga snapshot ulasan terakhir tidak terhapus akibat respons berbentuk object.
+- Menambahkan tes regresi untuk daftar kosong valid dan object kosong yang tidak valid.
+- CI dan koneksi SAPA aktual menunggu verifikasi; database lokal tidak disentuh.
+
 ## 20 Desember 2026 — Kelengkapan dataset layanan SAPA
 
 - Menghapus batas enam layanan pada dataset `sapa.overview`; seluruh layanan valid dari snapshot SAPA kini diteruskan ke renderer.
