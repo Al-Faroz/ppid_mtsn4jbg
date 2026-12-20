@@ -1,34 +1,40 @@
 # 00 — Ringkasan dan Peta Master Dokumen
 
-> **Master CMS v3.1 — 19 Desember 2026.** Acuan normatif: [MASTER-CMS.md](MASTER-CMS.md).
+> **Master CMS v3.4 — 20 Desember 2026.** Acuan normatif tunggal: [MASTER-CMS.md](MASTER-CMS.md).
 
 ## Sumber kebenaran
-- Satu-satunya acuan normatif: [MASTER-CMS.md](MASTER-CMS.md) v3.1.
-- Progres aktif: [STATUS.md](STATUS.md).
+- Kebutuhan, arsitektur, aturan data, dan acceptance: [MASTER-CMS.md](MASTER-CMS.md) v3.4. Dokumen ini mengalahkan semua catatan turunan.
+- Status pekerjaan, commit, file yang berubah, bukti tes, dan pekerjaan tersisa: [STATUS.md](STATUS.md).
+- Riwayat perubahan kronologis: [CHANGELOG.md](CHANGELOG.md).
+- Prosedur kerja dan acceptance operasional: [10-panduan-kerja-ai.md](10-panduan-kerja-ai.md).
 - Struktur data: [DESAIN-MODEL-DATA.md](DESAIN-MODEL-DATA.md).
-- Tahapan refactoring: [PLAN-REFACTORING-v3.1.md](PLAN-REFACTORING-v3.1.md).\n- Plan Refactoring baru akan disusun setelah audit aktual repository dan dump database. Plan v3.0 lama hanya bahan rekonsiliasi dan tidak boleh dijalankan.
-- Data eksternal yang perlu diminta saat fitur terkait: [OPEN-QUESTIONS.md](OPEN-QUESTIONS.md).
-- Riwayat: [CHANGELOG.md](CHANGELOG.md).
-- Dokumen v2.4/v3.0 yang telah digantikan hanya arsip historis; jangan gunakan sebagai pedoman implementasi.
-- Struktur menu, halaman, contoh naskah, dan rancangan seed aktif: [DATA-MENU-HALAMAN-SEED.md](DATA-MENU-HALAMAN-SEED.md). Naskah di dalamnya adalah contoh dummy, bukan konten resmi untuk publikasi.
+- Struktur menu/halaman: [DATA-MENU-HALAMAN-SEED.md](DATA-MENU-HALAMAN-SEED.md).
+- Data eksternal/kredensial yang harus diminta: [OPEN-QUESTIONS.md](OPEN-QUESTIONS.md).
 
-## Keputusan inti
-1. CMS dibangun lebih dahulu; konten website diisi setelah CMS diterima.
-2. Setiap halaman dinamis baru otomatis memiliki editor Teks Kaya.
-3. Gambar dapat disisipkan langsung di dalam Teks Kaya.
-4. Editor berbasis blok; objek khusus: CTA, Datatable, Grafik, Statistik, Kalender, Album Foto Google Drive, Embed Internal.
-5. Album Foto memakai folder Drive internal tepercaya dan sinkronisasi otomatis.
-6. Embed Internal menampilkan subdomain/aplikasi madrasah melalui iframe yang dibatasi allowlist.
-7. Fase 1 mencakup template Landing Page dengan data dummy. Saat data nyata diperlukan, minta kepada pemilik proyek.
-8. Struktur menu dan rancangan seed mengikuti DATA-MENU-HALAMAN-SEED.md; data resmi yang belum tersedia dilengkapi saat fase pengisian website.
-9. Data/schema lama boleh dirombak atau dibangun ulang sesuai mandat Master v3.1 setelah audit dan backup.
-10. Pola Git: edit main → commit/push → pemilik proyek pull/test → evaluasi/perbaikan → acceptance.
+## Keputusan aktif
+1. CMS dibangun sesuai Master v3.4; jangan memakai versi Master lama sebagai acuan implementasi.
+2. `halaman_blok` adalah satu-satunya sumber penempatan konten/Objek halaman dinamis.
+3. Teks Kaya adalah konten native halaman; objek khusus aktif: CTA, Datatable, Grafik, Statistik, Kalender, Album Foto Google Drive, dan Embed Internal.
+4. Tidak ada konten simulasi pada seed/database aplikasi. Fixture sintetis hanya untuk database tes terisolasi.
+5. Landing Page dan halaman publik harus memakai data yang benar-benar tersedia; empty state lebih baik daripada angka, CTA, kontak, atau konten rekaan.
+6. SAPA pada Landing Page menampilkan maksimal lima layanan teratas sesuai kontrak Master; pembatasan tampilan tidak memangkas snapshot sumber.
+7. Database aplikasi lokal `ppid` tidak boleh dipakai untuk PHPUnit dan tidak boleh di-reset/diubah tanpa prosedur backup/restore yang diwajibkan Master.
+8. Pola Git: periksa `main` terbaru → implementasi langsung pada `main` → verifikasi → commit/push → catat hasil → pemilik proyek pull dan acceptance.
 
-## Urutan wajib
-1. Penyusunan ulang Master Dokumen.
-2. Audit repository aktual (`app/`, `public/`, `tests/`, konfigurasi, database, seeder) dan dump SQL.
-3. Ikuti [Plan Refactoring v3.1](PLAN-REFACTORING-v3.1.md) untuk tahapan implementasi dan acceptance.
-4. Implementasi CMS dan seed data v3.1 (sedang berjalan).
-5. Pengisian konten resmi setelah CMS diterima.
+## Kondisi kerja terakhir yang tercatat
+- Branch kerja: `main`.
+- HEAD yang diperiksa saat pembaruan ringkasan ini: `b892721e6a05b2c044aa1fb25b11b2f525fb1699`.
+- Fokus yang belum diterima secara visual: perbaikan Landing Page yang tampak pada screenshot pemilik proyek. Hero dan berita WordPress yang sudah baik harus dipertahankan; jangan mengacak bagian tersebut.
+- Keluhan tampilan yang masih perlu dibereskan dan diverifikasi: Portal Layanan Digital, CTA Program Madrasah, isi Statistik Madrasah, serta konsistensi/duplikasi bagian Hubungi Kami.
+- Status tersebut bukan klaim bahwa masalah sudah diperbaiki. Lihat entri paling atas [STATUS.md](STATUS.md) untuk perubahan dan bukti terbaru.
 
-**Master v3.1, dokumen data website, desain model data, dan Plan Refactoring v3.1 sudah tersedia. Baseline CI lulus pada MySQL 5.7 dan MariaDB 10.4. Tahap sekarang: penerapan upgrade aman pada database lokal, verifikasi browser, lalu penyelesaian Tahap C–G.**
+## Aturan pencatatan
+Setiap rangkaian perubahan harus dicatat pada [STATUS.md](STATUS.md) dan [CHANGELOG.md](CHANGELOG.md), minimal berisi:
+- tanggal, tujuan, gejala/akar masalah;
+- commit SHA dan daftar file yang benar-benar berubah;
+- perilaku sebelum/sesudah;
+- tes yang benar-benar dijalankan beserta hasilnya;
+- pemeriksaan yang belum bisa dilakukan dan alasan spesifik;
+- langkah berikutnya yang konkret.
+
+Jangan menulis rencana sebagai pekerjaan selesai. Jangan mengulang audit yang sudah memiliki bukti; lanjutkan dari status dan commit terakhir.
