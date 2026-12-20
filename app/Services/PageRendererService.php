@@ -487,6 +487,13 @@ class PageRendererService
             'page' => $page,
             'blocks' => $blocks,
         ]);
+        if (($page['rezim'] ?? '') === 'landing') {
+            $content .= view('public/landing_contact', [
+                'address' => service('settings')->get('Ppid.alamat') ?? '',
+                'email' => service('settings')->get('Ppid.email') ?? '',
+                'phone' => service('settings')->get('Ppid.telepon') ?? '',
+            ]);
+        }
 
         return view('public/layout', [
             'page' => $page,
