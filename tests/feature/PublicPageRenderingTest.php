@@ -310,8 +310,9 @@ final class PublicPageRenderingTest extends CIUnitTestCase
         $response->assertOK();
         $body = $response->getBody();
         $this->assertStringContainsString('<polyline', $body);
-        $this->assertStringNotContainsString('INF', strtoupper($body));
-        $this->assertStringNotContainsString('NAN', strtoupper($body));
+        preg_match('/<polyline\\b[^>]*points="([^"]*)"/i', $body, $lineGeometry);
+        $this->assertNotEmpty($lineGeometry[1] ?? '');
+        $this->assertDoesNotMatchRegularExpression('/INF|NAN/i', $lineGeometry[1]);
 
         $piePageId = $this->createPage('grafik-pie-extreme', 'publish');
         $this->createObjectBlock($piePageId, 'grafik', [], [
@@ -323,8 +324,9 @@ final class PublicPageRenderingTest extends CIUnitTestCase
         $pieResponse = $this->get('/grafik-pie-extreme-' . $this->suffix);
         $pieResponse->assertOK();
         $this->assertStringContainsString('conic-gradient(', $pieResponse->getBody());
-        $this->assertStringNotContainsString('INF', strtoupper($pieResponse->getBody()));
-        $this->assertStringNotContainsString('NAN', strtoupper($pieResponse->getBody()));
+        preg_match('/conic-gradient\\(([^)]*)\\)/i', $pieResponse->getBody(), $pieGeometry);
+        $this->assertNotEmpty($pieGeometry[1] ?? '');
+        $this->assertDoesNotMatchRegularExpression('/INF|NAN/i', $pieGeometry[1]);
     }
 
     public function testDatatableAppliesConfiguredSortDirectionToPublishedRows(): void
