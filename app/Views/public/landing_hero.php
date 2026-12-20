@@ -1,5 +1,19 @@
 <?php
 $slides = array_values(array_filter($slides ?? [], static fn ($slide) => is_array($slide) && trim((string) ($slide['judul'] ?? '')) !== ''));
+$uniqueSlides = [];
+$seenSlides = [];
+foreach ($slides as $slide) {
+    $fingerprint = hash('sha256', json_encode([
+        trim((string) ($slide['judul'] ?? '')),
+        trim((string) ($slide['deskripsi'] ?? '')),
+        trim((string) ($slide['portal_url'] ?? '/')),
+        trim((string) ($slide['manajemen_url'] ?? '/manager')),
+    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+    if (isset($seenSlides[$fingerprint])) continue;
+    $seenSlides[$fingerprint] = true;
+    $uniqueSlides[] = $slide;
+}
+$slides = $uniqueSlides;
 if ($slides === []) $slides = [['judul'=>'Selamat Datang','deskripsi'=>'Portal informasi publik dan layanan madrasah.','portal_label'=>'Portal Utama','portal_url'=>'/','manajemen_label'=>'Manajemen','manajemen_url'=>'/manager']];
 $backgroundStyle = $background !== '' ? "background-image:linear-gradient(90deg,rgba(8,39,29,.88),rgba(8,39,29,.62)),url('" . esc($background, 'attr') . "')" : '';
 $resolveHeroUrl = static function (string $url): string {
