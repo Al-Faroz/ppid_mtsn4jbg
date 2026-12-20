@@ -89,15 +89,23 @@ class MasterController extends BaseController
         $data['updated_at'] = date('Y-m-d H:i:s');
         $db->transBegin();
         try {
-            // Lock referenced parents/targets before the child row. Menu deletion
-            // uses the same parent -> submenu lock order.
-            $this->lockNavigationReferences($db, $resource, $data);
-            if (in_array($resource, ['menu', 'submenu'], true)) {
+            if ($resource === 'menu') {
+                // Menu is the parent lock for every navigation mutation. Acquire
+                // it before the target Page, matching Menu delete and restore.
                 $lockedRecord = $db->query(
-                    "SELECT id FROM {$table} WHERE id = ? AND deleted_at IS NULL FOR UPDATE",
+                    'SELECT id FROM menu WHERE id = ? AND deleted_at IS NULL FOR UPDATE',
                     [$id]
                 )->getRowArray();
-                if (! $lockedRecord) throw new \RuntimeException('Data navigasi tidak ditemukan atau sudah dihapus.');
+                if (! $lockedRecord) throw new \RuntimeException('Menu tidak ditemukan atau sudah dihapus.');
+                $this->lockNavigationReferences($db, $resource, $data);
+            } elseif ($resource === 'submenu') {
+                // Canonical child order: parent Menu -> target Page -> Sub-menu.
+                $this->lockNavigationReferences($db, $resource, $data);
+                $lockedRecord = $db->query(
+                    'SELECT id FROM sub_menu WHERE id = ? AND deleted_at IS NULL FOR UPDATE',
+                    [$id]
+                )->getRowArray();
+                if (! $lockedRecord) throw new \RuntimeException('Sub-menu tidak ditemukan atau sudah dihapus.');
             }
             $db->table($table)->where('id',$id)->update($data);
             (new AuditLogger($db))->record('ubah',$resource,$id,'Memperbarui data '.$resource);
