@@ -1,3 +1,11 @@
+## 20 Desember 2026 — Perbaikan lanjutan Landing Page
+- Renderer menghapus blok Rich Text identik yang tersisa akibat revisi seed lama; konten unik tetap dipertahankan dalam urutan aslinya.
+- Hero dikembalikan ke komposisi dua kolom desktop dengan area copy dan panel SAPA yang sama-sama memiliki lebar terukur; panel SAPA dipaksa mengikuti lebar kolom, bukan menyusut mengikuti konten.
+- Grid layanan, berita, kontak, dan footer diberi aturan layout final yang konsisten untuk desktop, tablet, dan ponsel.
+- Menambahkan regression test untuk Rich Text duplikat, jumlah panel kontak/footer, dan komposisi Hero.
+- Screenshot pemilik proyek memperlihatkan footer/kontak ganda dan panel Hero yang terdistorsi. Perbaikan dilakukan pada renderer dan CSS, tetapi belum ada browser acceptance setelah commit ini.
+- CI HEAD `3ccac37e9596db8b9c0c143a6e8424d0bfdc2fa6` perlu ditunggu; belum mengklaim lulus.
+
 ## 20 Desember 2026 — Koreksi struktur Landing Page
 - Mengganti deretan CTA berbasis slider JavaScript yang rapuh menjadi grid responsif berbasis CSS: 3 kolom desktop, 2 kolom tablet/ponsel.
 - Renderer Landing Page menghilangkan kartu CTA duplikat berdasarkan kombinasi tujuan dan label, tanpa mengubah data sumber.
