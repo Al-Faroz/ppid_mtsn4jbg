@@ -467,6 +467,43 @@ final class PublicPageRenderingTest extends CIUnitTestCase
         $this->assertStringNotContainsString('hero_judul', $html);
     }
 
+    public function testLandingKeepsRealManualStatisticsAndPreviewShowsMockupObjects(): void
+    {
+        $this->db->table('halaman')->insert([
+            'judul' => 'Beranda Statistik Uji ' . $this->suffix,
+            'slug' => 'landing-statistics-' . $this->suffix,
+            'rezim' => 'landing',
+            'template' => 'default',
+            'status' => 'publish',
+            'is_mockup' => 0,
+        ]);
+        $pageId = (int) $this->db->insertID();
+        $this->pageIds[] = $pageId;
+
+        $this->createObjectBlock($pageId, 'statistik', ['warna' => 'forest'], [
+            'label' => 'Jumlah Layanan Resmi ' . $this->suffix,
+            'nilai' => 42,
+            'satuan' => 'layanan',
+        ]);
+        $mockupId = $this->createObjectBlock($pageId, 'statistik', ['warna' => 'teal'], [
+            'label' => 'Statistik Simulasi ' . $this->suffix,
+            'nilai' => 999,
+            'satuan' => 'contoh',
+        ]);
+        $this->db->table('objek')->where('id', $mockupId)->update(['is_mockup' => 1]);
+        $page = $this->db->table('halaman')->where('id', $pageId)->get()->getRowArray();
+        $renderer = new \\App\\Services\\PageRendererService($this->db);
+
+        $publicHtml = $renderer->renderPage($page);
+        $this->assertStringContainsString('Jumlah Layanan Resmi ' . $this->suffix, $publicHtml);
+        $this->assertStringNotContainsString('Statistik Simulasi ' . $this->suffix, $publicHtml);
+
+        $previewHtml = $renderer->renderPage($page, true);
+        $this->assertStringContainsString('Jumlah Layanan Resmi ' . $this->suffix, $previewHtml);
+        $this->assertStringContainsString('Statistik Simulasi ' . $this->suffix, $previewHtml);
+        $this->assertStringContainsString('Data simulasi', $previewHtml);
+    }
+
     public function testRootUsesLandingPageOrSafeEmptyStateInsteadOfFrameworkWelcome(): void
     {
         $response = $this->get('/');
