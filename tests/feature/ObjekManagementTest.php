@@ -608,6 +608,7 @@ final class ObjekManagementTest extends CIUnitTestCase
         $this->assertNotNull($this->albumTypeId);
         $key = 'album-' . $this->suffix;
         $this->driveSourceKeys[] = $key;
+        service('settings')->set('Ppid.drive_album_sources', $key . '|Album Uji|1AbCdEfGhIjKlMnOpQrStUvWx');
         $this->fixtureDb->table('objek')->insert(['jenis_objek_id'=>$this->albumTypeId,'nama'=>'Album '.$this->suffix,'data'=>json_encode(['judul'=>'Album Uji','sumber_kode'=>$key]),'konfigurasi'=>'{}','aktif'=>1,'created_at'=>date('Y-m-d H:i:s'),'updated_at'=>date('Y-m-d H:i:s')]);
         $id = (int) $this->fixtureDb->insertID();
         $this->objectIds[] = $id;
