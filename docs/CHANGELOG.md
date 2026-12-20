@@ -570,3 +570,12 @@ Master Dokumen asli (file 01–10).
 - Pengujian menggunakan RSA key sementara dan transport palsu; tidak ada koneksi Google sungguhan atau secret yang digunakan dalam CI.
 - Provider belum diaktifkan pada aplikasi dan bukan keputusan final metode autentikasi produksi. Folder sharing, izin publikasi, cache/proxy, dan hosting tetap harus diverifikasi.
 - CI #1036 lulus pada MySQL 5.7 dan MariaDB 10.4: masing-masing 179 tests / 911 assertions.
+
+
+## 20 Desember 2026 — Snapshot ulasan SAPA pada Landing Page
+
+- Sinkronisasi SAPA memvalidasi dan menyimpan daftar `terbaru` ke tabel snapshot `sapa_ulasan` bersama metrik agregat dalam transaksi.
+- Renderer statistik menampilkan 6 ulasan terbaru dari snapshot lokal, termasuk nama tampilan, layanan, rating, komentar, dan waktu; seluruh konten di-escape.
+- Ditambahkan skema fresh dan patch aditif 005. Database lokal tidak diubah dan patch belum dijalankan.
+- Konfigurasi berita WordPress tetap 6 posting terbaru dari semua kategori.
+- PHPUnit/CI dan acceptance browser belum diverifikasi untuk perubahan ini.
