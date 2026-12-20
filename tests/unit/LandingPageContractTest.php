@@ -25,7 +25,7 @@ final class LandingPageContractTest extends CIUnitTestCase
         $controller = file_get_contents(APPPATH . 'Controllers/Manager/MasterController.php');
         $this->assertStringContainsString("preg_match('~^/media/[1-9][0-9]*$~D', \$background)", $controller);
         $this->assertStringContainsString("where('jenis', 'lokal')", $controller);
-        $this->assertStringContainsString("like('mime_type', 'image/', 'after')", $controller);
+        $this->assertStringContainsString("whereIn('mime_type', ['image/jpeg', 'image/png', 'image/gif', 'image/webp'])", $controller);
     }
 
     public function testCanonicalBerandaTakesPriorityOverOlderLandingRows(): void
