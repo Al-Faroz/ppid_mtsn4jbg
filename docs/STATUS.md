@@ -1,3 +1,8 @@
+## 20 Desember 2026 — Finalisasi serialisasi publikasi Halaman
+- Menghapus pemeriksaan status publikasi yang sebelumnya berjalan sebelum transaksi. Pemeriksaan status yang menentukan no-op kini hanya dilakukan setelah lock baris Halaman aktif diperoleh, sehingga permintaan publish/unpublish yang menunggu operasi lain tidak memakai status basi.
+- Menambahkan assertion urutan untuk memastikan pemeriksaan status terjadi setelah `SELECT ... FOR UPDATE`.
+- Hasil tes final menunggu CI pada HEAD terbaru; tidak mengklaim lulus sebelum workflow selesai.
+
 ## 20 Desember 2026 — Penguncian transaksi metadata dan publikasi Halaman
 - Audit terhadap Master CMS v3.4 menemukan bahwa Page Editor dan penghapusan Halaman telah mengunci baris induk, tetapi perubahan metadata/slug dan perubahan status publikasi belum secara eksplisit mengambil lock baris Halaman aktif.
 - Menambahkan `SELECT ... FOR UPDATE` di dalam transaksi untuk kedua jalur tersebut. Setelah lock diperoleh, status terhapus diperiksa ulang; publikasi juga memeriksa ulang status terkini agar dua permintaan berurutan tidak membuat audit/mutasi redundan.
