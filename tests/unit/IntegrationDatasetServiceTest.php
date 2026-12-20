@@ -49,7 +49,9 @@ final class IntegrationDatasetServiceTest extends CIUnitTestCase
         $source = file_get_contents(APPPATH . 'Services/IntegrationDatasetService.php');
         $this->assertStringContainsString('gambar_url_asli', $source);
         $this->assertStringContainsString("'gambar'=>\$this->safeMatsafourUrl", $source);
-        $this->assertStringContainsString("'gambar'=>'https-url|null'", $source);
+        $this->assertStringContainsString("'gambar'=>'url|null'", $source);
+        $this->assertStringContainsString('gambar_path_lokal', $source);
+        $this->assertStringContainsString('safeLocalImagePath', $source);
     }
 
     public function testLandingPresentationUsesSapaAsSecondBlockAndWordPressCards(): void
@@ -66,5 +68,19 @@ final class IntegrationDatasetServiceTest extends CIUnitTestCase
         $this->assertStringContainsString('.layout-landing .page-content{display:grid', $layout);
         $this->assertStringContainsString('.layout-landing .sapa-dashboard', $layout);
     }
+
+
+    public function testLocalWordPressImageOverrideIsRestrictedToUploadsImages(): void
+    {
+        $service = new IntegrationDatasetService();
+        $method = new ReflectionMethod($service, 'safeLocalImagePath');
+
+        $this->assertNotNull($method->invoke($service, 'uploads/berita/lokal.jpg'));
+        $this->assertNull($method->invoke($service, '../config/database.php'));
+        $this->assertNull($method->invoke($service, 'uploads/berita/../../secret.jpg'));
+        $this->assertNull($method->invoke($service, 'https://attacker.example/image.jpg'));
+        $this->assertNull($method->invoke($service, 'uploads/berita/script.php'));
+    }
+
 
 }
