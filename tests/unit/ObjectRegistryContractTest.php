@@ -151,6 +151,11 @@ final class ObjectRegistryContractTest extends CIUnitTestCase
         $this->assertStringContainsString("mime_type IN ('image/jpeg', 'image/png', 'image/gif', 'image/webp')", $master);
         $this->assertStringContainsString("whereIn('mime_type',['image/jpeg','image/png','image/gif','image/webp'])", $objects);
         $this->assertStringContainsString("where('mime_type', 'image/png')", $master);
+        $this->assertStringContainsString("'landing_hero_background' => 'image'", $master);
+        $this->assertStringContainsString("'seo_og_default' => 'optional_image'", $master);
+        $this->assertStringContainsString("whereIn('key', ['logo_path', 'favicon_path', 'landing_hero_background', 'seo_og_default'])", $media);
+        $this->assertStringContainsString('site_url(ltrim($seoDefaultImage', file_get_contents(APPPATH . 'Views/public/layout.php'));
+        $this->assertStringContainsString('Gambar Open Graph harus berupa URL HTTP(S) atau gambar Media Library.', $master);
     }
 
     public function testPageBlockRestoreLocksAndValidatesTypeBeforeRestoringReference(): void
