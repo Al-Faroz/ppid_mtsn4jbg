@@ -53,7 +53,7 @@ class SapaStatisticsSyncService
 
             try {
                 $payload = $this->decodePayload($response->getBody());
-            } catch (\\JsonException $exception) {
+            } catch (\JsonException $exception) {
                 throw new RuntimeException('Respons SAPA bukan JSON yang valid.', 0, $exception);
             }
 
@@ -225,7 +225,7 @@ class SapaStatisticsSyncService
     private function decodePayload(string $body): array
     {
         $decoded = json_decode($body, false, 512, JSON_THROW_ON_ERROR);
-        if (! $decoded instanceof \\stdClass) {
+        if (! $decoded instanceof \stdClass) {
             throw new RuntimeException('Respons SAPA harus berupa objek JSON.');
         }
         if (! property_exists($decoded, 'terbaru') || ! is_array($decoded->terbaru)) {
