@@ -237,7 +237,8 @@ class MediaController extends BaseController
         $usedByBlocks = $db->table('halaman_blok_media')->where('file_id', $id)->countAllResults();
         $usedAsOg = $db->table('halaman')->where('og_file_id', $id)->countAllResults();
         $usedByItems = $db->table('item_konten')->where('file_id', $id)->countAllResults();
-        if ($usedByBlocks + $usedAsOg + $usedByItems > 0) {
+        $usedByOrganization = $db->table('struktur_organisasi')->where('foto_file_id', $id)->countAllResults();
+        if ($usedByBlocks + $usedAsOg + $usedByItems + $usedByOrganization > 0) {
             return redirect()->to(site_url('manager/media'))
                 ->with('error', 'Gambar masih digunakan oleh konten. Lepaskan seluruh referensi sebelum menghapusnya.');
         }
