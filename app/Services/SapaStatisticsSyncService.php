@@ -68,6 +68,7 @@ class SapaStatisticsSyncService
                 'aktif' => 0,
                 'updated_at' => $now,
             ]);
+            $this->assertDatabaseWrite($db, 'menonaktifkan metrik layanan lama');
 
             foreach ($metrics as $code => $metric) {
                 $existing = $db->table('sapa_metrik')->select('id')->where('kode', $code)->get()->getRowArray();
@@ -85,16 +86,20 @@ class SapaStatisticsSyncService
                 ];
                 if ($existing) {
                     $db->table('sapa_metrik')->where('id', (int) $existing['id'])->update($values);
+                    $this->assertDatabaseWrite($db, 'memperbarui metrik ' . $code);
                 } else {
                     $values['kode'] = $code;
                     $values['created_at'] = $now;
                     $db->table('sapa_metrik')->insert($values);
+                    $this->assertDatabaseWrite($db, 'menambahkan metrik ' . $code);
                 }
             }
 
             $db->table('sapa_ulasan')->where('id >', 0)->delete();
+            $this->assertDatabaseWrite($db, 'mengosongkan snapshot ulasan lama');
             foreach ($reviews as $review) {
                 $db->table('sapa_ulasan')->insert($review + ['created_at' => $now, 'updated_at' => $now]);
+                $this->assertDatabaseWrite($db, 'menyimpan ulasan SAPA dengan urutan ' . $review['sumber_urut']);
             }
 
             $db->table('sapa_log_sinkron')->insert([
@@ -107,7 +112,8 @@ class SapaStatisticsSyncService
             ]);
 
             if ($db->transStatus() === false) {
-                throw new RuntimeException('Penyimpanan statistik SAPA gagal.');
+                $this->assertDatabaseWrite($db, 'transaksi snapshot SAPA');
+                throw new RuntimeException('Transaksi snapshot SAPA gagal tanpa rincian kesalahan driver database.');
             }
             $db->transCommit();
             $transactionStarted = false;
@@ -134,6 +140,23 @@ class SapaStatisticsSyncService
             log_message('warning', 'Sinkronisasi statistik SAPA gagal: {message}', ['message' => $message]);
 
             return ['success' => false, 'message' => $message];
+        }
+    }
+
+    /**
+     * Report the exact failed SQL operation instead of hiding it behind
+     * a generic transaction-status message.
+     */
+    private function assertDatabaseWrite($db, string $operation): void
+    {
+        $error = $db->error();
+        $code = (int) ($error['code'] ?? 0);
+        if ($code !== 0) {
+            $detail = trim((string) ($error['message'] ?? ''));
+            throw new RuntimeException(
+                'Database SAPA gagal saat ' . $operation . ' (kode ' . $code . '): '
+                . ($detail !== '' ? $detail : 'pesan driver tidak tersedia')
+            );
         }
     }
 
