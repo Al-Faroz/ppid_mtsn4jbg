@@ -18,7 +18,7 @@ class PageRendererService
     {
         return $this->db->table('halaman')
             ->where('slug', $slug)->where('rezim', 'dinamis')
-            ->where('status', 'publish')->where('deleted_at', null)
+            ->where('status', 'publish')->where('is_mockup', 0)->where('deleted_at', null)
             ->get()->getRowArray() ?: null;
     }
 
@@ -280,7 +280,7 @@ class PageRendererService
 
         $navigation = [];
         foreach ($menus as $menu) {
-            if (!empty($menu['halaman_id']) && ($menu['status'] !== 'publish' || $menu['deleted_at'] !== null)) {
+            if (!empty($menu['halaman_id']) && ($menu['status'] !== 'publish' || (int) ($menu['is_mockup'] ?? 0) === 1 || $menu['deleted_at'] !== null)) {
                 continue;
             }
 
@@ -296,7 +296,7 @@ class PageRendererService
                 ->join('halaman h', 'h.id=sm.halaman_id')
                 ->where('sm.menu_id', (int) $menu['id'])
                 ->where('sm.aktif', 1)->where('sm.deleted_at', null)
-                ->where('h.status', 'publish')->where('h.deleted_at', null)
+                ->where('h.status', 'publish')->where('h.is_mockup', 0)->where('h.deleted_at', null)
                 ->orderBy('sm.urutan', 'ASC')->orderBy('sm.id', 'ASC')
                 ->get()->getResultArray();
 
