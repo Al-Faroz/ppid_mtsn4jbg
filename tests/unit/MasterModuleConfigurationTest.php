@@ -38,7 +38,7 @@ final class MasterModuleConfigurationTest extends CIUnitTestCase
         $this->assertNotFalse($start);
         $this->assertNotFalse($end);
         $persistence = substr($source, $start, $end - $start);
-        foreach (['$db->transBegin()', "service('settings')->setMany($settings)", "new AuditLogger($db)", '$db->transCommit()', '$db->transRollback()'] as $needle) {
+        foreach (['$db->transBegin()', 'service(\'settings\')->setMany($settings)', "new AuditLogger($db)", '$db->transCommit()', '$db->transRollback()'] as $needle) {
             $this->assertStringContainsString($needle, $persistence);
         }
         $this->assertStringNotContainsString("->set('Ppid.", $source);
