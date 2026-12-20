@@ -171,3 +171,12 @@ Temuan yang sudah diperbaiki pada kode harus tetap melewati CI penuh dan browser
 Tidak ditemukan bug otorisasi pada alur penambahan sumber tepercaya dan sinkronisasi Album oleh Operator dari inspeksi kode dan tes yang tersedia. Tidak ada perubahan kode aplikasi, schema, tabel, kolom, atau data database pada tahap verifikasi ini. Database lokal `ppid` tidak disentuh.
 
 Belum dilakukan login browser lokal sebagai Operator, sinkronisasi terhadap Google Drive produksi, verifikasi kredensial Service Account, maupun konfigurasi scheduler pada host. Hal tersebut tetap menjadi acceptance runtime, bukan sesuatu yang dibuktikan oleh CI.
+
+
+## Adendum audit — penguatan origin WordPress (20 Desember 2026)
+
+- Pemeriksaan pengaturan integrasi menemukan perbedaan validasi: controller sebelumnya menerima URL dengan port, path, query, atau fragment selama host dan skema cocok; service menolak sebagian bentuk tersebut tetapi belum menolak port eksplisit.
+- Controller dan service kini menerima hanya origin HTTPS `matsafour.mtsn4jombang.sch.id`, tanpa userinfo, port, query, fragment, atau path selain kosong/`/`. Redirect WordPress tetap divalidasi terpisah dan menolak port serta host di luar allowlist.
+- Regression test service mencakup host asing, port nonstandar, path tambahan, query, dan fragment. Tes konfigurasi memastikan controller menerapkan seluruh batasan origin yang sama.
+- CI #1368 pada commit `493324b8bdadb5424904e90243bac486f97535dd` **PASS** pada MySQL 5.7 dan MariaDB 10.4, termasuk PHP syntax check dan PHPUnit.
+- Tidak ada perubahan skema, tabel, kolom, atau data database. Database aplikasi lokal tidak disentuh. Koneksi eksternal WordPress nyata dan acceptance browser belum dilakukan.
