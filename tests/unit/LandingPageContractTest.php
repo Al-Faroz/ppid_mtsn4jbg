@@ -88,6 +88,26 @@ final class LandingPageContractTest extends CIUnitTestCase
         $this->assertStringNotContainsString('overflow-x:auto', $navigation);
     }
 
+    public function testLandingSeederUsesStableKeysAndNeverClaimsOperatorBlocksByOrder(): void
+    {
+        $seed = file_get_contents(APPPATH . 'Database/Seeds/PpidPagesSeeder.php');
+
+        $this->assertStringContainsString("'landing.portal_heading'", $seed);
+        $this->assertStringContainsString("'_seed_key' => $seedKey", $seed);
+        $this->assertStringContainsString("where('konfigurasi_override', $marker)", $seed);
+        $this->assertStringContainsString('Never claim an operator block merely because it occupies the seed\'s old order.', $seed);
+        $this->assertStringContainsString('if ($existing) return;', $seed);
+        $this->assertStringNotContainsString("'urutan' => $order, 'aktif' => 1, 'updated_at' => $now", $seed);
+    }
+
+    public function testBerandaSettingsAliasUsesTheSameCanonicalPageAsPublicHomepage(): void
+    {
+        $controller = file_get_contents(APPPATH . 'Controllers/Manager/MasterController.php');
+
+        $this->assertStringContainsString("->where('slug', 'beranda')", $controller);
+        $this->assertStringNotContainsString("->where('rezim', 'landing')->where('deleted_at', null)->orderBy('id', 'ASC')", $controller);
+    }
+
     public function testLandingSeederDefinesAllDefaultSectionsBelowHero(): void
     {
         $seed = file_get_contents(APPPATH . 'Database/Seeds/PpidPagesSeeder.php');
