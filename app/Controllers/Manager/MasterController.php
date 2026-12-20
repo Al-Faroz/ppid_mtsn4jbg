@@ -245,7 +245,11 @@ class MasterController extends BaseController
     public function settings(string $group)
     {
         if ($group === 'beranda') {
-            $landing = db_connect()->table('halaman')->where('rezim', 'landing')->where('deleted_at', null)->orderBy('id', 'ASC')->get()->getRowArray();
+            $landing = db_connect()->table('halaman')
+                ->where('slug', 'beranda')
+                ->where('rezim', 'landing')
+                ->where('deleted_at', null)
+                ->get()->getRowArray();
             return $landing
                 ? redirect()->to(site_url('manager/halaman/' . $landing['id'] . '/editor'))
                 : redirect()->to(site_url('manager/halaman'))->with('error', 'Landing Page belum tersedia. Buat atau pulihkan halaman Beranda terlebih dahulu.');
