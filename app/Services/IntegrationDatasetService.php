@@ -109,7 +109,7 @@ class IntegrationDatasetService
     public function wordpressNews(int $limit = 100): array
     {
         $rows = $this->db->table('wp_cache_post')
-            ->select('wp_id,judul,ringkasan,tautan,tanggal_terbit,gambar_url_asli')
+            ->select('wp_id,judul,ringkasan,tautan,tanggal_terbit,gambar_url_asli,gambar_path_lokal')
             ->orderBy('tanggal_terbit','DESC')->orderBy('wp_id','DESC')
             ->limit(max(1,min(100,$limit)))->get()->getResultArray();
         $items = [];
@@ -122,7 +122,7 @@ class IntegrationDatasetService
                 'ringkasan'=>(string)($row['ringkasan'] ?? ''),
                 'tanggal'=>$row['tanggal_terbit'] ?? null,
                 'tautan'=>$url,
-                'gambar'=>$this->safeMatsafourUrl((string)($row['gambar_url_asli'] ?? '')),
+                'gambar'=>$this->safeLocalImagePath((string)($row['gambar_path_lokal'] ?? '')) ?? $this->safeMatsafourUrl((string)($row['gambar_url_asli'] ?? '')),
             ];
         }
         return [
@@ -146,6 +146,18 @@ class IntegrationDatasetService
             'last_success'=>$successAt,
             'stale'=>$successAt === null || ($ttl > 0 && strtotime((string)$successAt) < time()-$ttl),
         ];
+    }
+
+    /**
+     * Local editorial image overrides take precedence over the remote
+     * WordPress thumbnail. Only relative image files under uploads/ are valid.
+     */
+    private function safeLocalImagePath(string $path): ?string
+    {
+        $path = ltrim(trim($path), '/');
+        if ($path === '' || str_contains($path, '\\\\') || preg_match('~(?:^|/)\\.\\.(?:/|$)~', $path)) return null;
+        if (! preg_match('~^uploads/[A-Za-z0-9_./-]+\\.(?:jpe?g|png|gif|webp)$~iD', $path)) return null;
+        return base_url($path);
     }
 
     private function safeMatsafourUrl(string $url): ?string
