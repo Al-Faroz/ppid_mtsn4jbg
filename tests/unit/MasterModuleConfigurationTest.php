@@ -53,6 +53,12 @@ final class MasterModuleConfigurationTest extends CIUnitTestCase
         $this->assertStringContainsString("if (in_array(\$id, \$activeSuperAdmins, true) && count(\$activeSuperAdmins) <= 1)", $source);
     }
 
+    public function testLandingHeroExternalTargetsRequireHttpsCaseInsensitively(): void
+    {
+        $source = file_get_contents(APPPATH . 'Controllers/Manager/MasterController.php');
+        $this->assertStringContainsString("strtolower((string) parse_url(\$slide[\$urlKey], PHP_URL_SCHEME)) !== 'https'", $source);
+    }
+
     public function testIntegrationAllowlistUpdatesProtectReferencedTargetsIncludingArchivedObjects(): void
     {
         $source = file_get_contents(APPPATH . 'Controllers/Manager/MasterController.php');
