@@ -10,13 +10,11 @@
 - Plan Refactoring v3.0 dan Laporan Audit Teknis v3.0 diberi penanda arsip historis, bukan instruksi aktif.
 - **Belum acceptance:** uji browser desktop/mobile untuk Super Admin dan Operator. CI tidak menggantikan uji interaksi nyata, ukuran viewport, overlay, collapse, dan scroll.
 
-.
-
 ## Batch pengembangan prioritas 1–7
 
 Perubahan berikut sudah dikirim ke `main` sebagai implementasi awal dan harus diverifikasi sebelum dinyatakan diterima:
 
-1. **Dashboard CMS:** ringkasan halaman/terbit/draft, Library Objek, Media Library, Item Konten, menu/submenu, data mockup, status sinkronisasi WordPress/SAPA, aktivitas terbaru, serta pintasan ke modul utama.
+1. **Dashboard CMS:** ringkasan halaman/terbit/draft, Library Objek, Media Library, menu/submenu, data mockup, status sinkronisasi WordPress/SAPA, aktivitas terbaru, serta pintasan modul utama. Metrik/kartu Item Konten telah dihapus pada pembaruan 20 Desember karena tidak termasuk modul aktif Master v3.2.
 2. **Page Editor dan workflow:** Page Editor yang sudah ada tetap menjadi pusat penyusunan blok; ditambahkan aksi eksplisit Terbitkan/Tarik Publikasi dari editor. Preview tetap privat, no-store, dan noindex.
 3. **Media Library:** modul yang sudah tersedia menyediakan unggah tervalidasi, pencarian, preview, metadata, pagination, arsip/pemulihan, dan perlindungan referensi media.
 4. **Library Objek:** modul yang sudah tersedia menyediakan filter tujuh tipe, pencarian, status, usage count, serta peringatan dampak perubahan instance reusable.
