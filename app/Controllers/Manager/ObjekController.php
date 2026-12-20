@@ -209,14 +209,62 @@ class ObjekController extends BaseController
     public function restore(int $id)
     {
         $db = db_connect();
-        $row = $db->table('objek')->where('id', $id)->where('deleted_at IS NOT NULL', null, false)->get()->getRowArray();
-        if (! $row) return $this->response->setStatusCode(404)->setBody('404 Not Found');
-
         $db->transBegin();
+
         try {
+            $row = $db->query(
+                'SELECT o.*, jo.kode AS jenis_kode
+                 FROM objek o
+                 INNER JOIN jenis_objek jo ON jo.id = o.jenis_objek_id
+                 WHERE o.id = ? AND o.deleted_at IS NOT NULL
+                 FOR UPDATE',
+                [$id]
+            )->getRowArray();
+
+            if (! $row) {
+                $db->transRollback();
+                return $this->response->setStatusCode(404)->setBody('404 Not Found');
+            }
+
+            $code = (string) $row['jenis_kode'];
+            if (! in_array($code, self::ACTIVE_TYPES, true)) {
+                $db->transRollback();
+                return redirect()->to(site_url('manager/objek?terhapus=1'))
+                    ->with('error', 'Jenis Objek ini tidak lagi didukung; Objek tidak dapat dipulihkan.');
+            }
+
+            $data = json_decode((string) ($row['data'] ?? ''), true);
+            if (! is_array($data)) {
+                $db->transRollback();
+                return redirect()->to(site_url('manager/objek?terhapus=1'))
+                    ->with('error', 'Data Objek tidak valid; perbaiki datanya sebelum memulihkan.');
+            }
+
+            if ($code === 'album_foto_drive') {
+                $sourceKey = trim((string) ($data['sumber_kode'] ?? ''));
+                if ($sourceKey === '' || ! isset(TrustedSourceRegistry::driveSources()[$sourceKey])) {
+                    $db->transRollback();
+                    return redirect()->to(site_url('manager/objek?terhapus=1'))
+                        ->with('error', 'Sumber Google Drive Objek tidak tersedia. Pulihkan atau daftarkan kembali sumber tepercaya sebelum memulihkan Objek.');
+                }
+            }
+
+            if ($code === 'embed_internal') {
+                $sourceKey = trim((string) ($data['sumber_kode'] ?? ''));
+                $path = (string) ($data['path'] ?? '');
+                if ($sourceKey === '' || TrustedSourceRegistry::resolveEmbedUrl($sourceKey, $path) === null) {
+                    $db->transRollback();
+                    return redirect()->to(site_url('manager/objek?terhapus=1'))
+                        ->with('error', 'Sumber atau path Embed Internal tidak lagi diizinkan. Perbaiki referensinya sebelum memulihkan Objek.');
+                }
+            }
+
+            $activeInput = (string) $this->request->getPost('aktif');
+            if (! in_array($activeInput, ['0', '1'], true)) $activeInput = '0';
+
             $db->table('objek')->where('id', $id)->update([
                 'deleted_at' => null,
-                'aktif' => $this->request->getPost('aktif') === '1' ? 1 : 0,
+                'aktif' => (int) $activeInput,
                 'updated_at' => date('Y-m-d H:i:s'),
                 'diubah_oleh' => (int) auth()->user()->id,
             ]);
@@ -229,7 +277,7 @@ class ObjekController extends BaseController
             return redirect()->to(site_url('manager/objek?terhapus=1'))->with('error', 'Objek gagal dipulihkan.');
         }
 
-        return redirect()->to(site_url('manager/objek?terhapus=1'))->with('message', 'Objek berhasil dipulihkan.');
+        return redirect()->to(site_url('manager/objek?terhapus=1'))->with('message', 'Objek berhasil dipulihkan dalam keadaan sesuai status yang dipilih.');
     }
 
     private function validatedObject(?int $currentTypeId = null)
