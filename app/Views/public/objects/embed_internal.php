@@ -19,7 +19,7 @@ $title = trim((string) ($data['judul'] ?? '')) ?: (string) ($object['nama'] ?? '
                 frameborder="0"
             ></iframe>
         </div>
-        <p class="muted"><a href="<?= esc($embedUrl, 'attr') ?>" target="_blank" rel="noopener noreferrer">Buka di tab baru</a></p>
+        <?php if (!empty($object['config']['tampilkan_tautan'])): ?><p class="muted"><a href="<?= esc($embedUrl, 'attr') ?>" target="_blank" rel="noopener noreferrer">Buka di tab baru</a></p><?php endif ?>
     <?php else: ?>
         <p class="muted">Konten internal belum dapat ditampilkan. Sumber belum disetujui atau path tidak termasuk jalur yang diizinkan.</p>
     <?php endif ?>
