@@ -77,9 +77,9 @@ class IntegrationDatasetService
         }
         $services = array_values(array_filter($services, static fn (array $service): bool => $service['rata_rata'] !== null));
         usort($services, static fn (array $a, array $b): int => ($b['rata_rata'] <=> $a['rata_rata']) ?: ($b['jumlah'] <=> $a['jumlah']));
-        // Public overview intentionally presents only the five highest-ranked
-        // services. Keep the full valid snapshot in storage; limit only this
-        // presentation dataset after ranking.
+        // Keep the full valid count for an accurate presentation note, while
+        // exposing only the five highest-ranked services to the public page.
+        $totalServiceCount = count($services);
         $services = array_slice($services, 0, 5);
         $serviceCount = count($services);
 
@@ -89,6 +89,7 @@ class IntegrationDatasetService
             'sebaran_bintang' => $distribution,
             'per_layanan' => $services,
             'jumlah_layanan' => $serviceCount,
+            'jumlah_layanan_total' => $totalServiceCount,
             'ulasan_terbaru' => $this->sapaRecentReviews(6),
             'meta' => $this->syncMetadata('sapa_log_sinkron', 'sapa_ttl'),
             'available' => $summary['jumlah_ulasan'] !== null && $summary['rata_ulasan'] !== null,
