@@ -588,3 +588,10 @@ Master Dokumen asli (file 01–10).
 - Menggabungkan registry sumber Google Drive dan Embed Internal dalam halaman Sumber Tepercaya yang dapat dikelola Super Admin dan Operator.
 - Menambahkan tautan navigasi sinkronisasi untuk Operator dan dokumentasi batas kewenangan.
 - CI/acceptance browser belum dinyatakan lulus.
+
+
+## 20 Desember 2026 — Penyempurnaan tampilan SAPA
+
+- Menampilkan seluruh rincian layanan SAPA dan memformat slug sumber menjadi label yang mudah dibaca.
+- Menambahkan styling daftar ulasan terbaru.
+- Renderer tetap kompatibel ketika patch tabel snapshot ulasan belum diterapkan; daftar ulasan sementara kosong, sementara bagian halaman lainnya tetap dapat ditampilkan.
