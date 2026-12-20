@@ -1,7 +1,16 @@
-# STATUS TERKINI — 20 Desember 2026
+# STATUS TERKINI — 20 Desember 2026 (pembaruan dashboard admin)
 
-**Acuan normatif tunggal:** `docs/MASTER-CMS.md` v3.2. **Branch:** `main` (main-only, tanpa force push).
-**Commit implementasi terakhir:** `ee50a225e27a9514a318e1d464b5110d4eb60540`.
+**Acuan normatif:** `docs/MASTER-CMS.md` v3.2 · **Branch:** `main` · **Head implementasi:** `5f8d39030e46ea07b48e83d7dfb51bafa770052d`.
+
+- CI #1117: PASS untuk perbaikan CSS/stylesheet sidebar.
+- CI #1121: PASS untuk perbaikan handler scrollbar dan penyelarasan dashboard/menu.
+- Sidebar: area menu dibatasi tinggi viewport desktop/mobile; stylesheet PerfectScrollbar dimuat; handler bayangan scrollbar aman jika thumb belum tersedia.
+- Dashboard: metrik/kartu legacy `item_konten` dihapus; kartu ringkasan menjadi Halaman, Library Objek, dan Media Library.
+- Navigasi: tautan Item Konten dan Tahun dihapus dari sidebar karena bukan modul aktif yang ditetapkan Master v3.2.
+- Plan Refactoring v3.0 dan Laporan Audit Teknis v3.0 diberi penanda arsip historis, bukan instruksi aktif.
+- **Belum acceptance:** uji browser desktop/mobile untuk Super Admin dan Operator. CI tidak menggantikan uji interaksi nyata, ukuran viewport, overlay, collapse, dan scroll.
+
+.
 
 ## Batch pengembangan prioritas 1–7
 
