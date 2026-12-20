@@ -17,15 +17,15 @@ Perubahan berikut sudah dikirim ke `main` sebagai implementasi awal dan harus di
 
 ## Status verifikasi batch
 
-- Pemilik proyek sebelumnya melaporkan PHPUnit lokal pada commit `6259dbc85ebf5cddf655c236ec2dc711c4387b82`: **193 tests / 977 assertions, 0 failure, 0 error**. Hasil tersebut adalah baseline sebelum perubahan batch ini, bukan bukti kelulusan perubahan terbaru.
-- CI GitHub Actions untuk commit antara selama pengiriman berurutan dibatalkan oleh mekanisme concurrency. Verifikasi final harus mengacu pada run untuk commit terbaru setelah dokumen status ini diperbarui.
-- **Belum dinyatakan diterima:** PHPUnit terbaru, CI MySQL 5.7/MariaDB 10.4, serta acceptance browser desktop/mobile untuk Super Admin dan Operator.
+- CI GitHub Actions **#1088** pada commit `b9685cf8b6a25680bdec5934654f7911b46e29f4`: **PASS MySQL 5.7 dan MariaDB 10.4**.
+- Kedua mesin menjalankan **197 tests / 1.001 assertions, 0 failure, 0 error**. Termasuk tes Dashboard Operator, publikasi halaman, template halaman, dan perlindungan foto Struktur Organisasi di Media Library.
+- PHPUnit lokal pada commit ini belum dijalankan ulang oleh pemilik proyek. Hasil lokal sebelumnya (193 tests / 977 assertions pada commit `6259dbc85ebf5cddf655c236ec2dc711c4387b82`) adalah baseline, bukan bukti untuk perubahan terbaru.
+- **Belum dinyatakan diterima:** acceptance browser desktop/mobile untuk Super Admin dan Operator.
 
 ## Langkah acceptance berikutnya
 
-1. Pastikan CI final untuk commit terbaru lulus.
-2. Pemilik proyek pull `main` dan menjalankan PHPUnit lokal.
-3. Acceptance browser: Dashboard, buat/edit halaman, Teks Kaya, gambar inline, pemilihan template, preview draft, terbitkan/tarik publikasi, Media Library, seluruh tujuh tipe Library Objek, Menu/Sub-menu, dan tampilan publik pada desktop/mobile.
+1. Pemilik proyek pull `main` dan menjalankan PHPUnit lokal.
+2. Acceptance browser: Dashboard, buat/edit halaman, Teks Kaya, gambar inline, pemilihan template, preview draft, terbitkan/tarik publikasi, Media Library, seluruh tujuh tipe Library Objek, Menu/Sub-menu, dan tampilan publik pada desktop/mobile.
 4. Catat bug hasil acceptance dan perbaiki sebelum menyatakan prioritas 1–7 selesai.
 
 ## Perlindungan lingkungan
