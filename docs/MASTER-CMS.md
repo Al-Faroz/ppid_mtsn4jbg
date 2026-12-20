@@ -196,11 +196,13 @@ Kontrak aktual endpoint, autentikasi, format respons, dan batasan akses harus di
 Landing Page adalah halaman khusus secara fungsi/URL, bukan aplikasi mini dengan penyimpanan konten, slot, controller, atau renderer yang terpisah. Landing Page menggunakan model halaman, Page Editor, `halaman_blok`, Library Objek, preview, publikasi, dan renderer yang sama dengan halaman lain. Perbedaan tampilan ditangani melalui template/varian presentasi yang terkurasi, bukan jalur penyimpanan konten kedua.
 
 ### 8.1 Acuan desain yang disepakati
-Landing Page menggabungkan dua sumber visual yang diberikan pemilik proyek:
-1. **Opsi B — Hero split + panel statistik** (arsip `Opsi B — Hero split + panel statistik-html.zip`) menjadi acuan komposisi/layout.
+Landing Page menggabungkan acuan komposisi, identitas madrasah, dan pola interaksi dari sumber yang diberikan pemilik proyek:
+1. **Opsi B — Hero split + panel statistik** (arsip `Opsi B — Hero split + panel statistik-html.zip`) menjadi acuan utama komposisi/layout.
 2. **mtsn4jombang-portal** (arsip `mtsn4jombang-portal.rar`) menjadi acuan bahasa visual/identitas: hijau tua dan emerald, aksen emas secukupnya, logo resmi, ikon outline, tipografi modern, kartu dengan radius moderat, bayangan halus, dan karakter institusional yang bersih serta ramah.
-3. Layout Opsi B dipertahankan; visual portal lama diterapkan konsisten. Jangan menyalin pola orbit/lingkaran portal lama atau menjadikan website publik menyerupai dashboard admin.
-4. Detail warna, tipografi, ukuran, jarak, border, radius, dan shadow mockup Opsi B direplikasi melalui sistem token/CSS aplikasi, bukan dengan menyalin markup ekspor mentah.
+3. **Website BPJS Ketenagakerjaan karya Vodjo** (source HTML yang diberikan pemilik proyek) menjadi referensi implementasi pola portal: navigasi global yang ringkas, hero/banner lebar dengan konten responsif, akses layanan cepat berbentuk action card, kelompok informasi dalam kartu, dan carousel konten yang terkontrol. Gunakan pola dan hierarki interaksinya, bukan identitas, warna merek, logo, teks, foto, maupun data BPJS.
+4. **Vodjo Works dan aset wave hero Vodjo** menjadi referensi pendukung untuk transisi visual hero bergelombang, komposisi editorial, ritme ruang, dan pemisahan section. Website PPID Kemendagri yang ditautkan pada halaman Works tidak menjadi sumber inspeksi langsung ketika situsnya tidak dapat diakses; jangan mengarang detail tampilannya.
+5. Layout Opsi B tetap menjadi kerangka utama; pola portal BPJS/Vodjo hanya memperkaya navigasi, akses cepat, kartu, dan transisi section. Visual portal lama diterapkan konsisten. Jangan menyalin pola orbit/lingkaran portal lama atau menjadikan website publik menyerupai dashboard admin.
+6. Detail warna, tipografi, ukuran, jarak, border, radius, dan shadow direalisasikan melalui sistem token/CSS aplikasi, bukan dengan menyalin markup ekspor mentah.
 
 ### 8.2 Komposisi Hero split
 1. Hero memiliki dua kolom pada desktop: kolom kiri untuk pesan dan aksi; kolom kanan untuk panel **Statistik Layanan Publik** yang bersumber dari dataset SAPA.
