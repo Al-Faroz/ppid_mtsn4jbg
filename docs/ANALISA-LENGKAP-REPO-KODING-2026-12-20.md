@@ -217,7 +217,7 @@ Tindakan: prioritaskan service domain untuk operasi lintas tabel/transaksi (hala
 
 Media upload mendukung JPG, PNG, GIF, WebP. Favicon kustom yang baru disiapkan menggunakan PNG agar sesuai format yang benar-benar diterima Media Library. ICO/SVG belum didukung sebagai upload media.
 
-Tindakan: gunakan PNG transparan persegi 32×32 atau 48×48. Bila nanti butuh ICO multi-size/SVG, buat alur upload khusus dengan validasi sanitasi yang terpisah.
+Tindakan: gunakan PNG transparan persegi 32×32 atau 48×48. Bila nanti butuh ICO multi-size/SVG, buat alur upload khusus dengan validasi sanitasi yang terpisah. Penghapusan media yang sedang dipakai logo/favicon sudah diblokir pada controller.
 
 ### AUD-07 — Metadata dan dokumentasi status tidak selalu diperbarui bersama implementasi
 **Prioritas: Sedang | Status: sedang diperbaiki**
