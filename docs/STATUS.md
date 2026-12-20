@@ -1,3 +1,16 @@
+# STATUS TERKINI — 20 Desember 2026 (validasi bentuk root snapshot WordPress)
+
+**Acuan normatif:** [MASTER-CMS.md](MASTER-CMS.md) v3.3 · **Branch:** `main` · **Commit kode:** `b95aa07cc21450baba4235805c1cd8198fadf50b`.
+
+- Audit sinkronisasi WordPress menemukan bahwa associative `json_decode()` menyamakan JSON object kosong `{}` dengan array PHP kosong `[]`. Respons `{}` sebelumnya dapat lolos sebagai daftar kosong dan menghapus snapshot artikel terakhir.
+- Service kini memvalidasi tipe root JSON sebelum associative decoding. Hanya JSON list yang diterima; `[]` tetap valid, sedangkan `{}` ditolak dan cache lama dipertahankan.
+- Unit test regresi mencakup daftar kosong, daftar artikel valid, dan objek JSON kosong yang tidak valid.
+- Perubahan kode dan tes sudah dikirim ke `main`. **CI untuk commit ini belum terkonfirmasi**; jangan menyatakan PHPUnit lulus sebelum workflow selesai.
+- Tidak ada perubahan schema, migration, patch SQL, seeder, atau database lokal `ppid`. Tidak ada sinkronisasi eksternal yang dijalankan.
+- Acceptance koneksi WordPress nyata dan browser tetap memerlukan lingkungan lokal.
+
+---
+
 # STATUS TERKINI — 20 Desember 2026 (penguatan validasi origin WordPress)
 
 **Acuan normatif:** [MASTER-CMS.md](MASTER-CMS.md) v3.3 · **Branch:** `main` · **Head kode:** `493324b8bdadb5424904e90243bac486f97535dd`.
