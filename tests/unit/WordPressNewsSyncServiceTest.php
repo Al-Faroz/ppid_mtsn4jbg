@@ -26,8 +26,22 @@ final class WordPressNewsSyncServiceTest extends CIUnitTestCase
         $method = new ReflectionMethod($service, 'assertBaseUrl');
         $method->invoke($service, 'https://matsafour.mtsn4jombang.sch.id');
 
-        $this->expectException(RuntimeException::class);
-        $method->invoke($service, 'https://attacker.example');
+        foreach ([
+            'https://attacker.example',
+            'https://matsafour.mtsn4jombang.sch.id:8443',
+            'https://matsafour.mtsn4jombang.sch.id/wp-admin',
+            'https://matsafour.mtsn4jombang.sch.id/?redirect=1',
+            'https://matsafour.mtsn4jombang.sch.id/#fragment',
+        ] as $invalidUrl) {
+            try {
+                $method->invoke($service, $invalidUrl);
+                $this->fail('URL WordPress tidak valid harus ditolak: ' . $invalidUrl);
+            } catch (ReflectionException $exception) {
+                throw $exception;
+            } catch (Throwable $exception) {
+                $this->assertInstanceOf(RuntimeException::class, $exception->getPrevious() ?? $exception);
+            }
+        }
     }
 
     public function testWordPressRedirectsRemainOnTrustedHttpsHost(): void
