@@ -492,3 +492,12 @@ Tidak ada perubahan schema, migration, patch SQL, atau database lokal. Verifikas
 ### Catatan koreksi verifikasi grafik dan Datatable
 
 CI #1377 (commit normalisasi grafik) gagal pada dua ekspektasi tes, bukan pada PHP syntax: tes feature memeriksa substring `INF` di seluruh HTML sehingga cocok dengan teks halaman/CSS yang tidak terkait geometri SVG; tes kontrak unit masih mengunci rumus lama sebelum normalisasi. Kedua tes diperbaiki agar memeriksa atribut geometri grafik saja dan kontrak mengikuti rumus normalisasi baru. Perbaikan keamanan tautan Datatable juga menambahkan validasi ulang URL tersimpan saat render. CI untuk rangkaian koreksi terbaru masih menunggu hasil.
+
+
+### Audit konsistensi proses — 20 Desember 2026
+
+- CI commit `d44b196` telah lulus pada MySQL 5.7 dan MariaDB 10.4 (PHP syntax check dan PHPUnit).
+- Audit menemukan race condition antara pemasangan Objek dan penghapusan Halaman: pemeriksaan status Halaman sebelumnya tidak mengunci baris induk.
+- `PageBlockService::attachObject()` kini mengunci baris Halaman dalam transaksi sebelum mengunci Objek. Tes kontrak ditambahkan untuk memastikan lock Halaman digunakan.
+- Perubahan terbaru: commit `35ddd2d` (implementasi) dan `0ec0503` (tes). CI untuk rangkaian perubahan terbaru masih menunggu.
+- Database lokal `ppid` tidak disentuh; belum ada acceptance browser.
