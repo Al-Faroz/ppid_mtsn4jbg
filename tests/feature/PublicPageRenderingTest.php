@@ -604,7 +604,7 @@ final class PublicPageRenderingTest extends CIUnitTestCase
         $this->createTextBlock($pageId, '<h2>Hubungi MTsN 4 Jombang</h2><p>Informasi kontak lama.</p>', 4, 1);
         $page = $this->db->table('halaman')->where('id', $pageId)->get()->getRowArray();
 
-        $html = (new \\App\\Services\\PageRendererService($this->db))->renderPage($page);
+        $html = (new \App\Services\PageRendererService($this->db))->renderPage($page);
 
         $this->assertSame(1, substr_count($html, 'Portal SAPA ' . $this->suffix));
         $this->assertStringNotContainsString('Statistik Madrasah', $html);
@@ -632,7 +632,7 @@ final class PublicPageRenderingTest extends CIUnitTestCase
         $this->createTextBlock($pageId, $copy, 2, 1);
         $page = $this->db->table('halaman')->where('id', $pageId)->get()->getRowArray();
 
-        $html = (new \\App\\Services\\PageRendererService($this->db))->renderPage($page);
+        $html = (new \App\Services\PageRendererService($this->db))->renderPage($page);
 
         $this->assertSame(1, substr_count($html, 'Portal Layanan Digital Madrasah'));
         $this->assertSame(1, substr_count($html, 'landing-contact-title'));
