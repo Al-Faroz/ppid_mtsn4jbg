@@ -23,6 +23,26 @@ final class ObjekV3RegistryContractTest extends CIUnitTestCase
         $this->assertStringContainsString('embedSources', $form);
     }
 
+    public function testDatatableAlbumChartAndEmbedOptionsAreConsumedByPublicRenderers(): void
+    {
+        $controller = file_get_contents(APPPATH . 'Controllers/Manager/ObjekController.php');
+        $datatable = file_get_contents(APPPATH . 'Views/public/objects/datatable.php');
+        $album = file_get_contents(APPPATH . 'Views/public/objects/album_foto_drive.php');
+        $albumLayout = file_get_contents(APPPATH . 'Views/public/layout.php');
+        $chart = file_get_contents(APPPATH . 'Views/public/objects/grafik.php');
+        $embed = file_get_contents(APPPATH . 'Views/public/objects/embed_internal.php');
+        $seeder = file_get_contents(APPPATH . 'Database/Seeds/PpidRegistrySeeder.php');
+
+        $this->assertStringContainsString("'tampilan' => 'select:tabel,kartu'", $controller);
+        $this->assertStringContainsString("($config['tampilan'] ?? '') === 'kartu'", $datatable);
+        $this->assertStringContainsString("'tampilan' => 'tabel'", $seeder);
+        $this->assertStringContainsString("style=\"--album-columns: <?= $columns ?>\"", $album);
+        $this->assertStringContainsString('var(--album-columns,4)', $albumLayout);
+        $this->assertStringContainsString('$chartHeight', $chart);
+        $this->assertStringContainsString("!empty($object['config']['tampilkan_tautan'])", $embed);
+        $this->assertStringNotContainsString('cache_menit', $controller);
+    }
+
     public function testDriveAndEmbedTrustedSourceSettingsAreSharedAcrossBothRoles(): void
     {
         $controller = file_get_contents(APPPATH . 'Controllers/Manager/MasterController.php');
