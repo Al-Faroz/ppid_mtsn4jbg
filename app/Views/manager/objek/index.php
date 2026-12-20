@@ -16,7 +16,7 @@
 <?php if (session('error')): ?><div class="alert alert-danger"><?= esc(session('error')) ?></div><?php endif ?>
 <div class="card">
     <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
-        <strong><?= $showDeleted ? 'Objek terhapus' : 'Daftar Objek aktif' ?></strong>
+        <strong><?= $showDeleted ? 'Objek terhapus' : 'Daftar Objek' ?></strong>
         <div class="d-flex gap-2"><form method="get" action="<?= site_url('manager/objek') ?>"><input type="hidden" name="jenis" value="<?= esc($selectedType) ?>"><input class="form-control form-control-sm" name="q" value="<?= esc($search) ?>" placeholder="Cari Objek"></form><a class="btn btn-sm btn-outline-secondary" href="<?= site_url('manager/objek' . ($showDeleted ? '' : '?terhapus=1')) ?>"><?= $showDeleted ? 'Lihat Objek aktif' : 'Tampilkan yang terhapus' ?></a></div>
     </div>
     <div class="table-responsive">
