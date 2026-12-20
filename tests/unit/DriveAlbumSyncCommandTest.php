@@ -38,6 +38,22 @@ final class DriveAlbumSyncCommandTest extends CIUnitTestCase
         $this->assertStringContainsString('finally {', $source);
     }
 
+    public function testDriveSyncHistoryIsScopedToFolderIdentityAndUpgradePatchIsRegistered(): void
+    {
+        $schema = file_get_contents(ROOTPATH . 'database/schema.sql');
+        $patch = file_get_contents(ROOTPATH . 'database/patches/008_drive_sync_log_folder_identity.sql');
+        $upgrade = file_get_contents(ROOTPATH . 'scripts/db-upgrade-v3.1.ps1');
+        $service = file_get_contents(APPPATH . 'Services/GoogleDriveAlbumSyncService.php');
+        $controller = file_get_contents(APPPATH . 'Controllers/Manager/ObjekController.php');
+
+        $this->assertStringContainsString('folder_id VARCHAR(200) NULL', $schema);
+        $this->assertStringContainsString('ALTER TABLE drive_album_sync_log ADD COLUMN folder_id VARCHAR(200) NULL', $patch);
+        $this->assertStringContainsString('CREATE INDEX idx_drive_album_sync_source_folder_created', $patch);
+        $this->assertStringContainsString('008_drive_sync_log_folder_identity.sql', $upgrade);
+        $this->assertStringContainsString("'folder_id' => $folderId", $service);
+        $this->assertStringContainsString("->where('folder_id', $folderId)", $controller);
+    }
+
     public function testDriveSourceManagementAndPublicAlbumRendererUseSameAllowlist(): void
     {
         $command = file_get_contents(APPPATH . 'Commands/DriveAlbumSync.php');
