@@ -5,6 +5,34 @@ $pagination = $pagination ?? [];
 $searchEnabled = ! empty($pagination['search_enabled']);
 $isWordPressCards = ($object['dataset_source'] ?? '') === 'WordPress Matsafour' && ($config['tampilan'] ?? '') === 'kartu';
 $baseUrl = site_url(uri_string());
+
+// Stored item links are untrusted at render time: escape() protects HTML
+// attributes but does not make javascript:/data: URL schemes safe.
+$safeItemUrl = static function ($value): ?string {
+    $url = trim((string) $value);
+    if ($url === '' || preg_match('/[\\x00-\\x20\\x7f]/', $url) || str_contains($url, '\\\\')) return null;
+    if (str_starts_with($url, '/') && ! str_starts_with($url, '//')) {
+        $path = (string) (parse_url($url, PHP_URL_PATH) ?? '');
+        for ($i = 0; $i < 3; $i++) {
+            $decoded = rawurldecode($path);
+            if ($decoded === $path) break;
+            $path = $decoded;
+        }
+        return ! str_starts_with($path, '//')
+            && ! preg_match('~(?:^|/)\\.\\.(?:/|$)~', $path)
+            && ! preg_match('/[\\x00-\\x1f\\x7f]/', $path)
+            ? site_url(ltrim($url, '/'))
+            : null;
+    }
+    $parts = parse_url($url);
+    return filter_var($url, FILTER_VALIDATE_URL) !== false
+        && is_array($parts)
+        && isset($parts['scheme'], $parts['host'])
+        && in_array(strtolower($parts['scheme']), ['http', 'https'], true)
+        && ! isset($parts['user']) && ! isset($parts['pass'])
+        ? $url
+        : null;
+};
 $searchUrl = $baseUrl . '?' . http_build_query(array_merge(service('request')->getGet() ?? [], [$pagination['query_key'] ?? '' => $pagination['search'] ?? '', $pagination['page_key'] ?? '' => 1]));
 ?>
 <section class="page-block object-card">
@@ -38,7 +66,7 @@ $searchUrl = $baseUrl . '?' . http_build_query(array_merge(service('request')->g
         </div>
     <?php else: ?>
         <div class="responsive-table"><table><thead><tr><?php foreach ($columns as $column): ?><th><?= esc($column['label'] ?? '') ?></th><?php endforeach ?></tr></thead><tbody>
-        <?php foreach ($items as $item): ?><tr><?php foreach ($columns as $column): $field = $column['field'] ?? 'judul'; ?><td><?php if ($field === 'file_id' && !empty($item['file_id'])): ?><?= !empty($item['file_verified']) && (string) $item['file_status'] === 'ok' ? 'Dokumen tersedia' : 'Dokumen tidak tersedia' ?><?php elseif ($field === 'tautan' && !empty($item['tautan'])): ?><a href="<?= esc($item['tautan'], 'attr') ?>" target="_blank" rel="noopener noreferrer">Baca artikel</a><?php elseif ($field === 'isi'): ?><?= esc(strip_tags((string)($item[$field] ?? ''))) ?><?php else: ?><?= esc((string)($item[$field] ?? '')) ?><?php endif ?></td><?php endforeach ?></tr><?php endforeach ?>
+        <?php foreach ($items as $item): ?><tr><?php foreach ($columns as $column): $field = $column['field'] ?? 'judul'; ?><td><?php if ($field === 'file_id' && !empty($item['file_id'])): ?><?= !empty($item['file_verified']) && (string) $item['file_status'] === 'ok' ? 'Dokumen tersedia' : 'Dokumen tidak tersedia' ?><?php elseif ($field === 'tautan' && ($safeUrl = $safeItemUrl($item['tautan'] ?? null)) !== null): ?><a href="<?= esc($safeUrl, 'attr') ?>" target="_blank" rel="noopener noreferrer">Baca artikel</a><?php elseif ($field === 'tautan'): ?>—<?php elseif ($field === 'isi'): ?><?= esc(strip_tags((string)($item[$field] ?? ''))) ?><?php else: ?><?= esc((string)($item[$field] ?? '')) ?><?php endif ?></td><?php endforeach ?></tr><?php endforeach ?>
         </tbody></table></div>
     <?php endif ?>
         <?php if ($pagination['pages'] > 1): ?>
