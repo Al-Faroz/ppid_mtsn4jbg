@@ -1,11 +1,11 @@
 # GUIDELINE TAMPILAN LANDING PAGE DAN HALAMAN
 ## PPID MTsN 4 Jombang
 
-**Status:** Dokumen turunan Master CMS v3.2  
-**Tanggal:** 19 Desember 2026  
+**Status:** Dokumen turunan Master CMS v3.3  
+**Tanggal:** 20 Desember 2026  
 **Cakupan:** Arah visual, struktur Landing Page, template halaman publik, pengelolaan tampilan melalui Dashboard, kebutuhan data, dan kriteria penerimaan.
 
-> Dokumen ini mengikuti `docs/MASTER-CMS.md` sebagai sumber kebenaran tunggal. Jika ada perbedaan, Master CMS versi terbaru yang berlaku (saat ini v3.2). Dokumen ini adalah pedoman tampilan dan perilaku editor, bukan spesifikasi arsitektur atau sumber data resmi yang berdiri sendiri.
+> Dokumen ini mengikuti `docs/MASTER-CMS.md` sebagai sumber kebenaran tunggal. Jika ada perbedaan, Master CMS versi terbaru yang berlaku (saat ini v3.3). Dokumen ini adalah pedoman tampilan dan perilaku editor, bukan spesifikasi arsitektur atau sumber data resmi yang berdiri sendiri.
 
 ---
 
@@ -24,14 +24,13 @@ Prinsip utama: **tampilan harus dapat dikelola melalui Dashboard, sedangkan kode
 
 ### 2.1 Opsi B — Hero split + panel statistik
 
-Opsi B menjadi komposisi visual utama Landing Page yang disetujui pemilik proyek:
-- Area hero terbagi dua kolom.
-- Kolom kiri berisi pesan utama, deskripsi singkat, dan tombol aksi.
-- Kolom kanan berisi panel statistik layanan SAPA.
-- Di bawah hero, halaman berlanjut ke akses layanan, informasi/berita, statistik madrasah, program/informasi lain, dan kontak.
-- Komposisi berubah menjadi satu kolom pada layar kecil; urutan baca tetap logis.
+Opsi B dari arsip `Opsi B — Hero split + panel statistik-html.zip` adalah acuan komposisi utama: dua kolom, konten hero di kiri, panel statistik SAPA di kanan, dan section lanjutan di bawahnya. Pada layar kecil komposisi menjadi satu kolom dengan urutan baca logis.
 
-Opsi B adalah acuan komposisi, bukan alasan untuk menyalin hardcode dari mockup. Semua teks, tautan, gambar, pilihan section, dan data harus bersumber dari pengaturan CMS, halaman/blok, Objek, atau integrasi yang ditetapkan.
+**Keputusan tambahan yang disetujui pemilik proyek:** kolom kiri menggunakan *content slider*, bukan image slider. Hanya paket pesan (judul/deskripsi) dan dua tombol (Portal Utama serta Manajemen) yang berganti. Background hero adalah satu foto tetap untuk semua slide. Panel Statistik Layanan Publik SAPA di kanan tetap statis dan tidak ikut bergeser. Background dipilih melalui Media Library/backend dan memiliki fallback.
+
+Kontrol slider manual dan indikator posisi tersedia. Autoplay default 6–7 detik, dapat dihentikan saat interaksi, dan menghormati `prefers-reduced-motion`. Pada mobile, slider ditampilkan lebih dahulu, panel SAPA sesudahnya; tombol tetap mudah disentuh. Teks harus terbaca dengan overlay/kontras yang cukup.
+
+Opsi B adalah acuan komposisi, bukan alasan untuk menyalin hardcode dari mockup. Semua teks, tautan, gambar, pilihan section, slide, dan data harus bersumber dari pengaturan CMS, halaman/blok, Objek, Media Library, atau integrasi yang ditetapkan.
 
 ### 2.2 Identitas visual portal MTsN 4 Jombang
 
@@ -81,11 +80,12 @@ Nama menu dan URL tidak boleh ditulis statis di view. Gunakan data navigasi CMS.
 
 ### 3.2 Hero split
 
-**Kolom kiri**
-- Judul utama (H1) yang ringkas.
-- Deskripsi/pengantar.
-- Satu atau dua CTA dengan label dan tujuan yang dikelola melalui Dashboard.
-- CTA utama paling menonjol; CTA kedua bergaya sekunder.
+**Kolom kiri — content slider dengan background tetap**
+- Satu foto background yang sama untuk seluruh slide; dikelola melalui Media Library.
+- Setiap slide mengganti judul/pesan, deskripsi, tombol Portal Utama, dan tombol Manajemen sebagai satu paket.
+- Tidak ada pergantian foto antar-slide.
+- Label, URL, urutan, dan status slide dikelola dari backend.
+- Navigasi manual, indikator posisi, autoplay yang dapat dihentikan, dan dukungan reduced motion.
 
 **Kolom kanan**
 - Panel ringkasan Statistik Layanan SAPA.
@@ -216,7 +216,7 @@ Dashboard harus menyediakan pengelolaan yang jelas per kelompok, bukan satu text
 | No. | Kelompok pengaturan | Isi yang dikelola |
 |---:|---|---|
 | 01 | Identitas dan Header | Logo, nama situs, nama madrasah, tagline bila disetujui, navigasi, pencarian, CTA header |
-| 02 | Hero Utama | Judul, deskripsi, CTA 1/2, gambar/ilustrasi bila digunakan, pengaturan komposisi |
+| 02 | Hero Utama | Background tetap dari Media Library; daftar slide; pesan/judul/deskripsi; tombol Portal Utama dan Manajemen; urutan, status, autoplay, dan pengaturan komposisi |
 | 03 | Statistik Layanan SAPA | Metrik SAPA dari integrasi, pilihan metrik tampil, urutan, atribusi, status |
 | 04 | Akses Layanan / Tautan Cepat | Label, URL, ikon, urutan, status tampil |
 | 05 | Pengumuman dan Informasi | Judul section, sumber konten, jumlah item, pilihan tampil, empty state |
@@ -233,6 +233,12 @@ Catatan pengelompokan:
 - Kelompok 10 menggunakan Media Library atau sumber Album Foto Google Drive yang telah disetujui. Jangan membuat penyimpanan gambar kedua.
 - Navigasi tetap dikelola melalui modul Menu; kelompok 01 mengatur bagaimana header menampilkan navigasi, bukan membuat daftar menu tandingan.
 - Pengaturan 12 kelompok ini adalah rancangan UX Dashboard. Implementasi field dan penyimpanan wajib mengikuti audit serta model data Master CMS. Jangan membuat tabel baru sebelum memastikan apakah kebutuhan dapat dipenuhi melalui halaman/blok/Objek yang sudah ada.
+
+---
+
+### 4.1 Portal Layanan Digital Madrasah
+
+Semua tombol/tautan yang ada pada portal lama wajib tetap tersedia pada Landing Page baru. Tampilkan dalam kelompok **Portal Layanan Digital Madrasah** yang dapat dikelola melalui backend (label, URL, ikon, urutan, status). Tombol Portal Utama dan Manajemen juga menjadi CTA per slide Hero. Inventaris nama/URL final harus direkonsiliasi dari arsip portal lama sebelum publikasi; URL yang belum diverifikasi tidak boleh ditebak. Data dummy hanya untuk pengembangan dan harus ditandai.
 
 ---
 
@@ -497,3 +503,10 @@ Urutan ini adalah rekomendasi pelaksanaan guideline; Plan Refactoring dan Master
 3. Data SAPA dan WordPress berasal dari lapisan Integrasi/Dataset. Komponen presentasi mengonsumsi dataset melalui kontrak; controller Landing Page tidak boleh memanggil service eksternal/cache khusus secara langsung.
 4. Statistik Layanan SAPA dan Statistik Madrasah tetap dua domain data berbeda. Data kelembagaan memerlukan sumber resmi, periode, definisi, dan status verifikasi.
 5. Seluruh temuan pada Bagian 9 harus direkonsiliasi terhadap kode aktual sebelum implementasi; jangan menyalin arsitektur legacy hanya karena tercantum dalam snapshot.
+
+
+---
+
+## Riwayat revisi
+
+- **20 Desember 2026 — v3.3:** Menambahkan keputusan content slider Hero dengan satu background tetap, dua CTA yang berganti, panel SAPA statis, dan kewajiban mempertahankan seluruh tombol portal lama dalam kelompok Portal Layanan Digital Madrasah.
