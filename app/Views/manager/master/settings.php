@@ -100,7 +100,15 @@ $currentAsset = (string) ($values[$key] ?? '');
 <?php endif ?>
 <?php endforeach ?>
 </select>
-<div class="form-text">Unggah aset melalui <a href="<?= site_url('manager/media') ?>" target="_blank" rel="noopener">Media Library</a>, lalu pilih di sini. <?= $isFavicon ? 'Gunakan PNG persegi 32×32 atau 48×48.' : 'Gunakan PNG transparan atau SVG dengan ruang kosong yang cukup.' ?></div>
+<div class="form-text">Unggah aset melalui <a href="<?= site_url('manager/media') ?>" target="_blank" rel="noopener">Media Library</a>, lalu pilih di sini. <?= $isFavicon ? 'Gunakan PNG persegi 32×32 atau 48×48.' : 'Logo mendukung JPEG, PNG, GIF, dan WebP. Favicon hanya PNG.' ?></div>
+<?php elseif ($key === 'seo_og_default'): ?>
+<input class="form-control" id="<?= esc($key) ?>" name="<?= esc($key) ?>" list="seo-og-media-options" value="<?= esc((string) $values[$key]) ?>" placeholder="https://... atau /media/ID" <?= $locked ?>>
+<datalist id="seo-og-media-options">
+<?php foreach (($mediaFiles ?? []) as $media): ?>
+<option value="/media/<?= (int) $media['id'] ?>"><?= esc($media['judul']) ?> (<?= esc($media['mime_type'] ?? 'gambar') ?>)</option>
+<?php endforeach ?>
+</datalist>
+<div class="form-text">Isi URL gambar HTTP(S) atau pilih alamat gambar dari Media Library dengan format /media/ID. Hanya JPEG, PNG, GIF, dan WebP yang didukung.</div>
 <?php elseif (in_array($key, ['drive_album_sources', 'embed_internal_sources'], true)): ?>
 <textarea class="form-control font-monospace" id="<?= esc($key) ?>" name="<?= esc($key) ?>" rows="6" <?= $locked ?>><?= esc((string) $values[$key]) ?></textarea>
 <div class="form-text"><?php if ($key === 'drive_album_sources'): ?>Satu folder per baris: kode|nama|folder_id. Super Admin dan Operator dapat mengelola sumber. Folder harus dibagikan kepada siapa saja yang memiliki link dengan izin Viewer (anyone: reader); foto publik tersedia setelah sinkronisasi.<?php else: ?>Satu sumber per baris: kode|nama|https://subdomain.example|/path-awalan. Hanya origin HTTPS dan path yang diizinkan.<?php endif ?></div>
