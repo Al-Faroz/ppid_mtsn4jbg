@@ -65,7 +65,7 @@ class PpidRegistrySeeder extends Seeder
                 'Embed Internal',
                 false,
                 [],
-                [],
+                ['tampilkan_tautan' => true],
             ],
         ];
 
