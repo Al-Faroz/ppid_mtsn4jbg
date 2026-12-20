@@ -90,14 +90,14 @@ class IntegrationDatasetService
             'per_layanan' => $services,
             'jumlah_layanan' => $serviceCount,
             'jumlah_layanan_total' => $totalServiceCount,
-            'ulasan_terbaru' => $this->sapaRecentReviews(6),
+            'ulasan_terbaru' => $this->sapaRecentReviews(5),
             'meta' => $this->syncMetadata('sapa_log_sinkron', 'sapa_ttl'),
             'available' => $summary['jumlah_ulasan'] !== null && $summary['rata_ulasan'] !== null,
         ];
     }
 
 
-    public function sapaRecentReviews(int $limit = 6): array
+    public function sapaRecentReviews(int $limit = 5): array
     {
         if (! $this->db->tableExists('sapa_ulasan')) return [];
         return $this->db->table('sapa_ulasan')
