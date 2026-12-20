@@ -647,9 +647,13 @@ class MasterController extends BaseController
 
     private function countSuperAdmins(): int
     {
-        return (int) db_connect()->table('auth_groups_users agu')
-            ->join('auth_groups ag', 'ag.id = agu.group_id')
-            ->where('ag.name', 'superadmin')
+        // Shield stores the group name directly in auth_groups_users.group;
+        // soft-deleted or inactive accounts must not count as active admins.
+        return (int) db_connect()->table('users u')
+            ->join('auth_groups_users agu', 'agu.user_id = u.id')
+            ->where('agu.group', 'superadmin')
+            ->where('u.deleted_at', null)
+            ->where('u.active', 1)
             ->countAllResults();
     }
 
