@@ -97,6 +97,18 @@ final class MasterModuleConfigurationTest extends CIUnitTestCase
         $this->assertStringContainsString('deleted_with_menu', $patch);
     }
 
+    public function testNavigationMutationsAndPageDeletionSerializeOnReferencedRows(): void
+    {
+        $master = file_get_contents(APPPATH . 'Controllers/Manager/MasterController.php');
+        $pages = file_get_contents(APPPATH . 'Controllers/Manager/HalamanController.php');
+        $this->assertStringContainsString('lockNavigationReferences($db, $resource, $data)', $master);
+        $this->assertStringContainsString('SELECT id FROM menu WHERE id = ? AND deleted_at IS NULL FOR UPDATE', $master);
+        $this->assertStringContainsString('SELECT id FROM halaman WHERE id = ? AND rezim IN (', $master);
+        $this->assertStringContainsString('SELECT id FROM halaman WHERE id = ? AND deleted_at IS NULL FOR UPDATE', $pages);
+        $this->assertStringContainsString("$menuReferences > 0 || $submenuReferences > 0", $pages);
+        $this->assertStringContainsString('deleted_with_menu = 1 FOR UPDATE', $master);
+    }
+
     public function testAuditLoggerDoesNotAcceptOldOrNewValues(): void
     {
         $source=file_get_contents(APPPATH.'Libraries/AuditLogger.php');
