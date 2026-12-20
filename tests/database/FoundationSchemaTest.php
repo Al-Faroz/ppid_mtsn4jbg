@@ -33,6 +33,7 @@ final class FoundationSchemaTest extends CIUnitTestCase
             'wp_cache_post',
             'wp_log_sinkron',
             'sapa_metrik',
+            'sapa_ulasan',
             'sapa_log_sinkron',
             'drive_album_file',
             'drive_album_sync_log',

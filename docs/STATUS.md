@@ -1,3 +1,8 @@
+## 20 Desember 2026 — Rekonsiliasi kontrak skema snapshot ulasan SAPA
+- Audit membandingkan `database/schema.sql` dengan `FoundationSchemaTest` dan menemukan tabel `sapa_ulasan` sudah menjadi bagian skema, tetapi belum tercantum dalam daftar tabel wajib pada tes fondasi.
+- Menambahkan `sapa_ulasan` ke kontrak skema agar penghapusan/ketidakhadiran tabel snapshot ulasan terdeteksi pada CI database bersih.
+- Perubahan hanya memperketat pengujian; tidak mengubah skema atau database aplikasi. CI untuk commit ini menunggu.
+
 ## 20 Desember 2026 — Validasi struktur artikel WordPress sebelum publikasi snapshot
 - Audit menemukan normalisasi artikel masih meng-cast beberapa field API ke string tanpa memastikan tipe JSON aslinya. Respons dengan field title.rendered, excerpt.rendered, content.rendered, atau date berbentuk objek/array dapat menghasilkan teks rusak atau warning, tetapi tetap berpotensi lolos sebagai artikel valid.
 - Sinkronisasi kini memvalidasi tipe field yang dikonsumsi sebelum normalisasi. Artikel malformed membuat snapshot nonkosong ditolak sehingga cache sukses sebelumnya tetap dipertahankan.
