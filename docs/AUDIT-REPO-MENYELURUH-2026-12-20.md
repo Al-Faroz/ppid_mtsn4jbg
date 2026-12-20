@@ -147,3 +147,27 @@ Pemeriksaan dan perbaikan setelah audit awal:
 7. **Perlindungan data:** tidak ada reset, upgrade, restore, atau seeder pada database aplikasi lokal. Tidak ada tabel/kolom aplikasi baru.
 
 Temuan yang sudah diperbaiki pada kode harus tetap melewati CI penuh dan browser acceptance. Area runtime SAPA/WordPress/Drive, role/controller, responsif, dan aksesibilitas tetap terbuka untuk verifikasi lanjutan.
+
+
+## Adendum audit — 20 Desember 2026 (CI #1361 dan akses Operator)
+
+### Verifikasi CI terbaru
+
+- CI #1361 pada commit kode `7a4705f29d5419c9ce1b25106a18c8988982d393` selesai dengan status **success**.
+- Job MariaDB 10.4 dan MySQL 5.7 sama-sama berhasil, termasuk PHP syntax check dan PHPUnit. Workflow fixture database dan seed terisolasi juga berhasil.
+- Pengujian baru memverifikasi izin publik yang ditemukan pada halaman permission API berikutnya serta memastikan kegagalan API izin tidak menimpa snapshot album sebelumnya.
+
+### Hasil audit alur Operator
+
+- Route `manager/master` dan `manager/objek` menggunakan filter sesi dan grup `superadmin,operator`.
+- `MasterController::settings('integrasi')` mengizinkan kedua role melihat halaman, dan view menampilkan field sumber tanpa atribut disabled ketika `canEdit` aktif.
+- `MasterController::saveSettings('integrasi')` menerima kedua role. Registry Drive/Embed memvalidasi format dan menolak penghapusan/perubahan target yang masih direferensikan objek, termasuk objek soft-deleted.
+- `ObjekController::syncAlbum()` tersedia melalui route POST di grup yang sama; sumber harus ada pada trusted registry sebelum service dipanggil. Form edit Album menampilkan status sinkronisasi dan tombol POST manual.
+- Feature test yang ada memverifikasi Operator dapat membuat Objek, membuka panel sinkronisasi Album beserta status terakhir, dan sumber yang tidak terdaftar tidak dapat memicu sinkronisasi. Kontrak role dan registry juga diperiksa oleh unit test.
+- Operator tetap tidak dapat mengelola akun, Menu/Sub-menu, Activity Log penuh, dashboard sistem, atau mengubah endpoint WordPress/SAPA. Sinkronisasi WordPress/SAPA tetap dapat dijalankan sesuai pembatasan pengaturan.
+
+### Kesimpulan dan batas
+
+Tidak ditemukan bug otorisasi pada alur penambahan sumber tepercaya dan sinkronisasi Album oleh Operator dari inspeksi kode dan tes yang tersedia. Tidak ada perubahan kode aplikasi, schema, tabel, kolom, atau data database pada tahap verifikasi ini. Database lokal `ppid` tidak disentuh.
+
+Belum dilakukan login browser lokal sebagai Operator, sinkronisasi terhadap Google Drive produksi, verifikasi kredensial Service Account, maupun konfigurasi scheduler pada host. Hal tersebut tetap menjadi acceptance runtime, bukan sesuatu yang dibuktikan oleh CI.
