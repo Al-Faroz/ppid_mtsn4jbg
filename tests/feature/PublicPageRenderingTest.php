@@ -296,6 +296,37 @@ final class PublicPageRenderingTest extends CIUnitTestCase
         $this->assertStringContainsString('<main>', $body);
     }
 
+    public function testGrafikKeepsExtremeFiniteValuesWithinValidSvgAndPieGeometry(): void
+    {
+        $pageId = $this->createPage('grafik-extreme', 'publish');
+        $this->createObjectBlock($pageId, 'grafik', [], [
+            'judul' => 'Grafik Rentang Ekstrem',
+            'jenis' => 'line',
+            'label' => ['Positif', 'Negatif'],
+            'nilai' => [1.7e308, -1.7e308],
+        ]);
+
+        $response = $this->get('/grafik-extreme-' . $this->suffix);
+        $response->assertOK();
+        $body = $response->getBody();
+        $this->assertStringContainsString('<polyline', $body);
+        $this->assertStringNotContainsString('INF', strtoupper($body));
+        $this->assertStringNotContainsString('NAN', strtoupper($body));
+
+        $piePageId = $this->createPage('grafik-pie-extreme', 'publish');
+        $this->createObjectBlock($piePageId, 'grafik', [], [
+            'judul' => 'Pie Rentang Ekstrem',
+            'jenis' => 'pie',
+            'label' => ['Pertama', 'Kedua'],
+            'nilai' => [1.7e308, 1.7e308],
+        ]);
+        $pieResponse = $this->get('/grafik-pie-extreme-' . $this->suffix);
+        $pieResponse->assertOK();
+        $this->assertStringContainsString('conic-gradient(', $pieResponse->getBody());
+        $this->assertStringNotContainsString('INF', strtoupper($pieResponse->getBody()));
+        $this->assertStringNotContainsString('NAN', strtoupper($pieResponse->getBody()));
+    }
+
     public function testDatatableAppliesConfiguredSortDirectionToPublishedRows(): void
     {
         $pageId = $this->createPage('datatable-sort', 'publish');
