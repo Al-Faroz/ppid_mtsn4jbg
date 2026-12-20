@@ -244,3 +244,12 @@ Akun, autentikasi Shield, Settings, konfigurasi, secret, dan audit log diperlaku
 - Jangan mengaktifkan Embed/Drive/mirror sebelum sumber, izin, dan allowlist diverifikasi.
 - Jangan mengganti placeholder dengan fakta resmi yang belum diberikan.
 - Laporkan commit SHA dan hasil tes yang benar-benar dijalankan; jangan mengklaim tes lokal/browser yang belum dilakukan.
+
+
+## Integrasi Landing Page — SAPA dan WordPress (20 Desember 2026)
+
+- Batas berita Beranda dikunci pada **6 posting terbaru dari seluruh kategori** melalui pengaturan `wp_jumlah_beranda=6`; tidak ada filter kategori.
+- Snapshot SAPA kini mencakup metrik agregat, sebaran bintang, statistik per layanan, dan maksimal 20 ulasan terbaru pada tabel `sapa_ulasan`. Landing Page menampilkan 6 ulasan terbaru dari snapshot lokal.
+- Ulasan divalidasi sebelum disimpan; penggantian snapshot dilakukan di dalam transaksi yang sama dengan metrik. Renderer hanya membaca database lokal dan melakukan escaping pada seluruh teks ulasan.
+- Skema fresh diperbarui dan patch aditif `database/patches/005_sapa_public_reviews_snapshot.sql` disediakan. Patch belum dijalankan pada database lokal; database aplikasi tidak disentuh.
+- Sinkronisasi SAPA/WordPress dan acceptance browser tetap perlu diuji pada lingkungan lokal. Tidak ada klaim pengujian runtime pada commit ini.
