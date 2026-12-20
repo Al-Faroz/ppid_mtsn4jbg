@@ -7,6 +7,7 @@
     <title><?= esc($this->renderSection('title') ?: 'Dashboard') ?> · PPID MTsN 4 Jombang</title>
     <link rel="icon" type="image/x-icon" href="<?= base_url('assets/sneat/img/favicon/favicon.ico') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/sneat/vendor/fonts/iconify-icons.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/sneat/vendor/libs/perfect-scrollbar/perfect-scrollbar.css') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/sneat/vendor/css/core.css') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/sneat/css/demo.css') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/ppid-admin.css') ?>">
