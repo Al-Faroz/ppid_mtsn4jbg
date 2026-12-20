@@ -172,18 +172,27 @@ class ObjekController extends BaseController
     public function delete(int $id)
     {
         $db = db_connect();
-        $row = $db->table('objek')->where('id', $id)->where('deleted_at', null)->get()->getRowArray();
-        if (! $row) return $this->response->setStatusCode(404)->setBody('404 Not Found');
-        $usageCount = $this->pageUsageCount($id);
-        $referenceCount = $this->pageReferenceCount($id);
-        $itemUsageCount = $this->itemUsageCount($id);
-        if ($referenceCount > 0 || $itemUsageCount > 0) {
-            return redirect()->to(site_url('manager/objek'))->with('error', 'Objek masih direferensikan oleh '.$referenceCount.' Halaman (termasuk blok nonaktif) dan '.$itemUsageCount.' item konten. Lepaskan seluruh referensi melalui modul terkait sebelum menghapus Objek.');
-        }
-
-        $now = date('Y-m-d H:i:s');
         $db->transBegin();
         try {
+            // Lock the parent row before checking references. attachObject() takes
+            // the same lock, so a new page reference cannot race this soft delete.
+            $row = $db->query(
+                'SELECT id FROM objek WHERE id = ? AND deleted_at IS NULL FOR UPDATE',
+                [$id]
+            )->getRowArray();
+            if (! $row) {
+                $db->transRollback();
+                return $this->response->setStatusCode(404)->setBody('404 Not Found');
+            }
+
+            $referenceCount = $this->pageReferenceCount($id);
+            $itemUsageCount = $this->itemUsageCount($id);
+            if ($referenceCount > 0 || $itemUsageCount > 0) {
+                $db->transRollback();
+                return redirect()->to(site_url('manager/objek'))->with('error', 'Objek masih direferensikan oleh '.$referenceCount.' Halaman (termasuk blok nonaktif) dan '.$itemUsageCount.' item konten. Lepaskan seluruh referensi melalui modul terkait sebelum menghapus Objek.');
+            }
+
+            $now = date('Y-m-d H:i:s');
             $db->table('objek')->where('id', $id)->update(['aktif' => 0, 'deleted_at' => $now, 'updated_at' => $now]);
             (new AuditLogger($db))->record('hapus', 'objek', $id, 'Menghapus Objek (soft delete)');
             if ($db->transStatus() === false) throw new \RuntimeException('Transaksi penghapusan Objek gagal.');
