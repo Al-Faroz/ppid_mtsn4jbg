@@ -374,6 +374,7 @@ CREATE TABLE IF NOT EXISTS drive_album_file (
 CREATE TABLE IF NOT EXISTS drive_album_sync_log (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     source_key VARCHAR(50) NOT NULL,
+    folder_id VARCHAR(200) NULL,
     pemicu ENUM('manual','otomatis') NOT NULL DEFAULT 'manual',
     status ENUM('sukses','gagal') NOT NULL,
     jumlah_file INT UNSIGNED NOT NULL DEFAULT 0,
@@ -381,7 +382,7 @@ CREATE TABLE IF NOT EXISTS drive_album_sync_log (
     durasi_ms INT UNSIGNED NOT NULL DEFAULT 0,
     created_at DATETIME NOT NULL,
     PRIMARY KEY (id),
-    KEY idx_drive_album_sync_source_created (source_key, created_at),
+    KEY idx_drive_album_sync_source_created (source_key, created_at),\n    KEY idx_drive_album_sync_source_folder_created (source_key, folder_id, created_at),
     KEY idx_drive_album_sync_status (status, created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
