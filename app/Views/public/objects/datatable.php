@@ -3,7 +3,9 @@ $config = $object['config'];
 $columns = $config['kolom'] ?? [['field' => 'judul', 'label' => 'Judul']];
 $pagination = $pagination ?? [];
 $searchEnabled = ! empty($pagination['search_enabled']);
-$isWordPressCards = ($object['dataset_source'] ?? '') === 'WordPress Matsafour' && ($config['tampilan'] ?? '') === 'kartu';
+$isWordPressDataset = ($object['dataset_source'] ?? '') === 'WordPress Matsafour';
+$isWordPressCards = $isWordPressDataset && ($config['tampilan'] ?? '') === 'kartu';
+$datasetMeta = is_array($object['dataset_meta'] ?? null) ? $object['dataset_meta'] : [];
 $baseUrl = site_url(uri_string());
 
 // Stored item links are untrusted at render time: escape() protects HTML
@@ -35,10 +37,10 @@ $safeItemUrl = static function ($value): ?string {
         ? $url
         : null;
 };
-$searchUrl = $baseUrl . '?' . http_build_query(array_merge(service('request')->getGet() ?? [], [$pagination['query_key'] ?? '' => $pagination['search'] ?? '', $pagination['page_key'] ?? '' => 1]));
 ?>
 <section class="page-block object-card">
     <?php if (($page['rezim'] ?? '') !== 'landing' && empty($config['sembunyikan_judul'])): ?><h2><?= esc($config['judul_tabel'] ?? $object['nama']) ?></h2><?php endif ?>
+    <?php if ($isWordPressDataset): ?><p class="muted small" role="status">Sumber: WordPress Matsafour<?php if (!empty($datasetMeta['last_success'])): ?> · Snapshot: <?= esc($datasetMeta['last_success']) ?><?php endif ?><?php if (($datasetMeta['status'] ?? '') === 'gagal'): ?> · Sinkronisasi terakhir gagal; snapshot sebelumnya tetap digunakan.<?php elseif (!empty($datasetMeta['stale']) && !empty($datasetMeta['last_success'])): ?> · Data mungkin kedaluwarsa.<?php elseif (empty($datasetMeta['last_success'])): ?> · Belum ada snapshot sinkronisasi yang berhasil.<?php endif ?></p><?php endif ?>
     <?php if (!empty($config['pengantar']) && !($isWordPressCards && ($page['rezim'] ?? '') === 'landing')): ?><p><?= esc($config['pengantar']) ?></p><?php endif ?>
 
     <?php if ($searchEnabled): ?>
