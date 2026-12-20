@@ -1,13 +1,16 @@
-# STATUS TERKINI — 20 Desember 2026 (SAPA lima teratas, retensi audit, dan koreksi hitung Super Admin)
+# STATUS TERKINI — 20 Desember 2026 (tautan Datatable, validasi akun, dan perbaikan CI)
 
-**Acuan normatif:** [MASTER-CMS.md](MASTER-CMS.md) v3.3 · **Branch:** `main` · **Commit kode/tes terbaru:** `d1beba4e9ea3250feb1d06fa1a104c980581663f`.
+**Acuan normatif:** [MASTER-CMS.md](MASTER-CMS.md) v3.3 · **Branch:** `main` · **Commit terakhir yang diverifikasi:** menunggu CI setelah rangkaian perbaikan ini.
 
 - SAPA: Landing Page menampilkan maksimal lima layanan teratas setelah pengurutan rating rata-rata dan jumlah ulasan. Snapshot tetap menyimpan seluruh data layanan valid.
 - Activity Log: purge catatan berusia lebih dari satu tahun dan pencatatan peristiwa retensi dilakukan dalam satu transaksi; kegagalan audit membatalkan purge.
 - Hak akses: Operator ditolak dari Activity Log penuh dan aksi purge.
 - Koreksi penting: `countSuperAdmins()` sebelumnya memakai join ke tabel/kolom `auth_groups` dan `group_id`, padahal skema Shield proyek menyimpan nama grup langsung di `auth_groups_users.group`. Query kini memakai struktur aktual, dan hanya menghitung akun Super Admin yang aktif serta tidak soft-deleted.
-- Tes fitur menambahkan skenario akun Super Admin aktif, nonaktif, dan soft-deleted untuk memastikan hitungan benar.
-- CI/PHPUnit belum dikonfirmasi untuk commit terbaru. Tidak ada perubahan schema, migration, SQL patch, seeder, atau database lokal `ppid`.
+- Tes hitung Super Admin kini memakai baseline hasil seeder, dan tes akses Operator menyertakan token CSRF agar request mencapai pemeriksaan otorisasi.
+- Password akun baru maupun reset password akun lama wajib minimal 12 karakter.
+- Audit menemukan renderer Datatable mendukung field `tautan`, tetapi skema `item_konten` belum memilikinya. Kolom `tautan` kini ditambahkan ke schema, form, validasi controller, dan patch upgrade idempoten `006_item_konten_tautan.sql`.
+- CI run sebelumnya mengungkap 1 failure dan 2 errors; akar penyebab ditangani pada rangkaian perubahan ini. CI baru masih menunggu hasil.
+- Database lokal `ppid` tidak disentuh; patch upgrade hanya ditambahkan ke skrip, belum dijalankan.
 
 **Acuan normatif:** [MASTER-CMS.md](MASTER-CMS.md) v3.3 · **Branch:** `main` · **Commit terbaru:** `14d70402f63117fc63dd910cf91c54b94bf96bad`.
 
