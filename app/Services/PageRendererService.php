@@ -328,8 +328,10 @@ class PageRendererService
             $blocks = array_values(array_filter($blocks, static function (array $block): bool {
                 if (($block['jenis_blok'] ?? '') !== 'teks_kaya') return true;
                 $marker = json_decode((string) ($block['konfigurasi_override'] ?? ''), true) ?: [];
-                return ! is_string($marker['_seed_key'] ?? null)
-                    || ! preg_match('/^(?:page\.|landing\.)/u', $marker['_seed_key']);
+                if (! is_string($marker['_seed_key'] ?? null)) return true;
+                // Seed ownership alone is not proof that editorial copy is fake.
+                // Suppress explicit simulation/placeholder markers only.
+                return ! preg_match('/simulasi|\\[(?:SIMULASI|lengkapi|periksa)|placeholder|dummy/i', (string) ($block['konten'] ?? ''));
             }));
         }
         if (($page['rezim'] ?? '') === 'landing' && ! $preview) {
