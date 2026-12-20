@@ -572,8 +572,10 @@ class MasterController extends BaseController
             return redirect()->back()->withInput()->with('error', 'Pengaturan sedang disimpan oleh permintaan lain. Coba lagi sebentar.');
         }
 
-        $db->transBegin();
+        $transactionStarted = false;
         try {
+            $db->transBegin();
+            $transactionStarted = true;
             // Serialize allowlist changes with object creation, update, and restore.
             // Object mutations lock the same jenis_objek row before reading the allowlist.
             $sourceLocks = [
@@ -637,7 +639,9 @@ class MasterController extends BaseController
 
             $db->transCommit();
         } catch (\Throwable $exception) {
-            $db->transRollback();
+            if ($transactionStarted) {
+                $db->transRollback();
+            }
             log_message('error', 'Penyimpanan pengaturan gagal: {message}', ['message' => $exception->getMessage()]);
             return redirect()->back()->withInput()->with('error', 'Pengaturan gagal disimpan. Tidak ada perubahan yang disimpan.');
         } finally {
