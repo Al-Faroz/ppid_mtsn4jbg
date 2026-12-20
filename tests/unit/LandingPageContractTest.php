@@ -129,11 +129,30 @@ final class LandingPageContractTest extends CIUnitTestCase
     {
         $seed = file_get_contents(APPPATH . 'Database/Seeds/PpidPagesSeeder.php');
 
-        foreach (['Portal Layanan Digital Madrasah', 'Program Madrasah', 'Galeri dan Dokumentasi', 'Kontak dan Kanal Resmi'] as $section) {
+        foreach (['Portal Layanan Digital Madrasah', 'Galeri dan Dokumentasi', 'Kontak dan Kanal Resmi'] as $section) {
             $this->assertStringNotContainsString($section, $seed);
         }
         $this->assertStringContainsString('seedLandingNews($db, $pageIds, $now)', $seed);
         $this->assertStringContainsString('seedLandingSapa($db, $pageIds, $now)', $seed);
+    }
+
+
+    public function testLandingSeparatesProgramPageFromSingleHomepageCtaAndNeverShowsGallery(): void
+    {
+        $renderer = file_get_contents(APPPATH . 'Services/PageRendererService.php');
+        $this->assertStringContainsString("if ($code === 'album_foto_drive') return false;", $renderer);
+        $this->assertStringContainsString("where('slug', 'program-madrasah')", $renderer);
+        $this->assertStringContainsString("'label' => 'Lihat Program Madrasah'", $renderer);
+        $this->assertStringContainsString("str_contains((string) ($object['data']['url'] ?? ''), '/program-madrasah')", $renderer);
+    }
+
+    public function testLandingFooterUsesSavedContactSettingsInsteadOfDuplicatedContactCopy(): void
+    {
+        $layout = file_get_contents(APPPATH . 'Views/public/layout.php');
+        $this->assertStringContainsString("Ppid.alamat", $layout);
+        $this->assertStringContainsString("Ppid.email", $layout);
+        $this->assertStringContainsString("Ppid.telepon", $layout);
+        $this->assertStringContainsString('$publicAddress', $layout);
     }
 
     public function testLandingSeederDoesNotHardcodeUnverifiedPortalDestinations(): void
