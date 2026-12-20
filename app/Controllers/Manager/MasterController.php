@@ -475,11 +475,11 @@ class MasterController extends BaseController
             (new AuditLogger($db))->record('ubah', 'setting', null, $auditSummary);
 
             if ($db->transStatus() === false) {
-                throw new \\RuntimeException('Transaksi penyimpanan pengaturan gagal.');
+                throw new \RuntimeException('Transaksi penyimpanan pengaturan gagal.');
             }
 
             $db->transCommit();
-        } catch (\\Throwable $exception) {
+        } catch (\Throwable $exception) {
             $db->transRollback();
             log_message('error', 'Penyimpanan pengaturan gagal: {message}', ['message' => $exception->getMessage()]);
             return redirect()->back()->withInput()->with('error', 'Pengaturan gagal disimpan. Tidak ada perubahan yang disimpan.');
