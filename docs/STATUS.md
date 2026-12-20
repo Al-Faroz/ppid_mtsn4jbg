@@ -1,3 +1,20 @@
+# STATUS TERKINI — 20 Desember 2026 (branding dashboard dan audit repository)
+
+**Master:** CMS v3.3 · **Branch:** `main` · **CI:** pending saat perubahan dikirim.
+
+- Dashboard Pengaturan Umum kini menyediakan pemilihan Logo Madrasah dan Favicon dari Media Library.
+- Logo tampil pada header publik dan sidebar dashboard; monogram digunakan bila logo belum dipilih.
+- Favicon tampil pada website publik dan dashboard; fallback menggunakan favicon bawaan. Upload Media Library saat ini mendukung PNG, sehingga favicon kustom menggunakan PNG persegi.
+- Validasi menyimpan referensi `/media/{id}` dan memeriksa record media aktif. Tidak ada tabel/kolom baru.
+- Ditambahkan `tests/unit/BrandingSettingsTest.php` untuk kontrak pengaturan dan pemakaian layout.
+- Analisa repository dan audit koding disimpan di `docs/ANALISA-LENGKAP-REPO-KODING-2026-12-20.md`.
+- Inventaris saat audit: 339 file terlacak, 10 controller, 8 service, 41 view, 47 config, 36 file tes PHP.
+- Temuan dokumentasi: AGENTS/README/Master/STATUS sebelumnya menyebut versi Master berbeda; AGENTS dan README kini diselaraskan ke Master v3.3.
+- Belum ada klaim CI/PHPUnit/browser lulus. CI untuk commit terakhir masih pending. Pengujian browser dan pemilihan aset logo/favicon tetap perlu dilakukan pada localhost.
+- Database aplikasi `ppid` tidak disentuh.
+
+---
+
 # STATUS TERKINI — 20 Desember 2026 (implementasi awal Landing Page v3.3)
 
 **Acuan:** Master CMS v3.3 · **Branch:** `main` · **Head:** `a031db133c43ffedab0d0a113ff70cb773b75b8e`.
