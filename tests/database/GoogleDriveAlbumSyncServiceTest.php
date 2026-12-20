@@ -62,6 +62,8 @@ final class GoogleDriveAlbumSyncServiceTest extends CIUnitTestCase
         $this->assertSame(1, (int) $row['public_readable']);
         $this->assertSame(1, (int) $row['available']);
         $this->assertSame('https://lh3.googleusercontent.com/d/' . $id, $row['thumbnail_url']);
+        $log = $db->table('drive_album_sync_log')->where('source_key', 'test-album')->orderBy('id', 'DESC')->get(1)->getRowArray();
+        $this->assertSame(self::FOLDER, $log['folder_id']);
     }
 
     public function testSyncPreservesApprovalAndMarksRemovedFilesUnavailable(): void
