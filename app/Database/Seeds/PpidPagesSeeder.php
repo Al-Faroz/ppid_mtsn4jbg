@@ -376,7 +376,8 @@ class PpidPagesSeeder extends Seeder
             $this->attachSeedObject($db, (int) $pageIds['1'], $objectId, 10 + $index, $now);
         }
 
-        $this->ensureLandingTextBlock($db, (int) $pageIds['1'], 29, '<h2>Program Madrasah</h2><p>Berikut beberapa program madrasah. Seluruh keterangan awal merupakan konten simulasi dan dapat diperbarui melalui CMS.</p>', $now);\n        $programs = [
+        $this->ensureLandingTextBlock($db, (int) $pageIds['1'], 29, '<h2>Program Madrasah</h2><p>Berikut beberapa program madrasah. Seluruh keterangan awal merupakan konten simulasi dan dapat diperbarui melalui CMS.</p>', $now);
+        $programs = [
             ['6_A', 'Program Madrasah', '/program-madrasah/program-madrasah'],
             ['6_B', 'Kelas Unggulan', '/program-madrasah/kelas-unggulan'],
             ['6_C', 'Sekolah Ramah Anak', '/program-madrasah/sra'],
