@@ -52,8 +52,8 @@ class SapaStatisticsSyncService
             }
 
             try {
-                $payload = json_decode($response->getBody(), true, 512, JSON_THROW_ON_ERROR);
-            } catch (Throwable $exception) {
+                $payload = $this->decodePayload($response->getBody());
+            } catch (\\JsonException $exception) {
                 throw new RuntimeException('Respons SAPA bukan JSON yang valid.', 0, $exception);
             }
 
@@ -215,6 +215,24 @@ class SapaStatisticsSyncService
         ) {
             throw new RuntimeException('Redirect SAPA bukan URL konten Google Apps Script yang diizinkan.');
         }
+    }
+
+    /**
+     * Preserve JSON container types before associative decoding. In particular,
+     * an empty object ({}) and an empty list ([]) both become [] with assoc=true.
+     * Accepting {} for "terbaru" could erase the last successful review snapshot.
+     */
+    private function decodePayload(string $body): array
+    {
+        $decoded = json_decode($body, false, 512, JSON_THROW_ON_ERROR);
+        if (! $decoded instanceof \\stdClass) {
+            throw new RuntimeException('Respons SAPA harus berupa objek JSON.');
+        }
+        if (! property_exists($decoded, 'terbaru') || ! is_array($decoded->terbaru)) {
+            throw new RuntimeException('Daftar ulasan terbaru SAPA harus berupa JSON list.');
+        }
+
+        return json_decode($body, true, 512, JSON_THROW_ON_ERROR);
     }
 
     private function normalizePayload(mixed $payload): array
