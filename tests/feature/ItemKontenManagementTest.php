@@ -33,6 +33,17 @@ final class ItemKontenManagementTest extends CIUnitTestCase
         $this->fixtureDb->table('auth_groups_users')->where('user_id',$this->userId)->delete(); $this->fixtureDb->table('users')->where('id',$this->userId)->delete();
         parent::tearDown();
     }
+    public function testItemManagementRejectsInactiveMasterObjectType(): void
+    {
+        $this->fixtureDb->table('jenis_objek')->where('id', $this->typeId)->update(['aktif' => 0]);
+
+        $this->get('/manager/item-konten/' . $this->objectId)->assertNotFound();
+        $this->postWithCsrf('/manager/item-konten/' . $this->objectId, $this->payload())->assertNotFound();
+
+        $this->assertSame(0, $this->fixtureDb->table('item_konten')
+            ->where('objek_id', $this->objectId)->countAllResults());
+    }
+
     public function testOperatorCanCreateUpdateAndScopeItemsToOneObject(): void
     {
         $input=$this->payload(); $this->postWithCsrf('/manager/item-konten/'.$this->objectId,$input)->assertRedirectTo('manager/item-konten/'.$this->objectId);
