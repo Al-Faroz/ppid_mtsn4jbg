@@ -1,0 +1,63 @@
+<?php
+
+use CodeIgniter\Test\CIUnitTestCase;
+
+/** @internal */
+final class LandingPageContractTest extends CIUnitTestCase
+{
+    public function testHeroSettingsAreStructuredAndAvailableToBothCmsRoles(): void
+    {
+        $controller = file_get_contents(APPPATH . 'Controllers/Manager/MasterController.php');
+        $view = file_get_contents(APPPATH . 'Views/manager/master/settings.php');
+        $layout = file_get_contents(APPPATH . 'Views/manager/layout.php');
+
+        $this->assertStringContainsString("'landing' => ['landing_hero_background','landing_hero_slides','landing_hero_autoplay']", $controller);
+        $this->assertStringContainsString("! in_array(\$group, ['beranda', 'integrasi', 'landing'], true)", $controller);
+        $this->assertStringContainsString('slide_judul[]', $view);
+        $this->assertStringContainsString('slide_portal_url[]', $view);
+        $this->assertStringContainsString('slide_manajemen_url[]', $view);
+        $this->assertStringContainsString('manager/master/setting/landing', $layout);
+    }
+
+    public function testHeroBackgroundMustReferenceActiveMediaLibraryImage(): void
+    {
+        $controller = file_get_contents(APPPATH . 'Controllers/Manager/MasterController.php');
+        $this->assertStringContainsString("preg_match('~^/media/[1-9][0-9]*$~D', \$background)", $controller);
+        $this->assertStringContainsString("where('jenis', 'lokal')", $controller);
+        $this->assertStringContainsString("like('mime_type', 'image/', 'after')", $controller);
+    }
+
+    public function testLandingRendererUsesDedicatedHeroAndExtractsSapaPanel(): void
+    {
+        $renderer = file_get_contents(APPPATH . 'Services/PageRendererService.php');
+        $hero = file_get_contents(APPPATH . 'Views/public/landing_hero.php');
+        $layout = file_get_contents(APPPATH . 'Views/public/layout.php');
+
+        $this->assertStringContainsString("view('public/landing_hero'", $renderer);
+        $this->assertStringContainsString("=== 'sapa.overview'", $renderer);
+        $this->assertStringContainsString('landing-hero-sapa', $hero);
+        $this->assertStringContainsString('landing-slide-prev', $hero);
+        $this->assertStringContainsString('prefers-reduced-motion', $hero);
+        $this->assertStringContainsString('<?= $landingHero ?>', $layout);
+    }
+
+    public function testLandingSeedRetainsEveryLegacyPortalServiceDestination(): void
+    {
+        $seed = file_get_contents(APPPATH . 'Database/Seeds/PpidPagesSeeder.php');
+        foreach ([
+            'https://matsafour.mtsn4jombang.sch.id/',
+            'https://sla-sks.mtsn4jombang.sch.id/',
+            'https://sapa.mtsn4jombang.sch.id/',
+            'https://pengumuman.mtsn4jombang.sch.id/',
+            'https://cbt.mtsn4jombang.sch.id/',
+            'https://sisfour.mtsn4jombang.sch.id/',
+            'https://proguru.mtsn4jombang.sch.id/',
+            'https://sarpras.mtsn4jombang.sch.id/',
+            'https://kantin.mtsn4jombang.sch.id/',
+            'https://rdm.mtsn4jombang.sch.id/',
+            'https://kmp-rdm.mtsn4jombang.sch.id/',
+        ] as $url) {
+            $this->assertStringContainsString($url, $seed);
+        }
+    }
+}
