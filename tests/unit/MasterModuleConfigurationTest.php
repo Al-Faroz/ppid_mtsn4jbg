@@ -196,8 +196,8 @@ final class MasterModuleConfigurationTest extends CIUnitTestCase
         $action = substr($controller, $start, $end - $start);
 
         $this->assertStringNotContainsString('new AuditLogger()', $action);
-        $this->assertStringContainsString("new AuditLogger($db)", $sapa);
-        $this->assertStringContainsString("new AuditLogger($db)", $wordpress);
+        $this->assertStringContainsString('new AuditLogger($db)', $sapa);
+        $this->assertStringContainsString('new AuditLogger($db)', $wordpress);
     }
 
     public function testAuditLoggerDoesNotAcceptOldOrNewValues(): void
