@@ -376,7 +376,7 @@ class ObjekController extends BaseController
     {
         return [
             'tombol_cta' => ['data' => ['label' => 'text', 'url' => 'destination', 'teks_aksesibilitas' => 'text'], 'config' => ['gaya' => 'select:primary,outline', 'buka_tab_baru' => 'check']],
-            'datatable' => ['data' => [], 'config' => ['dataset_sumber' => 'select:wordpress.berita', 'tampilan' => 'select:tabel,kartu', 'judul_tabel' => 'text', 'pengantar' => 'text', 'kolom' => 'columns', 'search' => 'check', 'jumlah_baris' => 'number', 'urutkan_berdasarkan' => 'select:urutan,judul,tanggal,tanggal_selesai', 'arah_urutan' => 'select:asc,desc']],
+            'datatable' => ['data' => [], 'config' => ['dataset_sumber' => 'select:wordpress.berita', 'tampilan' => 'select:tabel,kartu', 'profil_dokumen' => 'select:dengan_dokumen,tanpa_dokumen', 'judul_tabel' => 'text', 'pengantar' => 'text', 'kolom' => 'columns', 'search' => 'check', 'jumlah_baris' => 'number', 'urutkan_berdasarkan' => 'select:urutan,judul,tanggal,tanggal_selesai', 'arah_urutan' => 'select:asc,desc']],
             'grafik' => ['data' => ['judul' => 'text', 'jenis' => 'select:bar,line,pie', 'legenda' => 'text', 'label' => 'lines', 'nilai' => 'numbers'], 'config' => ['warna' => 'palette', 'tinggi' => 'number']],
             'statistik' => ['data' => ['label' => 'text', 'nilai' => 'number', 'satuan' => 'text', 'keterangan' => 'text'], 'config' => ['dataset_kode' => 'select:sapa.jumlah_ulasan,sapa.rata_ulasan,sapa.ulasan_bintang_1,sapa.ulasan_bintang_2,sapa.ulasan_bintang_3,sapa.ulasan_bintang_4,sapa.ulasan_bintang_5', 'warna' => 'palette']],
             'kalender' => ['data' => [], 'config' => ['mode' => 'select:bulan,agenda']],
