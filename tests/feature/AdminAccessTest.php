@@ -51,6 +51,11 @@ final class AdminAccessTest extends CIUnitTestCase
 
     public function testSuperAdminCountUsesShieldGroupColumnAndIgnoresDeletedOrInactiveUsers(): void
     {
+        $controller = (new \\ReflectionClass(\\App\\Controllers\\Manager\\MasterController::class))
+            ->newInstanceWithoutConstructor();
+        $method = new \\ReflectionMethod($controller, 'countSuperAdmins');
+        $baseline = $method->invoke($controller);
+
         $now = date('Y-m-d H:i:s');
         $fixtures = [
             ['username' => 'active-sa-' . $this->suffix, 'active' => 1, 'deleted_at' => null],
@@ -147,6 +152,7 @@ final class AdminAccessTest extends CIUnitTestCase
         $this->get('/manager/master/users/new')->assertStatus(403);
         $this->get('/manager/master/menu/new')->assertStatus(403);
         $this->get('/manager/master/activity')->assertStatus(403);
+        $this->withHeaders([csrf_header() => csrf_hash()]);
         $this->post('/manager/master/activity/purge')->assertStatus(403);
         $this->get('/manager/system')->assertStatus(403);
         $this->get('/manager/master/setting/integrasi')->assertOK();
