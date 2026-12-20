@@ -59,6 +59,23 @@ final class MasterModuleConfigurationTest extends CIUnitTestCase
         $this->assertStringContainsString('finally {', $method);
     }
 
+    public function testSettingsUpsertNormalizesLegacyDuplicateRowsBeforeWriting(): void
+    {
+        $source = file_get_contents(APPPATH . 'Controllers/Manager/MasterController.php');
+        $start = strpos($source, 'private function persistSettings');
+        $end = strpos($source, 'private function referencedIntegrationSourceChanges', $start);
+        $this->assertNotFalse($start);
+        $this->assertNotFalse($end);
+        $method = substr($source, $start, $end - $start);
+        $dedupe = strpos($method, 'ORDER BY id DESC FOR UPDATE');
+        $upsert = strpos($method, "service('settings')->setMany($settings)");
+        $this->assertNotFalse($dedupe);
+        $this->assertNotFalse($upsert);
+        $this->assertLessThan($upsert, $dedupe);
+        $this->assertStringContainsString('$duplicateSettingIds[]', $method);
+        $this->assertStringContainsString("->whereIn('id', $duplicateSettingIds)->delete()", $method);
+    }
+
     public function testSuperAdminRemovalUsesRowLocksInsideTheMutationTransaction(): void
     {
         $source = file_get_contents(APPPATH . 'Controllers/Manager/MasterController.php');
