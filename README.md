@@ -2,7 +2,7 @@
 
 Aplikasi CMS PPID dengan CMA (admin) dan CDA (website publik), dibangun menggunakan CodeIgniter 4.
 
-> **Acuan normatif:** [Master CMS v3.1](docs/MASTER-CMS.md). **Status:** [docs/STATUS.md](docs/STATUS.md).
+> **Acuan normatif:** [Master CMS v3.3](docs/MASTER-CMS.md). **Status:** [docs/STATUS.md](docs/STATUS.md).
 
 ## Urutan kerja
 1. Penyusunan ulang Master Dokumen.
@@ -11,9 +11,9 @@ Aplikasi CMS PPID dengan CMA (admin) dan CDA (website publik), dibangun mengguna
 4. Implementasi CMS bertahap melalui pola main-only.
 5. Pengisian konten berdasarkan rancangan pemilik proyek.
 
-Baca `docs/00-ringkasan-ai.md`, `docs/MASTER-CMS.md`, `docs/DATA-MENU-HALAMAN-SEED.md`, `docs/DESAIN-MODEL-DATA.md`, `docs/PLAN-REFACTORING-v3.1.md`, dan `docs/STATUS.md`. Master CMS v3.1 adalah satu-satunya acuan normatif; dokumen lama hanya arsip rekonsiliasi.
+Baca `docs/00-ringkasan-ai.md`, `docs/MASTER-CMS.md`, `docs/DATA-MENU-HALAMAN-SEED.md`, `docs/DESAIN-MODEL-DATA.md`, `docs/PLAN-REFACTORING-v3.1.md`, dan `docs/STATUS.md`. Master CMS v3.3 adalah satu-satunya acuan normatif; dokumen lama hanya arsip rekonsiliasi.
 
-## Database v3.1
+## Database v3.1 (prosedur upgrade schema)
 
 Setelah menarik perubahan terbaru, upgrade database aplikasi dilakukan dengan script yang membuat backup penuh terlebih dahulu:
 
