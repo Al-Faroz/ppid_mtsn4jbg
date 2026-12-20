@@ -5,7 +5,7 @@ $navigation = is_array($navigation ?? null) ? $navigation : [];
 .site-nav{position:sticky;top:0;z-index:100;background:rgba(255,255,255,.97);border-bottom:1px solid #e2eae5;box-shadow:0 5px 18px rgba(20,48,36,.045);backdrop-filter:blur(12px)}
 .site-nav-inner{width:min(1200px,calc(100% - 2rem));margin:auto}
 .site-nav ul{list-style:none;margin:0;padding:0}
-.site-nav>.site-nav-inner>ul{display:flex;flex-wrap:nowrap;gap:.25rem .45rem;align-items:center;padding:.45rem 0;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin}
+.site-nav>.site-nav-inner>ul{display:flex;flex-wrap:wrap;gap:.25rem .45rem;align-items:center;padding:.45rem 0;overflow:visible}
 .site-nav li{display:flex;flex:0 0 auto;align-items:center;gap:.1rem;position:relative;min-width:0;white-space:nowrap}
 .site-nav a,.site-nav summary{display:inline-flex;align-items:center;justify-content:center;min-height:2.55rem;padding:.55rem .7rem;border-radius:.55rem;color:#244d40;text-decoration:none;font-size:.93rem;font-weight:650;cursor:pointer}
 .site-nav a:hover,.site-nav summary:hover{background:#edf5f0;color:#123f32;text-decoration:none}
