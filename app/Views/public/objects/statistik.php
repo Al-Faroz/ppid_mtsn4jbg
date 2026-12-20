@@ -5,7 +5,8 @@ $label = (string) ($data['label'] ?? $object['nama']);
 $description = (string) ($data['keterangan'] ?? '');
 $description = preg_replace('/\\bon[a-z]+\\s*=/i', '', $description) ?? '';
 $palette = ['forest' => '#145b49', 'emerald' => '#16845d', 'teal' => '#168c91', 'mint' => '#69a98d', 'gold' => '#c18b2b', 'white' => '#64748b'];
-$statColor = $palette[$object['config']['warna'] ?? 'emerald'] ?? $palette['emerald'];
+$statColorKey = array_key_exists($object['config']['warna'] ?? '', $palette) ? (string) $object['config']['warna'] : 'emerald';
+$statColorClass = 'stat-color-' . $statColorKey;
 ?>
 <?php if ($overview !== null): ?>
 <section class="page-block object-card sapa-dashboard" aria-label="Survei Aspirasi dan Pelayanan SAPA">
@@ -23,7 +24,7 @@ $statColor = $palette[$object['config']['warna'] ?? 'emerald'] ?? $palette['emer
             <section class="sapa-panel" aria-label="Distribusi penilaian">
                 <h3>Sebaran penilaian</h3>
                 <?php foreach (range(5, 1) as $star): $count = (int) ($overview['sebaran_bintang'][$star] ?? 0); $total = max(1, (int) $overview['jumlah_ulasan']); $width = min(100, max(0, ($count / $total) * 100)); ?>
-                    <div class="sapa-distribution-row"><span><?= $star ?> bintang</span><div class="sapa-bar"><span style="width:<?= number_format($width, 2, '.', '') ?>%"></span></div><strong><?= number_format($count, 0, ',', '.') ?></strong></div>
+                    <div class="sapa-distribution-row"><span><?= $star ?> bintang</span><progress class="sapa-bar" aria-label="<?= $star ?> bintang" value="<?= number_format($width, 2, '.', '') ?>" max="100"><?= number_format($width, 2, '.', '') ?>%</progress><strong><?= number_format($count, 0, ',', '.') ?></strong></div>
                 <?php endforeach ?>
             </section>
             <section class="sapa-panel" aria-label="Penilaian per layanan">
@@ -56,7 +57,7 @@ $statColor = $palette[$object['config']['warna'] ?? 'emerald'] ?? $palette['emer
 <?php else: ?>
 <section class="page-block object-card">
     <h2><?= esc($label) ?></h2>
-    <div class="stat-value" style="color:<?= esc($statColor, 'attr') ?>"><?= esc((string) ($data['nilai'] ?? '—')) ?> <?= esc($data['satuan'] ?? '') ?></div>
+    <div class="stat-value <?= esc($statColorClass, 'attr') ?>"><?= esc((string) ($data['nilai'] ?? '—')) ?> <?= esc($data['satuan'] ?? '') ?></div>
     <?php if (!empty($data['keterangan'])): ?><p class="muted"><?= esc($description) ?></p><?php endif ?>
     <?php if (!empty($object['dataset_meta'])): ?><p class="muted small">Sumber: SAPA<?php if (!empty($object['dataset_meta']['last_success'])): ?> · Snapshot: <?= esc($object['dataset_meta']['last_success']) ?><?php endif ?><?php if (!empty($object['dataset_meta']['stale'])): ?> · Data mungkin kedaluwarsa<?php endif ?></p><?php endif ?>
     <?php if (!empty($object['is_mockup'])): ?><span class="mockup-note">Data simulasi</span><?php endif ?>
