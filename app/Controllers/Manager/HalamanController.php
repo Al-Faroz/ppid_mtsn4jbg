@@ -338,6 +338,9 @@ class HalamanController extends BaseController
         if (! preg_match('~^[a-z0-9_-]+(?:/[a-z0-9_-]+)*$~D', $slug)) {
             return redirect()->back()->withInput()->with('error', 'Slug hanya boleh berisi huruf kecil, angka, tanda hubung, garis bawah, dan pemisah / antarsegmen.');
         }
+        if (count(explode('/', $slug)) > 4) {
+            return redirect()->back()->withInput()->with('error', 'Slug Halaman maksimal terdiri dari 4 segmen URL.');
+        }
         $canonical = trim((string) ($post['canonical_url'] ?? ''));
         if ($canonical !== '') {
             $parts = parse_url($canonical);
