@@ -275,7 +275,7 @@ class MasterController extends BaseController
         }
         $mediaFiles = [];
         if (in_array($group, ['landing', 'umum'], true)) {
-            $mediaFiles = db_connect()->table('file')->select('id,judul,path_lokal,teks_alt')
+            $mediaFiles = db_connect()->table('file')->select('id,judul,path_lokal,teks_alt,mime_type')
                 ->where('jenis', 'lokal')->like('mime_type', 'image/', 'after')
                 ->where('deleted_at', null)->orderBy('judul', 'ASC')->get()->getResultArray();
         }
