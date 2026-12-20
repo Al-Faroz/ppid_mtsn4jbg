@@ -8,7 +8,7 @@ $palette = ['forest' => '#145b49', 'emerald' => '#16845d', 'teal' => '#168c91', 
 $statColor = $palette[$object['config']['warna'] ?? 'emerald'] ?? $palette['emerald'];
 ?>
 <?php if ($overview !== null): ?>
-<section class="page-block object-card sapa-dashboard" aria-labelledby="sapa-title-<?= (int) $object['id'] ?>">
+<section class="page-block object-card sapa-dashboard" aria-label="Survei Aspirasi dan Pelayanan SAPA">
     <div class="sapa-heading">
         <div><p class="sapa-eyebrow">Survei Aspirasi dan Pelayanan <strong>SAPA</strong></p></div>
     </div>
