@@ -81,12 +81,26 @@ $background = (string) ($values['landing_hero_background'] ?? '');
 <?php foreach ($keys as $key): ?>
 <div class="col-md-6">
 <label class="form-label" for="<?= esc($key) ?>"><?= esc(ucwords(str_replace('_', ' ', $key))) ?></label>
-<?php if ($key === 'logo_path'): ?>
+<?php if (in_array($key, ['logo_path', 'favicon_path'], true)): ?>
+<?php
+$isFavicon = $key === 'favicon_path';
+$currentAsset = (string) ($values[$key] ?? '');
+?>
+<div class="d-flex align-items-center gap-3 mb-2">
+    <div class="border rounded bg-light d-flex align-items-center justify-content-center p-2" style="width:<?= $isFavicon ? '56px' : '88px' ?>;height:<?= $isFavicon ? '56px' : '64px' ?>;flex:0 0 auto">
+        <?php if ($currentAsset !== ''): ?><img src="<?= esc(site_url(ltrim($currentAsset, '/')), 'attr') ?>" alt="Pratinjau <?= $isFavicon ? 'favicon' : 'logo' ?>" style="max-width:100%;max-height:100%;object-fit:contain"><?php else: ?><span class="text-muted small"><?= $isFavicon ? 'ICO' : 'Logo' ?></span><?php endif ?>
+    </div>
+    <div class="small text-muted"><?= $isFavicon ? 'Ikon tab browser dan bookmark.' : 'Identitas madrasah pada header website dan dashboard.' ?></div>
+</div>
 <select class="form-select" id="<?= esc($key) ?>" name="<?= esc($key) ?>" <?= $locked ?>>
-<option value="">Gunakan monogram nama situs</option>
-<?php foreach (($mediaFiles ?? []) as $media): ?><option value="/media/<?= (int)$media['id'] ?>" <?= (string)$values[$key] === '/media/'.(int)$media['id'] ? 'selected' : '' ?>><?= esc($media['judul']) ?></option><?php endforeach ?>
+<option value=""> <?= $isFavicon ? 'Gunakan favicon bawaan' : 'Gunakan monogram nama situs' ?> </option>
+<?php foreach (($mediaFiles ?? []) as $media): ?>
+<?php if (!$isFavicon || in_array($media['mime_type'] ?? '', ['image/png','image/x-icon','image/vnd.microsoft.icon','image/svg+xml'], true)): ?>
+<option value="/media/<?= (int)$media['id'] ?>" <?= $currentAsset === '/media/'.(int)$media['id'] ? 'selected' : '' ?>><?= esc($media['judul']) ?> (<?= esc($media['mime_type'] ?? 'gambar') ?>)</option>
+<?php endif ?>
+<?php endforeach ?>
 </select>
-<div class="form-text">Pilih logo dari Media Library. Unggah file terlebih dahulu jika belum tersedia.</div>
+<div class="form-text">Unggah aset melalui <a href="<?= site_url('manager/media') ?>" target="_blank" rel="noopener">Media Library</a>, lalu pilih di sini. <?= $isFavicon ? 'Disarankan PNG persegi 32×32 atau 48×48, atau file ICO.' : 'Gunakan PNG transparan atau SVG dengan ruang kosong yang cukup.' ?></div>
 <?php elseif (in_array($key, ['drive_album_sources', 'embed_internal_sources'], true)): ?>
 <textarea class="form-control font-monospace" id="<?= esc($key) ?>" name="<?= esc($key) ?>" rows="6" <?= $locked ?>><?= esc((string) $values[$key]) ?></textarea>
 <div class="form-text"><?php if ($key === 'drive_album_sources'): ?>Satu folder per baris: kode|nama|folder_id. Super Admin dan Operator dapat mengelola sumber. Folder harus dibagikan kepada siapa saja yang memiliki link dengan izin Viewer (anyone: reader); foto publik tersedia setelah sinkronisasi.<?php else: ?>Satu sumber per baris: kode|nama|https://subdomain.example|/path-awalan. Hanya origin HTTPS dan path yang diizinkan.<?php endif ?></div>
