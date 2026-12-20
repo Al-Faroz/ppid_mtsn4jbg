@@ -387,3 +387,11 @@ Catatan kompatibilitas data lama: Sub-menu yang sudah terhapus sebelum kolom `de
 - Page Editor memulihkan blok Objek dengan urutan lock halaman → jenis Objek → instance Objek → blok. Jenis dan instance harus tetap aktif sampai transaksi pemulihan selesai. Restore blok berjalan dalam transaksi, termasuk saat dipanggil dari transaksi Page Editor yang lebih besar.
 - Riwayat sinkronisasi Album Foto kini menyimpan `folder_id`, bukan hanya `source_key`. Panel operator membatasi jumlah foto dan riwayat sinkronisasi pada folder yang saat ini terdaftar. Riwayat lama bermigrasi dengan `folder_id = NULL` karena identitas folder historis tidak dapat dipastikan.
 - Patch database `008_drive_sync_log_folder_identity.sql` menambahkan kolom dan indeks secara idempotent dan terdaftar pada skrip upgrade.
+
+
+### Penyelarasan konfigurasi Jenis Objek dengan renderer
+
+- Datatable kini menyediakan pilihan `tampilan` tabel/kartu. Mode kartu hanya berlaku untuk dataset berita WordPress; mode tabel tetap menjadi bawaan. Konfigurasi registry lama yang tidak dikonsumsi (`profil_dokumen`, `mode_aksi`, `sumber`) tidak lagi ditawarkan sebagai opsi editor.
+- Album Foto menggunakan `kolom` untuk jumlah kolom grid desktop dan `tampilkan_caption` untuk caption. Opsi `cache_menit` dihapus dari editor karena belum ada mekanisme cache per-Objek yang menggunakannya.
+- Grafik menggunakan `tinggi` untuk tinggi area visual; Embed Internal menggunakan `tinggi` untuk iframe dan `tampilkan_tautan` untuk menampilkan/menyembunyikan tautan pembuka.
+- Setiap opsi editor yang ditampilkan harus memiliki perilaku yang dapat ditelusuri pada renderer; opsi tanpa perilaku tidak boleh dipertahankan hanya sebagai metadata.
