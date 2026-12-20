@@ -18,7 +18,7 @@ class ItemKontenController extends BaseController
         if ($objekId === null) {
             $objects = $db->table('objek o')->select('o.id,o.nama,o.aktif,o.is_mockup,jo.kode AS jenis_kode')
                 ->join('jenis_objek jo','jo.id=o.jenis_objek_id')->whereIn('jo.kode',['datatable','kalender'])
-                ->where('o.deleted_at',null)->orderBy('o.nama')->get()->getResultArray();
+                ->where('jo.aktif',1)->where('o.aktif',1)->where('o.deleted_at',null)->orderBy('o.nama')->get()->getResultArray();
             foreach ($objects as &$object) $object['jumlah_item'] = $db->table('item_konten')->where('objek_id',$object['id'])->where('deleted_at',null)->countAllResults();
             unset($object);
             return view('manager/item_konten/objects',['objects'=>$objects]);
@@ -47,25 +47,47 @@ class ItemKontenController extends BaseController
 
     public function store(int $objekId)
     {
-        $object=$this->findDatatable($objekId);
-        if (!$object) return $this->response->setStatusCode(404)->setBody('404 Not Found');
-        $data=$this->validatedItem($object);
-        if ($data instanceof ResponseInterface) return $data;
-        $now=date('Y-m-d H:i:s'); $userId=(int)auth()->user()->id;
-        $data += ['objek_id'=>$objekId,'dibuat_oleh'=>$userId,'diubah_oleh'=>$userId,'created_at'=>$now,'updated_at'=>$now];
-        $db=db_connect(); $db->transBegin();
+        $db = db_connect();
+        $db->transBegin();
         try {
-            $db->table('item_konten')->insert($data); $id=(int)$db->insertID();
-            if ($id<1) throw new \RuntimeException('Item tidak berhasil dibuat.');
-            (new AuditLogger($db))->record('buat','item_konten',$id,'Membuat item Datatable');
-            if ($db->transStatus()===false) throw new \RuntimeException('Transaksi item gagal.');
+            $object = $this->lockManageableObject($db, $objekId);
+            if (! $object) {
+                $db->transRollback();
+                return $this->response->setStatusCode(404)->setBody('404 Not Found');
+            }
+
+            $data = $this->validatedItem($object);
+            if ($data instanceof ResponseInterface) {
+                $db->transRollback();
+                return $data;
+            }
+            if (! $this->lockDocumentFile($db, $data['file_id'] ?? null)) {
+                throw new \RuntimeException('Lampiran tidak lagi aktif atau tidak memenuhi syarat dokumen.');
+            }
+
+            $now = date('Y-m-d H:i:s');
+            $userId = (int) auth()->user()->id;
+            $data += [
+                'objek_id' => $objekId,
+                'dibuat_oleh' => $userId,
+                'diubah_oleh' => $userId,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ];
+            $db->table('item_konten')->insert($data);
+            $id = (int) $db->insertID();
+            if ($id < 1) throw new \RuntimeException('Item tidak berhasil dibuat.');
+            (new AuditLogger($db))->record('buat', 'item_konten', $id, 'Membuat item Datatable');
+            if ($db->transStatus() === false) throw new \RuntimeException('Transaksi item gagal.');
             $db->transCommit();
         } catch (\Throwable $e) {
-            $db->transRollback(); log_message('error','Gagal membuat item Datatable: {message}',['message'=>$e->getMessage()]);
-            return redirect()->back()->withInput()->with('error','Item gagal disimpan. Tidak ada perubahan yang disimpan.');
+            $db->transRollback();
+            log_message('error', 'Gagal membuat item Datatable: {message}', ['message' => $e->getMessage()]);
+            return redirect()->back()->withInput()->with('error', 'Item gagal disimpan. Tidak ada perubahan yang disimpan.');
         }
-        return redirect()->to(site_url('manager/item-konten/'.$objekId))->with('message','Item berhasil ditambahkan.');
+        return redirect()->to(site_url('manager/item-konten/' . $objekId))->with('message', 'Item berhasil ditambahkan.');
     }
+
 
     public function edit(int $objekId,int $id)
     {
@@ -75,65 +97,175 @@ class ItemKontenController extends BaseController
         return view('manager/item_konten/form',['object'=>$object,'row'=>$row,'files'=>$this->documentFiles()]);
     }
 
-    public function update(int $objekId,int $id)
+    public function update(int $objekId, int $id)
     {
-        $db=db_connect(); $object=$this->findDatatable($objekId);
-        $current=$db->table('item_konten')->where('id',$id)->where('objek_id',$objekId)->where('deleted_at',null)->get()->getRowArray();
-        if (!$object || !$current) return $this->response->setStatusCode(404)->setBody('404 Not Found');
-        $data=$this->validatedItem($object,$id);
-        if ($data instanceof ResponseInterface) return $data;
-        $data['diubah_oleh']=(int)auth()->user()->id; $data['updated_at']=date('Y-m-d H:i:s');
+        $db = db_connect();
         $db->transBegin();
         try {
-            $db->table('item_konten')->where('id',$id)->where('objek_id',$objekId)->update($data);
-            (new AuditLogger($db))->record('ubah','item_konten',$id,'Memperbarui item Datatable');
-            if ($db->transStatus()===false) throw new \RuntimeException('Transaksi perubahan item gagal.');
+            $object = $this->lockManageableObject($db, $objekId);
+            if (! $object) {
+                $db->transRollback();
+                return $this->response->setStatusCode(404)->setBody('404 Not Found');
+            }
+
+            $current = $db->query(
+                'SELECT id FROM item_konten WHERE id = ? AND objek_id = ? AND deleted_at IS NULL FOR UPDATE',
+                [$id, $objekId]
+            )->getRowArray();
+            if (! $current) {
+                $db->transRollback();
+                return $this->response->setStatusCode(404)->setBody('404 Not Found');
+            }
+
+            $data = $this->validatedItem($object, $id);
+            if ($data instanceof ResponseInterface) {
+                $db->transRollback();
+                return $data;
+            }
+            if (! $this->lockDocumentFile($db, $data['file_id'] ?? null)) {
+                throw new \RuntimeException('Lampiran tidak lagi aktif atau tidak memenuhi syarat dokumen.');
+            }
+
+            $data['diubah_oleh'] = (int) auth()->user()->id;
+            $data['updated_at'] = date('Y-m-d H:i:s');
+            $db->table('item_konten')->where('id', $id)->where('objek_id', $objekId)->update($data);
+            (new AuditLogger($db))->record('ubah', 'item_konten', $id, 'Memperbarui item Datatable');
+            if ($db->transStatus() === false) throw new \RuntimeException('Transaksi perubahan item gagal.');
             $db->transCommit();
         } catch (\Throwable $e) {
-            $db->transRollback(); log_message('error','Gagal memperbarui item Datatable: {message}',['message'=>$e->getMessage()]);
-            return redirect()->back()->withInput()->with('error','Perubahan item gagal disimpan.');
+            $db->transRollback();
+            log_message('error', 'Gagal memperbarui item Datatable: {message}', ['message' => $e->getMessage()]);
+            return redirect()->back()->withInput()->with('error', 'Perubahan item gagal disimpan.');
         }
-        return redirect()->to(site_url('manager/item-konten/'.$objekId))->with('message','Item berhasil diperbarui.');
+        return redirect()->to(site_url('manager/item-konten/' . $objekId))->with('message', 'Item berhasil diperbarui.');
     }
 
-    public function delete(int $objekId,int $id)
+
+    public function delete(int $objekId, int $id)
     {
-        $db=db_connect(); $row=$db->table('item_konten')->where('id',$id)->where('objek_id',$objekId)->where('deleted_at',null)->get()->getRowArray();
-        if (!$row || !$this->findDatatable($objekId)) return $this->response->setStatusCode(404)->setBody('404 Not Found');
+        $db = db_connect();
         $db->transBegin();
         try {
-            $now=date('Y-m-d H:i:s'); $db->table('item_konten')->where('id',$id)->where('objek_id',$objekId)->update(['deleted_at'=>$now,'updated_at'=>$now]);
-            (new AuditLogger($db))->record('hapus','item_konten',$id,'Menghapus item Datatable (soft delete)');
-            if ($db->transStatus()===false) throw new \RuntimeException('Transaksi penghapusan item gagal.');
+            if (! $this->lockManageableObject($db, $objekId)) {
+                $db->transRollback();
+                return $this->response->setStatusCode(404)->setBody('404 Not Found');
+            }
+            $row = $db->query(
+                'SELECT id FROM item_konten WHERE id = ? AND objek_id = ? AND deleted_at IS NULL FOR UPDATE',
+                [$id, $objekId]
+            )->getRowArray();
+            if (! $row) {
+                $db->transRollback();
+                return $this->response->setStatusCode(404)->setBody('404 Not Found');
+            }
+
+            $now = date('Y-m-d H:i:s');
+            $db->table('item_konten')->where('id', $id)->where('objek_id', $objekId)
+                ->update(['deleted_at' => $now, 'updated_at' => $now]);
+            (new AuditLogger($db))->record('hapus', 'item_konten', $id, 'Menghapus item Datatable (soft delete)');
+            if ($db->transStatus() === false) throw new \RuntimeException('Transaksi penghapusan item gagal.');
             $db->transCommit();
         } catch (\Throwable $e) {
-            $db->transRollback(); log_message('error','Gagal menghapus item Datatable: {message}',['message'=>$e->getMessage()]);
-            return redirect()->to(site_url('manager/item-konten/'.$objekId))->with('error','Item gagal dihapus.');
+            $db->transRollback();
+            log_message('error', 'Gagal menghapus item Datatable: {message}', ['message' => $e->getMessage()]);
+            return redirect()->to(site_url('manager/item-konten/' . $objekId))->with('error', 'Item gagal dihapus.');
         }
-        return redirect()->to(site_url('manager/item-konten/'.$objekId))->with('message','Item dipindahkan ke daftar terhapus.');
+        return redirect()->to(site_url('manager/item-konten/' . $objekId))->with('message', 'Item dipindahkan ke daftar terhapus.');
     }
 
-    public function restore(int $objekId,int $id)
+
+    public function restore(int $objekId, int $id)
     {
-        $db=db_connect(); $row=$db->table('item_konten')->where('id',$id)->where('objek_id',$objekId)->where('deleted_at IS NOT NULL',null,false)->get()->getRowArray();
-        if (!$row || !$this->findDatatable($objekId)) return $this->response->setStatusCode(404)->setBody('404 Not Found');
+        $db = db_connect();
         $db->transBegin();
         try {
-            $db->table('item_konten')->where('id',$id)->where('objek_id',$objekId)->update(['deleted_at'=>null,'updated_at'=>date('Y-m-d H:i:s'),'diubah_oleh'=>(int)auth()->user()->id]);
-            (new AuditLogger($db))->record('pulihkan','item_konten',$id,'Memulihkan item Datatable');
-            if ($db->transStatus()===false) throw new \RuntimeException('Transaksi pemulihan item gagal.');
+            if (! $this->lockManageableObject($db, $objekId)) {
+                $db->transRollback();
+                return $this->response->setStatusCode(404)->setBody('404 Not Found');
+            }
+            $row = $db->query(
+                'SELECT id, file_id FROM item_konten WHERE id = ? AND objek_id = ? AND deleted_at IS NOT NULL FOR UPDATE',
+                [$id, $objekId]
+            )->getRowArray();
+            if (! $row) {
+                $db->transRollback();
+                return $this->response->setStatusCode(404)->setBody('404 Not Found');
+            }
+            if (! $this->lockDocumentFile($db, $row['file_id'] !== null ? (int) $row['file_id'] : null)) {
+                throw new \RuntimeException('Lampiran item tidak lagi aktif atau tidak memenuhi syarat dokumen; item tidak dapat dipulihkan.');
+            }
+
+            $db->table('item_konten')->where('id', $id)->where('objek_id', $objekId)->update([
+                'deleted_at' => null,
+                'updated_at' => date('Y-m-d H:i:s'),
+                'diubah_oleh' => (int) auth()->user()->id,
+            ]);
+            (new AuditLogger($db))->record('pulihkan', 'item_konten', $id, 'Memulihkan item Datatable');
+            if ($db->transStatus() === false) throw new \RuntimeException('Transaksi pemulihan item gagal.');
             $db->transCommit();
         } catch (\Throwable $e) {
-            $db->transRollback(); log_message('error','Gagal memulihkan item Datatable: {message}',['message'=>$e->getMessage()]);
-            return redirect()->to(site_url('manager/item-konten/'.$objekId.'?terhapus=1'))->with('error','Item gagal dipulihkan.');
+            $db->transRollback();
+            log_message('error', 'Gagal memulihkan item Datatable: {message}', ['message' => $e->getMessage()]);
+            return redirect()->to(site_url('manager/item-konten/' . $objekId . '?terhapus=1'))->with('error', 'Item gagal dipulihkan.');
         }
-        return redirect()->to(site_url('manager/item-konten/'.$objekId.'?terhapus=1'))->with('message','Item berhasil dipulihkan.');
+        return redirect()->to(site_url('manager/item-konten/' . $objekId . '?terhapus=1'))->with('message', 'Item berhasil dipulihkan.');
+    }
+
+
+    /**
+     * Lock the object type and its instance in the same order as ObjectController.
+     * This serializes Item creation against object deletion and type deactivation.
+     */
+    private function lockManageableObject($db, int $objectId): ?array
+    {
+        $candidate = $db->table('objek')->select('jenis_objek_id')
+            ->where('id', $objectId)->where('deleted_at', null)->get()->getRowArray();
+        if (! $candidate) return null;
+
+        $type = $db->query(
+            'SELECT id, kode, aktif FROM jenis_objek WHERE id = ? FOR UPDATE',
+            [(int) $candidate['jenis_objek_id']]
+        )->getRowArray();
+        if (! $type || (int) $type['aktif'] !== 1
+            || ! in_array($type['kode'], ['datatable', 'kalender'], true)) return null;
+
+        $object = $db->query(
+            'SELECT o.*, jo.kode AS jenis_kode, jo.aktif AS jenis_aktif
+             FROM objek o
+             INNER JOIN jenis_objek jo ON jo.id = o.jenis_objek_id
+             WHERE o.id = ? AND o.deleted_at IS NULL
+             FOR UPDATE',
+            [$objectId]
+        )->getRowArray();
+
+        if (! $object || (int) $object['aktif'] !== 1 || (int) $object['jenis_aktif'] !== 1
+            || (int) $object['jenis_objek_id'] !== (int) $candidate['jenis_objek_id']
+            || ! in_array($object['jenis_kode'], ['datatable', 'kalender'], true)) return null;
+
+        return $object;
+    }
+
+    /** Lock an attached document until the item mutation commits. */
+    private function lockDocumentFile($db, ?int $fileId): bool
+    {
+        if ($fileId === null) return true;
+        $placeholders = implode(',', array_fill(0, count(self::DOCUMENT_MIME_TYPES), '?'));
+        $bindings = array_merge([$fileId], self::DOCUMENT_MIME_TYPES);
+        $row = $db->query(
+            "SELECT id FROM file
+             WHERE id = ? AND deleted_at IS NULL AND status_link = 'ok'
+               AND mime_type IN ($placeholders)
+             FOR UPDATE",
+            $bindings
+        )->getRowArray();
+
+        return $row !== null;
     }
 
     private function findDatatable(int $id): ?array
     {
         return db_connect()->table('objek o')->select('o.*,jo.kode AS jenis_kode')->join('jenis_objek jo','jo.id=o.jenis_objek_id')
-            ->where('o.id',$id)->whereIn('jo.kode',['datatable','kalender'])->where('o.aktif',1)->where('o.deleted_at',null)->get()->getRowArray() ?: null;
+            ->where('o.id',$id)->whereIn('jo.kode',['datatable','kalender'])->where('jo.aktif',1)->where('o.aktif',1)->where('o.deleted_at',null)->get()->getRowArray() ?: null;
     }
 
     private function validatedItem(array $object,?int $ignoreId=null)
