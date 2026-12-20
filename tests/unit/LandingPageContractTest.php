@@ -93,6 +93,9 @@ final class LandingPageContractTest extends CIUnitTestCase
         $this->assertStringContainsString('Konten Hero belum tersedia.', $hero);
         $this->assertStringNotContainsString("if (\$slides === []) \$slides =", $hero);
         $this->assertStringContainsString('Konten Hero belum tersedia.', $view);
+        $this->assertStringNotContainsString("\$slide['portal_label'] ?? 'Portal Utama'", $hero);
+        $this->assertStringNotContainsString("\$slide['manajemen_label'] ?? 'Manajemen'", $hero);
+        $this->assertStringContainsString('landing-hero-empty', $hero);
         $this->assertStringContainsString('Konten boleh dikosongkan', $controller);
     }
 
