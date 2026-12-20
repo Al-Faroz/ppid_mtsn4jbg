@@ -360,3 +360,6 @@ Page Editor wajib mengunci baris induk Halaman dengan `SELECT ... FOR UPDATE` di
 
 
 Urutan row lock navigasi harus konsisten: Menu induk, Halaman tujuan, lalu Sub-menu. Restore Sub-menu mengikuti urutan yang sama agar tidak membentuk deadlock dengan penghapusan Menu atau perubahan Sub-menu. Skrip upgrade harus menormalkan path Windows menjadi slash tunggal sebelum menjalankan perintah `source` MySQL.
+
+
+Catatan kompatibilitas data lama: Sub-menu yang sudah terhapus sebelum kolom `deleted_with_menu` tersedia akan memperoleh nilai default 0. Sistem sengaja tidak menebak kepemilikan cascade berdasarkan kesamaan timestamp karena berisiko memulihkan Sub-menu yang dahulu dihapus mandiri. Setelah Menu lama dipulihkan, Sub-menu lama yang tetap terhapus dapat dipulihkan satu per satu setelah Menu induk dan Halaman tujuannya aktif.
