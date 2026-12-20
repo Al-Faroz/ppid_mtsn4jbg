@@ -111,23 +111,50 @@ class GoogleDriveApiClient
             throw new RuntimeException('ID file Google Drive tidak valid.');
         }
 
-        $payload = $this->get('/files/' . rawurlencode($fileId) . '/permissions', [
-            'fields' => 'permissions(id,type,role)',
-            'supportsAllDrives' => 'true',
-        ]);
-        $permissions = $payload['permissions'] ?? null;
-        if (! is_array($permissions)) {
-            throw new RuntimeException('Daftar izin Google Drive tidak sesuai format API.');
-        }
-
-        foreach ($permissions as $permission) {
-            if (is_array($permission)
-                && ($permission['type'] ?? null) === 'anyone'
-                && ($permission['role'] ?? null) === 'reader'
-            ) {
-                return true;
+        // Shared-drive files can have paginated permission lists. Read every
+        // page before concluding that a file is not publicly readable.
+        $pageToken = null;
+        $seenTokens = [];
+        do {
+            $params = [
+                'pageSize' => 100,
+                'fields' => 'nextPageToken,permissions(id,type,role)',
+                'supportsAllDrives' => 'true',
+            ];
+            if ($pageToken !== null) {
+                $params['pageToken'] = $pageToken;
             }
-        }
+
+            $payload = $this->get('/files/' . rawurlencode($fileId) . '/permissions', $params);
+            $permissions = $payload['permissions'] ?? null;
+            if (! is_array($permissions) || ! array_is_list($permissions)) {
+                throw new RuntimeException('Daftar izin Google Drive tidak sesuai format API.');
+            }
+
+            foreach ($permissions as $permission) {
+                if (is_array($permission)
+                    && ($permission['type'] ?? null) === 'anyone'
+                    && ($permission['role'] ?? null) === 'reader'
+                ) {
+                    return true;
+                }
+            }
+
+            $next = $payload['nextPageToken'] ?? null;
+            if ($next !== null && (! is_string($next) || trim($next) === '' || strlen($next) > 2048)) {
+                throw new RuntimeException('Token halaman izin Google Drive tidak valid.');
+            }
+            if ($next !== null) {
+                if (isset($seenTokens[$next])) {
+                    throw new RuntimeException('Pagination izin Google Drive berulang.');
+                }
+                $seenTokens[$next] = true;
+                if (count($seenTokens) > 1000) {
+                    throw new RuntimeException('Jumlah halaman izin Google Drive melebihi batas aman.');
+                }
+            }
+            $pageToken = $next;
+        } while ($pageToken !== null);
 
         return false;
     }
