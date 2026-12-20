@@ -102,6 +102,39 @@ final class HalamanManagementTest extends CIUnitTestCase
         parent::tearDown();
     }
 
+    public function testOperatorCanPublishAndUnpublishPageFromEditor(): void
+    {
+        $pageId = $this->createPage('publication');
+
+        $published = $this->postWithCsrf('/manager/halaman/' . $pageId . '/publish');
+        $published->assertRedirectTo('/manager/halaman/' . $pageId . '/editor');
+        $this->assertSame('publish', $this->fixtureDb->table('halaman')->where('id', $pageId)->get()->getRow('status'));
+        $this->get('/publication-' . $this->suffix)->assertOK();
+
+        $unpublished = $this->postWithCsrf('/manager/halaman/' . $pageId . '/unpublish');
+        $unpublished->assertRedirectTo('/manager/halaman/' . $pageId . '/editor');
+        $this->assertSame('draft', $this->fixtureDb->table('halaman')->where('id', $pageId)->get()->getRow('status'));
+        $this->get('/publication-' . $this->suffix)->assertNotFound();
+    }
+
+    public function testPageTemplateIsSavedAndAppliedToPublicLayout(): void
+    {
+        $input = $this->pageInput('article-template');
+        $input['template'] = 'article';
+        $response = $this->postWithCsrf('/manager/halaman', $input);
+        $response->assertRedirect();
+
+        $page = $this->fixtureDb->table('halaman')->where('slug', 'article-template-' . $this->suffix)->get()->getRowArray();
+        $this->assertIsArray($page);
+        $this->pageIds[] = (int) $page['id'];
+        $this->assertSame('article', $page['template']);
+
+        $this->fixtureDb->table('halaman')->where('id', (int) $page['id'])->update(['status' => 'publish']);
+        $public = $this->get('/article-template-' . $this->suffix);
+        $public->assertOK();
+        $public->assertSee('body class="layout-article"', false);
+    }
+
     public function testOperatorCanPreviewDraftWithoutPublishingOrCachingIt(): void
     {
         $pageId = $this->createPage('preview-draft');
