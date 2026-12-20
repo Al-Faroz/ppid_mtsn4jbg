@@ -54,14 +54,18 @@ $searchUrl = $baseUrl . '?' . http_build_query(array_merge(service('request')->g
     <?php endif ?>
     <?php if (!$items): ?><p class="muted"><?= $searchEnabled && $pagination['search'] !== '' ? 'Tidak ada data yang cocok dengan pencarian.' : 'Belum ada data yang dipublikasikan.' ?></p><?php elseif ($isWordPressCards): ?>
         <div class="news-card-grid">
-            <?php foreach ($items as $item): ?>
+            <?php foreach ($items as $item): $safeNewsUrl = $safeItemUrl($item['tautan'] ?? null); ?>
                 <article class="news-card">
-                    <?php if (!empty($item['gambar'])): ?><a class="news-card-image-link" href="<?= esc($item['tautan'], 'attr') ?>" target="_blank" rel="noopener noreferrer"><img class="news-card-image" src="<?= esc($item['gambar'], 'attr') ?>" alt="<?= esc($item['judul'], 'attr') ?>" loading="lazy" decoding="async"></a><?php endif ?>
+                    <?php if (!empty($item['gambar'])): ?>
+                        <?php if ($safeNewsUrl !== null): ?><a class="news-card-image-link" href="<?= esc($safeNewsUrl, 'attr') ?>" target="_blank" rel="noopener noreferrer"><?php endif ?>
+                        <img class="news-card-image" src="<?= esc($item['gambar'], 'attr') ?>" alt="<?= esc($item['judul'], 'attr') ?>" loading="lazy" decoding="async">
+                        <?php if ($safeNewsUrl !== null): ?></a><?php endif ?>
+                    <?php endif ?>
                     <div class="news-card-body">
                         <?php if (!empty($item['tanggal'])): ?><time class="news-card-date" datetime="<?= esc(date('c', strtotime((string) $item['tanggal'])), 'attr') ?>"><?= esc(date('d M Y', strtotime((string) $item['tanggal']))) ?></time><?php endif ?>
-                        <h3><a href="<?= esc($item['tautan'], 'attr') ?>" target="_blank" rel="noopener noreferrer"><?= esc($item['judul']) ?></a></h3>
+                        <h3><?php if ($safeNewsUrl !== null): ?><a href="<?= esc($safeNewsUrl, 'attr') ?>" target="_blank" rel="noopener noreferrer"><?= esc($item['judul']) ?></a><?php else: ?><?= esc($item['judul']) ?><?php endif ?></h3>
                         <?php if (!empty($item['ringkasan'])): ?><p><?= esc($item['ringkasan']) ?></p><?php endif ?>
-                        <a class="news-card-readmore" href="<?= esc($item['tautan'], 'attr') ?>" target="_blank" rel="noopener noreferrer">Baca berita</a>
+                        <?php if ($safeNewsUrl !== null): ?><a class="news-card-readmore" href="<?= esc($safeNewsUrl, 'attr') ?>" target="_blank" rel="noopener noreferrer">Baca berita</a><?php endif ?>
                     </div>
                 </article>
             <?php endforeach ?>
