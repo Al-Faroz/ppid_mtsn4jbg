@@ -1,3 +1,17 @@
+# STATUS TERKINI — 20 Desember 2026 (perbaikan audit CI, Embed CSP, dan prosedur upgrade)
+
+**Branch:** `main` · **Head perubahan:** `7c23f716d0b804e5e759643af2af6686b352321a`.
+
+- Perbaikan dari audit: Album Foto memiliki empty state aman; tes Hero mengikuti elemen gambar CSP-safe; Embed Internal menggunakan atribut ukuran iframe tanpa inline style; validasi slug dibatasi maksimal empat segmen sesuai route publik.
+- Tes feature Embed Internal diselaraskan dengan kontrak baru: tinggi iframe dinyatakan melalui atribut `height`, bukan inline CSS. CI #1348 sebelumnya gagal hanya karena tes lama masih mengharapkan teks `height: 760px`; pemeriksaan PHP syntax, validasi PowerShell, reset database tes, fixture migration, dan seeder pada kedua engine berhasil.
+- Prosedur patch v3.1 didokumentasikan pada `docs/PROSEDUR-UPGRADE-DATABASE-v3.1.md`. Dokumen menegaskan DDL MySQL/MariaDB tidak atomik dan menjelaskan langkah pencegahan serta pemulihan.
+- Script `scripts/db-upgrade-v3.1.ps1` diperkuat dengan pemeriksaan error setiap query preflight, pemeriksaan postflight struktur legacy, dan pemeriksaan jumlah akun/Settings harus tetap sama.
+- File patch `003_retire_legacy_page_and_category_schema.sql` dipertahankan tanpa perubahan karena patch yang sudah dipakai lingkungan bersama tidak boleh diedit.
+- Tidak ada reset, upgrade, restore, atau seeder yang dijalankan terhadap database aplikasi lokal. Tidak ada tabel/kolom aplikasi baru.
+- CI untuk head terbaru masih menunggu hasil. Belum ada klaim PHPUnit/CI lulus untuk commit ini. Browser acceptance dan verifikasi database lokal tetap belum dilakukan.
+
+---
+
 # STATUS TERKINI — 20 Desember 2026 (perbaikan hero background CSP)
 
 - Akar masalah background Hero: website memakai CSP `style-src-attr 'self'`, sehingga browser memblokir atribut `style="background-image:..."` yang dibuat oleh view. URL/path media bukan penyebab utamanya.
