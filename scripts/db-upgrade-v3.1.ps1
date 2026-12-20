@@ -111,6 +111,17 @@ if ($LASTEXITCODE -ne 0) {
     throw "Migrasi kolom tautan gagal. Gunakan backup $backupPath untuk pemulihan bila diperlukan."
 }
 
+$submenuMigration = "database/patches/007_submenu_restore_ownership.sql"
+if (-not (Test-Path -LiteralPath $submenuMigration -PathType Leaf)) {
+    throw "Patch $submenuMigration tidak ditemukan."
+}
+$submenuMigrationPath = (Resolve-Path -LiteralPath $submenuMigration).Path.Replace("\\", "/")
+Write-Host "Memastikan penanda pemulihan Sub-menu tersedia..." -ForegroundColor Yellow
+& $mysql @mysqlArgs $DatabaseName -e "source $submenuMigrationPath"
+if ($LASTEXITCODE -ne 0) {
+    throw "Migrasi penanda pemulihan Sub-menu gagal. Gunakan backup $backupPath untuk pemulihan bila diperlukan."
+}
+
 Write-Host "Menjalankan seeder halaman, navigasi, objek, dan konten simulasi..." -ForegroundColor Yellow
 php spark db:seed DatabaseSeeder
 if ($LASTEXITCODE -ne 0) {
