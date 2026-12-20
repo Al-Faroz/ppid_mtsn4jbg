@@ -24,6 +24,7 @@ final class HalamanManagementTest extends CIUnitTestCase
     private array $objectIds = [];
     private array $pageIds = [];
     private array $ownedFileIds = [];
+    private array $ownedOrganizationIds = [];
     private array $ownedMediaPaths = [];
 
     protected function setUp(): void
@@ -83,6 +84,7 @@ final class HalamanManagementTest extends CIUnitTestCase
             foreach ($this->ownedMediaPaths as $mediaPath) {
                 if (is_file($mediaPath)) @unlink($mediaPath);
             }
+            if ($this->ownedOrganizationIds !== []) $this->fixtureDb->table('struktur_organisasi')->whereIn('id', $this->ownedOrganizationIds)->delete();
             if ($this->ownedFileIds !== []) $this->fixtureDb->table('file')->whereIn('id', $this->ownedFileIds)->delete();
             if ($this->objectIds !== []) $this->fixtureDb->table('objek')->whereIn('id', $this->objectIds)->delete();
             if ($this->ownedObjectTypeIds !== []) $this->fixtureDb->table('jenis_objek')->whereIn('id', $this->ownedObjectTypeIds)->delete();
@@ -242,6 +244,38 @@ final class HalamanManagementTest extends CIUnitTestCase
 
         $this->assertNull($this->fixtureDb->table('file')->where('id', $fileId)->get()->getRow('deleted_at'));
         $this->assertSame(1, $this->fixtureDb->table('halaman_blok_media')->where('file_id', $fileId)->countAllResults());
+    }
+
+    public function testMediaCannotBeDeletedWhileUsedAsOrganizationPhoto(): void
+    {
+        $this->fixtureDb->table('file')->insert([
+            'jenis' => 'lokal',
+            'judul' => 'Foto struktur ' . $this->suffix,
+            'mime_type' => 'image/png',
+            'path_lokal' => 'uploads/media/organization-' . $this->suffix . '.png',
+            'lebar' => 1,
+            'tinggi' => 1,
+            'ukuran_byte' => 68,
+        ]);
+        $fileId = (int) $this->fixtureDb->insertID();
+        $this->ownedFileIds[] = $fileId;
+
+        $this->fixtureDb->table('struktur_organisasi')->insert([
+            'jabatan' => 'Jabatan uji',
+            'nama' => 'Pejabat uji ' . $this->suffix,
+            'foto_file_id' => $fileId,
+            'aktif' => 1,
+            'is_mockup' => 1,
+            'created_at' => date('Y-m-d H:i:s'),
+            'updated_at' => date('Y-m-d H:i:s'),
+        ]);
+        $this->ownedOrganizationIds[] = (int) $this->fixtureDb->insertID();
+
+        $this->postWithCsrf('/manager/media/' . $fileId . '/delete')->assertRedirectTo('/manager/media');
+
+        $this->assertNull($this->fixtureDb->table('file')->where('id', $fileId)->get()->getRow('deleted_at'));
+        $this->assertSame($fileId, (int) $this->fixtureDb->table('struktur_organisasi')
+            ->where('id', $this->ownedOrganizationIds[0])->get()->getRow('foto_file_id'));
     }
 
     public function testPublicMediaEndpointServesVerifiedLocalImageBytes(): void
