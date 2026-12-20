@@ -18,7 +18,7 @@ class PageRendererService
     {
         return $this->db->table('halaman')
             ->where('slug', $slug)->where('rezim', 'dinamis')
-            ->where('status', 'publish')->where('deleted_at', null)
+            ->where('status', 'publish')->where('is_mockup', 0)->where('deleted_at', null)
             ->get()->getRowArray() ?: null;
     }
 
@@ -35,7 +35,7 @@ class PageRendererService
 
         return $this->db->table('halaman')
             ->where('rezim', 'landing')->where('status', 'publish')
-            ->where('deleted_at', null)->orderBy('id', 'ASC')
+            ->where('is_mockup', 0)->where('deleted_at', null)->orderBy('id', 'ASC')
             ->get()->getRowArray() ?: null;
     }
 
@@ -46,7 +46,7 @@ class PageRendererService
             ->get()->getRowArray() ?: null;
     }
 
-    public function blocksForPage(int $pageId): array
+    public function blocksForPage(int $pageId, bool $preview = false): array
     {
         $blocks = $this->db->table('halaman_blok')
             ->where('halaman_id', $pageId)->where('aktif', 1)->where('deleted_at', null)
@@ -313,7 +313,16 @@ class PageRendererService
 
     public function renderPage(array $page, bool $preview = false): string
     {
-        $blocks = $this->blocksForPage((int) $page['id']);
+        $blocks = $this->blocksForPage((int) $page['id'], $preview);
+        if (! $preview) {
+            // Seeded placeholder Rich Text is never published as verified editorial copy.
+            $blocks = array_values(array_filter($blocks, static function (array $block): bool {
+                if (($block['jenis_blok'] ?? '') !== 'teks_kaya') return true;
+                $marker = json_decode((string) ($block['konfigurasi_override'] ?? ''), true) ?: [];
+                return ! is_string($marker['_seed_key'] ?? null)
+                    || ! preg_match('/^(?:page\\.|landing\\.)/u', $marker['_seed_key']);
+            }));
+        }
         if (($page['rezim'] ?? '') === 'landing' && ! $preview) {
             // Public landing pages hide starter/mockup content, but retain valid
             // manually managed Statistik Madrasah objects. Preview keeps all blocks
