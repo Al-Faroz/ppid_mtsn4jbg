@@ -34,12 +34,12 @@ final class ObjekV3RegistryContractTest extends CIUnitTestCase
         $seeder = file_get_contents(APPPATH . 'Database/Seeds/PpidRegistrySeeder.php');
 
         $this->assertStringContainsString("'tampilan' => 'select:tabel,kartu'", $controller);
-        $this->assertStringContainsString("($config['tampilan'] ?? '') === 'kartu'", $datatable);
+        $this->assertStringContainsString('($config[\'tampilan\'] ?? \''\') === \'kartu\'', $datatable);
         $this->assertStringContainsString("'tampilan' => 'tabel'", $seeder);
-        $this->assertStringContainsString("style=\"--album-columns: <?= $columns ?>\"", $album);
+        $this->assertStringContainsString('style="--album-columns: <?= $columns ?>"', $album);
         $this->assertStringContainsString('var(--album-columns,4)', $albumLayout);
         $this->assertStringContainsString('$chartHeight', $chart);
-        $this->assertStringContainsString("!empty($object['config']['tampilkan_tautan'])", $embed);
+        $this->assertStringContainsString('!empty($object[\'config\'][\'tampilkan_tautan\'])', $embed);
         $this->assertStringNotContainsString('cache_menit', $controller);
     }
 
