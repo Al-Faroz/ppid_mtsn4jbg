@@ -44,6 +44,15 @@ final class MasterModuleConfigurationTest extends CIUnitTestCase
         $this->assertStringNotContainsString("->set('Ppid.", $source);
     }
 
+    public function testSuperAdminRemovalUsesRowLocksInsideTheMutationTransaction(): void
+    {
+        $source = file_get_contents(APPPATH . 'Controllers/Manager/MasterController.php');
+        $this->assertStringContainsString('FOR UPDATE', $source);
+        $this->assertStringContainsString('lockActiveSuperAdminIds($db)', $source);
+        $this->assertStringContainsString("WHERE agu.`group` = ?", $source);
+        $this->assertStringContainsString("if (in_array(\$id, \$activeSuperAdmins, true) && count(\$activeSuperAdmins) <= 1)", $source);
+    }
+
     public function testIntegrationAllowlistUpdatesProtectReferencedTargetsIncludingArchivedObjects(): void
     {
         $source = file_get_contents(APPPATH . 'Controllers/Manager/MasterController.php');
