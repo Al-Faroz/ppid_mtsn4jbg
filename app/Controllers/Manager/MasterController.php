@@ -518,7 +518,7 @@ class MasterController extends BaseController
         if (! filter_var($email,FILTER_VALIDATE_EMAIL) || $username==='' || !in_array($group,['superadmin','operator'],true)) return redirect()->back()->withInput()->with('error','Data pengguna tidak valid.');
         $model=new UserModel(); $user=$id ? $model->find($id) : null;
         if ($id && ! $user) return $this->response->setStatusCode(404);
-        if (! $id && strlen($password)<12) return redirect()->back()->withInput()->with('error','Password awal minimal 12 karakter.');
+        if ((! $id || $password !== '') && strlen($password) < 12) return redirect()->back()->withInput()->with('error','Password awal/perubahan minimal 12 karakter.');
         if ($user && (int) $user->id === (int) auth()->user()->id && $group !== 'superadmin') {
             return redirect()->back()->withInput()->with('error','Akun Super Admin yang sedang digunakan tidak boleh menurunkan hak akses dirinya sendiri.');
         }
