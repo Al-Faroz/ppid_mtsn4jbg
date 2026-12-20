@@ -166,9 +166,8 @@ class HalamanController extends BaseController
         $current = $db->table('halaman')->where('id', $id)->where('deleted_at', null)->get()->getRowArray();
         if (! $current) return $this->response->setStatusCode(404)->setBody('404 Not Found');
 
-        $data = $this->validatedPage();
+        $data = $this->validatedPage($current);
         if ($data instanceof \CodeIgniter\HTTP\ResponseInterface) return $data;
-        $data['template'] = $current['template'];
         if ($current['rezim'] === 'landing') {
             $data['slug'] = $current['slug'];
         }
@@ -257,13 +256,61 @@ class HalamanController extends BaseController
         return redirect()->to(site_url('manager/halaman?terhapus=1'))->with('message', 'Halaman berhasil dipulihkan.');
     }
 
-    private function validatedPage()
+    public function publish(int $id)
+    {
+        return $this->changePublicationStatus($id, 'publish');
+    }
+
+    public function unpublish(int $id)
+    {
+        return $this->changePublicationStatus($id, 'draft');
+    }
+
+    private function changePublicationStatus(int $id, string $status)
+    {
+        $db = db_connect();
+        $page = $db->table('halaman')->where('id', $id)->where('deleted_at', null)->get()->getRowArray();
+        if (! $page) return $this->response->setStatusCode(404)->setBody('404 Not Found');
+        if (! in_array($status, ['draft', 'publish'], true)) return $this->response->setStatusCode(400);
+        if ($page['status'] === $status) {
+            return redirect()->to(site_url('manager/halaman/' . $id . '/editor'))
+                ->with('message', $status === 'publish' ? 'Halaman sudah berstatus terbit.' : 'Halaman sudah berstatus draft.');
+        }
+
+        $now = date('Y-m-d H:i:s');
+        $db->transBegin();
+        try {
+            $db->table('halaman')->where('id', $id)->update([
+                'status' => $status,
+                'diubah_oleh' => (int) auth()->user()->id,
+                'updated_at' => $now,
+            ]);
+            (new AuditLogger($db))->record(
+                $status === 'publish' ? 'terbitkan' : 'tarik_publikasi',
+                'halaman',
+                $id,
+                $status === 'publish' ? 'Menerbitkan Halaman' : 'Menarik Halaman dari publikasi'
+            );
+            if ($db->transStatus() === false) throw new RuntimeException('Perubahan status publikasi gagal.');
+            $db->transCommit();
+        } catch (\Throwable $exception) {
+            $db->transRollback();
+            log_message('error', 'Perubahan publikasi Halaman gagal: {message}', ['message' => $exception->getMessage()]);
+            return redirect()->to(site_url('manager/halaman/' . $id . '/editor'))->with('error', 'Status publikasi gagal diperbarui.');
+        }
+
+        return redirect()->to(site_url('manager/halaman/' . $id . '/editor'))
+            ->with('message', $status === 'publish' ? 'Halaman berhasil diterbitkan.' : 'Halaman ditarik dari publikasi dan menjadi draft.');
+    }
+
+    private function validatedPage(?array $current = null)
     {
         $rules = [
             'judul' => 'required|max_length[200]',
             'slug' => 'required|max_length[200]',
             'ringkasan' => 'permit_empty|max_length[65535]',
             'status' => 'required|in_list[draft,publish]',
+            'template' => 'permit_empty|in_list[default,article,wide]',
             'meta_title' => 'permit_empty|max_length[200]',
             'meta_description' => 'permit_empty|max_length[300]',
             'meta_keywords' => 'permit_empty|max_length[300]',
@@ -290,7 +337,9 @@ class HalamanController extends BaseController
         return [
             'judul' => trim($post['judul']),
             'slug' => $slug,
-            'template' => 'default',
+            'template' => ($current['rezim'] ?? 'dinamis') === 'landing'
+                ? (string) ($current['template'] ?? 'default')
+                : (trim((string) ($post['template'] ?? '')) ?: (string) ($current['template'] ?? 'default')),
             'ringkasan' => trim((string) ($post['ringkasan'] ?? '')),
             'status' => $post['status'],
             'meta_title' => trim((string) ($post['meta_title'] ?? '')) ?: null,
