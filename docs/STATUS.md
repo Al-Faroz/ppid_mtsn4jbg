@@ -392,3 +392,12 @@ Perbaikan pada `PageRendererService`:
 Regresi ditambahkan pada `PublicPageRenderingTest` untuk memastikan statistik manual tampil, statistik mockup tersembunyi di publik, dan keduanya terlihat pada preview dengan penanda simulasi.
 
 Tidak ada perubahan schema, tabel, kolom, migration, patch SQL, atau database lokal. Verifikasi CI untuk commit ini dicatat setelah workflow selesai.
+
+
+## 20 Desember 2026 — Ketahanan perhitungan Grafik publik
+
+Audit lanjutan menemukan bahwa nilai grafik yang masing-masing masih finite dapat menghasilkan overflow saat rentang dihitung dengan pengurangan atau total pie dihitung dengan penjumlahan langsung. Dampaknya koordinat SVG atau persentase diagram dapat menjadi `INF`/`NAN` dan grafik tidak valid.
+
+Renderer Grafik kini menormalisasi nilai terhadap nilai absolut maksimum sebelum menghitung rentang koordinat dan bobot pie. Nilai asli tetap dipakai sebagai label yang ditampilkan. Tes regresi feature mencakup grafik garis dengan nilai ekstrem positif/negatif dan diagram pie dengan total yang melampaui rentang float biasa.
+
+Tidak ada perubahan schema, migration, patch SQL, atau database lokal. Hasil CI dicatat setelah workflow selesai.
