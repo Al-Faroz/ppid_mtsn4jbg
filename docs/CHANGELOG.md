@@ -1,3 +1,13 @@
+## 20 Desember 2026 — Konsistensi transaksi Settings, akun, dan referensi Objek
+
+- Mengganti penulisan Settings satu per satu dengan `setMany()` dalam satu transaksi yang juga mencakup Audit Log, termasuk Hero Landing Page.
+- Mengunci seluruh akun Super Admin aktif dengan `SELECT ... FOR UPDATE` sebelum penghapusan atau penurunan peran; validasi roster dilakukan di dalam transaksi.
+- Mengunci baris Objek pada proses attach ke Halaman dan soft-delete Objek. Pemeriksaan referensi kini berada di dalam transaksi yang sama untuk mencegah race condition.
+- Memperbaiki namespace ganda pada tes AdminAccess yang sebelumnya menghentikan pemeriksaan sintaks CI.
+- Menambahkan tes kontrak untuk transaksi Settings, row-lock Super Admin, dan serialisasi attach/delete Objek.
+- CI pascaperbaikan menunggu hasil; database lokal tidak disentuh.
+
+
 ## 20 Desember 2026 — Perbaikan audit akun dan konsistensi tautan Datatable
 
 - Memperbaiki tes hitung Super Admin agar membandingkan jumlah tambahan terhadap baseline seeder, bukan mengasumsikan database kosong.
