@@ -736,3 +736,11 @@ Master Dokumen asli (file 01–10).
 - Pemeriksaan apakah sumber masih direferensikan dipindahkan ke dalam transaksi penyimpanan Settings; Objek membaca allowlist setelah memperoleh lock jenisnya.
 - Menambahkan tes kontrak untuk memastikan lock diperoleh sebelum validasi dan mutasi.
 - CI untuk commit terakhir masih harus dikonfirmasi pada MySQL 5.7 dan MariaDB 10.4.
+
+
+## 20 Desember 2026 — Konsistensi snapshot Album Foto Google Drive
+
+- Menambahkan advisory lock per sumber untuk mencegah sinkronisasi album yang sama berjalan tumpang tindih.
+- Snapshot hanya diterbitkan setelah lock jenis Objek diperoleh dan identitas folder dibaca ulang dari Settings; perubahan sumber selama remote read membatalkan snapshot.
+- Restore Objek kini memperoleh lock jenis sebelum lock Objek dan validasi sumber Drive/Embed.
+- Menambahkan tes untuk penolakan snapshot usang, lock sinkronisasi, dan urutan lock restore. CI masih menunggu.
