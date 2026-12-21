@@ -180,6 +180,6 @@ $channels = [
     counters.forEach((counter) => counterObserver.observe(counter));
 })();
 </script>
-<script src="<?= esc(base_url('assets/js/embed-html-bridge.js?v=20261221-wp-bridge-r1'), 'attr') ?>" defer></script>
+<script src="<?= esc(base_url('assets/js/embed-html-bridge.js?v=20261221-wp-bridge-r2'), 'attr') ?>" defer></script>
 </body>
 </html>
