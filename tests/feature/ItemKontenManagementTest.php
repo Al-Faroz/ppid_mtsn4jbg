@@ -238,6 +238,30 @@ final class ItemKontenManagementTest extends CIUnitTestCase
         $this->assertStringContainsString('Kelola Agenda', $body);
     }
 
+    public function testCalendarEditorExposesAgendaInformationLinkField(): void
+    {
+        $type = $this->fixtureDb->table('jenis_objek')->where('kode', 'kalender')->get()->getRowArray();
+        if (! $type) {
+            $this->fixtureDb->table('jenis_objek')->insert([
+                'kode' => 'kalender', 'nama' => 'Kalender', 'template_render' => 'kalender',
+                'skema_field' => '{}', 'konfigurasi_default' => '{}', 'kontainer' => 1, 'aktif' => 1,
+            ]);
+            $type = ['id' => $this->fixtureDb->insertID()];
+        }
+        $this->fixtureDb->table('objek')->insert([
+            'jenis_objek_id' => (int) $type['id'], 'nama' => 'Kalender ' . $this->suffix,
+            'data' => '{}', 'konfigurasi' => '{}', 'aktif' => 1,
+        ]);
+        $this->calendarObjectId = (int) $this->fixtureDb->insertID();
+
+        $response = $this->get('/manager/item-konten/' . $this->calendarObjectId . '/new');
+        $response->assertOK();
+        $body = (string) $response->response()->getBody();
+        $this->assertStringContainsString('name="tautan"', $body);
+        $this->assertStringContainsString('Tautan Informasi Kegiatan', $body);
+        $this->assertStringContainsString('lolos validasi keamanan', $body);
+    }
+
     public function testCalendarRequiresStartDateAndAcceptsValidAgenda(): void
     {
         $type=$this->fixtureDb->table('jenis_objek')->where('kode','kalender')->get()->getRowArray();
