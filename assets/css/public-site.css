@@ -1260,6 +1260,9 @@ tbody tr:last-child td {
   }
 }
 @media(max-width:760px) {
+  /* Master CMS §6.5: use the chronological agenda list on mobile. */
+  .calendar-month-view { display:none }
+  .calendar-agenda-fallback { display:block }
   .site-header-inner,.site-nav-inner,.site-footer-inner {
     width:calc(100% - 32px)
   }
