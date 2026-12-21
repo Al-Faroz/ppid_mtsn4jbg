@@ -1005,3 +1005,11 @@ Master Dokumen asli (file 01–10).
 - Batasi lebar paragraf halaman dinamis, tambahkan breadcrumb berdasarkan navigasi CMS, dan tampilkan identitas header pada halaman 404.
 - Perbarui cache-busting stylesheet. Tidak mengubah data SAPA, urutan section, header utama/SPMB, atau database.
 - PHPUnit dan browser visual acceptance belum dijalankan pada sesi perubahan ini.
+
+## 2026-12-21 — Sitemap dan koreksi SEO Beranda
+
+- Menambahkan sitemap dinamis untuk Beranda dan halaman CMS yang benar-benar dapat diindeks, serta mengumumkannya melalui robots.txt.
+- Memperbaiki prioritas judul/deskripsi SEO global untuk Beranda.
+- Menyamakan MIME Open Graph dengan gambar pilihan dan menghapus metadata dimensi yang sebelumnya dipatok tanpa memeriksa gambar.
+- Menambahkan regression contract untuk infrastruktur SEO.
+
