@@ -940,3 +940,12 @@ CI #1377 (commit normalisasi grafik) gagal pada dua ekspektasi tes, bukan pada P
 - Reveal section kini memiliki state CSS yang terhubung ke IntersectionObserver. Count-up angka Statistik Madrasah ditambahkan sebagai progressive enhancement; nilai server tetap tampil bila JavaScript/reduced motion tidak mengizinkan animasi.
 - CSS Landing Page ditulis ulang sebagai komposisi section, sedangkan komponen shell global tetap di public-site.css. Cache stylesheet dinaikkan.
 - Regression tests ditambahkan untuk urutan presentasi (tanpa mutasi urutan penyimpanan) dan kontrak visual/motion. CI dan browser acceptance masih harus dikonfirmasi; jangan menganggap visual FIX sebelum screenshot desktop, tablet, dan mobile diperiksa.
+
+ 
+## 21 Desember 2026 — Koreksi visual Green Glass (Master v3.5 §18)
+- Audit menemukan implementasi visual sebelumnya belum memenuhi token normatif: SAPA memakai green fill terlalu opak (rgba(...,.93)), sehingga blur tidak terbaca sebagai material glass.
+- Koreksi memakai glass surface Master rgba(5,47,39,.54), border rgba(255,255,255,.18), blur/saturate lebih kuat, specular highlight, radial emerald bloom, dan shadow lembut.
+- Bahasa visual diterapkan konsisten pada SAPA, navigasi, kartu layanan/berita/program, statistik, CTA, dan latar area publik; Hero background image tidak diganti.
+- Fallback solid disediakan untuk browser tanpa backdrop-filter. Data dan struktur konten tidak diubah.
+- Cache stylesheet dinaikkan ke 20261221-master-v35-glass-3; regression test kini mengunci token glass normatif.
+- Verifikasi visual browser dan screenshot desktop/tablet/mobile tetap wajib sebelum acceptance final. Commit pekerjaan ini berada di main; cek CI setelah push.
