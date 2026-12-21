@@ -346,6 +346,16 @@ class ItemKontenController extends BaseController
         $data['judul'] = $title;
 
         $link = trim((string) ($data['tautan'] ?? ''));
+        if ($withDocument && $link !== '') {
+            $parts = parse_url($link);
+            $host = strtolower((string) ($parts['host'] ?? ''));
+            if (! in_array($host, ['drive.google.com', 'docs.google.com'], true)) {
+                return redirect()->back()->withInput()->with('error', 'Dokumen Datatable harus menggunakan tautan Google Drive atau Google Docs.');
+            }
+        }
+        if ($withDocument && $link === '' && $post['status'] === 'publish') {
+            return redirect()->back()->withInput()->with('error', 'Tautan Google Drive wajib diisi sebelum dokumen diterbitkan.');
+        }
         if ($link !== '') {
             $parts = parse_url($link);
             $isInternal = str_starts_with($link, '/') && ! str_starts_with($link, '//') && ! preg_match('/[\\x00-\\x20\\\\\\\\]/', $link);
