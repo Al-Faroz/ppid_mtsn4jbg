@@ -57,9 +57,9 @@
     <meta name="twitter:title" content="<?= esc($seoTitle, 'attr') ?>">
     <?php if ($seoDescription !== ''): ?><meta name="twitter:description" content="<?= esc($seoDescription, 'attr') ?>"><?php endif ?>
     
-    <link rel="stylesheet" href="<?= esc(base_url('assets/css/public-site.css'), 'attr') ?>">
+    <link rel="stylesheet" href="<?= esc(base_url('assets/css/public-site.css') . '?v=20261221-visual-a', 'attr') ?>">
     <?php if (($template ?? '') === 'landing'): ?>
-    <link rel="stylesheet" href="<?= esc(base_url('assets/css/landing-page.css'), 'attr') ?>">
+    <link rel="stylesheet" href="<?= esc(base_url('assets/css/landing-page.css') . '?v=20261221-visual-a', 'attr') ?>">
     <?php endif ?>
 </head>
 <?php
