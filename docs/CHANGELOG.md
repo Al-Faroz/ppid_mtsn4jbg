@@ -1,3 +1,9 @@
+## 2026-12-21 — Penyegaran Dashboard Administrasi R1
+- Mengganti label brand sidebar menjadi “MTsN 4”.
+- Mengganti karakter Unicode campuran pada ikon menu dengan Boxicons.
+- Merapikan tampilan Dashboard, kartu, tabel aktivitas, dan responsivitas layar kecil.
+- Browser visual acceptance belum diverifikasi.
+
 ## 2026-12-21 — Paste berformat Word/Excel pada Teks Kaya
 - Editor kini memprioritaskan clipboard HTML tersanitasi; teks biasa tetap menjadi fallback.
 - Mempertahankan struktur tabel Excel dan format semantik dasar Word, sambil membuang markup Office dan konten aktif yang tidak aman.
