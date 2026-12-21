@@ -483,6 +483,32 @@ final class PublicPageRenderingTest extends CIUnitTestCase
         $this->assertSame(1, substr_count($body, 'class="calendar-event-link"'));
     }
 
+    public function testCalendarPublishesOnlyActivePublishedAgendaInChronologicalOrder(): void
+    {
+        $pageId = $this->createPage('calendar-published', 'publish');
+        $objectId = $this->createObjectBlock($pageId, 'kalender', ['mode' => 'agenda']);
+        $laterTitle = 'Agenda kedua ' . $this->suffix;
+        $earlierTitle = 'Agenda pertama ' . $this->suffix;
+        $this->createItem($objectId, $laterTitle, 'publish', ['tanggal' => '2026-12-22']);
+        $this->createItem($objectId, $earlierTitle, 'publish', ['tanggal' => '2026-12-20']);
+        $this->createItem($objectId, 'Agenda draft ' . $this->suffix, 'draft', ['tanggal' => '2026-12-19']);
+        $this->createItem($objectId, 'Agenda terhapus ' . $this->suffix, 'publish', ['tanggal' => '2026-12-18']);
+        $deleted = $this->db->table('item_konten')
+            ->where('objek_id', $objectId)->where('judul', 'Agenda terhapus ' . $this->suffix)
+            ->get()->getRowArray();
+        $this->assertIsArray($deleted);
+        $this->db->table('item_konten')->where('id', $deleted['id'])->update(['deleted_at' => date('Y-m-d H:i:s')]);
+
+        $response = $this->get('/calendar-published-' . $this->suffix);
+        $response->assertOK();
+        $body = $response->getBody();
+        $response->assertSee($earlierTitle);
+        $response->assertSee($laterTitle);
+        $response->assertDontSee('Agenda draft ' . $this->suffix);
+        $response->assertDontSee('Agenda terhapus ' . $this->suffix);
+        $this->assertLessThan(strpos($body, $laterTitle), strpos($body, $earlierTitle));
+    }
+
     public function testCalendarDisplaysMultiDayAgendaDateRange(): void
     {
         $pageId = $this->createPage('calendar', 'publish');
