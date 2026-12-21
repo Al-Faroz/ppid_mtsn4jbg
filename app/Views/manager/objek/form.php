@@ -66,7 +66,7 @@ $returnPageId = $returnPageId ?? null;
     <?php if (($htmlMeta['status'] ?? '') === 'active'): ?>
         <p class="text-muted mb-2">File aktif: <strong><?= esc($htmlMeta['filename'] ?? '-') ?></strong> · <?= number_format((int) ($htmlMeta['bytes'] ?? 0)) ?> byte · Diunggah <?= esc($htmlMeta['installed_at'] ?? '-') ?></p>
         <p class="small mb-3">Checksum SHA-256: <code><?= esc($htmlMeta['checksum'] ?? '-') ?></code></p>
-        <a class="btn btn-sm btn-outline-secondary mb-3" href="<?= esc(site_url('embed-html/' . (int) $row['id'])) ?>" target="_blank" rel="noopener">Pratinjau HTML</a>
+        <a class="btn btn-sm btn-outline-secondary mb-3" href="<?= esc(site_url('manager/objek/' . (int) $row['id'] . '/embed-html/preview')) ?>" target="_blank" rel="noopener">Pratinjau HTML</a>
     <?php else: ?>
         <p class="text-muted">Belum ada file HTML. Objek tidak menampilkan konten contoh atau simulasi.</p>
     <?php endif ?>
