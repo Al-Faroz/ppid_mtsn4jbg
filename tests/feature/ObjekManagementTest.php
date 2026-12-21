@@ -402,8 +402,6 @@ final class ObjekManagementTest extends CIUnitTestCase
     public function testGrafikPreviewRouteMatchesPublishedPageOutputForValidatedPairs(): void
     {
         $pageId = $this->createPage();
-        $page = $this->fixtureDb->table('halaman')->where('id', $pageId)->get()->getRowArray();
-
         $payload = [
             'jenis_objek_id' => (string) $this->grafikTypeId,
             'nama' => 'Grafik preview route ' . $this->suffix,
@@ -411,18 +409,27 @@ final class ObjekManagementTest extends CIUnitTestCase
                 'judul' => 'Grafik Preview Route ' . $this->suffix,
                 'jenis' => 'line',
                 'legenda' => 'Data terverifikasi',
-                'label' => ['Valid', '   ', str_repeat('x', 81), 'Berikutnya'],
-                'nilai' => ['10', '987654', '123456', '20'],
+                'label' => ['Valid', 'Tengah', 'Berikutnya'],
+                'nilai' => ['10', '15', '20'],
             ],
             'opsi' => ['warna' => 'emerald', 'tinggi' => '300'],
             'aktif' => '1',
             'is_mockup' => '0',
         ];
 
+        // Create through the real validation path, then simulate legacy/corrupt
+        // persisted data that the public renderer must safely filter.
         $this->postWithCsrf('/manager/objek', $payload)->assertRedirectTo('manager/objek');
         $object = $this->fixtureDb->table('objek')->where('nama', $payload['nama'])->get()->getRowArray();
         $this->assertIsArray($object);
         $this->objectIds[] = (int) $object['id'];
+
+        $storedData = json_decode((string) $object['data'], true, 512, JSON_THROW_ON_ERROR);
+        $storedData['label'] = ['Valid', '   ', str_repeat('x', 81), 'Berikutnya'];
+        $storedData['nilai'] = [10, 987654, 123456, 20];
+        $this->fixtureDb->table('objek')->where('id', (int) $object['id'])->update([
+            'data' => json_encode($storedData, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
+        ]);
 
         (new \App\Services\PageBlockService($this->fixtureDb))->attachObject($pageId, (int) $object['id']);
         $this->fixtureDb->table('halaman')->where('id', $pageId)->update(['status' => 'publish']);
