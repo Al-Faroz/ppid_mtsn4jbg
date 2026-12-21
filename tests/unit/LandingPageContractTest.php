@@ -368,6 +368,26 @@ final class LandingPageContractTest extends CIUnitTestCase
         $this->assertStringContainsString("manager/objek/' . (int) \$row['id'] . '/embed-html/preview'", $form);
     }
 
+    public function testCreateFromPageEditorPersistsLibraryInstanceAndPageBlockAtomically(): void
+    {
+        $controller = file_get_contents(APPPATH . 'Controllers/Manager/ObjekController.php');
+        $form = file_get_contents(APPPATH . 'Views/manager/objek/form.php');
+
+        $storeStart = strpos($controller, 'public function store()');
+        $storeEnd = strpos($controller, 'public function edit(', $storeStart);
+        $store = substr($controller, $storeStart, $storeEnd - $storeStart);
+
+        $this->assertStringContainsString("$"."this->request->getPost('halaman_id')", $store);
+        $this->assertStringContainsString('name="halaman_id"', $form);
+        $this->assertStringContainsString("$"."db->transBegin()", $store);
+        $this->assertStringContainsString("$"."db->transCommit()", $store);
+        $this->assertStringContainsString("$"."db->transRollback()", $store);
+        $this->assertStringContainsString("'objek_id' => $"."objectId", $store);
+        $this->assertStringContainsString("AuditLogger($"."db))->record('buat', 'halaman_blok'", $store);
+        $this->assertStringContainsString("manager/halaman/' . $"."returnPageId . '/editor'", $store);
+        $this->assertStringContainsString("Instance berhasil dibuat dan langsung ditambahkan ke halaman.", $store);
+    }
+
     public function testEmbedHtmlAssetResponseDisablesCachingAndKeepsSandboxPolicy(): void
     {
         $controller = file_get_contents(APPPATH . 'Controllers/EmbedHtmlAssetController.php');
