@@ -1,5 +1,5 @@
 # MASTER DOKUMEN CMS PPID MTsN 4 Jombang
-## Spesifikasi Sistem v3.5 — 21 Desember 2026
+## Spesifikasi Sistem v3.6 — 21 Desember 2026
 
 > **DOKUMEN NORMATIF TUNGGAL.** Dokumen ini menggantikan menyeluruh spesifikasi CMS sebelumnya. Dokumen v2.4/v3.0/v3.4, keputusan rapat, catatan status, dan rancangan teknis lama hanya bahan rekonsiliasi historis. Ketentuan lama yang tidak disalin secara eksplisit ke dokumen ini tidak berlaku sebagai requirement aktif.
 
