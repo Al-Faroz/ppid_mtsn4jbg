@@ -303,7 +303,10 @@ final class LandingPageContractTest extends CIUnitTestCase
         $this->assertStringContainsString("'program unggulan' => 'program'", $page);
         $this->assertStringContainsString("'news' => 20, 'program' => 30", $page);
         $this->assertStringContainsString('backdrop-filter:blur(20px)', $stylesheet);
-        $this->assertStringContainsString('rgba(4,47,39,.93)', $stylesheet);
+        $this->assertStringContainsString('rgba(5,47,39,.54)', $stylesheet);
+        $this->assertStringContainsString('backdrop-filter:blur(26px)', $stylesheet);
+        $this->assertStringContainsString('rgba(255,255,255,.18)', $stylesheet);
+        $this->assertStringContainsString('soft', $stylesheet);
         $this->assertStringContainsString('motion-pending', $stylesheet);
         $this->assertStringContainsString('prefers-reduced-motion', $stylesheet);
         $this->assertStringContainsString('data-count-up="true"', $statistic);
