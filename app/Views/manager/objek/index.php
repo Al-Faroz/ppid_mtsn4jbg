@@ -49,7 +49,7 @@
                         <form method="post" action="<?= site_url('manager/objek/' . $row['id'] . '/restore') ?>" class="d-inline-flex align-items-center gap-1"><?= csrf_field() ?><label class="visually-hidden" for="restore-aktif-<?= (int) $row['id'] ?>">Status setelah dipulihkan</label><select id="restore-aktif-<?= (int) $row['id'] ?>" class="form-select form-select-sm" name="aktif"><option value="0" selected>Nonaktif</option><option value="1">Aktif</option></select><button class="btn btn-sm btn-outline-success">Pulihkan</button></form>
                     <?php else: ?>
                         <?php if ($row['jenis_objek_kode'] === 'datatable' && (int) $row['aktif'] === 1 && (int) $row['jenis_objek_aktif'] === 1): ?>
-                            <a class="btn btn-sm btn-outline-success" href="<?= site_url('manager/item-konten/' . (int) $row['id']) ?>">Kelola Data</a>
+                            <a class="btn btn-sm btn-outline-success" href="<?= site_url('manager/item-konten/' . (int) $row['id']) ?>"><?= ($datatableConfig['dataset_sumber'] ?? '') === 'wordpress.berita' ? 'Lihat Snapshot' : 'Kelola Data' ?></a>
                         <?php endif ?>
                         <a class="btn btn-sm btn-outline-primary" href="<?= site_url('manager/objek/' . $row['id'] . '/edit') ?>">Ubah</a>
                         <form method="post" action="<?= site_url('manager/objek/' . $row['id'] . '/delete') ?>" class="d-inline" onsubmit="return confirm('Pindahkan Objek ini ke daftar terhapus?')"><?= csrf_field() ?><button class="btn btn-sm btn-outline-danger">Hapus</button></form>
