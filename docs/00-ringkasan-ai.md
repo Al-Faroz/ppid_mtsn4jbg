@@ -19,6 +19,8 @@
 5. Semua perubahan frontend harus diuji pada desktop, tablet, dan mobile; jangan menambah override CSS historis sebagai tambalan.
 
 ## Kondisi kerja terakhir
-- Frontend publik telah direbuild menyeluruh setelah ditemukan overlap struktural pada judul section, kartu objek, dan layout halaman. PHP syntax check telah lulus; CI PHPUnit final masih harus dikonfirmasi.
-- File utama: assets/css/public-site.css, assets/css/landing-page.css, serta view publik layout, navigation, page, hero, kontak, empty state, not-found, dan renderer objek.
+- Frontend publik telah direbuild menyeluruh dan dilanjutkan penyelarasan visual Master CMS v3.5: SAPA green glassmorphism, CTA konsisten, urutan section Berita sebelum Program, navigasi frosted/pill, Program feature surface, animasi reveal/count-up, serta penyempurnaan kontak/footer.
+- Renderer Landing Page mengurutkan kelompok presentasi tanpa mengubah urutan data halaman_blok. Regression test unit dan feature ditambahkan untuk kontrak visual serta urutan section.
+- CI belum melaporkan workflow/status untuk HEAD terakhir dan browser visual acceptance belum dilakukan. Jangan menyatakan FIX sebelum pemeriksaan screenshot desktop, tablet, dan mobile.
+- File utama: assets/css/public-site.css, assets/css/landing-page.css, app/Views/public/page.php, layout.php, objects/statistik.php, dan tes Landing Page.
 - Lihat STATUS.md untuk commit, hasil CI, batasan verifikasi browser, dan langkah sinkronisasi.
