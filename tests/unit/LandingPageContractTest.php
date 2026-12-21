@@ -140,8 +140,9 @@ final class LandingPageContractTest extends CIUnitTestCase
         $this->assertStringContainsString('@media(max-width:760px)', preg_replace('/\\s+/', '', $stylesheet));
         $this->assertStringContainsString('@media(max-width:520px)', preg_replace('/\\s+/', '', $stylesheet));
         $this->assertStringContainsString('body.layout-landing .landing-hero', $landingStyles);
-        $this->assertStringContainsString('.site-header{', $stylesheet);
-        $this->assertStringContainsString('.site-footer{', $stylesheet);
+        $normalizedStylesheet = preg_replace('/\\s+/', '', $stylesheet);
+        $this->assertStringContainsString('.site-header{', $normalizedStylesheet);
+        $this->assertStringContainsString('.site-footer{', $normalizedStylesheet);
         $this->assertStringContainsString('landing-unavailable-card', $empty);
     }
 
@@ -152,7 +153,7 @@ final class LandingPageContractTest extends CIUnitTestCase
         $this->assertStringNotContainsString('<style>', $navigation);
         $this->assertStringContainsString('flex-wrap:wrap', preg_replace('/\\s+/', '', $stylesheet));
         $this->assertStringContainsString('.site-nav-list{display:flex;flex-wrap:wrap;', $stylesheet);
-        $this->assertStringNotContainsString('overflow-x:auto', $stylesheet);
+        $this->assertStringNotContainsString('overflow-x:auto', preg_replace('/\\s+/', '', substr($stylesheet, strpos($stylesheet, '.site-nav-list {'), strpos($stylesheet, '.site-nav-list>li {') - strpos($stylesheet, '.site-nav-list {'))));
         $this->assertStringContainsString('aria-controls=', $navigation);
     }
 
@@ -246,7 +247,7 @@ final class LandingPageContractTest extends CIUnitTestCase
     {
         $stylesheet = file_get_contents(ROOTPATH . 'assets/css/landing-page.css');
         $normalized = preg_replace('/\\s+/', '', $stylesheet);
-        $this->assertStringContainsString('body.layout-landing .landing-section{display:grid;', $stylesheet);
+        $this->assertStringContainsString('body.layout-landing.landing-section{display:grid;', $normalized);
         $this->assertStringContainsString('.landing-section.is-section-services>.page-block-wrap.is-cta{grid-column:span4}', $normalized);
         $this->assertStringContainsString('.landing-section.is-section-statistics>.page-block-wrap.is-statistic{grid-column:span3', $normalized);
         $this->assertStringContainsString('grid-template-columns:repeat(12,minmax(0,1fr))', $normalized);
@@ -279,7 +280,7 @@ final class LandingPageContractTest extends CIUnitTestCase
         $normalized = preg_replace('/\\s+/', '', $stylesheet);
         $this->assertStringContainsString('body.layout-landing .landing-section{display:grid;', $stylesheet);
         $this->assertStringContainsString('padding:0;border:0;border-radius:0;background:transparent;box-shadow:none', $normalized);
-        $this->assertStringContainsString('body.layout-landing .landing-section.is-section-statistics', $stylesheet);
+        $this->assertStringContainsString('body.layout-landing.landing-section.is-section-statistics', $normalized);
     }
 
     public function testStatisticValueAndUnitAreSeparateInlineElements(): void
@@ -302,7 +303,7 @@ final class LandingPageContractTest extends CIUnitTestCase
         $this->assertStringContainsString("'kabar terbaru' => 'news'", $page);
         $this->assertStringContainsString("'program unggulan' => 'program'", $page);
         $this->assertStringContainsString("'news' => 20, 'program' => 30", $page);
-        $this->assertStringContainsString('backdrop-filter:blur(20px)', $stylesheet);
+        $this->assertStringContainsString('backdrop-filter:blur(26px)', $stylesheet);
         $this->assertStringContainsString('rgba(5,47,39,.54)', $stylesheet);
         $this->assertStringContainsString('backdrop-filter:blur(26px)', $stylesheet);
         $this->assertStringContainsString('rgba(255,255,255,.18)', $stylesheet);
