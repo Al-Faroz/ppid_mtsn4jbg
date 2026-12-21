@@ -5,7 +5,7 @@ $phone = trim((string) ($phone ?? ''));
 $phoneHref = preg_replace('/[^0-9+]/', '', $phone);
 if ($address !== '' || $email !== '' || $phone !== ''):
 ?>
-<section class="landing-contact" aria-labelledby="landing-contact-title">
+<section class="landing-contact" aria-labelledby="landing-contact-title" data-reveal="slide">
     <div class="landing-contact-copy">
         <p class="landing-contact-eyebrow">Informasi Kontak</p>
         <h2 id="landing-contact-title">Hubungi MTsN 4 Jombang</h2>
