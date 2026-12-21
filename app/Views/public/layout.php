@@ -117,5 +117,23 @@ $publicPhone = trim((string) ($publicSettings->get('Ppid.telepon') ?? ''));
         <div class="site-footer-bottom"><span>© <?= date('Y') ?> <?= esc($publicSchoolName) ?>. Hak cipta dilindungi.</span><?php if ($publicFooterCredit !== ''): ?><span><?= esc($publicFooterCredit) ?></span><?php endif ?></div>
     </div>
 </footer>
+
+<script>
+(() => {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduceMotion || !('IntersectionObserver' in window)) return;
+    const sections = Array.from(document.querySelectorAll('.layout-landing [data-reveal]'));
+    if (!sections.length) return;
+    document.body.classList.add('motion-enabled');
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            entry.target.classList.add('is-revealed');
+            observer.unobserve(entry.target);
+        });
+    }, { threshold: 0.12, rootMargin: '0px 0px -36px 0px' });
+    sections.forEach((section) => observer.observe(section));
+})();
+</script>
 </body>
 </html>
