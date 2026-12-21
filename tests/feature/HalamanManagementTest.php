@@ -850,14 +850,14 @@ final class HalamanManagementTest extends CIUnitTestCase
         $preview = $this->get('/manager/halaman/' . $pageId . '/preview');
         $preview->assertOK();
         $preview->assertSee('Konten lintas alur');
-        $preview->assertSee('<strong>Teks tebal</strong>', 'Konten terformat harus dipertahankan pada preview.');
+        $preview->assertSee('<strong>Teks tebal</strong>', false);
 
         $this->postWithCsrf('/manager/halaman/' . $pageId . '/publish')
             ->assertRedirectTo('/manager/halaman/' . $pageId . '/editor');
         $public = $this->get('/rich-text-lifecycle-' . $this->suffix);
         $public->assertOK();
         $public->assertSee('Konten lintas alur');
-        $public->assertSee('<strong>Teks tebal</strong>', 'Konten terformat harus dipertahankan pada halaman publik.');
+        $public->assertSee('<strong>Teks tebal</strong>', false);
         $this->assertStringNotContainsString('<script', strtolower((string) $public->response()->getBody()));
         $this->assertStringNotContainsString('javascript:', strtolower((string) $public->response()->getBody()));
     }
