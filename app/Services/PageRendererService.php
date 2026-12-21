@@ -132,9 +132,9 @@ class PageRendererService
             }
 
             if ($object['kode'] === 'embed_html') {
-                $package = is_array($object['data']['paket_html'] ?? null) ? $object['data']['paket_html'] : [];
+                $package = is_array($object['data']['file_html'] ?? null) ? $object['data']['file_html'] : [];
                 $object['embed_html_url'] = ($package['status'] ?? '') === 'active'
-                    ? site_url('embed-html/' . (int) $object['id'] . '/index.html')
+                    ? site_url('embed-html/' . (int) $object['id'])
                     : null;
                 $object['embed_height'] = max(200, min(2000, (int) ($object['config']['tinggi'] ?? 720)));
                 $object['embed_package'] = $package;
