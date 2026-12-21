@@ -314,4 +314,20 @@ final class LandingPageContractTest extends CIUnitTestCase
         $this->assertStringContainsString('is-section-program>.page-block-wrap.is-cta', $landingStyles);
     }
 
+
+    public function testLandingDesktopGlassContrastProgramDensityAndNewsPlaceholder(): void
+    {
+        $publicStyles = file_get_contents(ROOTPATH . 'assets/css/public-site.css');
+        $landingStyles = file_get_contents(ROOTPATH . 'assets/css/landing-page.css');
+        $newsView = file_get_contents(APPPATH . 'Views/public/objects/datatable.php');
+
+        $this->assertStringContainsString('.layout-landing .landing-hero .sapa-dashboard', $publicStyles);
+        $this->assertStringContainsString('rgba(5,47,39,.78)', $publicStyles);
+        $this->assertStringContainsString('rgba(255,255,255,.16)', $publicStyles);
+        $this->assertStringContainsString('width:min(100%,520px)', $landingStyles);
+        $this->assertStringContainsString('min-height:0', $landingStyles);
+        $this->assertStringContainsString('news-card-image-placeholder', $newsView);
+        $this->assertStringContainsString('Dokumentasi belum tersedia', $newsView);
+    }
+
 }
