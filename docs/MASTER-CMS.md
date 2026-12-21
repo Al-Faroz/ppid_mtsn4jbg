@@ -173,7 +173,7 @@ Teks Kaya V2 meningkatkan editor dasar menjadi pengalaman menulis profesional. T
 Field: label, tujuan (URL/rute internal yang diizinkan), gaya visual terkurasi, opsi tab baru, dan teks aksesibilitas. Validasi URL; tolak `javascript:`, `data:`, `vbscript:`, dan skema berbahaya. Link tab baru menggunakan `noopener noreferrer`.
 
 ### 6.2 Datatable
-Menampilkan data dalam tabel; mendukung judul/pengantar, kolom, urutan, pencarian/filter/paginasi sesuai kebutuhan. Data baris dikelola melalui form terstruktur. Aturan lampiran ditetapkan per kebutuhan kumpulan; jangan mewajibkan file untuk semua tabel. Tampilan mobile tetap dapat digunakan.
+Menampilkan data dalam tabel; mendukung judul/pengantar, kolom, urutan, pencarian/filter/paginasi sesuai kebutuhan. Data baris dikelola melalui form terstruktur. Untuk Datatable dokumen, seluruh berkas dokumen bersumber dari Google Drive; website hanya menyimpan metadata baris dan URL/ID referensi Drive pada kolom tautan, tidak mengunggah, menyalin, atau menyimpan berkas dokumen di Media Library maupun penyimpanan lokal website. Form menyediakan input tautan Google Drive dan validasi URL/ID; renderer membuka dokumen Drive dengan tautan aman. Profil dokumen tidak menggunakan `file_id` Media Library. Datatable non-dokumen tetap dapat memakai kolom dan aturan masing-masing. Tampilan mobile tetap dapat digunakan.
 
 ### 6.3 Grafik
 Data diinput melalui form terstruktur, bukan JSON mentah. Jenis minimal batang, garis, pie; field judul, label, nilai, legenda, palet. Validasi konsistensi label/nilai. Grafik halaman manual kecuali sumber lain disetujui; jangan otomatis mengambil data SAPA.
