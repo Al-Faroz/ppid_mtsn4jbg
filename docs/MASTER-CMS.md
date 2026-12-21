@@ -1,5 +1,5 @@
 # MASTER DOKUMEN CMS PPID MTsN 4 Jombang
-## Spesifikasi Sistem v3.6 — 21 Desember 2026
+## Spesifikasi Sistem v3.7 — 21 Desember 2026
 
 > **DOKUMEN NORMATIF TUNGGAL.** Dokumen ini menggantikan menyeluruh spesifikasi CMS sebelumnya. Dokumen v2.4/v3.0/v3.4, keputusan rapat, catatan status, dan rancangan teknis lama hanya bahan rekonsiliasi historis. Ketentuan lama yang tidak disalin secara eksplisit ke dokumen ini tidak berlaku sebagai requirement aktif.
 
@@ -89,14 +89,20 @@ Kontrak model data final: `halaman_blok` adalah satu-satunya sumber kebenaran su
 ## 5. Page Editor
 
 ### 5.1 Pengalaman editor
-Mengacu pada pola Gutenberg, tidak harus menyalin seluruh fitur WordPress. Minimal: canvas halaman, inserter, toolbar blok, panel pengaturan blok, pengaturan halaman, susun ulang blok, preview, simpan draft, dan publish sesuai hak akses. Alur normal tidak meminta operator menulis JSON, HTML mentah, atau JavaScript.
+Mengacu pada pola WordPress Gutenberg, tidak harus menyalin seluruh fitur WordPress. Minimal: canvas halaman, inserter/pemilih blok, toolbar sesuai blok terpilih, panel pengaturan blok, pengaturan halaman, susun ulang blok, preview, simpan draft, dan publish sesuai hak akses. Alur normal tidak meminta operator menulis JSON, HTML mentah, atau JavaScript.
+
+Page Editor menyediakan dua jalur pemasangan Objek: memilih instance aktif dari Library melalui modal pencarian, atau membuat instance baru langsung dari konteks halaman. Pembuatan dari konteks halaman harus sekaligus memasang instance sebagai blok pada halaman tujuan dalam satu transaksi; instance tetap tersimpan di Library dan reusable. Pembuatan dari menu Library tanpa konteks halaman hanya membuat instance reusable dan tidak otomatis memasang ke halaman.
+
+Modal pemilih Library harus mendukung pencarian nama/jenis, pemilihan satu instance, empty state, pembatalan, dan konfirmasi penambahan. Jenis Objek nonaktif tidak ditawarkan. Jenis `embed_html` termasuk jenis yang dapat dipilih jika registry, instance, dan status aktif memenuhi syarat. Menghapus blok dari halaman tidak menghapus instance Library.
 
 ### 5.2 Teks Kaya otomatis
 Setiap halaman dinamis baru langsung memiliki area/editor Teks Kaya. Operator tidak harus membuat instance Objek Teks Kaya dari Library agar dapat mulai menulis.
 
-Teks Kaya mendukung paragraf, heading, bold/italic/underline, tautan, daftar bernomor/bullet, kutipan, alignment dasar, pemisah, paste teks dengan sanitasi, serta simpan/buka ulang/preview secara konsisten.
+Teks Kaya adalah editor konten native per halaman, bukan instance Objek Library. Konten disimpan pada blok `halaman_blok` jenis `teks_kaya`; media inline direlasikan melalui `halaman_blok_media`. Setiap perubahan harus mempertahankan referensi media, sanitasi server-side, dan kompatibilitas konten lama.
 
-Konten Teks Kaya dasar adalah konten milik halaman. Reusable content block dapat dipertimbangkan jika dibutuhkan, tetapi tidak boleh menghilangkan perilaku default halaman.
+**Kondisi implementasi yang telah ada (baseline):** paragraf, Bold, Italic, Underline, H2/H3, bullet list, numbered list, blockquote, alignment kiri/tengah/kanan/justify, separator, hyperlink, paste teks polos, Media Library inline, upload gambar dari editor, alt text, caption, lebar/alignment gambar, text wrap/shape class, pencatatan referensi media, serta sanitasi HTML melalui HTMLPurifier. Ini adalah inventaris kondisi kode yang harus tetap berfungsi; bukan batas akhir produk.
+
+Target pengembangan Teks Kaya V2 ditetapkan pada §5.6. Toolbar tidak boleh menampilkan kemampuan yang tidak dapat disimpan, dibuka ulang, disanitasi, dan dirender konsisten.
 
 ### 5.3 Gambar inline
 Operator dapat menyisipkan gambar pada posisi kursor di Teks Kaya: pilih dari Media Library atau unggah, sisipkan, atur alt text/caption/alignment/ukuran, lalu preview dan simpan. Gambar inline adalah media yang direferensikan oleh konten, bukan keharusan membuat Objek Gambar terpisah. Media yang masih dipakai tidak boleh dihapus diam-diam.
@@ -118,6 +124,47 @@ Teks Kaya dan gambar inline adalah kemampuan dasar editor, bukan objek khusus ya
 Operator dapat membuat instance baru dari editor atau memilih instance yang sudah ada. Pemakaian instance sama dilakukan melalui referensi. Tampilkan jenis, nama, status, dan jumlah halaman pemakai. Sebelum mengubah instance reusable, tampilkan dampak ke seluruh halaman pemakai dan minta konfirmasi. Melepas blok dari halaman tidak sama dengan menghapus instance dari Library. Instance yang masih dipakai tidak boleh terhapus diam-diam. Form tiap jenis harus terstruktur dan divalidasi.
 
 Kontrak penyimpanan dan relasi ditetapkan pada bagian 4 Master ini dan desain data turunannya. Plan hanya merinci urutan implementasi, bukan menunda keputusan arsitektur.
+
+### 5.6 Target Teks Kaya V2 — Gutenberg-inspired
+Teks Kaya V2 meningkatkan editor dasar menjadi pengalaman menulis profesional. Target dibagi bertahap; implementasi wajib menjaga konten lama dan tidak boleh mengaktifkan kontrol sebelum seluruh jalur simpan → buka ulang → preview → render publik lulus.
+
+**A. Pemformatan teks**
+- Heading H1–H6, paragraf, blockquote, bold, italic, underline, strikethrough.
+- Subscript, superscript, inline code, tautan, pengaturan tautan internal/eksternal.
+- Warna teks dan highlight dari palet terkurasi; ukuran teks dan pilihan tipografi dibatasi pada token desain situs.
+- Alignment paragraf, indentasi/outdentasi, bullet list, numbered list, dan daftar bertingkat.
+- Undo/redo untuk operasi editor, dengan perilaku yang tidak menghapus perubahan tersimpan tanpa konfirmasi.
+
+**B. Media dan konten terstruktur**
+- Gambar tunggal dengan Media Library, upload, alt text, caption, ukuran, alignment, dan text wrap.
+- Galeri gambar berbasis Media Library; tabel visual dengan tambah/hapus baris dan kolom, header, caption, serta responsif.
+- Video/audio hanya melalui sumber dan format yang disetujui; jangan menerima embed bebas atau URL arbitrer.
+- Link/button, separator, spacer, dan elemen konten sederhana yang memiliki renderer publik teruji.
+
+**C. Layout**
+- Group/container dan kolom 2/3/4 dengan aturan responsive yang terdefinisi.
+- Accordion/details bila dibutuhkan, dengan aksesibilitas keyboard dan semantik yang benar.
+- Pengaturan blok disajikan melalui panel yang kontekstual; tidak memaksa operator mengisi HTML/CSS/JS.
+
+**D. Interaksi dan alur kerja**
+- Toolbar kontekstual, block inserter/pencarian, list view/outline, duplikasi, pemindahan, dan transformasi blok yang didukung.
+- Paste rich text harus disanitasi dan dinormalisasi; sumber berbahaya, event handler, script, style berbahaya, iframe bebas, dan atribut tidak diizinkan harus dibuang.
+- Drag/drop file hanya boleh menjadi jalur upload Media Library yang tervalidasi; jangan menerima HTML/file drop sebagai bypass sanitizer.
+- Autosave hanya boleh diterapkan jika status draft, konflik edit, dan pemulihan kegagalan sudah dirancang. Sebelum itu, gunakan simpan eksplisit dan beri umpan balik status yang jelas.
+
+**E. Kontrak teknis dan keamanan**
+1. Audit lebih dahulu apakah editor native saat ini layak dikembangkan atau perlu diganti dengan editor berbasis schema (misalnya Tiptap/ProseMirror atau editor sekelasnya). Pilihan library harus diverifikasi kompatibilitas CodeIgniter, lisensi, bundling lokal, keamanan, ukuran, dan pemeliharaan; jangan memuat library runtime dari CDN secara tidak terkontrol.
+2. Definisikan schema/allowlist konten, sanitizer, migrasi konten lama, renderer publik, dan CSS bersama sebelum menambah toolbar. Sanitizer harus mengizinkan hanya elemen/atribut yang diperlukan dan aman; jangan sekadar memperluas allowlist tanpa model ancaman.
+3. Konten tersimpan harus stabil lintas browser, responsif, aksesibel, dan tidak bergantung pada inline style yang bertentangan dengan CSP situs.
+4. Media wajib berasal dari Media Library lokal dengan referensi database yang dapat diaudit. Penghapusan media yang masih dipakai harus ditolak.
+5. Teks Kaya tetap terpisah dari Objek khusus. Grafik, Statistik, Datatable, Kalender, Album Foto, Embed Internal, dan Embed HTML tetap dikelola sebagai instance Objek/Library.
+
+**F. Tahapan implementasi dan acceptance**
+- Tahap 1: audit baseline, pilih/validasi fondasi editor, schema konten, toolbar lengkap, paste sanitasi, undo/redo, dan uji backward compatibility.
+- Tahap 2: tabel, galeri, daftar bertingkat, kontrol media dan caption.
+- Tahap 3: group, columns, spacer, accordion, dan block settings.
+- Tahap 4: list view, duplikasi/transformasi, drag/drop terkontrol, serta peningkatan workflow.
+- Acceptance setiap tahap: unit/feature tests untuk sanitizer dan persistensi; fixture lama tetap utuh; tes simpan-buka ulang-preview-publik; tes keamanan XSS/URL; keyboard/accessibility; screenshot desktop/tablet/mobile; dan CI pada MySQL 5.7 serta MariaDB 10.4. Jangan menyatakan selesai hanya karena toolbar terlihat.
 
 ## 6. Spesifikasi objek khusus
 
@@ -169,10 +216,10 @@ Tujuan: menampilkan satu dokumen HTML statis yang disediakan madrasah (misalnya 
 
 1. Super Admin dan Operator yang memiliki akses Library Objek dapat mengunggah tepat satu file berekstensi `.html` melalui form Objek. ZIP, arsip, direktori, dan unggahan multi-file tidak diterima.
 2. Ukuran file maksimal 5 MB. Simpan file di luar `public/`, misalnya `writable/uploads/html-embeds/{object-id}/{version}.html`. Database hanya menyimpan metadata file: nama versi, ukuran, checksum SHA-256, waktu unggah, dan status.
-3. HTML harus mandiri: CSS dan JavaScript ditulis inline; gambar boleh menggunakan data URI. File pendamping, stylesheet/script eksternal, font eksternal, dan dependensi jaringan bukan bagian V1.
+3. File yang diunggah tetap satu dokumen .html mandiri; CSS/JavaScript inline dan data URI didukung. Untuk kompatibilitas HTML sumber yang menggunakan library umum, stylesheet/script/font dari CDN HTTPS hanya boleh dimuat melalui allowlist host tepercaya yang dikelola kode dan ditinjau keamanannya. URL eksternal arbitrer tidak otomatis diizinkan. Akses API/koneksi aplikasi (connect-src), form submission, popup, navigasi top-level, object/embed, dan akses parent tetap diblokir. Aset relatif/file pendamping tidak didukung karena kontrak unggahan tetap satu file.
 4. Sajikan dokumen hanya melalui controller publik yang memetakan ID Objek aktif ke file aktif tervalidasi. Jangan expose direktori writable, jangan menerima filesystem path dari request, dan jangan izinkan directory listing. Kirim `Content-Type: text/html`, `X-Content-Type-Options: nosniff`, cache policy, dan CSP pembatas.
 5. HTML dirender dalam iframe sandbox dengan `allow-scripts` tanpa `allow-same-origin`, `allow-forms`, `allow-top-navigation`, atau akses parent. Respons dokumen juga menerapkan CSP sandbox. Script inline boleh berjalan dalam batas origin opaque.
-6. Akses jaringan keluar, koneksi API, pengiriman form, navigasi top-level, popup, object/embed, dan pemuatan sumber eksternal diblokir pada V1. Formulir PTSP/Pengaduan hanya boleh menjadi tampilan; jangan menyatakan siap menerima kiriman sebelum endpoint HTTPS resmi dirancang, diizinkan, dan diuji melalui revisi Master.
+6. Akses API dan koneksi aplikasi (connect-src), pengiriman form, navigasi top-level, popup, object/embed, dan akses parent diblokir. Pemuatan resource eksternal hanya dari allowlist CDN HTTPS terkurasi; tidak boleh menggunakan wildcard host atau mengizinkan sumber bebas. Iframe tetap sandbox tanpa allow-same-origin, allow-forms, allow-top-navigation, atau akses parent. CSP harus selaras pada response asset dan parent iframe. Formulir PTSP/Pengaduan hanya boleh menjadi tampilan; jangan menyatakan siap menerima kiriman sebelum endpoint HTTPS resmi dirancang, diizinkan, dan diuji melalui revisi Master.
 7. File dianggap konten tidak tepercaya. Validasi ekstensi, MIME/isi, ukuran, dan struktur HTML; tolak file server-side/executable. Upload dicatat pada Audit Log dan perubahan metadata harus transaksional. File versi aktif sebelumnya dipertahankan sampai versi baru berhasil diaktifkan.
 8. Preview tersedia untuk Operator sebelum publish. Empty state menyatakan file belum diunggah; jangan menampilkan konten contoh/dummy.
 9. Backup database saja tidak cukup: backup juga harus mencakup `writable/uploads/html-embeds`. Prosedur restore memverifikasi checksum dan kecocokan metadata.
@@ -539,3 +586,32 @@ Karakter visual: gradasi radial hijau yang terkendali, panel glass/translucent d
 5. Verifikasi section tidak ganda dan data publik tidak berubah.
 6. Jalankan test suite yang relevan, PHP syntax check untuk view/controller yang disentuh, dan pemeriksaan diff.
 7. Catat file yang berubah, hasil tes, keterbatasan lingkungan, dan langkah verifikasi lokal dalam laporan pengerjaan.
+
+
+## 19. Revisi Page Editor, Library Objek, Embed HTML, dan Teks Kaya V2 — 21 Desember 2026
+
+Bagian ini memperbarui pengalaman Page Editor dan menetapkan target pengembangan Teks Kaya. Jika ketentuan lama bertentangan dengan bagian ini, bagian ini yang berlaku.
+
+### 19.1 Pemilih Objek pada Page Editor
+- Dropdown panjang diganti modal pemilih Library dengan pencarian nama dan jenis, daftar yang dapat digulir, pemilihan satu instance, empty state, batal/tutup, dan tombol Tambahkan Objek yang aktif setelah pilihan dibuat.
+- Daftar hanya berisi instance aktif dengan jenis Master aktif dan didukung PageBlockService. `embed_html` harus ikut tersedia setelah status registry/instance lolos validasi.
+- Menghapus penempatan blok hanya melepas referensi halaman; tidak menghapus instance Library.
+
+### 19.2 Pembuatan instance dari konteks halaman
+- Dari menu Library, Buat Instance Objek hanya membuat instance reusable; penempatan dilakukan kemudian melalui Page Editor.
+- Dari Page Editor, Buat instance Objek baru membawa identitas halaman tujuan. Setelah formulir disimpan, instance otomatis dipasang menjadi blok halaman yang sedang diedit dan tetap terdaftar di Library.
+- Insert instance dan `halaman_blok` wajib satu transaksi database dengan Audit Log. Jika salah satu operasi gagal, seluruh perubahan dibatalkan. Halaman tujuan harus halaman dinamis yang valid; jenis dan instance harus aktif.
+- Setelah berhasil, pengguna kembali ke Page Editor dengan pesan yang menjelaskan instance telah dibuat dan dipasang. Tombol batal kembali ke halaman editor asal.
+
+### 19.3 Embed HTML — penyajian dan dependensi
+- File HTML disimpan utuh di `writable/uploads/html-embeds`; database menyimpan metadata. Mekanisme penyimpanan ini tidak diganti oleh revisi rendering.
+- Controller asset membaca file tervalidasi dan mengirim sebagai `text/html` ke iframe sandbox. Renderer harus memeriksa file fisik sebelum membuat URL iframe.
+- URL asset diberi identitas versi/checksum dan response menggunakan kebijakan no-store agar unggahan baru tidak tertahan cache lama.
+- CSS/JS inline tetap didukung. CDN HTTPS yang masuk allowlist (misalnya jsDelivr, cdnjs, unpkg, Bootstrap CDN, Tailwind CDN, Google Fonts/font host terkait) dapat dimuat. Host selain allowlist tetap diblokir; `connect-src` tetap none. Kebijakan CSP aktual harus diuji dengan HTML sumber yang digunakan.
+- Preview operator dan rendering publik harus dipisahkan secara otorisasi: file publik hanya dapat disajikan untuk instance/jenis aktif; preview operator memerlukan autentikasi/otorisasi dan tidak boleh membuka objek nonaktif ke publik.
+- Acceptance: upload → simpan metadata → preview operator → render halaman publik; CSS/JS inline; dependensi CDN yang diizinkan; CDN yang tidak diizinkan diblokir; URL relatif/asset pendamping ditandai tidak didukung; reupload menghasilkan konten versi baru; file hilang menghasilkan empty/error state, bukan iframe rusak diam-diam. Sandbox dan pembatasan API/form/navigation tetap aktif.
+
+### 19.4 Acceptance dan batas status
+- Implementasi fitur yang sudah dikirim ke `main` tidak otomatis dianggap lulus acceptance. CI, PHP lint, tes integrasi, dan pemeriksaan browser tetap dicatat berdasarkan hasil nyata.
+- Jangan mengklaim Teks Kaya V2 telah diimplementasikan. Bagian 5.6 adalah target spesifikasi; baseline yang sudah ada tercantum pada §5.2.
+- Tidak boleh menambahkan konten dummy/simulasi pada halaman publik atau seed untuk menguji fitur; gunakan fixture pada database tes terisolasi.
