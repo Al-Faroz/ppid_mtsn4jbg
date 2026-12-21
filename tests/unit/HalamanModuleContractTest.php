@@ -242,14 +242,14 @@ final class HalamanModuleContractTest extends CIUnitTestCase
     }
 
 
-    public function testDatatableAttachmentsAcceptOnlyPdfDocxAndXlsx(): void
+    public function testDatatableDocumentProfileUsesGoogleDriveLinksInsteadOfMediaLibraryFiles(): void
     {
         $controller = file_get_contents(APPPATH . 'Controllers/Manager/ItemKontenController.php');
-        $this->assertStringContainsString("'application/pdf'", $controller);
-        $this->assertStringContainsString("'application/vnd.openxmlformats-officedocument.wordprocessingml.document'", $controller);
-        $this->assertStringContainsString("'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'", $controller);
-        $this->assertSame(2, substr_count($controller, "whereIn('mime_type', self::DOCUMENT_MIME_TYPES)"));
-        $this->assertStringNotContainsString("where('mime_type !=','')", $controller);
+        $form = file_get_contents(APPPATH . 'Views/manager/item_konten/form.php');
+        $this->assertStringContainsString("['drive.google.com', 'docs.google.com']", $controller);
+        $this->assertStringContainsString('Tautan Google Drive wajib diisi sebelum dokumen diterbitkan.', $controller);
+        $this->assertStringNotContainsString('file_id', $controller);
+        $this->assertStringNotContainsString('file_id', $form);
     }
 
 
@@ -281,18 +281,16 @@ final class HalamanModuleContractTest extends CIUnitTestCase
         $this->assertStringNotContainsString("->where('aktif', 1)", $method[1]);
     }
 
-    public function testManagerItemListExposesAttachmentVerificationAndDeletionState(): void
+    public function testManagerItemListExposesGoogleDriveDocumentLinks(): void
     {
-        $controller = file_get_contents(APPPATH . 'Controllers/Manager/ItemKontenController.php');
         $view = file_get_contents(APPPATH . 'Views/manager/item_konten/index.php');
+        $form = file_get_contents(APPPATH . 'Views/manager/item_konten/form.php');
 
-        $this->assertStringContainsString('f.status_link AS file_status', $controller);
-        $this->assertStringContainsString('f.deleted_at AS file_deleted_at', $controller);
-        $this->assertStringContainsString('f.mime_type AS file_mime_type', $controller);
-        $this->assertStringContainsString('Tautan belum terverifikasi', $view);
-        $this->assertStringContainsString('File dihapus', $view);
-        $this->assertStringContainsString('Format tidak didukung', $view);
-        $this->assertStringContainsString('· Terverifikasi', $view);
+        $this->assertStringContainsString('tautan', $view);
+        $this->assertStringContainsString('tautan', $form);
+        $this->assertStringContainsString('drive.google.com', $form);
+        $this->assertStringContainsString('docs.google.com', $form);
+        $this->assertStringNotContainsString('file_status', $view);
     }
 
     public function testObjectLibraryExposesFiltersForAllSevenSupportedTypes(): void
