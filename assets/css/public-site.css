@@ -507,7 +507,7 @@ button,input,select,textarea {
 }
 .sapa-bar::-webkit-progress-bar {
   border-radius:99px;
-  background:#e9f0eb
+  background:rgba(255,255,255,.16)
 }
 .sapa-bar::-webkit-progress-value {
   border-radius:99px;
