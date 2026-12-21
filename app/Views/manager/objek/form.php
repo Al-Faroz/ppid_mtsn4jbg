@@ -14,13 +14,14 @@ $savedConfig = array_replace($registryDefaults, $savedConfig);
 $definition = $typeDefinitions[$selectedType['kode'] ?? ''] ?? ['data' => [], 'config' => []];
 $datasetOptionLabels = ['wordpress.berita'=>'WordPress — Artikel publik Matsafour','sapa.jumlah_ulasan'=>'SAPA — Total ulasan','sapa.rata_ulasan'=>'SAPA — Rata-rata penilaian','sapa.ulasan_bintang_1'=>'SAPA — Ulasan bintang 1','sapa.ulasan_bintang_2'=>'SAPA — Ulasan bintang 2','sapa.ulasan_bintang_3'=>'SAPA — Ulasan bintang 3','sapa.ulasan_bintang_4'=>'SAPA — Ulasan bintang 4','sapa.ulasan_bintang_5'=>'SAPA — Ulasan bintang 5'];
 $fieldLabels = ['dataset_sumber'=>'Sumber data Datatable','dataset_kode'=>'Sumber data Statistik','legenda'=>'Keterangan seri (opsional)','url'=>'Tujuan tombol','teks_aksesibilitas'=>'Teks aksesibilitas','judul_tabel'=>'Judul tabel (opsional)','pengantar'=>'Pengantar tabel (opsional)','label'=>($selectedType['kode'] ?? '') === 'statistik' ? 'Nama Statistik' : 'Teks Tombol','nilai'=>'Nilai Statistik','satuan'=>'Satuan (opsional)','keterangan'=>'Keterangan (opsional)'];
-$typeLabels = ['tombol_cta'=>'Button CTA','datatable'=>'Datatable','grafik'=>'Grafik','statistik'=>'Statistik','kalender'=>'Kalender','album_foto_drive'=>'Album Foto Google Drive','embed_internal'=>'Embed Internal'];
+$typeLabels = ['tombol_cta'=>'Button CTA','datatable'=>'Datatable','grafik'=>'Grafik','statistik'=>'Statistik','kalender'=>'Kalender','album_foto_drive'=>'Album Foto Google Drive','embed_internal'=>'Embed Internal','embed_html'=>'Embed HTML'];
 $returnPageId = $returnPageId ?? null;
 ?>
 <div class="mb-4">
     <h4 class="fw-bold mb-1"><?= !$editing ? 'Tambah Objek' : 'Ubah Objek' ?></h4>
     <p class="text-muted mb-0">Kelola instance reusable. Penempatan Objek pada halaman dilakukan melalui Page Editor.</p>
 </div>
+<?php if (session('message')): ?><div class="alert alert-success"><?= esc(session('message')) ?></div><?php endif ?>
 <?php if (session('error')): ?><div class="alert alert-danger"><?= esc(session('error')) ?></div><?php endif ?>
 <?php if (($selectedType['kode'] ?? '') === 'album_foto_drive' && !empty($row['id'])): ?>
 <?php $albumStatus = $albumStatus ?? ['last_sync' => null, 'photo_count' => 0]; $lastSync = $albumStatus['last_sync'] ?? null; ?>
@@ -56,6 +57,26 @@ $returnPageId = $returnPageId ?? null;
         </ul>
     <?php endif ?>
 </div>
+<?php endif ?>
+<?php if (($selectedType['kode'] ?? '') === 'embed_html' && !empty($row['id'])): ?>
+<?php $packageMeta = is_array($savedData['paket_html'] ?? null) ? $savedData['paket_html'] : []; ?>
+<div class="card mb-4"><div class="card-body">
+    <h5 class="mb-1">Paket HTML</h5>
+    <?php if (($packageMeta['status'] ?? '') === 'active'): ?>
+        <p class="text-muted mb-2">Versi aktif: <strong><?= esc($packageMeta['version'] ?? '-') ?></strong> · <?= (int) ($packageMeta['file_count'] ?? 0) ?> file · Dipasang <?= esc($packageMeta['installed_at'] ?? '-') ?></p>
+        <p class="small mb-3">Checksum SHA-256: <code><?= esc($packageMeta['checksum'] ?? '-') ?></code></p>
+        <a class="btn btn-sm btn-outline-secondary mb-3" href="<?= esc(site_url('embed-html/' . (int) $row['id'] . '/index.html')) ?>" target="_blank" rel="noopener">Pratinjau paket</a>
+    <?php else: ?>
+        <p class="text-muted">Belum ada paket HTML. Objek tidak akan menampilkan konten contoh atau simulasi.</p>
+    <?php endif ?>
+    <form method="post" enctype="multipart/form-data" action="<?= site_url('manager/objek/' . (int) $row['id'] . '/embed-html') ?>">
+        <?= csrf_field() ?>
+        <label class="form-label" for="paket_html">Unggah paket ZIP</label>
+        <input class="form-control mb-2" type="file" id="paket_html" name="paket_html" accept=".zip,application/zip" required>
+        <div class="form-text mb-3">Maksimal ZIP 20 MB, hasil ekstraksi 50 MB, 300 file. Wajib memuat index.html pada direktori utama. File server-side dan executable ditolak. Versi aktif akan diganti setelah paket baru lolos validasi.</div>
+        <button class="btn btn-primary" type="submit" onclick="return confirm('Pasang versi paket HTML baru?')">Pasang / Perbarui Paket</button>
+    </form>
+</div></div>
 <?php endif ?>
 <form method="post" action="<?= site_url(!$editing ? 'manager/objek' : 'manager/objek/' . $row['id']) ?>" <?= ($usageCount > 0 || $referenceCount > 0 || $itemUsageCount > 0) ? 'onsubmit="return confirm(\'Perubahan akan berdampak pada seluruh pemakaian dan referensi tersimpan Objek. Lanjutkan?\')"' : '' ?>>
     <?= csrf_field() ?>
