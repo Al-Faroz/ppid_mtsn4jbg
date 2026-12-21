@@ -59,16 +59,25 @@ $returnPageId = $returnPageId ?? null;
 </div>
 <?php endif ?>
 <?php if (($selectedType['kode'] ?? '') === 'embed_html' && !empty($row['id'])): ?>
-<?php $packageMeta = is_array($savedData['paket_html'] ?? null) ? $savedData['paket_html'] : []; ?>
+<?php $htmlMeta = is_array($savedData['file_html'] ?? null) ? $savedData['file_html'] : []; ?>
 <div class="card mb-4"><div class="card-body">
-    <h5 class="mb-1">Paket HTML</h5>
-    <?php if (($packageMeta['status'] ?? '') === 'active'): ?>
-        <p class="text-muted mb-2">Versi aktif: <strong><?= esc($packageMeta['version'] ?? '-') ?></strong> · <?= (int) ($packageMeta['file_count'] ?? 0) ?> file · Dipasang <?= esc($packageMeta['installed_at'] ?? '-') ?></p>
-        <p class="small mb-3">Checksum SHA-256: <code><?= esc($packageMeta['checksum'] ?? '-') ?></code></p>
-        <a class="btn btn-sm btn-outline-secondary mb-3" href="<?= esc(site_url('embed-html/' . (int) $row['id'] . '/index.html')) ?>" target="_blank" rel="noopener">Pratinjau paket</a>
+    <h5 class="mb-1">File HTML Mandiri</h5>
+    <?php if (($htmlMeta['status'] ?? '') === 'active'): ?>
+        <p class="text-muted mb-2">File aktif: <strong><?= esc($htmlMeta['filename'] ?? '-') ?></strong> · <?= number_format((int) ($htmlMeta['bytes'] ?? 0)) ?> byte · Diunggah <?= esc($htmlMeta['installed_at'] ?? '-') ?></p>
+        <p class="small mb-3">Checksum SHA-256: <code><?= esc($htmlMeta['checksum'] ?? '-') ?></code></p>
+        <a class="btn btn-sm btn-outline-secondary mb-3" href="<?= esc(site_url('embed-html/' . (int) $row['id'])) ?>" target="_blank" rel="noopener">Pratinjau HTML</a>
     <?php else: ?>
-        <p class="text-muted">Belum ada paket HTML. Objek tidak akan menampilkan konten contoh atau simulasi.</p>
+        <p class="text-muted">Belum ada file HTML. Objek tidak menampilkan konten contoh atau simulasi.</p>
     <?php endif ?>
+    <form method="post" enctype="multipart/form-data" action="<?= site_url('manager/objek/' . (int) $row['id'] . '/embed-html') ?>">
+        <?= csrf_field() ?>
+        <label class="form-label" for="file_html">Unggah satu file HTML</label>
+        <input class="form-control mb-2" type="file" id="file_html" name="file_html" accept=".html,text/html" required>
+        <div class="form-text mb-3">Hanya satu file .html, maksimal 5 MB. CSS dan JavaScript harus ditulis inline; aset eksternal dan pengiriman formulir diblokir pada V1.</div>
+        <button class="btn btn-primary" type="submit" onclick="return confirm('Unggah dan aktifkan file HTML ini?')">Unggah / Perbarui HTML</button>
+    </form>
+</div></div>
+<?php endif ?>
     <form method="post" enctype="multipart/form-data" action="<?= site_url('manager/objek/' . (int) $row['id'] . '/embed-html') ?>">
         <?= csrf_field() ?>
         <label class="form-label" for="paket_html">Unggah paket ZIP</label>
