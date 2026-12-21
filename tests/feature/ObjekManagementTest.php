@@ -341,6 +341,15 @@ final class ObjekManagementTest extends CIUnitTestCase
         $response->assertDontSee('Label tombol');
     }
 
+    public function testStatistikSapaDatasetFormExplainsAuthoritativeSnapshotAndManualMode(): void
+    {
+        $response = $this->get('/manager/objek/new?jenis=statistik');
+        $response->assertOK();
+        $response->assertSee('Kosongkan untuk memakai nilai manual.');
+        $response->assertSee('hanya snapshot SAPA tervalidasi yang ditampilkan');
+        $response->assertDontSee('nilai manual tetap menjadi fallback');
+    }
+
     public function testStatistikFormShowsOnlyMeaningfulFields(): void
     {
         $response = $this->get('/manager/objek/new?jenis=statistik');
