@@ -949,3 +949,13 @@ CI #1377 (commit normalisasi grafik) gagal pada dua ekspektasi tes, bukan pada P
 - Fallback solid disediakan untuk browser tanpa backdrop-filter. Data dan struktur konten tidak diubah.
 - Cache stylesheet dinaikkan ke 20261221-master-v35-glass-4; regression test kini mengunci token glass normatif.
 - Verifikasi visual browser dan screenshot desktop/tablet/mobile tetap wajib sebelum acceptance final. Commit pekerjaan ini berada di main; cek CI setelah push.
+
+
+## 21 Desember 2026 — Penyempurnaan visual desktop dari screenshot pemilik
+- Screenshot desktop memperlihatkan akar masalah SAPA: selector generik object-card yang dideklarasikan setelah sapa-dashboard menimpa background glass khusus SAPA. Override terarah dengan specificity lebih tinggi mengembalikan deep-green translucent surface, memperkuat teks, KPI, panel, border, dan blur tanpa mengubah snapshot/data.
+- Kartu Program Unggulan dipadatkan agar mengikuti ukuran CTA nyata; ruang kosong tidak lagi dipertahankan sebagai area konten yang belum ada.
+- Berita WordPress yang tidak memiliki gambar kini menampilkan placeholder netral “Dokumentasi belum tersedia” dengan rasio media konsisten. Tidak membuat/mengarang gambar berita.
+- Hero background, teks/tautan CTA, urutan section, data berita, statistik, dan SAPA tidak diubah.
+- Cache CSS dinaikkan ke 20261221-master-v35-glass-5.
+- Regression test ditambahkan untuk mencegah override SAPA, kartu Program yang terlalu kosong, dan placeholder berita hilang.
+- Perubahan sudah didorong ke main; CI dan screenshot acceptance setelah hard refresh masih harus diverifikasi.
