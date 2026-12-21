@@ -1,3 +1,6 @@
+## 2026-12-21 — Visual picker SEO OG Default
+- Ganti input ID/URL manual dengan pemilih gambar Media Library, pratinjau, URL eksternal opsional, dan fallback bawaan.
+
 
 ## 2026-12-21 — Default WhatsApp/social link preview
 - Tambahkan endpoint gambar sosial PNG 1200×630 sebagai fallback Open Graph, metadata gambar lengkap, dan `twitter:image`; gambar khusus dari pengaturan SEO tetap diprioritaskan.
