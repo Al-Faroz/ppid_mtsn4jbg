@@ -66,3 +66,12 @@ Status akhir hanya boleh **LULUS** setelah pemeriksaan benar-benar berhasil. Jik
 - Perbaikan: form kini menyediakan field Lampiran Dokumen tersendiri untuk profil dokumen, tanpa memaksa `file_id` menjadi kolom tabel. Draft boleh tanpa lampiran; status publish tetap wajib memiliki dokumen terverifikasi.
 - Tes feature ditambahkan untuk memeriksa selector dan alur simpan item publish dengan lampiran, ketika `file_id` tidak menjadi kolom tampilan.
 - Status verifikasi: MENUNGGU CI; browser acceptance tetap belum dijalankan. Tidak mengubah data produksi.
+
+
+## Koreksi kontrak Datatable — Google Drive sebagai sumber dokumen
+
+- Master §6.2 dan §7.2 ditegaskan: dokumen Datatable bersumber dari Google Drive; website hanya menyimpan metadata dan URL/ID referensi Drive. Tidak boleh mengunggah/menyalin dokumen ke Media Library atau penyimpanan lokal website.
+- Selector `file_id` Media Library pada siklus sebelumnya dibatalkan. Form Datatable profil dokumen menggunakan kolom tautan Google Drive; validasi URL HTTPS tetap dilakukan.
+- Controller tidak lagi membaca atau mengunci tabel `file` untuk item Datatable; tautan dokumen disimpan pada `item_konten.tautan`, sedangkan `file_id` tetap NULL.
+- Tes feature diganti untuk membuktikan form tidak menawarkan `file_id`, tautan Google Drive tersimpan, dan dokumen publish tidak memerlukan unggahan lokal.
+- Status: MENUNGGU CI. Tidak ada perubahan pada berkas fisik atau data produksi.
