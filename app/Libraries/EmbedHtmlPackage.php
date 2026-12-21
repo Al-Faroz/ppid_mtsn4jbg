@@ -38,6 +38,25 @@ final class EmbedHtmlPackage
             for ($i = 0; $i < $zip->numFiles; $i++) {
                 $stat = $zip->statIndex($i);
                 if (! is_array($stat)) throw new RuntimeException('Metadata file ZIP tidak valid.');
+                // Encrypted entries are not accepted, even if the ZIP library
+                // would otherwise defer the error until getStream().
+                if ((int) ($stat['encryption_method'] ?? 0) !== 0) {
+                    throw new RuntimeException('ZIP terenkripsi tidak diizinkan.');
+                }
+                // Reject Unix symbolic links explicitly. Extraction is manual,
+                // but accepting link entries makes package intent ambiguous.
+                if (method_exists($zip, 'getExternalAttributesIndex')) {
+                    $opsys = 0;
+                    $attributes = 0;
+                    if ($zip->getExternalAttributesIndex($i, $opsys, $attributes)
+                        && $opsys === ZipArchive::OPSYS_UNIX
+                    ) {
+                        $unixMode = ($attributes >> 16) & 0170000;
+                        if ($unixMode === 0120000) {
+                            throw new RuntimeException('ZIP memuat symbolic link yang tidak diizinkan.');
+                        }
+                    }
+                }
                 $name = str_replace('\\', '/', (string) $stat['name']);
                 if ($name === '' || str_starts_with($name, '/') || preg_match('/^[a-zA-Z]:/', $name) || str_contains($name, "\0")) throw new RuntimeException('ZIP memuat path absolut atau tidak valid.');
                 $parts = explode('/', $name);
