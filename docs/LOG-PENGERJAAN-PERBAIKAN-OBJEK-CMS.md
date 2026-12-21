@@ -24,7 +24,7 @@ Urutan mengikuti tahapan perbaikan di `docs/TAHAPAN-PERBAIKAN-OBJEK-CMS.md`. Sin
 |---:|---|---|---|---|---|
 | 0 | Log proses dan aturan siklus | Membuat dokumen log ini | Dokumen tersimpan di branch main | LULUS | `28c06126a9ea2dea8fb571170b71328066c0fbc3` |
 | 1 | Sinkronisasi kontrak, registry, tes, dan navigasi Objek | Master §5.4 ditambah Embed HTML; label tab Embed HTML dibuat eksplisit; komentar versi registry diperbarui; kontrak tes mencakup delapan tipe dan renderer Embed HTML diperiksa untuk sandbox/referrer policy | CI PHPUnit dan PHP syntax lulus pada MySQL 5.7 dan MariaDB 10.4 | LULUS | `79e5446e66a5034eb3606c5506e7f401692f47d8`, `16d10d7e5a386d6d5418e0f95a79489dbed4f477`, `10c6026ee929b98042dc962a166cd85c6b84b896`, `6b2f716ad6de2b87bcaf3dc1051bc1743975723d`; CI `50760670658` |
-| 2 | Datatable | Library Objek kini menampilkan tombol Kelola Data hanya untuk Datatable aktif; daftar memperlihatkan sumber (lokal atau snapshot WordPress baca-saja), mode tabel/kartu, dan label kolom; tes feature memverifikasi tautan dan metadata | CI untuk commit tes `723e5577b4827e1d67761045460586a9aaa3f617` sedang antre; belum ada hasil PHPUnit untuk perubahan ini | MENUNGGU HASIL CI | `0795668ce3706e50fbad71143963b96b88afd1b6`, `723e5577b4827e1d67761045460586a9aaa3f617` |
+| 2 | Datatable | Aksi Kelola Data dari Library; metadata sumber/mode/kolom; sumber WordPress read-only; baris manager dirender berdasarkan kolom konfigurasi; tes feature dan kontrak rendering diperbarui | CI run `50788441407` pada HEAD `a2be1c1cedf3aaa1a4809fc11baac3eede25cc72` **SUCCESS**. Browser acceptance Operator masih belum tercatat | IMPLEMENTASI + CI LULUS; BROWSER ACCEPTANCE BELUM DIVERIFIKASI | `0795668ce3706e50fbad71143963b96b88afd1b6`, `723e5577b4827e1d67761045460586a9aaa3f617`, `9ebd673bbf3026999c95c9ac3aa43c43639166b6`, `57978790e41539a2ef93fb38d75ba085787715e5`, `3149f7e12234941a79177aa2fabfabff9522b918`, `a2be1c1cedf3aaa1a4809fc11baac3eede25cc72` |
 | 2a | Perbaikan slug item Datatable | Slug yang diisi dengan teks biasa kini dinormalisasi menjadi format URL (`Susunan Personil Madrasah` → `susunan-personil-madrasah`) sebelum validasi; ditambahkan tes feature | CI belum dijalankan untuk perubahan ini | MENUNGGU CI | `6f935a4540b2c5c53f794f23dbbac18ea6fa4896`, `0f262600286700d7cff09f67929c3df0917425b1`, `41080a4adf2624d4da825ce48d64ceb30894a275` |
 | 3 | Kalender | Belum dikerjakan | Belum dijalankan | MENUNGGU | — |
 | 4 | Grafik dan Statistik | Belum dikerjakan | Belum dijalankan | MENUNGGU | — |
@@ -75,3 +75,12 @@ Status akhir hanya boleh **LULUS** setelah pemeriksaan benar-benar berhasil. Jik
 - Controller tidak lagi membaca atau mengunci tabel `file` untuk item Datatable; tautan dokumen disimpan pada `item_konten.tautan`, sedangkan `file_id` tetap NULL.
 - Tes feature diganti untuk membuktikan form tidak menawarkan `file_id`, tautan Google Drive tersimpan, dan dokumen publish tidak memerlukan unggahan lokal.
 - Status: MENUNGGU CI. Tidak ada perubahan pada berkas fisik atau data produksi.
+
+
+## Pembaruan status Datatable — 21 Desember 2026
+
+- Koreksi atas status tabel siklus: pekerjaan Datatable tidak lagi berstatus menunggu CI. Implementasi Library → Kelola Data, metadata konfigurasi, perlakuan sumber WordPress hanya-baca, dan rendering baris menurut kolom konfigurasi telah masuk ke `main`.
+- Commit lanjutan yang melengkapi alur: `9ebd673bbf3026999c95c9ac3aa43c43639166b6`, `57978790e41539a2ef93fb38d75ba085787715e5`, `3149f7e12234941a79177aa2fabfabff9522b918`, `a2be1c1cedf3aaa1a4809fc11baac3eede25cc72`.
+- CI run `50788441407` untuk HEAD `a2be1c1cedf3aaa1a4809fc11baac3eede25cc72`: **SUCCESS**.
+- Batas yang masih harus dinyatakan jujur: acceptance browser Operator belum tercatat. Ini bukan alasan untuk mengulang implementasi Datatable; hanya verifikasi browser yang belum terbukti dalam log.
+- Instruksi kerja berikutnya: jangan membuka ulang Tahap 2 atau mengaudit Datatable dari awal. Lanjutkan ke objek berikutnya sesuai urutan dokumen tahapan.
