@@ -31,7 +31,7 @@ final class EmbedHtmlSingleFileContractTest extends CIUnitTestCase
         $this->assertStringContainsString("form-action 'none'", $asset);
         $this->assertStringContainsString("connect-src 'none'", $asset);
         $this->assertStringContainsString("sandbox allow-scripts", $asset);
-        $this->assertStringContainsString("$routes->get('embed-html/(:num)'", $routes);
+        $this->assertStringContainsString('\$routes->get(\'embed-html/(:num)\'', $routes);
         $this->assertStringNotContainsString("embed-html/(:num)/(:any)", $routes);
         $this->assertStringContainsString('tepat satu file', $master);
         $this->assertStringNotContainsString('format yang diterima adalah ZIP', $master);
