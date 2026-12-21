@@ -35,7 +35,6 @@ $statColorClass = 'stat-color-' . $statColorKey;
                         <div class="sapa-service-row"><div><strong><?= esc($service['layanan']) ?></strong><small><?= number_format((int) $service['jumlah'], 0, ',', '.') ?> ulasan</small></div><span><?= number_format((float) $service['rata_rata'], 1, ',', '.') ?><small> / 5</small></span></div>
                     <?php endforeach ?>
                 <?php endif ?>
-                <?php if ((int) ($overview['jumlah_layanan_total'] ?? 0) > count($overview['per_layanan'] ?? [])): ?><p class="sapa-more-note">Menampilkan <?= count($overview['per_layanan'] ?? []) ?> layanan dengan peringkat tertinggi dari <?= (int) $overview['jumlah_layanan_total'] ?> layanan.</p><?php endif ?>
             </section>
         </div>
         <?php if (!empty($overview['ulasan_terbaru'])): ?>
@@ -52,8 +51,6 @@ $statColorClass = 'stat-color-' . $statColorKey;
         <?php endif ?>
 
     <?php endif ?>
-    <?php $syncMeta = is_array($overview['meta'] ?? null) ? $overview['meta'] : []; ?>
-    <p class="muted small">Sumber: SAPA<?php if (!empty($syncMeta['last_success'])): ?> · Snapshot: <?= esc($syncMeta['last_success']) ?><?php endif ?><?php if (($syncMeta['status'] ?? '') === 'gagal'): ?> · Sinkronisasi terakhir gagal; snapshot sebelumnya tetap digunakan.<?php elseif (!empty($syncMeta['stale']) && !empty($syncMeta['last_success'])): ?> · Data mungkin kedaluwarsa.<?php elseif (empty($syncMeta['last_success'])): ?> · Belum ada snapshot sinkronisasi yang berhasil.<?php endif ?></p>
     <?php if (!empty($object['is_mockup'])): ?><span class="mockup-note">Data simulasi</span><?php endif ?>
 </section>
 <?php else: ?>
