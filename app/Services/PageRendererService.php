@@ -7,7 +7,7 @@ use CodeIgniter\Database\BaseConnection;
 
 class PageRendererService
 {
-    private const OBJECT_CODES = ['tombol_cta', 'datatable', 'grafik', 'statistik', 'kalender', 'album_foto_drive', 'embed_internal'];
+    private const OBJECT_CODES = ['tombol_cta', 'datatable', 'grafik', 'statistik', 'kalender', 'album_foto_drive', 'embed_internal', 'embed_html'];
 
     public function __construct(private ?BaseConnection $db = null)
     {
@@ -128,6 +128,16 @@ class PageRendererService
                         $object['album_photos'][] = $photo;
                     }
                 }
+                $block['object'] = $object;
+            }
+
+            if ($object['kode'] === 'embed_html') {
+                $package = is_array($object['data']['paket_html'] ?? null) ? $object['data']['paket_html'] : [];
+                $object['embed_html_url'] = ($package['status'] ?? '') === 'active'
+                    ? site_url('embed-html/' . (int) $object['id'] . '/index.html')
+                    : null;
+                $object['embed_height'] = max(200, min(2000, (int) ($object['config']['tinggi'] ?? 720)));
+                $object['embed_package'] = $package;
                 $block['object'] = $object;
             }
 
