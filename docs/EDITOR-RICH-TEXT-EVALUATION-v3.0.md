@@ -1,8 +1,8 @@
 # Arsip Evaluasi Editor Rich Text — CMS PPID v3.0
 
 > Tanggal evaluasi: 19 Desember 2026  
- > Arsip historis. Acuan aktif saat ini adalah `docs/MASTER-CMS.md` v3.7; gunakan audit terbaru `docs/EDITOR-RICH-TEXT-AUDIT-v3.7.md`.  
- > Status: keputusan V1 historis; bukan keputusan final untuk target Teks Kaya V2.
+> Arsip historis. Acuan aktif saat ini adalah `docs/MASTER-CMS.md` v3.7; gunakan audit terbaru `docs/EDITOR-RICH-TEXT-AUDIT-v3.7.md`.  
+> Status: keputusan V1 historis; bukan keputusan final untuk target Teks Kaya V2.
 
 ## 1. Kondisi repository yang relevan
 
