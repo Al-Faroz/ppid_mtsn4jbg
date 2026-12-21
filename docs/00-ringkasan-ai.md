@@ -38,3 +38,7 @@
 - Inventaris baseline Teks Kaya dan target Teks Kaya V2 tercantum pada MASTER-CMS.md §5.2 dan §5.6.
 - Penyajian Embed HTML dan batas CDN tepercaya tercantum pada §6.8 dan §19.3.
 - STATUS.md mencatat commit, status verifikasi, risiko, dan urutan pekerjaan selanjutnya. Teks Kaya V2 belum diimplementasikan.
+
+## Pekerjaan terbaru
+- Preview Embed HTML di Library kini menggunakan route manager terproteksi; endpoint publik tetap hanya untuk instance aktif. Lihat STATUS.md untuk commit dan status CI.
+- Empty state pemilih Objek di Page Editor diringkas. Pembuatan instance langsung dan Teks Kaya V2 tetap perlu acceptance/implementasi bertahap sesuai Master CMS v3.7.
