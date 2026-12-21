@@ -290,4 +290,25 @@ final class LandingPageContractTest extends CIUnitTestCase
         $this->assertStringContainsString('class="stat-unit"', $view);
         $this->assertStringContainsString('white-space:nowrap', $stylesheet);
     }
+
+    public function testLandingVisualSystemUsesMasterSectionOrderGlassSapaAndAccessibleMotion(): void
+    {
+        $page = file_get_contents(APPPATH . 'Views/public/page.php');
+        $layout = file_get_contents(APPPATH . 'Views/public/layout.php');
+        $stylesheet = file_get_contents(ROOTPATH . 'assets/css/public-site.css');
+        $landingStyles = file_get_contents(ROOTPATH . 'assets/css/landing-page.css');
+        $statistic = file_get_contents(APPPATH . 'Views/public/objects/statistik.php');
+
+        $this->assertStringContainsString("'kabar terbaru' => 'news'", $page);
+        $this->assertStringContainsString("'program unggulan' => 'program'", $page);
+        $this->assertStringContainsString("'news' => 20, 'program' => 30", $page);
+        $this->assertStringContainsString('backdrop-filter:blur(20px)', $stylesheet);
+        $this->assertStringContainsString('rgba(4,47,39,.93)', $stylesheet);
+        $this->assertStringContainsString('motion-pending', $stylesheet);
+        $this->assertStringContainsString('prefers-reduced-motion', $stylesheet);
+        $this->assertStringContainsString('data-count-up="true"', $statistic);
+        $this->assertStringContainsString('Intl.NumberFormat', $layout);
+        $this->assertStringContainsString('is-section-program>.page-block-wrap.is-cta', $landingStyles);
+    }
+
 }
