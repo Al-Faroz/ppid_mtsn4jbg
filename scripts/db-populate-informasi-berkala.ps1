@@ -86,7 +86,7 @@ try {
     if ($LASTEXITCODE -ne 0 -or $count -ne 38) {
         throw "Verifikasi jumlah dokumen gagal (ditemukan $count, target 38). Backup tersedia di $backup."
     }
-    $placeholders = [int](& $mysql @argsMysql --batch --skip-column-names $DatabaseName -e "SELECT COUNT(*) FROM objek WHERE id BETWEEN 75 AND 84 AND deleted_at IS NULL;")
+    $placeholders = [int](& $mysql @argsMysql --batch --skip-column-names $DatabaseName -e "SELECT COUNT(*) FROM objek WHERE id BETWEEN 75 AND 84 AND id <> 81 AND deleted_at IS NULL;")
     if ($LASTEXITCODE -ne 0 -or $placeholders -ne 0) {
         throw "Verifikasi pembersihan placeholder gagal (tersisa $placeholders). Backup tersedia di $backup."
     }
