@@ -23,10 +23,20 @@ class EmbedHtmlAssetController extends BaseController
         if (! in_array($ext, ['html','htm','css','js','mjs','json','txt','svg','png','jpg','jpeg','gif','webp','ico','woff','woff2','ttf','otf','map'], true)) return $this->response->setStatusCode(404);
         $body = file_get_contents($file);
         if (! is_string($body)) return $this->response->setStatusCode(404);
+        $site = parse_url(site_url());
+        $origin = ($site['scheme'] ?? 'https') . '://' . ($site['host'] ?? 'localhost');
+        if (isset($site['port'])) $origin .= ':' . (int) $site['port'];
+        $csp = "default-src 'none'; script-src 'unsafe-inline' " . $origin
+            . "; style-src 'unsafe-inline' " . $origin
+            . "; img-src data: " . $origin
+            . "; font-src data: " . $origin
+            . "; media-src " . $origin
+            . "; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors " . $origin
+            . "; sandbox allow-scripts allow-forms";
         $response = $this->response->setHeader('X-Content-Type-Options', 'nosniff')
             ->setHeader('Referrer-Policy', 'no-referrer')
             ->setHeader('Cache-Control', 'private, max-age=300')
-            ->setHeader('Content-Security-Policy', "default-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; sandbox allow-scripts allow-forms")
+            ->setHeader('Content-Security-Policy', $csp)
             ->setContentType(EmbedHtmlPackage::mime($file));
         return $response->setBody($body);
     }
