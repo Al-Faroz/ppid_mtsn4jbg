@@ -152,7 +152,7 @@ class ObjekController extends BaseController
                 $storedContent = json_decode((string) ($lockedObject['data'] ?? '{}'), true);
                 $updatedContent = json_decode((string) ($data['data'] ?? '{}'), true);
                 if (! is_array($storedContent) || ! is_array($updatedContent)) {
-                    throw new \\RuntimeException('Data Embed HTML tidak valid; metadata file tidak dapat dipertahankan.');
+                    throw new \RuntimeException('Data Embed HTML tidak valid; metadata file tidak dapat dipertahankan.');
                 }
                 if (isset($storedContent['file_html']) && is_array($storedContent['file_html'])) {
                     $updatedContent['file_html'] = $storedContent['file_html'];
