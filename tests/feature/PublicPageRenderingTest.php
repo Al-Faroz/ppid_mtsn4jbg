@@ -464,6 +464,7 @@ final class PublicPageRenderingTest extends CIUnitTestCase
         $safeUrl = 'https://example.com/informasi-kegiatan';
         $this->createItem($objectId, 'Agenda dengan tautan ' . $this->suffix, 'publish', [
             'tanggal' => '2026-12-21',
+            'ringkasan' => 'Ringkasan agenda publik ' . $this->suffix,
             'tautan' => $safeUrl,
         ]);
         $this->createItem($objectId, 'Agenda tautan berbahaya ' . $this->suffix, 'publish', [
@@ -476,6 +477,7 @@ final class PublicPageRenderingTest extends CIUnitTestCase
         $body = $response->getBody();
 
         $this->assertStringContainsString('href="' . $safeUrl . '"', $body);
+        $this->assertStringContainsString('Ringkasan agenda publik ' . $this->suffix, $body);
         $this->assertStringContainsString('target="_blank" rel="noopener noreferrer"', $body);
         $this->assertStringNotContainsString('javascript:alert(1)', $body);
         $this->assertSame(1, substr_count($body, 'class="calendar-event-link"'));
