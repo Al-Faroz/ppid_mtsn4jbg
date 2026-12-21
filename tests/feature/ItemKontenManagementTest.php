@@ -115,6 +115,32 @@ final class ItemKontenManagementTest extends CIUnitTestCase
         $this->assertSame('susunan-personil-madrasah', $row['slug']);
     }
 
+    public function testNewItemsReceiveNextOrderAndOrderCanBeEdited(): void
+    {
+        $first = $this->payload();
+        $first['urutan'] = '88';
+        $this->postWithCsrf('/manager/item-konten/' . $this->objectId, $first)
+            ->assertRedirectTo('manager/item-konten/' . $this->objectId);
+        $row1 = $this->fixtureDb->table('item_konten')->where('objek_id', $this->objectId)->get()->getRowArray();
+        $this->assertIsArray($row1);
+        $this->items[] = (int) $row1['id'];
+        $this->assertSame(1, (int) $row1['urutan']);
+
+        $second = array_merge($this->payload(), ['judul' => 'Baris kedua ' . $this->suffix, 'slug' => 'baris-kedua-' . $this->suffix]);
+        $this->postWithCsrf('/manager/item-konten/' . $this->objectId, $second)
+            ->assertRedirectTo('manager/item-konten/' . $this->objectId);
+        $row2 = $this->fixtureDb->table('item_konten')->where('objek_id', $this->objectId)
+            ->where('slug', 'baris-kedua-' . $this->suffix)->get()->getRowArray();
+        $this->assertIsArray($row2);
+        $this->items[] = (int) $row2['id'];
+        $this->assertSame(2, (int) $row2['urutan']);
+
+        $this->postWithCsrf('/manager/item-konten/' . $this->objectId . '/' . $row2['id'],
+            array_merge($second, ['urutan' => '7']))
+            ->assertRedirectTo('manager/item-konten/' . $this->objectId);
+        $this->assertSame(7, (int) $this->fixtureDb->table('item_konten')->where('id', $row2['id'])->get()->getRow('urutan'));
+    }
+
     public function testCalendarRequiresStartDateAndAcceptsValidAgenda(): void
     {
         $type=$this->fixtureDb->table('jenis_objek')->where('kode','kalender')->get()->getRowArray();
