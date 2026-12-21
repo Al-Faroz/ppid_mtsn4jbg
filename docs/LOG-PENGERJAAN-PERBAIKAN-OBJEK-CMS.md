@@ -120,3 +120,6 @@ Status akhir hanya boleh **LULUS** setelah pemeriksaan benar-benar berhasil. Jik
 - Tes baru: `testCalendarEditorExposesAgendaInformationLinkField`; tes publik tautan diperluas untuk memastikan ringkasan tampil.
 - Commit: `904cfb816cd38370ebca086f4d54a330fe997cbc`, `d7c9cf7f90d7bd039a940601088b1ec82cbb04d0`, `8fea244420fb3ba05053bb2469e68d29e51a9c6f`, `49cba63d525ba7a91e243b021d6322b7d5f81746`.
 - Status: menunggu CI; browser acceptance belum diverifikasi.
+
+- Tes tambahan Kalender: `testCalendarPublishesOnlyActivePublishedAgendaInChronologicalOrder` memastikan agenda draft/terhapus tidak bocor ke publik dan urutan agenda kronologis.
+- Commit tes: `a7bbfebb35dd01a3c8cc5f592936db271deacfa6`; menunggu CI terbaru.
