@@ -1,4 +1,10 @@
 ## 2026-12-21
+- Hapus panel latar hijau/mint, border, shadow, dan padding berlebih pada wrapper section Landing Page.
+- Bersihkan aturan CSS lama yang menargetkan struktur page-content langsung dan bertentangan dengan struktur section baru.
+- Kartu Portal Layanan disederhanakan; kartu Statistik memakai padding terukur dan angka-satuan inline.
+- Cache-busting stylesheet publik; regression tests untuk section dan satuan statistik.
+
+## 2026-12-21
 - Perbaikan Landing Page: grid mandiri untuk section yang membungkus blok, mencegah item Statistik/CTA kehilangan konteks grid dan saling bertumpuk.
 - Perapian navigasi responsif: satu state hamburger untuk layar kecil, dropdown relatif pada desktop, submenu mengalir di bawah item pada mobile.
 - Perapian SAPA KPI dan kartu Statistik: ukuran tipografi responsif, angka tabular, label wrap, panel detail tidak memaksa lebar minimum, dan breakpoint layar sempit.
