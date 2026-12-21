@@ -1,3 +1,10 @@
+## 21 Desember 2026 — Paste berformat Word/Excel pada Teks Kaya
+- Kebijakan paste yang sebelumnya memaksa semua clipboard menjadi `text/plain` diganti dengan pembacaan `text/html` terlebih dahulu dan fallback ke teks biasa.
+- HTML clipboard dibangun ulang melalui allowlist semantik: paragraf, heading, format inline, daftar, tautan aman, serta struktur tabel (`table`, `thead`, `tbody`, `tfoot`, `tr`, `th`, `td`, `rowspan`, `colspan`). Ini mempertahankan tabel salinan Excel dan format dasar Word tanpa membawa style Office.
+- Span Office hanya dipetakan ke strong/em/u berdasarkan properti tipografi aman; class, style, atribut event, elemen aktif, iframe, gambar/asset clipboard, dan URL berbahaya tidak diteruskan. Gambar tetap harus melalui Media Library.
+- Menambahkan regression contract untuk memastikan jalur HTML clipboard, allowlist tabel/format, dan penolakan elemen aktif tersedia.
+- Batas: belum menjanjikan konversi sempurna seluruh fitur khusus Office (mis. SmartArt, komentar, track changes, rumus/format angka Excel, dan gambar clipboard). Browser paste acceptance Word/Excel dan CI masih harus dijalankan.
+
 ## 21 Desember 2026 — Perbaikan responsif halaman publik R1
 - Menghapus pembatas lebar 72ch yang membuat paragraf, daftar, dan kutipan halaman dinamis hanya memakai kolom sempit pada desktop.
 - Konten Teks Kaya kini mengikuti lebar area halaman; tabel Teks Kaya dapat digeser horizontal tanpa memaksa seluruh halaman melebar.
