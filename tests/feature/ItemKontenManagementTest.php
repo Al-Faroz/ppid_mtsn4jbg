@@ -126,6 +126,40 @@ final class ItemKontenManagementTest extends CIUnitTestCase
         $this->assertNull($row['tanggal']);
     }
 
+    public function testDatatableManagerListUsesConfiguredColumnLabelsAndValues(): void
+    {
+        $this->fixtureDb->table('objek')->where('id', $this->objectId)->update([
+            'konfigurasi' => json_encode([
+                'kolom' => [
+                    ['field' => 'judul', 'label' => 'Nama Dokumen'],
+                    ['field' => 'ringkasan', 'label' => 'Keterangan Dokumen'],
+                    ['field' => 'tautan', 'label' => 'Link Dokumen'],
+                ],
+                'profil_dokumen' => 'dengan_dokumen',
+            ]),
+        ]);
+
+        $url = 'https://drive.google.com/file/d/list-' . $this->suffix . '/view';
+        $this->postWithCsrf('/manager/item-konten/' . $this->objectId, array_merge($this->payload(), [
+            'judul' => 'SK Daftar ' . $this->suffix,
+            'ringkasan' => 'Keterangan baris ' . $this->suffix,
+            'tautan' => $url,
+        ]))->assertRedirectTo('manager/item-konten/' . $this->objectId);
+
+        $response = $this->get('/manager/item-konten/' . $this->objectId);
+        $response->assertOK();
+        $body = (string) $response->response()->getBody();
+        $this->assertStringContainsString('Nama Dokumen', $body);
+        $this->assertStringContainsString('Keterangan Dokumen', $body);
+        $this->assertStringContainsString('Link Dokumen', $body);
+        $this->assertStringContainsString('SK Daftar ' . $this->suffix, $body);
+        $this->assertStringContainsString('Keterangan baris ' . $this->suffix, $body);
+        $this->assertStringContainsString('Buka dokumen Drive', $body);
+        $row = $this->fixtureDb->table('item_konten')->where('objek_id', $this->objectId)->where('tautan', $url)->get()->getRowArray();
+        $this->assertIsArray($row);
+        $this->items[] = (int) $row['id'];
+    }
+
     public function testOperatorCanCreateUpdateAndScopeItemsToOneObject(): void
     {
         $input=$this->payload(); $this->postWithCsrf('/manager/item-konten/'.$this->objectId,$input)->assertRedirectTo('manager/item-konten/'.$this->objectId);
