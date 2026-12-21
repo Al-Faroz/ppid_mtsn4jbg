@@ -2,6 +2,7 @@
     'use strict';
     const requestType = 'ppid:wordpress-news:request';
     const responseType = 'ppid:wordpress-news:response';
+    const endpointUrl = new URL('../../api/public/wordpress-news', document.currentScript?.src || window.location.href);
     const allowedFrames = new Set();
     const isEmbedFrame = (frame) => {
         try {
@@ -23,8 +24,7 @@
         const page = Math.max(1, Math.min(100, Number.parseInt(params.page, 10) || 1));
         const perPage = Math.max(1, Math.min(24, Number.parseInt(params.per_page, 10) || 9));
         const search = typeof params.search === 'string' ? params.search.slice(0, 100) : '';
-        const scriptUrl = document.currentScript?.src || window.location.href;
-        const url = new URL('../../api/public/wordpress-news', scriptUrl);
+        const url = new URL(endpointUrl.toString());
         url.search = new URLSearchParams({ page: String(page), per_page: String(perPage), search }).toString();
         let payload;
         try {
