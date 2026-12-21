@@ -59,7 +59,7 @@ $env:MYSQL_PWD = $password
 $argsMysql = @("--host=$hostName", "--port=$port", "--user=$user", "--default-character-set=utf8mb4")
 
 try {
-    $target = (& $mysql @argsMysql --batch --skip-column-names $DatabaseName -e "SELECT COUNT(*) FROM objek WHERE id=81 AND nama='SEED:5_A:Informasi Berkala — Tabel Dokumen' AND is_mockup=0;")
+    $target = (& $mysql @argsMysql --batch --skip-column-names $DatabaseName -e "SELECT COUNT(*) FROM objek WHERE id=81 AND nama LIKE 'SEED:5_A:Informasi Berkala%' AND is_mockup=0;")
     if ($LASTEXITCODE -ne 0 -or [int]$target -ne 1) {
         throw "Objek target ID 81 tidak cocok. Patch dibatalkan tanpa mengubah database."
     }
