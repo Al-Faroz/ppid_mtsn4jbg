@@ -135,3 +135,20 @@ Status akhir hanya boleh **LULUS** setelah pemeriksaan benar-benar berhasil. Jik
 
 - Tes siklus CRUD khusus Kalender ditambahkan: `testCalendarAgendaCanBeEditedSoftDeletedAndRestoredWithinItsObject`, mencakup create/edit, perubahan status draft→publish, ringkasan, tautan, agenda lintas hari, soft delete, dan restore dengan data tetap utuh.
 - Commit tes CRUD: `480087f14aee4aa050e1172a4b628e7cb2f8e99d`; menunggu CI gabungan terbaru.
+
+### Kalender — pengujian isolasi lintas-Objek
+
+- Ditambahkan `testCalendarAgendaCannotBeMutatedThroughAnotherObjectId` pada `tests/feature/ItemKontenManagementTest.php`.
+- Tes membuat dua Objek Kalender terisolasi pada database tes, lalu memastikan update, soft delete, dan restore melalui ID Objek yang salah ditolak (404), sementara agenda pada Objek asal tidak berubah dan tetap aktif.
+- CI #2164 (`50795220348`) untuk commit `7abe10b1d33070527a885130208661bb9d78d459`: MariaDB 10.4 **SUCCESS**, MySQL 5.7 **SUCCESS**. Tes isolasi lulus pada kedua engine.
+- Status Kalender: seluruh pemeriksaan otomatis yang tercakup roadmap lulus; browser acceptance Operator desktop/mobile masih belum diverifikasi, sehingga tahap belum diberi status selesai penuh.
+- Commit tes: `7abe10b1d33070527a885130208661bb9d78d459`.
+
+### Tahap 4 — Grafik/Statistik: sumber SAPA harus otoritatif
+
+- Ditemukan ketidaksesuaian: ketika `dataset_kode` SAPA dipilih tetapi snapshot metrik tidak ditemukan, renderer membiarkan nilai manual tersimpan tetap terlihat. Itu dapat menyajikan angka lama seolah-olah berasal dari SAPA.
+- `PageRendererService` kini menandai hasil metrik SAPA secara eksplisit. Bila metrik tidak tersedia, renderer publik menampilkan empty state “Data SAPA belum tersedia” dan tidak memakai nilai manual lama. Mode manual (dataset kosong) tetap memakai nilai manual sebagaimana sebelumnya.
+- Keterangan form Statistik diperjelas agar Operator memahami perbedaan mode manual dan snapshot SAPA otoritatif.
+- Tes feature ditambahkan untuk membuktikan nilai manual lama tidak bocor saat dataset SAPA tidak tersedia; tes editor memeriksa petunjuk mode manual/SAPA.
+- Commits implementasi/tes: `ef4d336599b1e28fba1156386724d25151579725`, `1b86ef5d5c1b752a1798c75736e532f9b37bbaac`, `89c2875554372d4818f0f0c9b23f898cd87a9772`, `95ef5a2e33b9d2b321f1af049a3619e0c9c3d269`, `dad17696a6b46fd24767a17be7b13d2e3235aaaf`.
+- CI untuk Tahap 4 masih berjalan; belum menyatakan lulus sampai kedua engine selesai.
