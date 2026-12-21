@@ -23,7 +23,8 @@
         const page = Math.max(1, Math.min(100, Number.parseInt(params.page, 10) || 1));
         const perPage = Math.max(1, Math.min(24, Number.parseInt(params.per_page, 10) || 9));
         const search = typeof params.search === 'string' ? params.search.slice(0, 100) : '';
-        const url = new URL('/api/public/wordpress-news', window.location.origin);
+        const scriptUrl = document.currentScript?.src || window.location.href;
+        const url = new URL('../../api/public/wordpress-news', scriptUrl);
         url.search = new URLSearchParams({ page: String(page), per_page: String(perPage), search }).toString();
         let payload;
         try {
