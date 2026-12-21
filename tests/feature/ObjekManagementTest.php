@@ -399,6 +399,33 @@ final class ObjekManagementTest extends CIUnitTestCase
         $this->assertSame(0, $this->fixtureDb->table('objek')->where('nama', $negativePie['nama'])->countAllResults());
     }
 
+    public function testGrafikRejectsNestedArrayLabelsAndValuesWithoutWarningsOrPersistence(): void
+    {
+        $base = [
+            'jenis_objek_id' => (string) $this->grafikTypeId,
+            'opsi' => ['warna' => 'emerald', 'tinggi' => '300'],
+            'aktif' => '1',
+            'is_mockup' => '1',
+        ];
+
+        $invalidPayloads = [
+            [
+                'nama' => 'Grafik nested label ' . $this->suffix,
+                'konten' => ['judul' => 'Uji nested label', 'jenis' => 'bar', 'legenda' => '', 'label' => [['A'], 'B'], 'nilai' => ['10', '20']],
+            ],
+            [
+                'nama' => 'Grafik nested value ' . $this->suffix,
+                'konten' => ['judul' => 'Uji nested value', 'jenis' => 'line', 'legenda' => '', 'label' => ['A', 'B'], 'nilai' => [['10'], '20']],
+            ],
+        ];
+
+        foreach ($invalidPayloads as $invalid) {
+            $payload = $base + $invalid;
+            $this->postWithCsrf('/manager/objek', $payload)->assertRedirect();
+            $this->assertSame(0, $this->fixtureDb->table('objek')->where('nama', $payload['nama'])->countAllResults());
+        }
+    }
+
     public function testGrafikPreviewRouteMatchesPublishedPageOutputForValidatedPairs(): void
     {
         $pageId = $this->createPage();
