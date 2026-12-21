@@ -163,9 +163,9 @@ final class ItemKontenManagementTest extends CIUnitTestCase
         $this->assertSame('15:00:00',$row['waktu_mulai']);
         $this->assertSame('16:00:00',$row['waktu_selesai']);
     }
-    public function testDocumentProfileRequiresAttachmentOnlyForPublishedRows(): void
+    public function testDocumentProfileRequiresGoogleDriveLinkOnlyForPublishedRows(): void
     {
-        $this->fixtureDb->table('objek')->where('id',$this->objectId)->update(['konfigurasi'=>json_encode(['profil_dokumen'=>'dengan_dokumen'])]);
+        $this->fixtureDb->table('objek')->where('id',$this->objectId)->update(['konfigurasi'=>json_encode(['kolom'=>[['field'=>'judul','label'=>'Nama Dokumen'],['field'=>'tautan','label'=>'Link Google Drive']],'profil_dokumen'=>'dengan_dokumen'])]);
         $this->postWithCsrf('/manager/item-konten/'.$this->objectId,$this->payload())->assertRedirectTo('manager/item-konten/'.$this->objectId);
         $row=$this->fixtureDb->table('item_konten')->where('objek_id',$this->objectId)->get()->getRowArray(); $this->items[]=(int)$row['id'];
         $this->postWithCsrf('/manager/item-konten/'.$this->objectId,array_merge($this->payload(),['status'=>'publish','slug'=>'publish-'.$this->suffix]))->assertRedirect();
@@ -208,9 +208,8 @@ final class ItemKontenManagementTest extends CIUnitTestCase
         $this->assertNull($row['file_id']);
     }
 
-    public function testNonDocumentProfileRejectsAttachmentsAndInvalidDateRanges(): void
+    public function testNonDocumentProfileRejectsInvalidDateRanges(): void
     {
-        $this->postWithCsrf('/manager/item-konten/'.$this->objectId,array_merge($this->payload(),['file_id'=>'1']))->assertRedirect();
         $this->postWithCsrf('/manager/item-konten/'.$this->objectId,array_merge($this->payload(),['tanggal'=>'2026-12-20','tanggal_selesai'=>'2026-12-19']))->assertRedirect();
         $this->assertSame(0,$this->fixtureDb->table('item_konten')->where('objek_id',$this->objectId)->countAllResults());
     }
