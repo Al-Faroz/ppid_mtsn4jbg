@@ -1,3 +1,7 @@
+
+## 2026-12-21 — Default WhatsApp/social link preview
+- Tambahkan endpoint gambar sosial PNG 1200×630 sebagai fallback Open Graph, metadata gambar lengkap, dan `twitter:image`; gambar khusus dari pengaturan SEO tetap diprioritaskan.
+- Endpoint memerlukan PHP GD; validasi crawler/WhatsApp di hosting masih perlu dilakukan.
 ## 2026-12-21 — Bridge berita WordPress pada Embed HTML\n- Tambahkan endpoint JSON baca-saja dari cache WordPress lokal, bridge postMessage yang dibatasi ke iframe Embed HTML, dan integrasi script pada shell publik.\n- Pertahankan sandbox iframe serta `connect-src 'none'`; pencarian/paginasi tetap didukung melalui cache PPID.\n- Sediakan pembaruan file berita Embed HTML agar memakai bridge, bukan REST API WordPress lintas-origin.\n- CI dan uji browser live belum diverifikasi.\n\n## 2026-12-21 — Penyegaran Dashboard Administrasi R1
 - Mengganti label brand sidebar menjadi “MTsN 4”.
 - Mengganti karakter Unicode campuran pada ikon menu dengan Boxicons.
