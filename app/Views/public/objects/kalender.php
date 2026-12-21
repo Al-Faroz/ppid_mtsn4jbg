@@ -68,6 +68,15 @@ foreach ($items as $item) {
                     <strong><?= esc($item['judul']) ?></strong>
                     <?php if (!empty($item['lokasi'])): ?><div class="muted"><?= esc($item['lokasi']) ?></div><?php endif ?>
                     <?php if (!empty($item['isi'])): ?><p><?= esc(strip_tags($item['isi'])) ?></p><?php endif ?>
+                    <?php
+                    $eventUrl = trim((string) ($item['tautan'] ?? ''));
+                    $eventParts = $eventUrl !== '' ? parse_url($eventUrl) : false;
+                    $eventIsInternal = $eventUrl !== '' && str_starts_with($eventUrl, '/') && ! str_starts_with($eventUrl, '//') && ! preg_match('/[\\x00-\\x20\\\\]/', $eventUrl);
+                    $eventIsHttps = filter_var($eventUrl, FILTER_VALIDATE_URL) !== false && is_array($eventParts)
+                        && strtolower((string) ($eventParts['scheme'] ?? '')) === 'https'
+                        && ! isset($eventParts['user']) && ! isset($eventParts['pass']);
+                    ?>
+                    <?php if ($eventIsInternal || $eventIsHttps): ?><a class="calendar-event-link" href="<?= esc($eventUrl, 'attr') ?>"<?= $eventIsHttps ? ' target="_blank" rel="noopener noreferrer"' : '' ?>>Informasi kegiatan</a><?php endif ?>
                 </div>
             <?php endforeach ?>
         </div>
