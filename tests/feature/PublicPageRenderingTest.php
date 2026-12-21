@@ -516,7 +516,7 @@ final class PublicPageRenderingTest extends CIUnitTestCase
     {
         // Navigation must follow the real active menu/page relationships.
         // Legacy is_mockup metadata must not silently erase published navigation.
-        $renderer = new \\App\\Services\\PageRendererService($this->db);
+        $renderer = new \App\Services\PageRendererService($this->db);
         $navigation = $renderer->navigation();
         $this->assertCount(7, $navigation);
         $this->assertSame(29, array_sum(array_map(static fn (array $item): int => count($item['children']), $navigation)));
