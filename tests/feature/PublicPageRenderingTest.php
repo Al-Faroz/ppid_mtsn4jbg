@@ -293,6 +293,31 @@ final class PublicPageRenderingTest extends CIUnitTestCase
         $this->assertStringNotContainsString('999999', $body);
     }
 
+    public function testGrafikPreviewUsesSameValidatedLabelValuePairsAsPublicRenderer(): void
+    {
+        $pageId = $this->createPage('grafik-preview-contract', 'publish');
+        $this->createObjectBlock($pageId, 'grafik', [], [
+            'judul' => 'Grafik Preview Contract ' . $this->suffix,
+            'jenis' => 'line',
+            'label' => ['Valid', '   ', str_repeat('x', 81), 'Berikutnya'],
+            'nilai' => [10, 987654, 123456, 20],
+        ]);
+
+        $public = $this->get('/grafik-preview-contract-' . $this->suffix);
+        $public->assertOK();
+        $page = $this->db->table('halaman')->where('id', $pageId)->get()->getRowArray();
+        $preview = (new \\App\\Services\\PageRendererService($this->db))->renderPage($page, true);
+
+        foreach ([$public->getBody(), $preview] as $html) {
+            $this->assertStringContainsString('Grafik Preview Contract ' . $this->suffix, $html);
+            $this->assertStringContainsString('Valid', $html);
+            $this->assertStringContainsString('Berikutnya', $html);
+            $this->assertStringNotContainsString('987654', $html);
+            $this->assertStringNotContainsString('123456', $html);
+            $this->assertSame(1, substr_count($html, '<polyline'));
+        }
+    }
+
     public function testGrafikRendererShowsEmptyStateWhenEveryStoredLabelIsBlank(): void
     {
         $pageId = $this->createPage('graph-blank-labels', 'publish');
