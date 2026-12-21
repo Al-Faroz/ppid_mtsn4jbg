@@ -399,6 +399,53 @@ final class ObjekManagementTest extends CIUnitTestCase
         $this->assertSame(0, $this->fixtureDb->table('objek')->where('nama', $negativePie['nama'])->countAllResults());
     }
 
+    public function testGrafikPreviewRouteMatchesPublishedPageOutputForValidatedPairs(): void
+    {
+        $pageId = $this->createPage();
+        $page = $this->fixtureDb->table('halaman')->where('id', $pageId)->get()->getRowArray();
+
+        $payload = [
+            'jenis_objek_id' => (string) $this->grafikTypeId,
+            'nama' => 'Grafik preview route ' . $this->suffix,
+            'konten' => [
+                'judul' => 'Grafik Preview Route ' . $this->suffix,
+                'jenis' => 'line',
+                'legenda' => 'Data terverifikasi',
+                'label' => ['Valid', '   ', str_repeat('x', 81), 'Berikutnya'],
+                'nilai' => ['10', '987654', '123456', '20'],
+            ],
+            'opsi' => ['warna' => 'emerald', 'tinggi' => '300'],
+            'aktif' => '1',
+            'is_mockup' => '0',
+        ];
+
+        $this->postWithCsrf('/manager/objek', $payload)->assertRedirectTo('manager/objek');
+        $object = $this->fixtureDb->table('objek')->where('nama', $payload['nama'])->get()->getRowArray();
+        $this->assertIsArray($object);
+        $this->objectIds[] = (int) $object['id'];
+
+        (new \\App\\Services\\PageBlockService($this->fixtureDb))->attachObject($pageId, (int) $object['id']);
+        $this->fixtureDb->table('halaman')->where('id', $pageId)->update(['status' => 'publish']);
+
+        $preview = $this->get('/manager/halaman/' . $pageId . '/preview');
+        $preview->assertOK();
+        $public = $this->get('/objek-' . $this->suffix);
+        $public->assertOK();
+
+        foreach ([$preview->getBody(), $public->getBody()] as $html) {
+            $this->assertStringContainsString('Grafik Preview Route ' . $this->suffix, $html);
+            $this->assertStringContainsString('Valid', $html);
+            $this->assertStringContainsString('Berikutnya', $html);
+            $this->assertStringContainsString('Data terverifikasi', $html);
+            $this->assertStringNotContainsString('987654', $html);
+            $this->assertStringNotContainsString('123456', $html);
+            $this->assertSame(1, substr_count($html, '<polyline'));
+        }
+
+        $this->assertStringContainsString('private, no-store', $preview->response()->getHeaderLine('Cache-Control'));
+        $this->assertStringContainsString('noindex, nofollow', $preview->response()->getHeaderLine('X-Robots-Tag'));
+    }
+
     public function testStatistikRejectsNonFiniteNumericValues(): void
     {
         foreach (['1e309', '-1e309'] as $index => $value) {
