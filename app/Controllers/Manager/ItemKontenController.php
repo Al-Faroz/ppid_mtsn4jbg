@@ -310,7 +310,15 @@ class ItemKontenController extends BaseController
         }
         if ($fields === []) return redirect()->back()->withInput()->with('error', 'Datatable belum memiliki kolom input yang valid. Atur kolom pada konfigurasi Objek.');
 
-        $withDocument = ($config['profil_dokumen'] ?? 'tanpa_dokumen') === 'dengan_dokumen';
+        $documentColumn = false;
+        foreach (($config['kolom'] ?? []) as $column) {
+            if (is_array($column) && ($column['field'] ?? '') === 'tautan'
+                && preg_match('/dokumen/i', (string) ($column['label'] ?? ''))) {
+                $documentColumn = true;
+                break;
+            }
+        }
+        $withDocument = ($config['profil_dokumen'] ?? 'tanpa_dokumen') === 'dengan_dokumen' || $documentColumn;
         // These are system-level fields: validate them even when they are not
         // displayed as configurable Datatable columns.
         $rules = [
