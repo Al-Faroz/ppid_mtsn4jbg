@@ -1,3 +1,12 @@
+## 2026-12-21 — Master CMS v3.7: Page Editor, Embed HTML, dan Teks Kaya V2
+- Memperbarui MASTER-CMS.md sebagai satu-satunya acuan normatif v3.7.
+- Mendokumentasikan baseline kemampuan Teks Kaya yang benar-benar ditemukan pada kode dan menetapkan target Teks Kaya V2 bergaya Gutenberg secara bertahap, termasuk pemformatan, media/tabel, layout, interaksi, sanitizer, keamanan, aksesibilitas, dan acceptance.
+- Menetapkan modal pencarian Library di Page Editor, dukungan jenis embed_html, serta dua jalur pembuatan instance: reusable dari Library dan create-and-attach langsung dari konteks halaman dalam satu transaksi.
+- Menyelaraskan kontrak Embed HTML: file tetap satu HTML utuh, rendering iframe sandbox, CDN HTTPS allowlist terkurasi, API/form/navigation tetap diblokir, no-store/checksum, pemeriksaan file fisik, dan preview operator terotorisasi.
+- STATUS.md memisahkan implementasi yang sudah dikirim dari acceptance yang belum terverifikasi; Teks Kaya V2 tetap pekerjaan mendatang.
+- Ringkasan AI diperbarui ke Master CMS v3.7.
+- Pembaruan dokumentasi saja; tidak mengubah kode aplikasi, database, konten, atau kredensial.
+
 ## 2026-12-21 — Revisi header publik dan tautan SPMB
 - Ganti identitas header menjadi "MTsN 4 JOMBANG" dan "Portal Informasi Terpadu".
 - Ganti label PPID di kanan header dengan tombol merah "SPMB" yang membuka https://spmb.mtsn4jombang.org/ pada tab baru.
