@@ -248,3 +248,31 @@
 .layout-landing .page-content>.page-block-wrap.is-section-statistics .rich-content h2,
 .layout-landing .page-content>.page-block-wrap.is-section-statistics .rich-content h3{color:#f4fff9}
 .layout-landing .page-content>.page-block-wrap.is-section-statistics .rich-content p{color:#bdd4cc}
+
+/* Landing sections are true CMS block groups: heading + related objects share one visual region. */
+.layout-landing .page-content>.landing-section{grid-column:1/-1;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));align-items:stretch;gap:clamp(.85rem,1.8vw,1.35rem);min-width:0;padding:clamp(1.1rem,2.5vw,1.8rem);border:1px solid rgba(7,93,72,.11);border-radius:24px;box-shadow:0 14px 38px rgba(4,47,39,.06)}
+.layout-landing .landing-section>.page-block-wrap{grid-column:1/-1;min-width:0}
+.layout-landing .landing-section.is-section-services{background:linear-gradient(135deg,rgba(7,93,72,.10),rgba(167,243,208,.34));border-color:rgba(7,93,72,.16)}
+.layout-landing .landing-section.is-section-services>.page-block-wrap.is-cta{grid-column:span 4}
+.layout-landing .landing-section.is-section-program{background:linear-gradient(135deg,rgba(4,47,39,.055),rgba(167,243,208,.19));border-color:rgba(7,93,72,.10)}
+.layout-landing .landing-section.is-section-program>.page-block-wrap.is-cta{grid-column:span 6}
+.layout-landing .landing-section.is-section-news{background:linear-gradient(145deg,#fff,rgba(167,243,208,.2));border-color:rgba(7,93,72,.10)}
+.layout-landing .landing-section.is-section-statistics{background:linear-gradient(135deg,#042f27,#075d48);border-color:rgba(167,243,208,.28);box-shadow:0 18px 44px rgba(4,47,39,.16)}
+.layout-landing .landing-section.is-section-statistics .rich-content{background:transparent;border:0;box-shadow:none;color:#f4fff9}
+.layout-landing .landing-section.is-section-statistics .rich-content h2,
+.layout-landing .landing-section.is-section-statistics .rich-content h3{color:#f4fff9}
+.layout-landing .landing-section.is-section-statistics .rich-content p{color:#bdd4cc}
+.layout-landing .landing-section.is-section-statistics>.page-block-wrap.is-statistic{grid-column:span 3;background:rgba(255,255,255,.94);border-radius:16px;padding:0;box-shadow:0 8px 22px rgba(0,20,16,.12)}
+.layout-landing .landing-section.is-section-statistics>.page-block-wrap.is-statistic .object-card{height:100%;background:transparent;border:0;box-shadow:none}
+@media(max-width:900px){
+ .layout-landing .landing-section.is-section-services>.page-block-wrap.is-cta,
+ .layout-landing .landing-section.is-section-program>.page-block-wrap.is-cta,
+ .layout-landing .landing-section.is-section-statistics>.page-block-wrap.is-statistic{grid-column:span 6}
+}
+@media(max-width:600px){
+ .layout-landing .page-content>.landing-section{grid-template-columns:1fr}
+ .layout-landing .landing-section>.page-block-wrap,
+ .layout-landing .landing-section.is-section-services>.page-block-wrap.is-cta,
+ .layout-landing .landing-section.is-section-program>.page-block-wrap.is-cta,
+ .layout-landing .landing-section.is-section-statistics>.page-block-wrap.is-statistic{grid-column:1/-1}
+}
