@@ -625,7 +625,17 @@ class MasterController extends BaseController
             if ($group === 'integrasi' && $key === 'embed_internal_sources' && ! $this->isSuperAdmin()) {
                 continue;
             }
-            $value=$this->request->getPost($key);
+            $value = $this->request->getPost($key);
+            // SEO image selection must not depend on JavaScript copying a
+            // visible control into a hidden field. Read the actual controls
+            // directly so Media Library selection and external URLs persist
+            // even when the preview script fails or is unavailable.
+            if ($group === 'seo' && $key === 'seo_og_default') {
+                $externalOg = trim((string) $this->request->getPost('seo_og_external'));
+                $mediaOg = trim((string) $this->request->getPost('seo_og_media'));
+                $legacyOg = trim((string) $value);
+                $value = $externalOg !== '' ? $externalOg : ($mediaOg !== '' ? $mediaOg : $legacyOg);
+            }
             $value = is_string($value) ? trim($value) : $value;
             if ($key === 'logo_path') {
                 $logoPath = trim((string) $value);
