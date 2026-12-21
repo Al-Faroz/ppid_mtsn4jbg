@@ -7,22 +7,6 @@ use CodeIgniter\HTTP\ResponseInterface;
 
 class ItemKontenController extends BaseController
 {
-    private const DOCUMENT_MIME_TYPES = [
-        'application/pdf',
-        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-    ];
-    public function index(?int $objekId = null)
-    {
-        $db = db_connect();
-        if ($objekId === null) {
-            $objects = $db->table('objek o')->select('o.id,o.nama,o.aktif,o.is_mockup,jo.kode AS jenis_kode')
-                ->join('jenis_objek jo','jo.id=o.jenis_objek_id')->whereIn('jo.kode',['datatable','kalender'])
-                ->where('jo.aktif',1)->where('o.aktif',1)->where('o.deleted_at',null)->orderBy('o.nama')->get()->getResultArray();
-            foreach ($objects as &$object) $object['jumlah_item'] = $db->table('item_konten')->where('objek_id',$object['id'])->where('deleted_at',null)->countAllResults();
-            unset($object);
-            return view('manager/item_konten/objects',['objects'=>$objects]);
-        }
         $object = $this->findDatatable($objekId);
         if (!$object) return $this->response->setStatusCode(404)->setBody('404 Not Found');
         $query = mb_substr(trim((string)$this->request->getGet('q')),0,100);
@@ -30,7 +14,6 @@ class ItemKontenController extends BaseController
         $page = max(1,(int)$this->request->getGet('page'));
         $config = json_decode((string)($object['konfigurasi'] ?? '{}'),true) ?: [];
         $perPage = max(1,min(100,(int)($config['jumlah_baris'] ?? 10)));
-        $builder = $db->table('item_konten i')->select('i.*,f.judul AS file_judul,f.status_link AS file_status,f.deleted_at AS file_deleted_at,f.mime_type AS file_mime_type')->join('file f','f.id=i.file_id','left')->where('i.objek_id',$objekId);
         if ($deleted) $builder->where('i.deleted_at IS NOT NULL',null,false); else $builder->where('i.deleted_at',null);
         if ($query !== '') $builder->groupStart()->like('i.judul',$query)->orLike('i.ringkasan',$query)->orLike('i.isi',$query)->groupEnd();
         $total = (clone $builder)->countAllResults();
@@ -45,7 +28,6 @@ class ItemKontenController extends BaseController
         $nextOrder = (int) db_connect()->table('item_konten')
             ->selectMax('urutan')->where('objek_id', $objekId)->where('deleted_at', null)
             ->get()->getRow('urutan') + 1;
-        return view('manager/item_konten/form',['object'=>$object,'row'=>['urutan'=>$nextOrder],'files'=>$this->documentFiles()]);
     }
 
     public function store(int $objekId)
@@ -63,9 +45,6 @@ class ItemKontenController extends BaseController
             if ($data instanceof ResponseInterface) {
                 $db->transRollback();
                 return $data;
-            }
-            if (! $this->lockDocumentFile($db, $data['file_id'] ?? null)) {
-                throw new \RuntimeException('Lampiran tidak lagi aktif atau tidak memenuhi syarat dokumen.');
             }
 
             // Assign the next sequence while the parent object is locked.
@@ -107,7 +86,6 @@ class ItemKontenController extends BaseController
         $object=$this->findDatatable($objekId);
         $row=db_connect()->table('item_konten')->where('id',$id)->where('objek_id',$objekId)->where('deleted_at',null)->get()->getRowArray();
         if (!$object || !$row) return $this->response->setStatusCode(404)->setBody('404 Not Found');
-        return view('manager/item_konten/form',['object'=>$object,'row'=>$row,'files'=>$this->documentFiles()]);
     }
 
     public function update(int $objekId, int $id)
@@ -134,9 +112,6 @@ class ItemKontenController extends BaseController
             if ($data instanceof ResponseInterface) {
                 $db->transRollback();
                 return $data;
-            }
-            if (! $this->lockDocumentFile($db, $data['file_id'] ?? null)) {
-                throw new \RuntimeException('Lampiran tidak lagi aktif atau tidak memenuhi syarat dokumen.');
             }
 
             $data['diubah_oleh'] = (int) auth()->user()->id;
@@ -197,15 +172,11 @@ class ItemKontenController extends BaseController
                 return $this->response->setStatusCode(404)->setBody('404 Not Found');
             }
             $row = $db->query(
-                'SELECT id, file_id FROM item_konten WHERE id = ? AND objek_id = ? AND deleted_at IS NOT NULL FOR UPDATE',
                 [$id, $objekId]
             )->getRowArray();
             if (! $row) {
                 $db->transRollback();
                 return $this->response->setStatusCode(404)->setBody('404 Not Found');
-            }
-            if (! $this->lockDocumentFile($db, $row['file_id'] !== null ? (int) $row['file_id'] : null)) {
-                throw new \RuntimeException('Lampiran item tidak lagi aktif atau tidak memenuhi syarat dokumen; item tidak dapat dipulihkan.');
             }
 
             $db->table('item_konten')->where('id', $id)->where('objek_id', $objekId)->update([
@@ -258,22 +229,6 @@ class ItemKontenController extends BaseController
         return $object;
     }
 
-    /** Lock an attached document until the item mutation commits. */
-    private function lockDocumentFile($db, ?int $fileId): bool
-    {
-        if ($fileId === null) return true;
-        $placeholders = implode(',', array_fill(0, count(self::DOCUMENT_MIME_TYPES), '?'));
-        $bindings = array_merge([$fileId], self::DOCUMENT_MIME_TYPES);
-        $row = $db->query(
-            "SELECT id FROM file
-             WHERE id = ? AND deleted_at IS NULL AND status_link = 'ok'
-               AND mime_type IN ($placeholders)
-             FOR UPDATE",
-            $bindings
-        )->getRowArray();
-
-        return $row !== null;
-    }
 
     private function findDatatable(int $id): ?array
     {
@@ -325,7 +280,6 @@ class ItemKontenController extends BaseController
                 'tanggal' => $start ?: null, 'waktu_mulai' => $timeStart ?: null,
                 'tanggal_selesai' => $end ?: null, 'waktu_selesai' => $timeEnd ?: null,
                 'lokasi' => trim((string) ($post['lokasi'] ?? '')) ?: null,
-                'file_id' => null, 'urutan' => (int) ($post['urutan'] ?? 0),
                 'status' => (string) $post['status'],
             ];
         }
@@ -333,7 +287,6 @@ class ItemKontenController extends BaseController
         $config = json_decode((string) ($object['konfigurasi'] ?? '{}'), true) ?: [];
         $columns = is_array($config['kolom'] ?? null) && $config['kolom'] !== []
             ? $config['kolom'] : [['field' => 'judul', 'label' => 'Judul']];
-        $allowed = ['judul', 'ringkasan', 'tautan', 'isi', 'tanggal', 'tanggal_selesai', 'lokasi', 'file_id'];
         $fields = [];
         foreach ($columns as $column) {
             $field = is_array($column) ? (string) ($column['field'] ?? '') : '';
@@ -350,7 +303,6 @@ class ItemKontenController extends BaseController
             'urutan' => 'permit_empty|integer',
             'tanggal' => 'permit_empty|valid_date[Y-m-d]',
             'tanggal_selesai' => 'permit_empty|valid_date[Y-m-d]',
-            'file_id' => 'permit_empty|integer',
         ];
         foreach ($fields as $field) {
             $rules[$field] = match ($field) {
@@ -360,7 +312,6 @@ class ItemKontenController extends BaseController
                 'isi' => 'permit_empty|max_length[60000]',
                 'tanggal', 'tanggal_selesai' => 'permit_empty|valid_date[Y-m-d]',
                 'lokasi' => 'permit_empty|max_length[255]',
-                'file_id' => 'permit_empty|integer',
                 default => 'permit_empty',
             };
         }
@@ -373,13 +324,10 @@ class ItemKontenController extends BaseController
         foreach ($allowed as $field) $data[$field] = $current[$field] ?? null;
         foreach ($fields as $field) {
             $value = trim((string) ($post[$field] ?? ''));
-            $data[$field] = $value === '' ? null : ($field === 'file_id' ? (int) $value : $value);
         }
         // Attachment is governed by the document profile, not by whether its
         // selector is configured as a visible data column.
         if ($withDocument) {
-            $rawFileId = trim((string) ($post['file_id'] ?? ''));
-            $data['file_id'] = $rawFileId === '' ? null : (int) $rawFileId;
         }
 
         // The database still requires a title for identity/search. If the operator
@@ -423,26 +371,17 @@ class ItemKontenController extends BaseController
         if ($ignoreId !== null) $duplicate->where('id !=', $ignoreId);
         if ($duplicate->countAllResults() > 0) return redirect()->back()->withInput()->with('error', 'Slug item sudah digunakan.');
 
-        $submittedFileId = trim((string) ($post['file_id'] ?? ''));
-        $fileId = $data['file_id'] !== null ? (int) $data['file_id'] : null;
         if (! $withDocument && $submittedFileId !== '') {
             return redirect()->back()->withInput()->with('error', 'Datatable tanpa dokumen tidak menerima lampiran.');
         }
         if (! $withDocument && $fileId !== null) return redirect()->back()->withInput()->with('error', 'Datatable tanpa dokumen tidak menerima lampiran.');
         if ($withDocument && $post['status'] === 'publish' && $fileId === null) return redirect()->back()->withInput()->with('error', 'Lampiran wajib dipilih sebelum item diterbitkan pada tabel profil dokumen.');
-        if ($fileId !== null && ! $this->documentFileExists($fileId)) return redirect()->back()->withInput()->with('error', 'Lampiran tidak ditemukan atau sudah dihapus.');
 
         return $data + ['slug' => $slug, 'urutan' => (int) ($post['urutan'] ?? 0), 'status' => (string) $post['status']];
     }
 
-    private function documentFiles(): array
-    {
-        return db_connect()->table('file')->select('id,judul,mime_type,jenis')->where('deleted_at',null)->where('status_link','ok')->whereIn('mime_type', self::DOCUMENT_MIME_TYPES)->orderBy('judul')->get()->getResultArray();
-    }
 
-    private function documentFileExists(int $id): bool
     {
-        return db_connect()->table('file')->where('id',$id)->where('deleted_at',null)->where('status_link','ok')->whereIn('mime_type', self::DOCUMENT_MIME_TYPES)->countAllResults()===1;
     }
 
     private function slugify(string $value): string
