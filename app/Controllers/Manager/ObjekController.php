@@ -412,8 +412,12 @@ class ObjekController extends BaseController
         $input = $post['konten'] ?? [];
         if (! is_array($input)) return redirect()->back()->withInput()->with('error', 'Isi Objek tidak valid.');
         $data = [];
-        $graphLabels = $code === 'grafik' && isset($input['label']) && is_array($input['label']) ? array_map(static fn ($v) => trim((string) $v), $input['label']) : [];
-        $graphValues = $code === 'grafik' && isset($input['nilai']) && is_array($input['nilai']) ? array_map(static fn ($v) => trim((string) $v), $input['nilai']) : [];
+        $graphLabels = $code === 'grafik' && isset($input['label']) && is_array($input['label'])
+            ? array_map(static fn ($value): string => is_string($value) || is_numeric($value) ? trim((string) $value) : '', $input['label'])
+            : [];
+        $graphValues = $code === 'grafik' && isset($input['nilai']) && is_array($input['nilai'])
+            ? array_map(static fn ($value): string => is_string($value) || is_numeric($value) ? trim((string) $value) : '', $input['nilai'])
+            : [];
         foreach ($fields as $key => $kind) {
             if ($code === 'grafik' && in_array($key, ['label', 'nilai'], true)) continue;
             $value = trim((string) ($input[$key] ?? ''));
