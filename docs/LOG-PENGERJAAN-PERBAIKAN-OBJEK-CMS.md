@@ -212,3 +212,13 @@ Status akhir hanya boleh **LULUS** setelah pemeriksaan benar-benar berhasil. Jik
 - Akar masalah: pemanggilan constructor `PageBlockService` pada tes route preview Grafik ditulis dengan backslash namespace terduplikasi. Kesalahan ada pada tes baru, bukan pada kode aplikasi.
 - Diperbaiki menjadi namespace PHP valid `new \\App\\Services\\PageBlockService(...)` (satu backslash pada source code). File diperiksa ulang pada rentang baris 425–430 setelah commit; hasil fetch menunjukkan sintaks namespace tunggal.
 - Commit koreksi: `914ce63a46278c2183c6d70d8b76f20ac64487d7`. CI #2187 (run `50801536078`) dipicu untuk memvalidasi koreksi; belum dinyatakan lulus sampai syntax check dan PHPUnit selesai pada MySQL 5.7 serta MariaDB 10.4.
+
+
+### Grafik — koreksi fixture tes route Preview dan hasil CI #2189
+
+- CI #2187 (run `50801536078`) telah melewati PHP syntax check, tetapi PHPUnit gagal pada `ObjekManagementTest::testGrafikPreviewRouteMatchesPublishedPageOutputForValidatedPairs` (baris 422). Akar masalah berada pada fixture tes: tes mencoba membuat Grafik melalui form Operator dengan label kosong dan label 81 karakter, padahal jalur simpan yang benar memang menolak input tersebut.
+- CI #2188 (run `50801580489`) menguji commit log sebelum koreksi fixture diterapkan; karena itu hasil gagal tersebut bukan verifikasi atas koreksi terbaru.
+- Koreksi pada `tests/feature/ObjekManagementTest.php`: tes sekarang membuat Grafik dengan label valid melalui jalur form/controller normal, kemudian mengubah data tersimpan langsung pada database fixture untuk mensimulasikan data lama/rusak. Setelah itu tes memasang Objek ke Halaman dan membandingkan route Preview Operator dengan halaman publik, termasuk penyaringan label tidak valid, pasangan nilai, serta header privasi preview.
+- Commit koreksi fixture: `222063de9313021eadb5e11d179abb47568fa5dc`.
+- CI #2189 (run `50802082591`, commit tersebut): PHP syntax check **SUCCESS** dan PHPUnit **SUCCESS** pada Foundation CI MySQL 5.7 serta MariaDB 10.4. Kedua job selesai dengan status **SUCCESS**.
+- Status verifikasi otomatis tes route Preview Grafik: **LULUS pada kedua engine database**. Ini bukan pengganti browser acceptance Operator; acceptance visual/responsif Grafik dan Statistik masih belum tercatat. Tahap 4 belum dinyatakan selesai penuh.
