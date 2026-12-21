@@ -58,3 +58,11 @@ Status akhir hanya boleh **LULUS** setelah pemeriksaan benar-benar berhasil. Jik
 - Runner: `scripts/db-populate-informasi-berkala.ps1`; SQL: `database/patches/009_cleanup_mockups_and_seed_informasi_berkala.sql`. Runner membuat backup penuh, memverifikasi target, tidak menjalankan seeder, dan memverifikasi 38 baris aktif serta penghapusan placeholder.
 - Status: **TERHALANG — menunggu eksekusi pada database lokal pemilik proyek**. Tidak ada perubahan database lokal yang dilakukan dari GitHub.
 - Commits: `5e3e0e2f4d5b9557031ea504e6fb5dc8e84ba7f2`, `c960987910740162be6fce7131fea5fb07d1b11d`, `5d1780910b6d916086ef33ac0cc52583b2392aaf`, `8a2bf273fe42262d5b12163e854de55b785ef216`, `577f04bd05bd8b794134095e352ac4e28b831ee2`.
+
+
+## Temuan dan perbaikan lanjutan — Datatable profil dokumen
+
+- Ditemukan celah alur operator: ketika konfigurasi Datatable memakai `profil_dokumen=dengan_dokumen` tetapi kolom `file_id` tidak dicantumkan sebagai kolom tampilan, backend sebenarnya menerima lampiran sistem, namun form tidak menyediakan pemilih lampiran dan hanya menampilkan peringatan untuk mengubah konfigurasi.
+- Perbaikan: form kini menyediakan field Lampiran Dokumen tersendiri untuk profil dokumen, tanpa memaksa `file_id` menjadi kolom tabel. Draft boleh tanpa lampiran; status publish tetap wajib memiliki dokumen terverifikasi.
+- Tes feature ditambahkan untuk memeriksa selector dan alur simpan item publish dengan lampiran, ketika `file_id` tidak menjadi kolom tampilan.
+- Status verifikasi: MENUNGGU CI; browser acceptance tetap belum dijalankan. Tidak mengubah data produksi.
