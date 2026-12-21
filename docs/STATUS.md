@@ -1,3 +1,10 @@
+## 21 Desember 2026 — Penyegaran Dashboard Administrasi R1
+- Identitas sidebar disederhanakan dari “PPID MTsN 4” menjadi “MTsN 4”.
+- Ikon navigasi sidebar diganti dengan Boxicons yang konsisten untuk Dashboard, Halaman, Hero, Objek, Media, integrasi, administrasi, dan pengaturan.
+- Hierarki judul, jarak, kartu ringkasan, hover, header kartu, tabel aktivitas, dan breakpoint layar kecil dirapikan melalui stylesheet admin.
+- Tidak mengubah data, rute, hak akses, atau alur modul.
+- Browser visual acceptance belum dilakukan.
+
 ## 21 Desember 2026 — Paste berformat Word/Excel pada Teks Kaya
 - Kebijakan paste yang sebelumnya memaksa semua clipboard menjadi `text/plain` diganti dengan pembacaan `text/html` terlebih dahulu dan fallback ke teks biasa.
 - HTML clipboard dibangun ulang melalui allowlist semantik: paragraf, heading, format inline, daftar, tautan aman, serta struktur tabel (`table`, `thead`, `tbody`, `tfoot`, `tr`, `th`, `td`, `rowspan`, `colspan`). Ini mempertahankan tabel salinan Excel dan format dasar Word tanpa membawa style Office.
