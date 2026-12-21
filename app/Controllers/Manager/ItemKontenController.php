@@ -384,12 +384,6 @@ class ItemKontenController extends BaseController
         if ($ignoreId !== null) $duplicate->where('id !=', $ignoreId);
         if ($duplicate->countAllResults() > 0) return redirect()->back()->withInput()->with('error', 'Slug item sudah digunakan.');
 
-        if (! $withDocument && $submittedFileId !== '') {
-            return redirect()->back()->withInput()->with('error', 'Datatable tanpa dokumen tidak menerima lampiran.');
-        }
-        if (! $withDocument && $fileId !== null) return redirect()->back()->withInput()->with('error', 'Datatable tanpa dokumen tidak menerima lampiran.');
-        if ($withDocument && $post['status'] === 'publish' && $fileId === null) return redirect()->back()->withInput()->with('error', 'Lampiran wajib dipilih sebelum item diterbitkan pada tabel profil dokumen.');
-
         return $data + ['slug' => $slug, 'urutan' => (int) ($post['urutan'] ?? 0), 'status' => (string) $post['status']];
     }
 
