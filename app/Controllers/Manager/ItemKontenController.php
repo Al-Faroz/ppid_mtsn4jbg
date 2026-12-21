@@ -7,6 +7,17 @@ use CodeIgniter\HTTP\ResponseInterface;
 
 class ItemKontenController extends BaseController
 {
+    public function index(?int $objekId = null)
+    {
+        $db = db_connect();
+        if ($objekId === null) {
+            $objects = $db->table('objek o')->select('o.id,o.nama,o.aktif,o.is_mockup,jo.kode AS jenis_kode')
+                ->join('jenis_objek jo','jo.id=o.jenis_objek_id')->whereIn('jo.kode',['datatable','kalender'])
+                ->where('jo.aktif',1)->where('o.aktif',1)->where('o.deleted_at',null)->orderBy('o.nama')->get()->getResultArray();
+            foreach ($objects as &$object) $object['jumlah_item'] = $db->table('item_konten')->where('objek_id',$object['id'])->where('deleted_at',null)->countAllResults();
+            unset($object);
+            return view('manager/item_konten/objects',['objects'=>$objects]);
+        }
         $object = $this->findDatatable($objekId);
         if (!$object) return $this->response->setStatusCode(404)->setBody('404 Not Found');
         $query = mb_substr(trim((string)$this->request->getGet('q')),0,100);
@@ -175,6 +186,7 @@ class ItemKontenController extends BaseController
                 return $this->response->setStatusCode(404)->setBody('404 Not Found');
             }
             $row = $db->query(
+                'SELECT id FROM item_konten WHERE id = ? AND objek_id = ? AND deleted_at IS NOT NULL FOR UPDATE',
                 [$id, $objekId]
             )->getRowArray();
             if (! $row) {
@@ -232,7 +244,6 @@ class ItemKontenController extends BaseController
         return $object;
     }
 
-
     private function findDatatable(int $id): ?array
     {
         return db_connect()->table('objek o')->select('o.*,jo.kode AS jenis_kode')->join('jenis_objek jo','jo.id=o.jenis_objek_id')
@@ -283,6 +294,7 @@ class ItemKontenController extends BaseController
                 'tanggal' => $start ?: null, 'waktu_mulai' => $timeStart ?: null,
                 'tanggal_selesai' => $end ?: null, 'waktu_selesai' => $timeEnd ?: null,
                 'lokasi' => trim((string) ($post['lokasi'] ?? '')) ?: null,
+                'urutan' => (int) ($post['urutan'] ?? 0),
                 'status' => (string) $post['status'],
             ];
         }
@@ -290,6 +302,7 @@ class ItemKontenController extends BaseController
         $config = json_decode((string) ($object['konfigurasi'] ?? '{}'), true) ?: [];
         $columns = is_array($config['kolom'] ?? null) && $config['kolom'] !== []
             ? $config['kolom'] : [['field' => 'judul', 'label' => 'Judul']];
+        $allowed = ['judul', 'ringkasan', 'tautan', 'isi', 'tanggal', 'tanggal_selesai', 'lokasi'];
         $fields = [];
         foreach ($columns as $column) {
             $field = is_array($column) ? (string) ($column['field'] ?? '') : '';
@@ -327,8 +340,7 @@ class ItemKontenController extends BaseController
         foreach ($allowed as $field) $data[$field] = $current[$field] ?? null;
         foreach ($fields as $field) {
             $value = trim((string) ($post[$field] ?? ''));
-        }
-        if ($withDocument) {
+            $data[$field] = $value === '' ? null : $value;
         }
 
         // The database still requires a title for identity/search. If the operator
@@ -382,12 +394,13 @@ class ItemKontenController extends BaseController
         if ($ignoreId !== null) $duplicate->where('id !=', $ignoreId);
         if ($duplicate->countAllResults() > 0) return redirect()->back()->withInput()->with('error', 'Slug item sudah digunakan.');
 
+            return redirect()->back()->withInput()->with('error', 'Datatable tanpa dokumen tidak menerima lampiran.');
+        }
+
         return $data + ['slug' => $slug, 'urutan' => (int) ($post['urutan'] ?? 0), 'status' => (string) $post['status']];
     }
 
 
-    {
-    }
 
     private function slugify(string $value): string
     {
