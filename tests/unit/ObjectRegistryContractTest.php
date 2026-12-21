@@ -115,7 +115,7 @@ final class ObjectRegistryContractTest extends CIUnitTestCase
         $delete = substr($media, $deleteStart, $deleteEnd - $deleteStart);
         $fileRowLock = strpos($delete, 'SELECT id FROM file WHERE id = ? AND jenis = ? AND deleted_at IS NULL FOR UPDATE');
         $this->assertNotFalse($fileRowLock);
-        $this->assertStringNotContainsString('->table(\'item_konten\')->where(\'file_id\', $id)', $delete);
+        $this->assertStringNotContainsString("->table('item_konten')->where('file_id', \$id)", $delete);
 
         $richStart = strpos($blocks, 'public function updateRichText');
         $richEnd = strpos($blocks, 'public function attachObject', $richStart);
