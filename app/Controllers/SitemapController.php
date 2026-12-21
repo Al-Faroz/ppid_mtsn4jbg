@@ -1,8 +1,8 @@
 <?php
 
-namespace App\\Controllers;
+namespace App\Controllers;
 
-use CodeIgniter\\HTTP\\ResponseInterface;
+use CodeIgniter\HTTP\ResponseInterface;
 
 class SitemapController extends BaseController
 {
@@ -48,8 +48,8 @@ class SitemapController extends BaseController
         $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
         foreach ($urls as $url) {
             $xml .= "  <url>\n";
-            $xml .= '    <loc>' . esc($url['loc'], 'xml') . "</loc>\n";
-            $xml .= '    <lastmod>' . esc($url['lastmod'], 'xml') . "</lastmod>\n";
+            $xml .= '    <loc>' . htmlspecialchars($url['loc'], ENT_XML1 | ENT_QUOTES, 'UTF-8') . "</loc>\n";
+            $xml .= '    <lastmod>' . htmlspecialchars($url['lastmod'], ENT_XML1 | ENT_QUOTES, 'UTF-8') . "</lastmod>\n";
             $xml .= "  </url>\n";
         }
         $xml .= '</urlset>';
