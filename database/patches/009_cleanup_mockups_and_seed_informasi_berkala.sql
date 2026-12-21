@@ -5,6 +5,8 @@ SET NAMES utf8mb4;
 START TRANSACTION;
 
 -- Remove placements and records for explicitly unconfigured placeholder objects.
+-- Remove only known Rich Text blocks whose saved copy explicitly labels itself as simulation/example.
+DELETE FROM halaman_blok WHERE id IN (23,28,75,90,96,103) AND (LOWER(konten) LIKE '%simulasi%' OR LOWER(konten) LIKE '%contoh%');
 DELETE FROM halaman_blok WHERE objek_id BETWEEN 75 AND 84 AND objek_id <> 81;
 DELETE FROM item_konten WHERE objek_id IN (80,82,83,84) OR (objek_id=81 AND LEFT(judul,10)='[SIMULASI]');
 DELETE FROM objek WHERE id BETWEEN 75 AND 84 AND is_mockup=1;
