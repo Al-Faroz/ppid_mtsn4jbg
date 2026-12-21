@@ -271,7 +271,7 @@ final class HalamanManagementTest extends CIUnitTestCase
 
     public function testRichTextOutputSanitizerPreservesLegacyMarkupAndRemovesActiveContent(): void
     {
-        $service = new \\App\\Services\\PageBlockService($this->fixtureDb);
+        $service = new \App\Services\PageBlockService($this->fixtureDb);
         $legacyHtml = '<h2 align="center">Judul lama</h2>'
             . '<p>Paragraf <strong>tebal</strong>, <em>miring</em>, dan <u>garis bawah</u>.</p>'
             . '<blockquote>Kutipan lama</blockquote>'
