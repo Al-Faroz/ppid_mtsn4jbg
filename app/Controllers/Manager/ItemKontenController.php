@@ -244,23 +244,6 @@ class ItemKontenController extends BaseController
         return $object;
     }
 
-    /** Lock an attached document until the item mutation commits. */
-    private function lockDocumentFile($db, ?int $fileId): bool
-    {
-        if ($fileId === null) return true;
-        $placeholders = implode(',', array_fill(0, count(self::DOCUMENT_MIME_TYPES), '?'));
-        $bindings = array_merge([$fileId], self::DOCUMENT_MIME_TYPES);
-        $row = $db->query(
-            "SELECT id FROM file
-             WHERE id = ? AND deleted_at IS NULL AND status_link = 'ok'
-               AND mime_type IN ($placeholders)
-             FOR UPDATE",
-            $bindings
-        )->getRowArray();
-
-        return $row !== null;
-    }
-
     private function findDatatable(int $id): ?array
     {
         return db_connect()->table('objek o')->select('o.*,jo.kode AS jenis_kode')->join('jenis_objek jo','jo.id=o.jenis_objek_id')
@@ -413,20 +396,7 @@ class ItemKontenController extends BaseController
         if ($ignoreId !== null) $duplicate->where('id !=', $ignoreId);
         if ($duplicate->countAllResults() > 0) return redirect()->back()->withInput()->with('error', 'Slug item sudah digunakan.');
 
-            return redirect()->back()->withInput()->with('error', 'Datatable tanpa dokumen tidak menerima lampiran.');
-        }
-
         return $data + ['slug' => $slug, 'urutan' => (int) ($post['urutan'] ?? 0), 'status' => (string) $post['status']];
-    }
-
-    private function documentFiles(): array
-    {
-        return db_connect()->table('file')->select('id,judul,mime_type,jenis')->where('deleted_at',null)->where('status_link','ok')->whereIn('mime_type', self::DOCUMENT_MIME_TYPES)->orderBy('judul')->get()->getResultArray();
-    }
-
-    private function documentFileExists(int $id): bool
-    {
-        return db_connect()->table('file')->where('id',$id)->where('deleted_at',null)->where('status_link','ok')->whereIn('mime_type', self::DOCUMENT_MIME_TYPES)->countAllResults()===1;
     }
 
     private function slugify(string $value): string
