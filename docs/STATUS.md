@@ -1017,3 +1017,15 @@ CI #1377 (commit normalisasi grafik) gagal pada dua ekspektasi tes, bukan pada P
 - Master CMS v3.7 §5.6 kini menetapkan Teks Kaya V2 yang terinspirasi Gutenberg dalam tahapan: pemformatan lengkap; media/tabel; layout; block workflow; sanitizer/schema dan acceptance. Ini adalah pekerjaan mendatang, bukan klaim fitur selesai.
 - Prioritas berikutnya: (1) validasi/fix alur create-and-attach instance; (2) browser acceptance Embed HTML pada desktop/tablet/mobile dengan inspeksi dependency HTML sumber; (3) audit desain schema dan library editor sebelum implementasi Teks Kaya V2; (4) implementasi bertahap dengan tes sanitasi, backward compatibility, accessibility, dan CI MySQL/MariaDB.
 - Tidak ada database lokal/produksi, konten resmi, atau kredensial yang diubah pada pembaruan dokumentasi ini.
+
+
+## 21 Desember 2026 — Perbaikan preview operator Embed HTML dan Page Editor
+- Preview HTML pada form Library tidak lagi diarahkan ke endpoint publik. Ditambahkan route `manager/objek/{id}/embed-html/preview` di dalam grup filter `session`, `ppidSession`, dan `group:superadmin,operator`.
+- Endpoint publik tetap hanya menyajikan Objek dan jenis Master yang aktif. Endpoint preview operator terpisah dapat membaca file dari instance nonaktif yang belum dihapus, tanpa membuka akses publik.
+- Kedua jalur memakai validasi metadata/file yang sama, CSP sandbox, nosniff, referrer-policy, dan cache no-store. Preview manager menambahkan noindex.
+- Tombol Pratinjau HTML pada form Objek diarahkan ke endpoint manager. Regression contract ditambahkan untuk pemisahan akses, route guard, cache, dan kebijakan CSP.
+- Page Editor: pesan empty state Library yang sebelumnya tampil ganda diringkas menjadi satu penjelasan dan arahan membuat instance baru.
+- Commit kode: `a906f24` (controller), `872aff8` (route), `4da044f` (form preview), `a3c3c2f` (regression tests), `53a817a` (empty state).
+- CI push untuk commit tes terakhir terpicu; status awal pending/queued. PHPUnit dan PHP lint belum dinyatakan lulus sampai workflow selesai.
+- Belum dilakukan browser acceptance pada HTML sumber aktual. Khusus CDN, stylesheet/script eksternal, font, gambar, dan asset relatif perlu diperiksa terhadap CSP; asset relatif/multi-file tidak didukung kontrak satu-file.
+- Berikutnya: verifikasi create-and-attach instance di UI dan tes transaksi/rollback; jalankan CI hingga selesai; lakukan browser acceptance Embed HTML; setelah itu mulai Tahap 1 Teks Kaya V2 (audit fondasi editor/schema/sanitizer sebelum menambah toolbar).
