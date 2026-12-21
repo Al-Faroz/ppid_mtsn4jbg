@@ -114,6 +114,17 @@ document.querySelectorAll('.rich-form').forEach(function(form){
         updateHistoryButtons();
     }
     editor.addEventListener('input',recordEditorChange);
+    editor.addEventListener('keydown',function(event){
+        if(!(event.ctrlKey||event.metaKey)||event.altKey)return;
+        const key=event.key.toLowerCase();
+        if(key==='z'){
+            event.preventDefault();
+            restoreEditorHistory(event.shiftKey?'redo':'undo');
+        }else if(key==='y'){
+            event.preventDefault();
+            restoreEditorHistory('redo');
+        }
+    });
     updateHistoryButtons();
     function currentRange(){
         const selection=window.getSelection();
