@@ -535,17 +535,22 @@ final class ObjekManagementTest extends CIUnitTestCase
         $object = $this->fixtureDb->table('objek')->where('nama','Objek ' . $this->suffix)->get()->getRowArray();
         $this->assertIsArray($object);
         $this->objectIds[] = (int)$object['id'];
-        $this->assertSame(0, $this->fixtureDb->table('halaman_blok')->where('halaman_id',$pageId)->where('objek_id',$object['id'])->countAllResults());
+        $block = $this->fixtureDb->table('halaman_blok')->where('halaman_id',$pageId)->where('objek_id',$object['id'])->where('jenis_blok','objek')->where('deleted_at',null)->get()->getRowArray();
+        $this->assertIsArray($block);
+        $this->assertSame(1, (int) $block['aktif']);
+        $this->assertSame(1, (int) $object['aktif']);
+        $this->assertGreaterThan(0, $this->fixtureDb->table('audit_log')->where('entitas','objek')->where('entitas_id',$object['id'])->countAllResults());
+        $this->assertGreaterThan(0, $this->fixtureDb->table('audit_log')->where('entitas','halaman_blok')->where('entitas_id',$block['id'])->countAllResults());
     }
 
     public function testInvalidReturnPageDoesNotRedirectToArbitraryEditor(): void
     {
+        $before = $this->fixtureDb->table('objek')->countAllResults();
         $this->postWithCsrf('/manager/objek', $this->input() + ['halaman_id'=>999999])->assertRedirectTo('manager/objek');
 
-        // Objek tetap dibuat; halaman hanya menentukan tujuan kembali setelah penyimpanan.
-        $object = $this->fixtureDb->table('objek')->where('nama', 'Objek ' . $this->suffix)->get()->getRowArray();
-        $this->assertIsArray($object);
-        $this->objectIds[] = (int) $object['id'];
+        // A stale/forged Page Editor target must not silently become a Library-only create.
+        $this->assertSame($before, $this->fixtureDb->table('objek')->countAllResults());
+        $this->assertSame(0, $this->fixtureDb->table('halaman_blok')->where('jenis_blok','objek')->countAllResults());
     }
 
     public function testPageEditorRejectsInactiveObjectWithoutCreatingBlock(): void
