@@ -14,11 +14,12 @@ class ItemKontenController extends BaseController
         $page = max(1,(int)$this->request->getGet('page'));
         $config = json_decode((string)($object['konfigurasi'] ?? '{}'),true) ?: [];
         $perPage = max(1,min(100,(int)($config['jumlah_baris'] ?? 10)));
+        $builder = $db->table('item_konten i')->select('i.*')->where('i.objek_id',$objekId);
         if ($deleted) $builder->where('i.deleted_at IS NOT NULL',null,false); else $builder->where('i.deleted_at',null);
         if ($query !== '') $builder->groupStart()->like('i.judul',$query)->orLike('i.ringkasan',$query)->orLike('i.isi',$query)->groupEnd();
         $total = (clone $builder)->countAllResults();
         $rows = $builder->orderBy('i.urutan','ASC')->orderBy('i.id','DESC')->limit($perPage,($page-1)*$perPage)->get()->getResultArray();
-        return view('manager/item_konten/index',['object'=>$object,'rows'=>$rows,'query'=>$query,'showDeleted'=>$deleted,'page'=>$page,'perPage'=>$perPage,'total'=>$total,'totalPages'=>max(1,(int)ceil($total/$perPage))]);
+        return view('manager/item_konten/index',['object'=>$object,'config'=>$config,'rows'=>$rows,'query'=>$query,'showDeleted'=>$deleted,'page'=>$page,'perPage'=>$perPage,'total'=>$total,'totalPages'=>max(1,(int)ceil($total/$perPage))]);
     }
 
     public function create(int $objekId)
@@ -28,6 +29,7 @@ class ItemKontenController extends BaseController
         $nextOrder = (int) db_connect()->table('item_konten')
             ->selectMax('urutan')->where('objek_id', $objekId)->where('deleted_at', null)
             ->get()->getRow('urutan') + 1;
+        return view('manager/item_konten/form',['object'=>$object,'row'=>['urutan'=>$nextOrder]]);
     }
 
     public function store(int $objekId)
@@ -86,6 +88,7 @@ class ItemKontenController extends BaseController
         $object=$this->findDatatable($objekId);
         $row=db_connect()->table('item_konten')->where('id',$id)->where('objek_id',$objekId)->where('deleted_at',null)->get()->getRowArray();
         if (!$object || !$row) return $this->response->setStatusCode(404)->setBody('404 Not Found');
+        return view('manager/item_konten/form',['object'=>$object,'row'=>$row]);
     }
 
     public function update(int $objekId, int $id)
