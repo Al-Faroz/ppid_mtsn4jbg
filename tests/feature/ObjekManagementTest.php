@@ -539,7 +539,7 @@ final class ObjekManagementTest extends CIUnitTestCase
         $this->assertIsArray($block);
         $this->assertSame(1, (int) $block['aktif']);
         $this->assertSame(1, (int) $object['aktif']);
-        $this->assertGreaterThan(0, $this->fixtureDb->table('audit_log')->where('entitas','objek')->where('entitas_id',$object['id'])->countAllResults());
+        $this->assertGreaterThan(0, $this->fixtureDb->table('log_audit')->where('entitas','objek')->where('entitas_id',$object['id'])->countAllResults());
         $this->assertGreaterThan(0, $this->fixtureDb->table('audit_log')->where('entitas','halaman_blok')->where('entitas_id',$block['id'])->countAllResults());
     }
 
