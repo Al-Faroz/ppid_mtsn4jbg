@@ -644,7 +644,7 @@ final class PublicPageRenderingTest extends CIUnitTestCase
         $this->assertSame(1, substr_count($html, 'Portal Layanan Digital Madrasah'));
         $this->assertLessThanOrEqual(1, substr_count($html, 'landing-contact-title'));
         $this->assertSame(1, substr_count($html, '<footer class="site-footer">'));
-        $stylesheet = file_get_contents(ROOTPATH . 'assets/css/public-site.css');
+        $stylesheet = file_get_contents(ROOTPATH . 'assets/css/landing-page.css');
         $this->assertStringContainsString('.page-content>.landing-section{grid-column:1/-1', str_replace(' ', '', $stylesheet));
     }
 
