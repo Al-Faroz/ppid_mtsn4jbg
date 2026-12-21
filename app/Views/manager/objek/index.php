@@ -10,7 +10,7 @@
 </div>
 <?php if (! $showDeleted): ?><ul class="nav nav-tabs mb-3 flex-wrap">
     <li class="nav-item"><a class="nav-link <?= $selectedType === '' ? 'active' : '' ?>" href="<?= site_url('manager/objek') ?>">Semua</a></li>
-    <?php foreach ($types as $type): $typeLabel = ['tombol_cta'=>'Button CTA','datatable'=>'Datatable','grafik'=>'Grafik','statistik'=>'Statistik','kalender'=>'Kalender','album_foto_drive'=>'Album Foto Drive','embed_internal'=>'Embed Internal'][$type['kode']] ?? $type['nama']; ?><li class="nav-item"><a class="nav-link <?= $selectedType === $type['kode'] ? 'active' : '' ?>" href="<?= site_url('manager/objek?jenis=' . rawurlencode($type['kode'])) ?>"><?= esc($typeLabel) ?></a></li><?php endforeach ?>
+    <?php foreach ($types as $type): $typeLabel = ['tombol_cta'=>'Button CTA','datatable'=>'Datatable','grafik'=>'Grafik','statistik'=>'Statistik','kalender'=>'Kalender','album_foto_drive'=>'Album Foto Drive','embed_internal'=>'Embed Internal','embed_html'=>'Embed HTML'][$type['kode']] ?? $type['nama']; ?><li class="nav-item"><a class="nav-link <?= $selectedType === $type['kode'] ? 'active' : '' ?>" href="<?= site_url('manager/objek?jenis=' . rawurlencode($type['kode'])) ?>"><?= esc($typeLabel) ?></a></li><?php endforeach ?>
 </ul><?php endif ?>
 <?php if (session('message')): ?><div class="alert alert-success"><?= esc(session('message')) ?></div><?php endif ?>
 <?php if (session('error')): ?><div class="alert alert-danger"><?= esc(session('error')) ?></div><?php endif ?>
