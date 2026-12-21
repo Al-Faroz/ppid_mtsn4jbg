@@ -64,7 +64,7 @@ final class IntegrationDatasetServiceTest extends CIUnitTestCase
     {
         $seed = file_get_contents(APPPATH . 'Database/Seeds/PpidPagesSeeder.php');
         $renderer = file_get_contents(APPPATH . 'Views/public/objects/datatable.php');
-        $stylesheet = file_get_contents(ROOTPATH . 'assets/css/public-site.css');
+        $stylesheet = file_get_contents(ROOTPATH . 'assets/css/landing-page.css');
 
         $this->assertStringContainsString("'dataset_kode' => 'sapa.overview'", $seed);
         $this->assertStringContainsString('$objectId, 2, $now', $seed);
@@ -83,8 +83,8 @@ final class IntegrationDatasetServiceTest extends CIUnitTestCase
 
         $this->assertStringNotContainsString('jumlah_layanan_total', $sapaView);
         $this->assertStringNotContainsString('Menampilkan ', $sapaView);
-        $this->assertStringNotContainsString('Snapshot:', $sapaView);
-        $this->assertStringNotContainsString('Data mungkin kedaluwarsa.', $sapaView);
+        $this->assertStringNotContainsString('sapa-more-note', $sapaView);
+        $this->assertStringNotContainsString('$syncMeta', $sapaView);
         $this->assertStringContainsString('WordPress Matsafour', $wordpressView);
         $this->assertStringContainsString('Sinkronisasi terakhir gagal; snapshot sebelumnya tetap digunakan.', $wordpressView);
         $this->assertStringContainsString('Data mungkin kedaluwarsa.', $wordpressView);
