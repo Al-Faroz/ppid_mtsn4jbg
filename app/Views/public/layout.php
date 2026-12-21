@@ -13,8 +13,17 @@
     $defaultDescription = trim((string) ($settings->get('Ppid.seo_deskripsi_default') ?? ''));
     $defaultRobots = trim((string) ($settings->get('Ppid.seo_robots_default') ?? 'index,follow'));
     $seoDefaultImage = trim((string) ($settings->get('Ppid.seo_og_default') ?? ''));
-    $pageTitle = trim((string) ($page['meta_title'] ?? '')) ?: ($defaultTitle ?: (string) ($page['judul'] ?? 'PPID MTsN 4 Jombang'));
-    $description = trim((string) ($page['meta_description'] ?? '')) ?: $defaultDescription;
+    $isHomePage = trim((string) uri_string(), '/') === '' && (($page['rezim'] ?? '') === 'landing');
+    $pageMetaTitle = trim((string) ($page['meta_title'] ?? ''));
+    $pageMetaDescription = trim((string) ($page['meta_description'] ?? ''));
+    // Site-wide SEO settings are authoritative on the homepage; page-level
+    // metadata remains authoritative for individual content pages.
+    $pageTitle = $isHomePage
+        ? ($defaultTitle ?: ($pageMetaTitle ?: (string) ($page['judul'] ?? 'MTsN 4 Jombang')))
+        : ($pageMetaTitle ?: ($defaultTitle ?: (string) ($page['judul'] ?? 'PPID MTsN 4 Jombang')));
+    $description = $isHomePage
+        ? ($defaultDescription ?: $pageMetaDescription)
+        : ($pageMetaDescription ?: $defaultDescription);
     $isNoIndex = !empty($preview) || !empty($page['is_mockup']);
     // Keep the preview contract explicit: $isNoIndex = ! empty($preview).
 
@@ -24,8 +33,18 @@
     $canonical = trim((string) ($page['canonical_url'] ?? ''));
     if ($canonical === '' && empty($preview)) $canonical = site_url(uri_string());
     $ogImage = site_url('seo/og-image.png');
-    if (preg_match('~^/media/[1-9][0-9]*$~D', $seoDefaultImage)) $ogImage = site_url(ltrim($seoDefaultImage, '/'));
-    elseif (filter_var($seoDefaultImage, FILTER_VALIDATE_URL) && in_array(strtolower((string) parse_url($seoDefaultImage, PHP_URL_SCHEME)), ['http','https'], true)) $ogImage = $seoDefaultImage;
+    $ogImageMime = 'image/png';
+    if (preg_match('~^/media/([1-9][0-9]*)$~D', $seoDefaultImage, $mediaMatch)) {
+        $ogImage = site_url(ltrim($seoDefaultImage, '/'));
+        $mediaMime = db_connect()->table('file')->select('mime_type')
+            ->where('id', (int) $mediaMatch[1])->where('jenis', 'lokal')
+            ->where('deleted_at', null)->get()->getRowArray()['mime_type'] ?? '';
+        if (in_array($mediaMime, ['image/jpeg', 'image/png', 'image/gif', 'image/webp'], true)) $ogImageMime = $mediaMime;
+    } elseif (filter_var($seoDefaultImage, FILTER_VALIDATE_URL) && in_array(strtolower((string) parse_url($seoDefaultImage, PHP_URL_SCHEME)), ['http','https'], true)) {
+        $ogImage = $seoDefaultImage;
+        $extension = strtolower(pathinfo((string) parse_url($seoDefaultImage, PHP_URL_PATH), PATHINFO_EXTENSION));
+        $ogImageMime = ['jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'gif' => 'image/gif', 'webp' => 'image/webp'][$extension] ?? '';
+    }
     $favicon = trim((string) ($settings->get('Ppid.favicon_path') ?? ''));
     if (!preg_match('~^/media/[1-9][0-9]*$~D', $favicon)) $favicon = '';
     $faviconUrl = $favicon !== '' ? site_url(ltrim($favicon, '/')) : base_url('favicon.ico');
@@ -40,7 +59,7 @@
     <meta property="og:type" content="website"><meta property="og:title" content="<?= esc($pageTitle, 'attr') ?>">
     <?php if ($description !== ''): ?><meta property="og:description" content="<?= esc($description, 'attr') ?>"><?php endif ?>
     <?php if ($canonical !== ''): ?><meta property="og:url" content="<?= esc($canonical, 'attr') ?>"><?php endif ?>
-    <?php if ($ogImage !== ''): ?><meta property="og:image" content="<?= esc($ogImage, 'attr') ?>"><meta property="og:image:secure_url" content="<?= esc($ogImage, 'attr') ?>"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:image" content="<?= esc($ogImage, 'attr') ?>"><?php endif ?>
+    <?php if ($ogImage !== ''): ?><meta property="og:image" content="<?= esc($ogImage, 'attr') ?>"><meta property="og:image:secure_url" content="<?= esc($ogImage, 'attr') ?>"><?php if ($ogImageMime !== ''): ?><meta property="og:image:type" content="<?= esc($ogImageMime, 'attr') ?>"><?php endif ?><meta name="twitter:image" content="<?= esc($ogImage, 'attr') ?>"><?php endif ?>
     <meta name="twitter:card" content="<?= $ogImage !== '' ? 'summary_large_image' : 'summary' ?>">
     <link rel="icon" href="<?= esc($faviconUrl, 'attr') ?>" type="<?= esc($faviconType, 'attr') ?>">
     <link rel="stylesheet" href="<?= esc(base_url('assets/css/public-site.css') . '?v=20261221-responsive-r1', 'attr') ?>">
