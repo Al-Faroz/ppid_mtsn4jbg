@@ -11,9 +11,9 @@
 <?php foreach($blocks as $position=>$block): ?><section class="ppid-block"><div class="ppid-block-head"><div><span class="badge bg-label-<?= $block['aktif']?'success':'secondary' ?>"><?= $block['jenis_blok']==='teks_kaya'?'Teks Kaya':'Objek' ?></span> <span class="small text-muted">Blok #<?= (int)$block['id'] ?> · Urutan <?= (int)$block['urutan'] ?></span></div><div class="d-flex gap-1">
 <?php foreach(['up'=>'↑','down'=>'↓'] as $direction=>$symbol): ?><form method="post" action="<?= site_url('manager/halaman/'.$page['id'].'/editor') ?>"><?= csrf_field() ?><input type="hidden" name="action" value="move"><input type="hidden" name="block_id" value="<?= (int)$block['id'] ?>"><input type="hidden" name="direction" value="<?= $direction ?>"><button class="btn btn-sm btn-outline-secondary" <?= ($direction==='up'&&$position===0)||($direction==='down'&&$position===count($blocks)-1)?'disabled':'' ?>><?= $symbol ?></button></form><?php endforeach ?>
 </div></div><div class="ppid-block-body">
-<?php if($block['jenis_blok']==='teks_kaya'): ?><form method="post" action="<?= site_url('manager/halaman/'.$page['id'].'/editor') ?>" class="rich-form"><?= csrf_field() ?><input type="hidden" name="action" value="save_text"><input type="hidden" name="block_id" value="<?= (int)$block['id'] ?>"><div class="ppid-toolbar">
-<?php foreach([['bold','B'],['italic','I'],['underline','U'],['insertUnorderedList','• List'],['insertOrderedList','1. List']] as $tool): ?><button type="button" class="btn btn-sm btn-outline-secondary" data-command="<?= $tool[0] ?>"><?= $tool[1] ?></button><?php endforeach ?>
-<?php foreach(['h2'=>'H2','h3'=>'H3','blockquote'=>'Kutipan'] as $tag=>$label): ?><button type="button" class="btn btn-sm btn-outline-secondary" data-command="formatBlock" data-value="<?= $tag ?>"><?= $label ?></button><?php endforeach ?>
+<?php if($block['jenis_blok']==='teks_kaya'): ?><form method="post" action="<?= site_url('manager/halaman/'.$page['id'].'/editor') ?>" class="rich-form"><?= csrf_field() ?><input type="hidden" name="action" value="save_text"><input type="hidden" name="block_id" value="<?= (int)$block['id'] ?>"><div class="ppid-toolbar" role="toolbar" aria-label="Pemformatan teks">
+<?php foreach([['bold','Tebal'],['italic','Miring'],['underline','Garis bawah'],['strikeThrough','Coret'],['subscript','Subskrip'],['superscript','Superskrip'],['insertUnorderedList','• Daftar'],['insertOrderedList','1. Daftar'],['undo','Urungkan'],['redo','Ulangi']] as $tool): ?><button type="button" class="btn btn-sm btn-outline-secondary" data-command="<?= $tool[0] ?>"><?= $tool[1] ?></button><?php endforeach ?>
+<?php foreach(['h1'=>'H1','h2'=>'H2','h3'=>'H3','h4'=>'H4','h5'=>'H5','h6'=>'H6','blockquote'=>'Kutipan','pre'=>'Kode'] as $tag=>$label): ?><button type="button" class="btn btn-sm btn-outline-secondary" data-command="formatBlock" data-value="<?= $tag ?>"><?= $label ?></button><?php endforeach ?>
 <?php foreach(['left'=>'Rata kiri','center'=>'Tengah','right'=>'Rata kanan','justify'=>'Rata kanan-kiri'] as $align=>$label): ?><button type="button" class="btn btn-sm btn-outline-secondary" data-command="align" data-value="<?= $align ?>"><?= $label ?></button><?php endforeach ?>
 <button type="button" class="btn btn-sm btn-outline-secondary" data-command="separator">Garis pemisah</button>
 <button type="button" class="btn btn-sm btn-outline-secondary" data-command="createLink">Tautan</button></div><div class="ppid-rich" contenteditable="true" role="textbox" aria-multiline="true"><?= $block['konten'] ?></div><textarea name="konten" class="d-none"></textarea><div class="d-flex justify-content-end mt-2"><button class="btn btn-primary btn-sm">Simpan Teks</button></div></form>
@@ -259,12 +259,16 @@ document.querySelectorAll('.rich-form').forEach(function(form){
             if(command==='bold')wrapInline('strong');
             else if(command==='italic')wrapInline('em');
             else if(command==='underline')wrapInline('u');
+            else if(command==='strikeThrough')wrapInline('s');
+            else if(command==='subscript')wrapInline('sub');
+            else if(command==='superscript')wrapInline('sup');
             else if(command==='insertUnorderedList')makeList('ul');
             else if(command==='insertOrderedList')makeList('ol');
             else if(command==='formatBlock')formatBlock(button.dataset.value||'p');
             else if(command==='align')alignBlock(button.dataset.value||'left');
             else if(command==='separator')insertSeparator();
             else if(command==='createLink')makeLink();
+            else if(command==='undo'||command==='redo')document.execCommand(command,false,null);
             editor.dispatchEvent(new Event('input',{bubbles:true}));
         });
     });
