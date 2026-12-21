@@ -13,7 +13,7 @@
 </div></div><div class="ppid-block-body">
 <?php if($block['jenis_blok']==='teks_kaya'): ?><form method="post" action="<?= site_url('manager/halaman/'.$page['id'].'/editor') ?>" class="rich-form"><?= csrf_field() ?><input type="hidden" name="action" value="save_text"><input type="hidden" name="block_id" value="<?= (int)$block['id'] ?>"><div class="ppid-toolbar" role="toolbar" aria-label="Pemformatan teks">
 <?php foreach([['bold','Tebal'],['italic','Miring'],['underline','Garis bawah'],['strikeThrough','Coret'],['subscript','Subskrip'],['superscript','Superskrip'],['insertUnorderedList','• Daftar'],['insertOrderedList','1. Daftar'],['undo','Urungkan'],['redo','Ulangi']] as $tool): ?><button type="button" class="btn btn-sm btn-outline-secondary" data-command="<?= $tool[0] ?>"><?= $tool[1] ?></button><?php endforeach ?>
-<?php foreach(['h1'=>'H1','h2'=>'H2','h3'=>'H3','h4'=>'H4','h5'=>'H5','h6'=>'H6','blockquote'=>'Kutipan','pre'=>'Kode'] as $tag=>$label): ?><button type="button" class="btn btn-sm btn-outline-secondary" data-command="formatBlock" data-value="<?= $tag ?>"><?= $label ?></button><?php endforeach ?>
+<?php foreach(['h1'=>'H1','h2'=>'H2','h3'=>'H3','h4'=>'H4','h5'=>'H5','h6'=>'H6','blockquote'=>'Kutipan'] as $tag=>$label): ?><button type="button" class="btn btn-sm btn-outline-secondary" data-command="formatBlock" data-value="<?= $tag ?>"><?= $label ?></button><?php endforeach ?>
 <?php foreach(['left'=>'Rata kiri','center'=>'Tengah','right'=>'Rata kanan','justify'=>'Rata kanan-kiri'] as $align=>$label): ?><button type="button" class="btn btn-sm btn-outline-secondary" data-command="align" data-value="<?= $align ?>"><?= $label ?></button><?php endforeach ?>
 <button type="button" class="btn btn-sm btn-outline-secondary" data-command="separator">Garis pemisah</button>
 <button type="button" class="btn btn-sm btn-outline-secondary" data-command="createLink">Tautan</button></div><div class="ppid-rich" contenteditable="true" role="textbox" aria-multiline="true"><?= $block['konten'] ?></div><textarea name="konten" class="d-none"></textarea><div class="d-flex justify-content-end mt-2"><button class="btn btn-primary btn-sm">Simpan Teks</button></div></form>
@@ -268,7 +268,6 @@ document.querySelectorAll('.rich-form').forEach(function(form){
             else if(command==='align')alignBlock(button.dataset.value||'left');
             else if(command==='separator')insertSeparator();
             else if(command==='createLink')makeLink();
-            else if(command==='undo'||command==='redo')document.execCommand(command,false,null);
             editor.dispatchEvent(new Event('input',{bubbles:true}));
         });
     });
