@@ -57,6 +57,43 @@ final class ItemKontenManagementTest extends CIUnitTestCase
         $this->assertStringContainsString('Tampilan tabel', $body);
     }
 
+    public function testDatatableItemFormAndPersistenceFollowConfiguredColumns(): void
+    {
+        $columns = [
+            ['field' => 'judul', 'label' => 'Nama Dokumen'],
+            ['field' => 'tautan', 'label' => 'Tautan Dokumen'],
+        ];
+        $this->fixtureDb->table('objek')->where('id', $this->objectId)->update([
+            'konfigurasi' => json_encode(['kolom' => $columns, 'profil_dokumen' => 'tanpa_dokumen', 'jumlah_baris' => 10]),
+        ]);
+
+        $form = $this->get('/manager/item-konten/' . $this->objectId . '/new');
+        $form->assertOK();
+        $body = (string) $form->response()->getBody();
+        $this->assertStringContainsString('Nama Dokumen', $body);
+        $this->assertStringContainsString('Tautan Dokumen', $body);
+        $this->assertStringNotContainsString('name="ringkasan"', $body);
+        $this->assertStringNotContainsString('name="isi"', $body);
+        $this->assertStringNotContainsString('name="tanggal"', $body);
+
+        $url = 'https://drive.google.com/file/d/document-' . $this->suffix . '/view';
+        $this->postWithCsrf('/manager/item-konten/' . $this->objectId, [
+            'judul' => 'SK ' . $this->suffix,
+            'tautan' => $url,
+            'status' => 'draft',
+            'urutan' => '1',
+        ])->assertRedirectTo('manager/item-konten/' . $this->objectId);
+
+        $row = $this->fixtureDb->table('item_konten')->where('objek_id', $this->objectId)->where('tautan', $url)->get()->getRowArray();
+        $this->assertIsArray($row);
+        $this->items[] = (int) $row['id'];
+        $this->assertSame('SK ' . $this->suffix, $row['judul']);
+        $this->assertSame($url, $row['tautan']);
+        $this->assertNull($row['ringkasan']);
+        $this->assertNull($row['isi']);
+        $this->assertNull($row['tanggal']);
+    }
+
     public function testOperatorCanCreateUpdateAndScopeItemsToOneObject(): void
     {
         $input=$this->payload(); $this->postWithCsrf('/manager/item-konten/'.$this->objectId,$input)->assertRedirectTo('manager/item-konten/'.$this->objectId);
