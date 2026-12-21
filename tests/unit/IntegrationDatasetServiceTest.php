@@ -2,6 +2,7 @@
 
 use App\Services\IntegrationDatasetService;
 use CodeIgniter\Test\CIUnitTestCase;
+use Config\Database;
 
 /** @internal */
 final class IntegrationDatasetServiceTest extends CIUnitTestCase
@@ -105,6 +106,64 @@ final class IntegrationDatasetServiceTest extends CIUnitTestCase
         $this->assertStringContainsString("where('jenis', 'lokal')", $source);
         $this->assertStringContainsString("where('deleted_at', null)", $source);
         $this->assertStringContainsString("site_url('media/' . \$id)", $source);
+    }
+
+
+    public function testSapaOverviewActuallyRanksAndLimitsServicesToFive(): void
+    {
+        $db = Database::connect('tests');
+        $db->transBegin();
+
+        try {
+            $db->table('sapa_metrik')->whereIn('kode', ['jumlah_ulasan', 'rata_ulasan'])->delete();
+            $now = date('Y-m-d H:i:s');
+            foreach ([
+                ['kode' => 'jumlah_ulasan', 'label' => 'Jumlah ulasan', 'nilai' => 70],
+                ['kode' => 'rata_ulasan', 'label' => 'Rata-rata ulasan', 'nilai' => 4.2],
+            ] as $metric) {
+                $db->table('sapa_metrik')->insert($metric + [
+                    'satuan' => null,
+                    'kunci_sumber' => $metric['kode'],
+                    'aktif' => 1,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ]);
+            }
+
+            // Deliberately insert in ascending order: the service must rank by
+            // rating, then review count, rather than relying on database order.
+            for ($index = 1; $index <= 7; $index++) {
+                $label = 'Layanan Uji ' . $index;
+                foreach ([
+                    ['suffix' => 'rata', 'value' => 2 + ($index * 0.4)],
+                    ['suffix' => 'jumlah', 'value' => $index * 10],
+                ] as $metric) {
+                    $db->table('sapa_metrik')->insert([
+                        'kode' => 'it_' . $index . '_' . $metric['suffix'],
+                        'label' => $label,
+                        'nilai' => $metric['value'],
+                        'satuan' => null,
+                        'kunci_sumber' => 'perLayanan.' . $index . '.' . $metric['suffix'],
+                        'aktif' => 1,
+                        'created_at' => $now,
+                        'updated_at' => $now,
+                    ]);
+                }
+            }
+
+            $overview = (new IntegrationDatasetService($db))->sapaOverview();
+
+            $this->assertTrue($overview['available']);
+            $this->assertSame(7, $overview['jumlah_layanan_total']);
+            $this->assertSame(5, $overview['jumlah_layanan']);
+            $this->assertCount(5, $overview['per_layanan']);
+            $this->assertSame(
+                ['Layanan Uji 7', 'Layanan Uji 6', 'Layanan Uji 5', 'Layanan Uji 4', 'Layanan Uji 3'],
+                array_column($overview['per_layanan'], 'layanan')
+            );
+        } finally {
+            $db->transRollback();
+        }
     }
 
 
