@@ -62,33 +62,33 @@ class ObjekController extends BaseController
             // Lock the target page first, matching Page Editor attachment order.
             if ($returnPageId !== null) {
                 $page = $db->query('SELECT id FROM halaman WHERE id = ? AND rezim = ? AND deleted_at IS NULL FOR UPDATE', [$returnPageId, 'dinamis'])->getRowArray();
-                if (! $page) throw new \\RuntimeException('Halaman tujuan tidak ditemukan atau tidak dapat menerima blok Objek.');
+                if (! $page) throw new \RuntimeException('Halaman tujuan tidak ditemukan atau tidak dapat menerima blok Objek.');
             }
             $lockedType = $this->lockObjectTypeRow($db, (int) $typeId);
             $data = $this->validatedObject();
             if ($data instanceof ResponseInterface) { $db->transRollback(); return $data; }
             $isActive = $this->request->getPost('aktif') === '1';
             if ($returnPageId !== null && (! $isActive || (int) $lockedType['aktif'] !== 1)) {
-                throw new \\RuntimeException('Instance harus aktif agar dapat langsung dipasang pada halaman.');
+                throw new \RuntimeException('Instance harus aktif agar dapat langsung dipasang pada halaman.');
             }
             $now = date('Y-m-d H:i:s');
             $userId = (int) auth()->user()->id;
             $data += ['aktif' => $isActive ? 1 : 0, 'is_mockup' => $this->request->getPost('is_mockup') === '1' ? 1 : 0, 'dibuat_oleh' => $userId, 'diubah_oleh' => $userId, 'created_at' => $now, 'updated_at' => $now];
             $db->table('objek')->insert($data);
             $objectId = (int) $db->insertID();
-            if ($objectId < 1) throw new \\RuntimeException('Objek gagal dibuat.');
+            if ($objectId < 1) throw new \RuntimeException('Objek gagal dibuat.');
             (new AuditLogger($db))->record('buat', 'objek', $objectId, 'Membuat Objek');
             if ($returnPageId !== null) {
                 $maxOrder = $db->table('halaman_blok')->selectMax('urutan')->where('halaman_id', $returnPageId)->where('deleted_at', null)->get()->getRow('urutan');
                 $db->table('halaman_blok')->insert(['halaman_id' => $returnPageId, 'jenis_blok' => 'objek', 'objek_id' => $objectId, 'konten' => null, 'konfigurasi_override' => null, 'urutan' => ((int) $maxOrder) + 1, 'aktif' => 1, 'created_at' => $now, 'updated_at' => $now]);
                 $blockId = (int) $db->insertID();
-                if ($blockId < 1) throw new \\RuntimeException('Blok Objek gagal dipasang. Seluruh perubahan dibatalkan.');
+                if ($blockId < 1) throw new \RuntimeException('Blok Objek gagal dipasang. Seluruh perubahan dibatalkan.');
                 (new AuditLogger($db))->record('buat', 'halaman_blok', $blockId, 'Membuat dan memasang instance Objek dari Page Editor');
                 $attached = true;
             }
-            if ($db->transStatus() === false) throw new \\RuntimeException('Transaksi pembuatan Objek gagal.');
+            if ($db->transStatus() === false) throw new \RuntimeException('Transaksi pembuatan Objek gagal.');
             $db->transCommit();
-        } catch (\\Throwable $exception) {
+        } catch (\Throwable $exception) {
             $db->transRollback();
             log_message('error', 'Gagal membuat Objek: {message}', ['message' => $exception->getMessage()]);
             return redirect()->back()->withInput()->with('error', $exception->getMessage());
