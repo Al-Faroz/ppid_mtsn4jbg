@@ -445,3 +445,80 @@ Landing Page menggunakan susunan terkurasi, bukan salinan penuh isi halaman lain
 - Galeri tidak menjadi section Landing Page; galeri tetap pada halaman khusus.
 
 Flag `is_mockup` pada halaman lama tidak boleh otomatis menghilangkan seluruh halaman/konten operator. Renderer publik menyaring placeholder eksplisit dan objek simulasi, tetapi mempertahankan naskah operator yang nyata. Tidak ada perubahan database atau reset data dalam koreksi ini.
+
+---
+
+## 18. Revisi visual publik dan pengalaman halaman — 21 Desember 2026
+
+**Status: DISEPAKATI PEMILIK PROYEK. Ketentuan bagian ini merupakan revisi normatif Master CMS v3.4 dan mengikat implementasi.** Bagian ini mengoreksi/menambahkan aturan visual yang lebih lama bila berbeda. Arsitektur konten, model data, hak akses, sumber data, dan aturan keamanan pada bagian sebelumnya tetap berlaku.
+
+### 18.1 Referensi visual utama
+
+File `mtsn4jombang-portal.zip` yang diberikan pemilik proyek menjadi referensi visual utama untuk warna, tombol, ikon, efek permukaan, dan karakter interaksi. Adaptasikan ke sistem CMS PPID; jangan menyalin struktur portal statis secara mentah dan jangan membuat identitas visual baru yang menyimpang.
+
+Token warna referensi:
+- Deep green: `#042f27`
+- Green: `#075d48`
+- Emerald: `#10b981`
+- Mint: `#a7f3d0`
+- Text on dark: `#f4fff9`
+- Muted on dark: `#bdd4cc`
+- Glass surface: `rgba(5,47,39,.54)`
+- Border glass: `rgba(255,255,255,.18)`
+
+Karakter visual: gradasi radial hijau yang terkendali, panel glass/translucent dengan blur, border tipis, soft glow, rounded/pill controls, outline icon konsisten, tipografi sistem/Public Sans bila sudah tersedia secara lokal, dan ruang kosong yang cukup. Pada area terang gunakan turunan tint mint/ivory dari palet yang sama, bukan palet identitas lain. Pastikan kontras WCAG AA; jangan memakai teks mint tipis di permukaan terang.
+
+### 18.2 SAPA dashboard (A)
+
+- Panel/dashboard SAPA menggunakan karakter glassmorphism yang merujuk pada panel kaca portal: permukaan translucent hijau, `backdrop-filter` blur dengan fallback solid/translucent tanpa blur, border halus, highlight tipis, dan shadow lembut.
+- Data, agregat, distribusi, daftar layanan, dan ulasan tetap bersumber dari snapshot integrasi SAPA yang valid. Jangan mengubah data atau batas jumlah layanan karena revisi visual.
+- Hilangkan dari tampilan publik kalimat “Menampilkan 5 layanan dengan peringkat tertinggi dari 11 layanan.” dan seluruh baris metadata sumber/snapshot/stale seperti “Sumber: SAPA · Snapshot: ... · Data mungkin kedaluwarsa.”
+- Penghilangan metadata hanya pada presentasi publik; status, timestamp, dan log sinkronisasi tetap disimpan dan dapat diperiksa di dashboard admin/log integrasi.
+- Jangan menyembunyikan peringatan internal dari operator/admin bila diperlukan untuk operasional.
+
+### 18.3 Tombol CTA (B)
+
+- Semua CTA publik memakai sistem tombol yang konsisten dengan referensi: bentuk pill/rounded yang tidak kaku, padding seimbang, bobot tipografi tegas, ikon outline opsional, gradient emerald/green untuk primary, dan permukaan translucent/outline untuk secondary.
+- Hover/focus/active memiliki transisi singkat, perubahan elevasi/warna dan focus ring yang jelas; jangan memakai animasi berlebihan.
+- Target sentuh minimal 44px, label tetap jelas, kontras memenuhi WCAG AA, tautan eksternal tetap aman (`noopener noreferrer`).
+- Terapkan konsisten pada Hero, CTA Object, tombol section, tautan berita, navigasi, dan halaman dinamis tanpa mengubah tujuan/URL atau perilaku tombol yang telah ada.
+
+### 18.4 Section Landing Page (C)
+
+- Setiap section utama adalah region visual mandiri, bukan seluruh konten dibungkus sebagai satu panel/kartu besar.
+- Section yang didukung: Portal Layanan Digital Madrasah, Program Unggulan Madrasah, Kabar Terbaru, Statistik Madrasah, SAPA (di panel Hero sesuai komposisi Opsi B), dan Kontak. Urutan yang telah disepakati tetap: Hero; Portal Layanan Digital; Kabar Terbaru; Program Unggulan; Statistik Madrasah; Kontak; Footer. SAPA tetap berada pada kolom panel Hero, tidak dibuat duplikat.
+- Masing-masing section boleh memiliki background, tone, atau komposisi berbeda (deep green, emerald gradient, light mint/ivory, atau transparan) selama tetap dalam palet referensi dan menjaga kesinambungan visual.
+- Jangan menggandakan Statistik Madrasah, panel SAPA, atau Kontak. Setiap section ditampilkan satu kali melalui sumber blok/setting yang sah.
+- Section tanpa konten valid mengikuti empty state/hide rule Master; tidak boleh diisi dummy.
+
+### 18.5 Kerangka halaman publik (D)
+
+- Seluruh halaman publik/dinamis memakai satu shell global yang sama dengan Landing Page: header identitas, navigasi/menu, area konten, dan footer.
+- Header, menu, submenu, logo, ukuran/spacing, CTA global, warna, interaksi, dan footer tidak boleh memiliki versi terpisah untuk Landing Page dan halaman internal.
+- Perbedaan Landing Page dan halaman dinamis hanya pada komposisi konten di area utama: Hero dan section Landing Page khusus hanya untuk Landing Page; halaman dinamis menampilkan breadcrumb (jika tersedia), H1, ringkasan, dan blok konten.
+- Data navigasi tetap berasal dari modul Menu CMS. Jangan hardcode daftar menu atau membuat sumber navigasi kedua.
+
+### 18.6 Navigasi/menu (E)
+
+- Rancang ulang tampilan menu publik secara menyeluruh agar modern, elegan, ringan, dan mengikuti identitas ZIP.
+- Desktop: menu horizontal yang jelas, active state berbentuk pill/soft glass, dropdown/submenu berlapis yang mudah dibaca, jarak item memadai, hover dan focus state konsisten.
+- Mobile: tombol menu yang jelas, panel/drawer responsif, submenu dapat dibuka dengan sentuhan/keyboard, Escape menutup panel, klik di luar menutup bila sesuai, dan fokus keyboard tidak terperangkap secara keliru.
+- Nama, urutan, URL, relasi parent-child, status, dan target menu tetap bersumber dari database CMS; perubahan visual tidak boleh mengubah struktur atau menghilangkan item.
+- Hindari menu default browser `details/summary` yang tampil sebagai kontrol terpisah/kaku; kontrol tetap semantik dan aksesibel.
+
+### 18.7 Animasi ringan per section (F)
+
+- Setiap section dapat memiliki variasi reveal yang halus dan berbeda: fade-up/stagger untuk layanan, soft reveal untuk program, staggered card reveal untuk berita, count-up singkat untuk angka statistik (hanya bila nilai sudah tersedia; angka final harus tetap terbaca tanpa JS), dan fade/soft-glow untuk SAPA/kontak.
+- Animasi harus ringan, berbasis CSS/IntersectionObserver tanpa library besar, berjalan sekali ketika section masuk viewport, tidak menahan konten dari pembaca/SEO jika JavaScript gagal, dan tidak memicu layout shift.
+- Hormati `prefers-reduced-motion: reduce`: matikan gerak, autoplay, dan counter; konten tetap langsung terlihat.
+- Jangan menganimasikan semua elemen terus-menerus atau menggunakan parallax/scroll hijacking.
+
+### 18.8 Prinsip implementasi dan acceptance
+
+1. Implementasi harus mengubah komponen reusable dan stylesheet global, bukan menambahkan CSS override acak yang saling bertentangan.
+2. Jangan mengubah schema/database, isi konten, angka, URL, atau struktur menu hanya demi styling.
+3. Periksa Landing Page dan sedikitnya dua halaman dinamis yang berbeda jenis kontennya untuk memastikan shell global sama.
+4. Uji desktop lebar, tablet, dan mobile; menu keyboard/touch; CTA; dropdown; SAPA empty/error/cache state; reduced motion; tanpa JavaScript; serta overflow horizontal.
+5. Verifikasi section tidak ganda dan data publik tidak berubah.
+6. Jalankan test suite yang relevan, PHP syntax check untuk view/controller yang disentuh, dan pemeriksaan diff.
+7. Catat file yang berubah, hasil tes, keterbatasan lingkungan, dan langkah verifikasi lokal dalam laporan pengerjaan.
