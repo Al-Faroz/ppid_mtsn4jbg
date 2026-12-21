@@ -25,6 +25,15 @@ final class PublicSeoConfigurationTest extends CIUnitTestCase
         }
     }
 
+    public function testSeoOgSettingUsesMediaLibraryPickerInsteadOfManualMediaId(): void
+    {
+        $view = file_get_contents(APPPATH . 'Views/manager/master/settings.php');
+        $this->assertStringContainsString('seo-og-default-picker', $view);
+        $this->assertStringContainsString('seo-og-preview', $view);
+        $this->assertStringContainsString('name="seo_og_default"', $view);
+        $this->assertStringContainsString('manager/media', $view);
+    }
+
     public function testPreviewAndMockupPagesAreAlwaysNoIndex(): void
     {
         $layout = file_get_contents(APPPATH . 'Views/public/layout.php');
