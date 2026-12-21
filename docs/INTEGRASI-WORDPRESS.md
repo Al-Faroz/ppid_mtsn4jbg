@@ -26,18 +26,21 @@ Jalankan sinkronisasi manual:
 E:\xampp\php\php.exe E:\xampp\htdocs\ppid\spark wordpress:sync --force
 ```
 
-Untuk sinkronisasi berkala, jadwalkan perintah berikut setiap 30 menit melalui Windows Task Scheduler:
+Untuk pembaruan otomatis, jadwalkan command setiap **5 menit** melalui Windows Task Scheduler:
 - Program: `E:\xampp\php\php.exe`
 - Arguments: `E:\xampp\htdocs\ppid\spark wordpress:sync`
 - Start in: `E:\xampp\htdocs\ppid`
+- Trigger: setiap 5 menit.
 
 Pada hosting Linux:
 
 ```cron
-*/30 * * * * cd /path/to/ppid && php spark wordpress:sync
+*/5 * * * * cd /path/to/ppid && php spark wordpress:sync
 ```
 
-Perintah tanpa `--force` akan melewati sinkronisasi jika cache masih berada dalam masa berlaku `wp_ttl`.
+**Penting:** interval 5 menit adalah frekuensi pemeriksaan cache, bukan frekuensi pasti pemanggilan WordPress. Command membaca `wp_ttl` (default 900 detik/15 menit) dan melewati API jika snapshot masih berlaku. Request publik/refresh browser hanya membaca database lokal. TTL 0 membuat setiap pemeriksaan mencoba API dan tidak disarankan untuk produksi. Lock sinkronisasi mencegah proses WordPress berjalan bersamaan.
+
+Jika task scheduler belum dipasang atau tidak berjalan, refresh halaman tidak memicu sinkronisasi; cache hanya berubah melalui sinkronisasi manual atau scheduler yang aktif.
 
 ## Batas verifikasi
 
