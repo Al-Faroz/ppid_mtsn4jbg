@@ -1,3 +1,14 @@
+## 21 Desember 2026 — Rebuild menyeluruh frontend publik (CSS + PHP/HTML)
+- Screenshot setelah patch CSS membuktikan override bertahap tidak dapat dipercaya: judul section, kartu, dan konten halaman saling menimpa. Penyebab sistemik adalah stylesheet publik 108 KB dengan banyak lapisan historis, struktur renderer yang menggabungkan blok secara implisit, dan navigasi dengan pola kontrol bawaan.
+- Rebuild dilakukan pada sistem tampilan publik bersama, bukan Landing Page saja. assets/css/public-site.css ditulis ulang sebagai design system global; assets/css/landing-page.css ditulis ulang sebagai komposisi Landing Page saja. Seluruh halaman publik/dinamis kembali memakai satu shell header, menu, konten, dan footer.
+- View yang ditulis ulang: layout.php, navigation.php, page.php, landing_hero.php, landing_contact.php, landing_empty.php, not_found.php, serta renderer Statistik, CTA, dan Embed Internal.
+- page.php sekarang menggunakan grid section terisolasi untuk Landing Page dan alur satu kolom stabil untuk halaman dinamis. Wrapper objek memiliki konteks layout jelas; tidak bergantung pada selector warisan .page-content > .page-block-wrap.
+- Navigasi publik diganti dengan kontrol submenu tombol semantik, state ARIA, desktop dropdown, mobile collapse, klik di luar, dan Escape. Struktur, nama, urutan, serta URL tetap bersumber dari Menu CMS.
+- SAPA tetap menggunakan snapshot yang tersedia; KPI, sebaran, dan layanan ditata ulang. Metadata operasional snapshot tidak ditampilkan pada panel publik. Statistik Madrasah memakai angka dan satuan inline.
+- Halaman dinamis memakai shell dan stylesheet yang sama, dengan H1/ringkasan dan objek dalam alur satu kolom. Tidak ada perubahan database, konten, URL, atau integrasi.
+- Regression tests tampilan diselaraskan dengan kontrak baru. CI final masih perlu dipastikan; browser visual acceptance belum dapat dilakukan dari GitHub. Sinkronkan lalu kirim screenshot desktop dan mobile untuk validasi akhir.
+- HEAD implementasi saat pencatatan: 91395ac8be58bd699475cea684e28cada1fada11.
+
 ## 21 Desember 2026 — Pembersihan panel section dan padding objek
 - Screenshot terbaru menunjukkan panel hijau/mint besar berasal dari CSS wrapper `.landing-section`: background gradient, border, shadow, dan padding diterapkan ke kelompok heading + objek, sehingga menciptakan panel luar yang tidak diperlukan.
 - CSS lama yang menargetkan `.page-content > .page-block-wrap` sudah tidak sesuai struktur HTML saat ini karena blok berada di dalam `.landing-section`. Aturan duplikat/bertentangan dibersihkan; styling section sekarang transparan tanpa panel, border, shadow, atau padding luar.
