@@ -167,8 +167,11 @@ class PageRendererService
                 if ($datasetCode === 'sapa.overview') {
                     $object['sapa_overview'] = $datasets->sapaOverview();
                     $object['dataset_meta'] = $object['sapa_overview']['meta'];
-                } else {
+                } elseif ($datasetCode !== '') {
+                    // A selected integration dataset is authoritative: never expose
+                    // stale manual values when its validated snapshot is unavailable.
                     $metric = $datasets->sapaMetric($datasetCode);
+                    $object['sapa_metric'] = $metric;
                     if ($metric !== null) {
                         $object['data']['label'] = $metric['label'];
                         $object['data']['nilai'] = $metric['value'];
