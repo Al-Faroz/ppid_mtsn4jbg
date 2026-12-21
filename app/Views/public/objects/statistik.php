@@ -4,7 +4,9 @@ $overview = is_array($object['sapa_overview'] ?? null) ? $object['sapa_overview'
 $label = trim((string) ($data['label'] ?? $object['nama'] ?? 'Statistik'));
 $description = trim((string) ($data['keterangan'] ?? ''));
 $palette = ['forest','emerald','teal','mint','gold','white'];
-$color = in_array(($object['config']['warna'] ?? 'emerald'), $palette, true) ? (string) $object['config']['warna'] : 'emerald';
+$config = is_array($object['config'] ?? null) ? $object['config'] : [];
+$requestedColor = (string) ($config['warna'] ?? 'emerald');
+$color = in_array($requestedColor, $palette, true) ? $requestedColor : 'emerald';
 ?>
 <?php if (($object['sapa_metric'] ?? null) !== null && $overview === null): ?>
 <section class="page-block object-card statistic-card statistic-card--<?= esc($color, 'attr') ?>">
