@@ -69,6 +69,7 @@ $routes->group('manager/objek', ['filter' => ['session', 'ppidSession', 'group:s
     $routes->post('(:num)', 'Manager\\ObjekController::update/$1');
     $routes->post('(:num)/sync-album', 'Manager\\ObjekController::syncAlbum/$1');
     $routes->post('(:num)/embed-html', 'Manager\\EmbedHtmlController::upload/$1');
+    $routes->get('(:num)/embed-html/preview', 'EmbedHtmlAssetController::preview/$1');
     $routes->post('(:num)/delete', 'Manager\\ObjekController::delete/$1');
     $routes->post('(:num)/restore', 'Manager\\ObjekController::restore/$1');
 });
