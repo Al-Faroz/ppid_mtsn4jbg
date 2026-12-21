@@ -22,8 +22,8 @@ Urutan mengikuti tahapan perbaikan di `docs/TAHAPAN-PERBAIKAN-OBJEK-CMS.md`. Sin
 
 | Urutan | Objek / pekerjaan | Perubahan kode | Pemeriksaan | Status | Commit |
 |---:|---|---|---|---|---|
-| 0 | Log proses dan aturan siklus | Membuat dokumen log ini | Pemeriksaan isi dokumen dan commit | DIBUAT | Diisi setelah commit |
-| 1 | Sinkronisasi kontrak, registry, tes, dan navigasi Objek | Belum dikerjakan | Belum dijalankan | MENUNGGU | — |
+| 0 | Log proses dan aturan siklus | Membuat dokumen log ini | Dokumen tersimpan di branch main | LULUS | `28c06126a9ea2dea8fb571170b71328066c0fbc3` |
+| 1 | Sinkronisasi kontrak, registry, tes, dan navigasi Objek | Master §5.4 ditambah Embed HTML; label tab Embed HTML dibuat eksplisit; komentar versi registry diperbarui; kontrak tes diperluas menjadi delapan tipe dan renderer Embed HTML diperiksa untuk sandbox/referrer policy | CI untuk commit kode `6b2f716ad6de2b87bcaf3dc1051bc1743975723d` masih antre; pemeriksaan runtime/browser belum dilakukan | MENUNGGU HASIL CI | `79e5446e66a5034eb3606c5506e7f401692f47d8`, `16d10d7e5a386d6d5418e0f95a79489dbed4f477`, `10c6026ee929b98042dc962a166cd85c6b84b896`, `6b2f716ad6de2b87bcaf3dc1051bc1743975723d` |
 | 2 | Datatable | Belum dikerjakan | Belum dijalankan | MENUNGGU | — |
 | 3 | Kalender | Belum dikerjakan | Belum dijalankan | MENUNGGU | — |
 | 4 | Grafik dan Statistik | Belum dikerjakan | Belum dijalankan | MENUNGGU | — |
