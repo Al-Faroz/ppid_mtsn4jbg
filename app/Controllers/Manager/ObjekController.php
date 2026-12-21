@@ -134,7 +134,7 @@ class ObjekController extends BaseController
         try {
             $lockedType = $this->lockObjectTypeRow($db, (int) $current['jenis_objek_id']);
             $lockedObject = $db->query(
-                'SELECT id FROM objek WHERE id = ? AND deleted_at IS NULL FOR UPDATE',
+                'SELECT id, data FROM objek WHERE id = ? AND deleted_at IS NULL FOR UPDATE',
                 [$id]
             )->getRowArray();
             if (! $lockedObject) throw new \RuntimeException('Objek tidak ditemukan atau sudah dihapus.');
@@ -143,6 +143,24 @@ class ObjekController extends BaseController
             if ($data instanceof ResponseInterface) {
                 $db->transRollback();
                 return $data;
+            }
+
+            // The HTML file is uploaded through its own endpoint. Preserve its
+            // server-generated metadata when the ordinary object form is saved.
+            // Read it from the locked row so a concurrent upload cannot be lost.
+            if (($lockedType['kode'] ?? '') === 'embed_html') {
+                $storedContent = json_decode((string) ($lockedObject['data'] ?? '{}'), true);
+                $updatedContent = json_decode((string) ($data['data'] ?? '{}'), true);
+                if (! is_array($storedContent) || ! is_array($updatedContent)) {
+                    throw new \\RuntimeException('Data Embed HTML tidak valid; metadata file tidak dapat dipertahankan.');
+                }
+                if (isset($storedContent['file_html']) && is_array($storedContent['file_html'])) {
+                    $updatedContent['file_html'] = $storedContent['file_html'];
+                }
+                $data['data'] = json_encode(
+                    $updatedContent,
+                    JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR
+                );
             }
 
             $userId = (int) auth()->user()->id;
