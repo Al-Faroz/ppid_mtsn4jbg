@@ -344,6 +344,59 @@ final class ItemKontenManagementTest extends CIUnitTestCase
         $this->assertSame($updated['judul'], $restored['judul']);
     }
 
+    public function testCalendarAgendaCannotBeMutatedThroughAnotherObjectId(): void
+    {
+        $type = $this->fixtureDb->table('jenis_objek')->where('kode', 'kalender')->get()->getRowArray();
+        if (! $type) {
+            $this->fixtureDb->table('jenis_objek')->insert([
+                'kode' => 'kalender', 'nama' => 'Kalender', 'template_render' => 'kalender',
+                'skema_field' => '{}', 'konfigurasi_default' => '{}', 'kontainer' => 1, 'aktif' => 1,
+            ]);
+            $type = ['id' => $this->fixtureDb->insertID()];
+        }
+
+        $this->fixtureDb->table('objek')->insert([
+            'jenis_objek_id' => (int) $type['id'], 'nama' => 'Kalender Isolasi A ' . $this->suffix,
+            'data' => '{}', 'konfigurasi' => '{}', 'aktif' => 1,
+        ]);
+        $calendarA = (int) $this->fixtureDb->insertID();
+        $this->calendarObjectId = $calendarA;
+        $this->fixtureDb->table('objek')->insert([
+            'jenis_objek_id' => (int) $type['id'], 'nama' => 'Kalender Isolasi B ' . $this->suffix,
+            'data' => '{}', 'konfigurasi' => '{}', 'aktif' => 1,
+        ]);
+        $calendarB = (int) $this->fixtureDb->insertID();
+
+        $this->postWithCsrf('/manager/item-konten/' . $calendarA, [
+            'judul' => 'Agenda privat ' . $this->suffix,
+            'slug' => 'agenda-privat-' . $this->suffix,
+            'tanggal' => '2026-12-21',
+            'status' => 'draft',
+        ])->assertRedirectTo('manager/item-konten/' . $calendarA);
+
+        $row = $this->fixtureDb->table('item_konten')->where('objek_id', $calendarA)->get()->getRowArray();
+        $this->assertIsArray($row);
+        $this->items[] = (int) $row['id'];
+        $originalTitle = $row['judul'];
+
+        $this->postWithCsrf('/manager/item-konten/' . $calendarB . '/' . $row['id'], [
+            'judul' => 'Tidak boleh berubah',
+            'slug' => 'tidak-boleh-berubah-' . $this->suffix,
+            'tanggal' => '2026-12-21',
+            'status' => 'publish',
+        ])->assertNotFound();
+
+        $this->postWithCsrf('/manager/item-konten/' . $calendarB . '/' . $row['id'] . '/delete')
+            ->assertNotFound();
+        $this->postWithCsrf('/manager/item-konten/' . $calendarB . '/' . $row['id'] . '/restore')
+            ->assertNotFound();
+
+        $unchanged = $this->fixtureDb->table('item_konten')->where('id', $row['id'])->get()->getRowArray();
+        $this->assertSame($originalTitle, $unchanged['judul']);
+        $this->assertNull($unchanged['deleted_at']);
+        $this->assertSame($calendarA, (int) $unchanged['objek_id']);
+    }
+
     public function testDocumentProfileRequiresGoogleDriveLinkOnlyForPublishedRows(): void
     {
         $this->fixtureDb->table('objek')->where('id',$this->objectId)->update(['konfigurasi'=>json_encode(['kolom'=>[['field'=>'judul','label'=>'Nama Dokumen'],['field'=>'tautan','label'=>'Link Google Drive']],'profil_dokumen'=>'dengan_dokumen'])]);
