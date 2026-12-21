@@ -1,7 +1,7 @@
 # MASTER DOKUMEN CMS PPID MTsN 4 Jombang
-## Spesifikasi Sistem v3.4 — 20 Desember 2026
+## Spesifikasi Sistem v3.5 — 21 Desember 2026
 
-> **DOKUMEN NORMATIF TUNGGAL.** Dokumen ini menggantikan menyeluruh spesifikasi CMS sebelumnya. Dokumen v2.4/v3.0, keputusan rapat, catatan status, dan rancangan teknis lama hanya bahan rekonsiliasi historis. Ketentuan lama yang tidak disalin secara eksplisit ke dokumen ini tidak berlaku sebagai requirement aktif.
+> **DOKUMEN NORMATIF TUNGGAL.** Dokumen ini menggantikan menyeluruh spesifikasi CMS sebelumnya. Dokumen v2.4/v3.0/v3.4, keputusan rapat, catatan status, dan rancangan teknis lama hanya bahan rekonsiliasi historis. Ketentuan lama yang tidak disalin secara eksplisit ke dokumen ini tidak berlaku sebagai requirement aktif.
 
 ## Invarian konsistensi transaksi dan referensi
 
@@ -450,7 +450,7 @@ Flag `is_mockup` pada halaman lama tidak boleh otomatis menghilangkan seluruh ha
 
 ## 18. Revisi visual publik dan pengalaman halaman — 21 Desember 2026
 
-**Status: DISEPAKATI PEMILIK PROYEK. Ketentuan bagian ini merupakan revisi normatif Master CMS v3.4 dan mengikat implementasi.** Bagian ini mengoreksi/menambahkan aturan visual yang lebih lama bila berbeda. Arsitektur konten, model data, hak akses, sumber data, dan aturan keamanan pada bagian sebelumnya tetap berlaku.
+**Status: DISEPAKATI PEMILIK PROYEK. Ketentuan bagian ini merupakan revisi normatif Master CMS v3.5 dan mengikat implementasi.** Bagian ini mengoreksi/menambahkan aturan visual yang lebih lama bila berbeda. Arsitektur konten, model data, hak akses, sumber data, dan aturan keamanan pada bagian sebelumnya tetap berlaku.
 
 ### 18.1 Referensi visual utama
 
