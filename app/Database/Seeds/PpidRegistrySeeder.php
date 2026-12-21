@@ -67,6 +67,12 @@ class PpidRegistrySeeder extends Seeder
                 [],
                 ['tampilkan_tautan' => true],
             ],
+            'embed_html' => [
+                'Embed HTML',
+                false,
+                ['judul'],
+                ['tinggi' => 720, 'tampilkan_tautan' => true],
+            ],
         ];
 
         $activeCodes = array_keys($objects);
@@ -102,7 +108,7 @@ class PpidRegistrySeeder extends Seeder
         $db->transComplete();
 
         if ($db->transStatus() === false) {
-            throw new \RuntimeException('Gagal memperbarui registry objek CMS v3.1.');
+            throw new \RuntimeException('Gagal memperbarui registry objek CMS.');
         }
     }
 
