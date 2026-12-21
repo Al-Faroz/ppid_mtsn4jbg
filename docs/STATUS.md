@@ -930,3 +930,13 @@ CI #1377 (commit normalisasi grafik) gagal pada dua ekspektasi tes, bukan pada P
 - Instance Objek seed yang sudah soft-deleted tidak dicari lagi hanya pada baris aktif; seeder tidak membuat duplikat baru dengan nama seed yang sama. Penempatan blok soft-deleted tetap dihormati.
 - Perubahan lanjutan berada pada commit `59eba30c17d759ea378261f1b257088a689747e2`, `fb81749c1426c0257d91dcab71632012baf23f13`, dan `76f47e9966901e6c081c67c1093db2262d646b02`.
 - CI untuk rangkaian commit terbaru belum berhasil dijalankan sampai selesai; satu run yang sempat dibuat dibatalkan ketika commit berikutnya masuk. Tidak ada klaim kelulusan tes untuk rangkaian ini.
+
+ 
+## 21 Desember 2026 — Penyelarasan visual Master CMS v3.5
+- SAPA dashboard diselaraskan ke green glassmorphism: translucent deep-green surface, blur dengan fallback, border/highlight tipis, KPI/panel internal transparan, dan kontras teks terang.
+- CTA layanan dan program diberi hierarki visual konsisten; CTA berita menjadi tombol pill yang jelas. Section Program menggunakan feature surface yang tidak lagi tampak seperti kartu kosong setengah lebar.
+- Urutan presentasi Landing Page kini dikelompokkan berdasarkan heading dan disusun Portal Layanan → Kabar Terbaru → Program Unggulan → Statistik Madrasah. Urutan record halaman_blok tidak diubah.
+- Navigasi global memakai shell translucent, active pill, dan dropdown frosted surface. Kontak dan footer dipoles agar tetap satu identitas lintas halaman.
+- Reveal section kini memiliki state CSS yang terhubung ke IntersectionObserver. Count-up angka Statistik Madrasah ditambahkan sebagai progressive enhancement; nilai server tetap tampil bila JavaScript/reduced motion tidak mengizinkan animasi.
+- CSS Landing Page ditulis ulang sebagai komposisi section, sedangkan komponen shell global tetap di public-site.css. Cache stylesheet dinaikkan.
+- Regression tests ditambahkan untuk urutan presentasi (tanpa mutasi urutan penyimpanan) dan kontrak visual/motion. CI dan browser acceptance masih harus dikonfirmasi; jangan menganggap visual FIX sebelum screenshot desktop, tablet, dan mobile diperiksa.
