@@ -3,6 +3,7 @@
 namespace App\Controllers\Manager;
 
 use App\Controllers\BaseController;
+use App\Libraries\AuditLogger;
 use App\Libraries\EmbedHtmlFile;
 use CodeIgniter\HTTP\ResponseInterface;
 use RuntimeException;
@@ -27,8 +28,12 @@ class EmbedHtmlController extends BaseController
             return redirect()->back()->with('error', 'Pilih satu file berekstensi .html yang valid.');
         }
 
+        $htmlFile = new EmbedHtmlFile();
+        $installedFile = null;
+
         try {
-            $html = (new EmbedHtmlFile())->install($file->getTempName(), $id);
+            $installedFile = $htmlFile->install($file->getTempName(), $id);
+            $html = $installedFile;
             $data = json_decode((string) $row['data'], true) ?: [];
             $data['file_html'] = $html;
 
@@ -47,8 +52,9 @@ class EmbedHtmlController extends BaseController
             return redirect()->to(site_url('manager/objek/' . $id . '/edit'))
                 ->with('message', 'File HTML berhasil diunggah dan diaktifkan.');
         } catch (Throwable $e) {
-            if ($db->transStatus() !== false) {
-                $db->transRollback();
+            $db->transRollback();
+            if ($installedFile !== null) {
+                $htmlFile->delete($id, $installedFile);
             }
             log_message('error', 'Embed HTML upload gagal untuk objek {id}: {message}', [
                 'id' => $id,
