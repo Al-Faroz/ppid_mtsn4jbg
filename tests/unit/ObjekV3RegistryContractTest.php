@@ -5,19 +5,20 @@ use CodeIgniter\Test\CIUnitTestCase;
 /** @internal */
 final class ObjekV3RegistryContractTest extends CIUnitTestCase
 {
-    public function testAllSevenMasterObjectTypesHaveStructuredDefinitionsAndPageEditorSupport(): void
+    public function testAllEightMasterObjectTypesHaveStructuredDefinitionsAndPageEditorSupport(): void
     {
         $controller = file_get_contents(APPPATH . 'Controllers/Manager/ObjekController.php');
         $pageController = file_get_contents(APPPATH . 'Controllers/Manager/HalamanController.php');
         $form = file_get_contents(APPPATH . 'Views/manager/objek/form.php');
 
-        foreach (['tombol_cta', 'datatable', 'grafik', 'statistik', 'kalender', 'album_foto_drive', 'embed_internal'] as $type) {
+        foreach (['tombol_cta', 'datatable', 'grafik', 'statistik', 'kalender', 'album_foto_drive', 'embed_internal', 'embed_html'] as $type) {
             $this->assertStringContainsString("'" . $type . "' =>", $controller);
             $this->assertStringContainsString("'" . $type . "'", $pageController);
         }
 
         $this->assertStringContainsString('drive_source', $controller);
         $this->assertStringContainsString('embed_source', $controller);
+        $this->assertStringContainsString("'embed_html' =>", $controller);
         $this->assertStringContainsString('TrustedSourceRegistry::resolveEmbedUrl', $controller);
         $this->assertStringContainsString('driveSources', $form);
         $this->assertStringContainsString('embedSources', $form);
@@ -46,6 +47,10 @@ final class ObjekV3RegistryContractTest extends CIUnitTestCase
         $this->assertStringNotContainsString('style=', $chart);
         $this->assertStringNotContainsString('style=', $embed);
         $this->assertStringNotContainsString('cache_menit', $controller);
+
+        $embedHtml = file_get_contents(APPPATH . 'Views/public/objects/embed_html.php');
+        $this->assertStringContainsString('sandbox="allow-scripts"', $embedHtml);
+        $this->assertStringContainsString('referrerpolicy="no-referrer"', $embedHtml);
     }
 
     public function testPageEditorMediaPickerAvoidsInlineStyleMutationsUnderCsp(): void
@@ -59,7 +64,7 @@ final class ObjekV3RegistryContractTest extends CIUnitTestCase
 
     public function testPublicObjectViewsDoNotUseInlineStyleAttributesUnderCsp(): void
     {
-        foreach (['tombol_cta', 'datatable', 'grafik', 'statistik', 'kalender', 'album_foto_drive', 'embed_internal'] as $code) {
+        foreach (['tombol_cta', 'datatable', 'grafik', 'statistik', 'kalender', 'album_foto_drive', 'embed_internal', 'embed_html'] as $code) {
             $view = file_get_contents(APPPATH . 'Views/public/objects/' . $code . '.php');
             $this->assertStringNotContainsString('style=', $view, $code . ' must use CSP-safe classes or SVG attributes.');
         }
