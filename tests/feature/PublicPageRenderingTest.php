@@ -457,6 +457,30 @@ final class PublicPageRenderingTest extends CIUnitTestCase
         $this->assertStringNotContainsString('download_url', $body);
     }
 
+    public function testCalendarRendersSafeAgendaLinksAndSuppressesUnsafeSchemes(): void
+    {
+        $pageId = $this->createPage('calendar-links', 'publish');
+        $objectId = $this->createObjectBlock($pageId, 'kalender', ['mode' => 'agenda']);
+        $safeUrl = 'https://example.com/informasi-kegiatan';
+        $this->createItem($objectId, 'Agenda dengan tautan ' . $this->suffix, 'publish', [
+            'tanggal' => '2026-12-21',
+            'tautan' => $safeUrl,
+        ]);
+        $this->createItem($objectId, 'Agenda tautan berbahaya ' . $this->suffix, 'publish', [
+            'tanggal' => '2026-12-22',
+            'tautan' => 'javascript:alert(1)',
+        ]);
+
+        $response = $this->get('/calendar-links-' . $this->suffix);
+        $response->assertOK();
+        $body = $response->getBody();
+
+        $this->assertStringContainsString('href="' . $safeUrl . '"', $body);
+        $this->assertStringContainsString('target="_blank" rel="noopener noreferrer"', $body);
+        $this->assertStringNotContainsString('javascript:alert(1)', $body);
+        $this->assertSame(1, substr_count($body, 'class="calendar-event-link"'));
+    }
+
     public function testCalendarDisplaysMultiDayAgendaDateRange(): void
     {
         $pageId = $this->createPage('calendar', 'publish');
