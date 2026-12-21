@@ -11,6 +11,6 @@ $height = max(200, min(2000, (int) ($object['embed_height'] ?? 720)));
             <iframe src="<?= esc($url, 'attr') ?>" title="<?= esc($title, 'attr') ?>" width="100%" height="<?= $height ?>" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts"></iframe>
         </div>
     <?php else: ?>
-        <p class="muted" role="status">File HTML untuk objek ini belum diunggah.</p>
+        <p class="muted" role="status">Konten HTML belum tersedia saat ini.</p>
     <?php endif ?>
 </section>
