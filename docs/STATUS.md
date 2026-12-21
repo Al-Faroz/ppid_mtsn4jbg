@@ -959,3 +959,12 @@ CI #1377 (commit normalisasi grafik) gagal pada dua ekspektasi tes, bukan pada P
 - Cache CSS dinaikkan ke 20261221-master-v35-glass-5.
 - Regression test ditambahkan untuk mencegah override SAPA, kartu Program yang terlalu kosong, dan placeholder berita hilang.
 - Perubahan sudah didorong ke main; CI dan screenshot acceptance setelah hard refresh masih harus diverifikasi.
+
+
+## 21 Desember 2026 — Revisi komposisi Hero dan Portal Layanan dari screenshot
+- Judul Hero “Informasi Publik MTsN 4 Jombang” diperkecil khusus desktop agar tidak mendominasi komposisi dan tetap memiliki line-height yang rapat.
+- Kolom Hero desktop diubah untuk memberi SAPA ruang horizontal lebih besar. Dashboard SAPA memakai layout landscape: heading melintang, KPI di kolom kiri, dan rincian layanan/distribusi di kolom kanan. Tablet/mobile dikembalikan ke susunan responsif agar tidak memaksa lebar minimum desktop.
+- Portal Layanan desktop diubah menjadi empat kolom/kelompok yang terpusat, dengan kartu lebih pendek dan tombol lebih kecil. Tablet/mobile tetap memakai jumlah kolom responsif.
+- Tidak ada perubahan pada data, jumlah/urutan CTA, URL, konten Hero, maupun gambar latar.
+- Cache stylesheet diperbarui ke 20261221-master-v35-hero-landscape-1.
+- Regression test ditambah untuk ukuran judul, proporsi panel SAPA, dan empat kolom layanan. CI dan screenshot acceptance setelah hard refresh tetap harus diverifikasi.
