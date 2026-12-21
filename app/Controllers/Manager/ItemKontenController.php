@@ -328,8 +328,6 @@ class ItemKontenController extends BaseController
         foreach ($fields as $field) {
             $value = trim((string) ($post[$field] ?? ''));
         }
-        // Attachment is governed by the document profile, not by whether its
-        // selector is configured as a visible data column.
         if ($withDocument) {
         }
 
