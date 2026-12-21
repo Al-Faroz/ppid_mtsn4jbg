@@ -196,3 +196,11 @@ Status akhir hanya boleh **LULUS** setelah pemeriksaan benar-benar berhasil. Jik
 - CI #2183 (run `50799751039`, commit `bfd085efcb470e6f9f2f7a371eaa512786458414`) juga menyelesaikan PHP syntax check dan PHPUnit dengan **SUCCESS** pada kedua engine.
 - Dengan demikian, kegagalan sintaks #2181 telah dikoreksi dan tes regresi `testGrafikPreviewUsesSameValidatedLabelValuePairsAsPublicRenderer()` telah dijalankan oleh PHPUnit pada kedua engine. Ini membuktikan kontrak render preview melalui `PageRendererService` dan render publik untuk fixture tes yang dicakup, bukan acceptance browser.
 - Status Tahap 4 tetap **BELUM SELESAI** sampai alur Grafik/Statistik melalui browser Operator dan acceptance visual/responsif diperiksa. Tidak ada perubahan data produksi.
+
+
+### Grafik — acceptance otomatis melalui route Preview Operator
+
+- Kesenjangan tes sebelumnya: kontrak pasangan label/nilai telah dibandingkan dengan memanggil `PageRendererService::renderPage(..., true)` langsung, tetapi belum melewati route preview aktual yang dipakai tombol Pratinjau Page Editor.
+- Ditambahkan `testGrafikPreviewRouteMatchesPublishedPageOutputForValidatedPairs()` pada `tests/feature/ObjekManagementTest.php`. Tes menjalankan create Objek Grafik → pasang ke Halaman → publish fixture → GET route `/manager/halaman/{id}/preview` sebagai Operator → GET halaman publik.
+- Tes memverifikasi kedua output hanya menampilkan pasangan label/nilai valid, satu polyline, serta route preview mengirim `Cache-Control: private, no-store` dan `X-Robots-Tag: noindex, nofollow`.
+- Commit implementasi tes: `4c2d7023d7816ca465473ed07cc17ce28b92d745`. Hasil eksekusi PHPUnit dan CI dua database masih menunggu; tes belum dinyatakan lulus sebelum workflow selesai.
