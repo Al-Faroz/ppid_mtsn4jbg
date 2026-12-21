@@ -169,7 +169,7 @@ document.querySelectorAll('.rich-form').forEach(function(form){
     }
     function closestBlock(node){
         node=node&&node.nodeType===Node.ELEMENT_NODE?node:node&&node.parentElement;
-        while(node&&node!==editor&&!/^(P|H2|H3|H4|LI|BLOCKQUOTE)$/.test(node.tagName))node=node.parentElement;
+        while(node&&node!==editor&&!/^(P|H1|H2|H3|H4|H5|H6|LI|BLOCKQUOTE)$/.test(node.tagName))node=node.parentElement;
         return node===editor?null:node;
     }
     function wrapInline(tag,attributes){
@@ -195,7 +195,7 @@ document.querySelectorAll('.rich-form').forEach(function(form){
         const range=currentRange();
         if(!range)return;
         let node=range.startContainer.nodeType===Node.ELEMENT_NODE?range.startContainer:range.startContainer.parentElement;
-        while(node&&node!==editor&&!/^(P|H2|H3|H4|BLOCKQUOTE|LI)$/.test(node.tagName))node=node.parentElement;
+        while(node&&node!==editor&&!/^(P|H1|H2|H3|H4|H5|H6|BLOCKQUOTE|LI)$/.test(node.tagName))node=node.parentElement;
         if(node&&node!==editor){
             if(node.tagName==='LI'){
                 window.alert('Ubah format judul di luar daftar terlebih dahulu.');
@@ -223,7 +223,7 @@ document.querySelectorAll('.rich-form').forEach(function(form){
         const fragment=range.extractContents();
         const fallback=fragment.cloneNode(true);
         const list=document.createElement(tag);
-        const blockTags=['P','H2','H3','H4','BLOCKQUOTE','LI'];
+        const blockTags=['P','H1','H2','H3','H4','H5','H6','BLOCKQUOTE','LI'];
         let lineNodes=[];
         function flushLine(){
             const item=document.createElement('li');
@@ -276,7 +276,7 @@ document.querySelectorAll('.rich-form').forEach(function(form){
         const range=currentRange();
         if(!range)return;
         let node=range.startContainer.nodeType===Node.ELEMENT_NODE?range.startContainer:range.startContainer.parentElement;
-        while(node&&node!==editor&&!/^(P|H2|H3|H4)$/.test(node.tagName))node=node.parentElement;
+        while(node&&node!==editor&&!/^(P|H1|H2|H3|H4|H5|H6|BLOCKQUOTE)$/.test(node.tagName))node=node.parentElement;
         if(node&&node!==editor)node.setAttribute('align',alignment);
         else{
             formatBlock('p');
