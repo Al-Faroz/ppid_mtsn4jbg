@@ -43,8 +43,8 @@
     <?php if ($ogImage !== ''): ?><meta property="og:image" content="<?= esc($ogImage, 'attr') ?>"><?php endif ?>
     <meta name="twitter:card" content="<?= $ogImage !== '' ? 'summary_large_image' : 'summary' ?>">
     <link rel="icon" href="<?= esc($faviconUrl, 'attr') ?>" type="<?= esc($faviconType, 'attr') ?>">
-    <link rel="stylesheet" href="<?= esc(base_url('assets/css/public-site.css') . '?v=20261221-master-v35-glass-4', 'attr') ?>">
-    <?php if ($templateName === 'landing'): ?><link rel="stylesheet" href="<?= esc(base_url('assets/css/landing-page.css') . '?v=20261221-master-v35-glass-4', 'attr') ?>"><?php endif ?>
+    <link rel="stylesheet" href="<?= esc(base_url('assets/css/public-site.css') . '?v=20261221-master-v35-glass-5', 'attr') ?>">
+    <?php if ($templateName === 'landing'): ?><link rel="stylesheet" href="<?= esc(base_url('assets/css/landing-page.css') . '?v=20261221-master-v35-glass-5', 'attr') ?>"><?php endif ?>
 </head>
 <?php
 $siteName = trim((string) ($settings->get('Ppid.nama_situs') ?? '')) ?: 'PPID MTsN 4 Jombang';
