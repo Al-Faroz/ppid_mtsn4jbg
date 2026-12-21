@@ -435,7 +435,7 @@ class PageBlockService
     {
         $html = $this->normalizeInlineImages($html);
         $config = HTMLPurifier_Config::createDefault();
-        $config->set('HTML.Allowed', 'p[align],br,strong,b,em,i,u,h2[align],h3[align],h4[align],ul,ol,li,blockquote,a[href|title],hr,table[summary],caption,thead,tbody,tfoot,tr,th[colspan|rowspan|scope],td[colspan|rowspan],colgroup,col[span|width],figure[class],figcaption,img[src|alt|title|width|height]');
+        $config->set('HTML.Allowed', 'p[align],br,strong,b,em,i,u,s,del,sub,sup,code,h1[align],h2[align],h3[align],h4[align],h5[align],h6[align],ul,ol,li,blockquote,a[href|title],hr,table[summary],caption,thead,tbody,tfoot,tr,th[colspan|rowspan|scope],td[colspan|rowspan],colgroup,col[span|width],figure[class],figcaption,img[src|alt|title|width|height]');
         $config->set('HTML.DefinitionID', 'ppid-rich-text-html5');
         $config->set('HTML.DefinitionRev', 1);
         $config->set('URI.AllowedSchemes', ['http' => true, 'https' => true, 'mailto' => true]);
@@ -479,7 +479,7 @@ class PageBlockService
                 return '';
             }
 
-            foreach (['p', 'h2', 'h3', 'h4'] as $tag) {
+            foreach (['p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6'] as $tag) {
                 foreach ($root->getElementsByTagName($tag) as $block) {
                     $alignment = strtolower($block->getAttribute('align'));
                     if (! in_array($alignment, ['left', 'center', 'right', 'justify'], true)) {
