@@ -243,11 +243,25 @@ final class HalamanManagementTest extends CIUnitTestCase
         ]);
         $fileId = (int) $this->fixtureDb->insertID();
         $this->ownedFileIds[] = $fileId;
+        $this->fixtureDb->table('file')->insert([
+            'jenis' => 'lokal',
+            'judul' => 'Dokumen bukan gambar ' . $this->suffix,
+            'mime_type' => 'application/pdf',
+            'path_lokal' => 'uploads/media/not-image-' . $this->suffix . '.pdf',
+            'lebar' => 0,
+            'tinggi' => 0,
+            'ukuran_byte' => 68,
+        ]);
+        $nonImageFileId = (int) $this->fixtureDb->insertID();
+        $this->ownedFileIds[] = $nonImageFileId;
 
         $html = '<p align="center">Dokumentasi</p><hr>'
             . '<figure class="align-right shape-left"><img data-media-id="' . $fileId . '" width="320" alt="Foto kegiatan"><figcaption>Caption uji</figcaption></figure>'
             . '<img data-media-id="' . $fileId . '" alt="Foto kegiatan kedua">'
             . '<img src="https://outside.example/unsafe.jpg" alt="Remote">'
+            . '<img src="data:image/png;base64,AAAA" alt="Data URL">'
+            . '<img data-media-id="999999999" alt="ID tidak ada">'
+            . '<img data-media-id="' . $nonImageFileId . '" alt="File bukan gambar">'
             . '<a href="//outside.example/path">Protocol-relative</a><a href="/safe/path">Internal</a>';
         (new \App\Services\PageBlockService($this->fixtureDb))->updateRichText($pageId, $blockId, $html);
 
@@ -261,9 +275,13 @@ final class HalamanManagementTest extends CIUnitTestCase
         $this->assertStringContainsString('shape-left', $saved);
         $this->assertStringContainsString('width="320"', $saved);
         $this->assertStringNotContainsString('outside.example', $saved);
+        $this->assertStringNotContainsString('data:image/png', $saved);
+        $this->assertStringNotContainsString('999999999', $saved);
+        $this->assertStringNotContainsString('not-image-', $saved);
         $this->assertStringNotContainsString('href="//outside.example/path"', $saved);
         $this->assertStringContainsString('href="/safe/path"', $saved);
         $this->assertSame(2, $this->fixtureDb->table('halaman_blok_media')->where('halaman_blok_id', $blockId)->where('file_id', $fileId)->countAllResults());
+        $this->assertSame(2, $this->fixtureDb->table('halaman_blok_media')->where('halaman_blok_id', $blockId)->countAllResults(), 'Hanya dua kemunculan gambar Media Library yang sah boleh membentuk junction.');
 
         (new \App\Services\PageBlockService($this->fixtureDb))->updateRichText($pageId, $blockId, '<p>Tanpa gambar</p>');
         $this->assertSame(0, $this->fixtureDb->table('halaman_blok_media')->where('halaman_blok_id', $blockId)->countAllResults());
@@ -277,7 +295,7 @@ final class HalamanManagementTest extends CIUnitTestCase
             . '<blockquote>Kutipan lama</blockquote><ul><li>Butir satu</li><li>Butir dua</li></ul><ol><li>Nomor satu</li></ol>'
             . '<table summary="Data lama"><caption>Ringkasan tabel</caption><thead><tr><th scope="col" colspan="2">Kolom</th></tr></thead>'
             . '<tbody><tr><td rowspan="2">Isi</td><td>Nilai satu</td></tr><tr><td>Nilai dua</td></tr></tbody></table>'
-            . '<a href="/halaman-lama" title="Tautan internal">Buka</a>'
+            . '<a href="/halaman-lama" title="Tautan internal">Buka</a><a href="#bagian-lama">Fragment</a>'
             . '<a href="https://example.org/info">HTTPS</a><a href="mailto:ppid@example.org">Email</a>'
             . '<a href="data:text/html,alert(1)">Data berbahaya</a><a href="vbscript:msgbox(1)">VBScript berbahaya</a>'
             . '<a href="//attacker.example/path">Protocol relative</a>'
@@ -300,6 +318,7 @@ final class HalamanManagementTest extends CIUnitTestCase
         $this->assertStringContainsString('rowspan="2"', $safeHtml);
         $this->assertStringContainsString('scope="col"', $safeHtml);
         $this->assertStringContainsString('href="/halaman-lama"', $safeHtml);
+        $this->assertStringContainsString('href="#bagian-lama"', $safeHtml);
         $this->assertStringContainsString('href="https://example.org/info"', $safeHtml);
         $this->assertStringContainsString('href="mailto:ppid@example.org"', $safeHtml);
         $this->assertStringNotContainsString('<script', strtolower($safeHtml));
