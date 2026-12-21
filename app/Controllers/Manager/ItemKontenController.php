@@ -30,7 +30,8 @@ class ItemKontenController extends BaseController
         if ($deleted) $builder->where('i.deleted_at IS NOT NULL',null,false); else $builder->where('i.deleted_at',null);
         if ($query !== '') $builder->groupStart()->like('i.judul',$query)->orLike('i.ringkasan',$query)->orLike('i.isi',$query)->groupEnd();
         $total = (clone $builder)->countAllResults();
-        $rows = $builder->orderBy('i.urutan','ASC')->orderBy('i.id','DESC')->limit($perPage,($page-1)*$perPage)->get()->getResultArray();
+        $rows = $readOnlyWordPress ? [] : $builder->orderBy('i.urutan','ASC')->orderBy('i.id','DESC')->limit($perPage,($page-1)*$perPage)->get()->getResultArray();
+        if ($readOnlyWordPress) $total = 0;
         return view('manager/item_konten/index',['object'=>$object,'config'=>$config,'rows'=>$rows,'query'=>$query,'showDeleted'=>$deleted,'readOnlyWordPress'=>$readOnlyWordPress,'page'=>$page,'perPage'=>$perPage,'total'=>$total,'totalPages'=>max(1,(int)ceil($total/$perPage))]);
     }
 
