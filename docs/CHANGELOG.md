@@ -1,4 +1,4 @@
-## 2026-12-21 — Penyegaran Dashboard Administrasi R1
+## 2026-12-21 — Bridge berita WordPress pada Embed HTML\n- Tambahkan endpoint JSON baca-saja dari cache WordPress lokal, bridge postMessage yang dibatasi ke iframe Embed HTML, dan integrasi script pada shell publik.\n- Pertahankan sandbox iframe serta `connect-src 'none'`; pencarian/paginasi tetap didukung melalui cache PPID.\n- Sediakan pembaruan file berita Embed HTML agar memakai bridge, bukan REST API WordPress lintas-origin.\n- CI dan uji browser live belum diverifikasi.\n\n## 2026-12-21 — Penyegaran Dashboard Administrasi R1
 - Mengganti label brand sidebar menjadi “MTsN 4”.
 - Mengganti karakter Unicode campuran pada ikon menu dengan Boxicons.
 - Merapikan tampilan Dashboard, kartu, tabel aktivitas, dan responsivitas layar kecil.
