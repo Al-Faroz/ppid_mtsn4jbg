@@ -62,6 +62,8 @@ $safeItemUrl = static function ($value): ?string {
                         <?php if ($safeNewsUrl !== null): ?><a class="news-card-image-link" href="<?= esc($safeNewsUrl, 'attr') ?>" target="_blank" rel="noopener noreferrer"><?php endif ?>
                         <img class="news-card-image" src="<?= esc($item['gambar'], 'attr') ?>" alt="<?= esc($item['judul'], 'attr') ?>" loading="lazy" decoding="async">
                         <?php if ($safeNewsUrl !== null): ?></a><?php endif ?>
+                    <?php else: ?>
+                        <div class="news-card-image-placeholder" role="img" aria-label="Foto berita belum tersedia"><span>Dokumentasi belum tersedia</span></div>
                     <?php endif ?>
                     <div class="news-card-body">
                         <?php if (!empty($item['tanggal'])): ?><time class="news-card-date" datetime="<?= esc(date('c', strtotime((string) $item['tanggal'])), 'attr') ?>"><?= esc(date('d M Y', strtotime((string) $item['tanggal']))) ?></time><?php endif ?>
