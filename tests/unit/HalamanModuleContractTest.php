@@ -19,7 +19,7 @@ final class HalamanModuleContractTest extends CIUnitTestCase
         $this->assertStringContainsString("editor.addEventListener('paste'", $view);
         $this->assertStringContainsString("editor.addEventListener('drop'", $view);
         $this->assertStringContainsString('function closestBlock(node)', $view);
-        $this->assertStringContainsString('blockTags=[\'P\',\'H2\',\'H3\',\'H4\',\'BLOCKQUOTE\',\'LI\']', $view);
+        $this->assertStringContainsString('blockTags=[\'P\',\'H1\',\'H2\',\'H3\',\'H4\',\'H5\',\'H6\',\'BLOCKQUOTE\',\'LI\']', $view);
         $this->assertStringContainsString("if(node.tagName==='LI')", $view);
         $this->assertStringNotContainsString('Daftar hanya dapat dibuat dari satu blok teks.', $view);
         $this->assertStringContainsString('range.insertNode(fragment)', $view);
