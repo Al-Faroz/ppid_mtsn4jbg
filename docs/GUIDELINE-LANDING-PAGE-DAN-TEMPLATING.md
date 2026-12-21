@@ -1,11 +1,11 @@
 # GUIDELINE TAMPILAN LANDING PAGE DAN HALAMAN
 ## PPID MTsN 4 Jombang
 
-**Status:** Dokumen turunan Master CMS v3.3  
+**Status:** Dokumen turunan Master CMS v3.5  
 **Tanggal:** 20 Desember 2026  
 **Cakupan:** Arah visual, struktur Landing Page, template halaman publik, pengelolaan tampilan melalui Dashboard, kebutuhan data, dan kriteria penerimaan.
 
-> Dokumen ini mengikuti `docs/MASTER-CMS.md` sebagai sumber kebenaran tunggal. Jika ada perbedaan, Master CMS versi terbaru yang berlaku (saat ini v3.3). Dokumen ini adalah pedoman tampilan dan perilaku editor, bukan spesifikasi arsitektur atau sumber data resmi yang berdiri sendiri.
+> **Pembaruan 21 Desember 2026:** referensi warna, glassmorphism SAPA, tombol CTA, section mandiri, shell halaman global, navigasi, dan animasi mengikuti bagian 18 Master CMS v3.5. Ketentuan visual lama di bawah yang berbeda telah digantikan oleh Master v3.5.\n>\n> Dokumen ini mengikuti `docs/MASTER-CMS.md` sebagai sumber kebenaran tunggal. Jika ada perbedaan, Master CMS versi terbaru yang berlaku (saat ini v3.5). Dokumen ini adalah pedoman tampilan dan perilaku editor, bukan spesifikasi arsitektur atau sumber data resmi yang berdiri sendiri.
 
 ---
 
