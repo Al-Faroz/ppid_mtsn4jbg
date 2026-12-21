@@ -6,7 +6,18 @@ $description = trim((string) ($data['keterangan'] ?? ''));
 $palette = ['forest','emerald','teal','mint','gold','white'];
 $color = in_array(($object['config']['warna'] ?? 'emerald'), $palette, true) ? (string) $object['config']['warna'] : 'emerald';
 ?>
-<?php if ($overview !== null): ?>
+<?php if (($object['sapa_metric'] ?? null) !== null && $overview === null): ?>
+<section class="page-block object-card statistic-card statistic-card--<?= esc($color, 'attr') ?>">
+    <h2><?= esc($label) ?></h2>
+    <p class="stat-value"><span class="stat-number" data-count-up="true"><?= esc((string) ($data['nilai'] ?? '—')) ?></span><?php if (trim((string) ($data['satuan'] ?? '')) !== ''): ?><span class="stat-unit"><?= esc($data['satuan']) ?></span><?php endif ?></p>
+    <?php if ($description !== ''): ?><p class="muted"><?= esc($description) ?></p><?php endif ?>
+</section>
+<?php elseif (isset($object['sapa_metric']) && $object['sapa_metric'] === null): ?>
+<section class="page-block object-card statistic-card statistic-card--<?= esc($color, 'attr') ?>">
+    <h2><?= esc($label) ?></h2>
+    <p class="muted" role="status">Data SAPA belum tersedia. Statistik akan tampil setelah sinkronisasi berhasil.</p>
+</section>
+<?php elseif ($overview !== null): ?>
 <section class="page-block object-card sapa-dashboard" aria-label="Survei Aspirasi dan Pelayanan SAPA">
     <header class="sapa-heading"><p class="sapa-eyebrow">Survei Aspirasi dan Pelayanan <strong>SAPA</strong></p></header>
     <?php if (empty($overview['available'])): ?>
