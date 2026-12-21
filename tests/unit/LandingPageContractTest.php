@@ -137,8 +137,8 @@ final class LandingPageContractTest extends CIUnitTestCase
         $this->assertStringContainsString('class="skip-link" href="#site-content"', $layout);
         $this->assertStringContainsString('id="site-content"', $layout);
         $this->assertStringContainsString('--content:1180px', $stylesheet);
-        $this->assertStringContainsString('@media(max-width:760px)', str_replace(' ', '', $stylesheet));
-        $this->assertStringContainsString('@media(max-width:520px)', str_replace(' ', '', $stylesheet));
+        $this->assertStringContainsString('@media(max-width:760px)', preg_replace('/\\s+/', '', $stylesheet));
+        $this->assertStringContainsString('@media(max-width:520px)', preg_replace('/\\s+/', '', $stylesheet));
         $this->assertStringContainsString('body.layout-landing .landing-hero', $landingStyles);
         $this->assertStringContainsString('.site-header{', $stylesheet);
         $this->assertStringContainsString('.site-footer{', $stylesheet);
@@ -150,7 +150,7 @@ final class LandingPageContractTest extends CIUnitTestCase
         $navigation = file_get_contents(APPPATH . 'Views/public/navigation.php');
         $stylesheet = file_get_contents(ROOTPATH . 'assets/css/public-site.css');
         $this->assertStringNotContainsString('<style>', $navigation);
-        $this->assertStringContainsString('flex-wrap:wrap', str_replace(' ', '', $stylesheet));
+        $this->assertStringContainsString('flex-wrap:wrap', preg_replace('/\\s+/', '', $stylesheet));
         $this->assertStringContainsString('.site-nav-list{display:flex;flex-wrap:wrap;', $stylesheet);
         $this->assertStringNotContainsString('overflow-x:auto', $stylesheet);
         $this->assertStringContainsString('aria-controls=', $navigation);
@@ -239,13 +239,13 @@ final class LandingPageContractTest extends CIUnitTestCase
         $this->assertStringContainsString("service('settings')->get('Ppid.telepon')", $renderer);
         $this->assertStringContainsString('filter_var($email, FILTER_VALIDATE_EMAIL)', $view);
         $this->assertStringContainsString('landing-contact-details', $view);
-        $this->assertStringContainsString('.landing-contact{', str_replace(' ', '', $stylesheet));
+        $this->assertStringContainsString('.landing-contact{', preg_replace('/\\s+/', '', $stylesheet));
     }
 
     public function testLandingSectionWrappersOwnTheirGridAndPreventCardOverlap(): void
     {
         $stylesheet = file_get_contents(ROOTPATH . 'assets/css/landing-page.css');
-        $normalized = str_replace(' ', '', $stylesheet);
+        $normalized = preg_replace('/\\s+/', '', $stylesheet);
         $this->assertStringContainsString('body.layout-landing .landing-section{display:grid;', $stylesheet);
         $this->assertStringContainsString('.landing-section.is-section-services>.page-block-wrap.is-cta{grid-column:span4}', $normalized);
         $this->assertStringContainsString('.landing-section.is-section-statistics>.page-block-wrap.is-statistic{grid-column:span3', $normalized);
@@ -256,7 +256,7 @@ final class LandingPageContractTest extends CIUnitTestCase
     {
         $stylesheet = file_get_contents(ROOTPATH . 'assets/css/public-site.css');
         $navigation = file_get_contents(APPPATH . 'Views/public/navigation.php');
-        $normalized = str_replace(' ', '', $stylesheet);
+        $normalized = preg_replace('/\\s+/', '', $stylesheet);
         $this->assertStringContainsString('aria-controls="public-primary-menu"', $navigation);
         $this->assertStringContainsString('.site-nav.is-open.site-nav-list{display:flex}', $normalized);
         $this->assertStringContainsString('.site-nav-submenu{position:static;', $normalized);
@@ -266,7 +266,7 @@ final class LandingPageContractTest extends CIUnitTestCase
     public function testLandingSapaKpiTypographyAndCardsHaveConstrainedResponsiveLayout(): void
     {
         $stylesheet = file_get_contents(ROOTPATH . 'assets/css/public-site.css');
-        $normalized = str_replace(' ', '', $stylesheet);
+        $normalized = preg_replace('/\\s+/', '', $stylesheet);
         $this->assertStringContainsString('.sapa-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))', $normalized);
         $this->assertStringContainsString('.sapa-kpi>strong{display:block;', $normalized);
         $this->assertStringContainsString('font-variant-numeric:tabular-nums', $stylesheet);
@@ -276,7 +276,7 @@ final class LandingPageContractTest extends CIUnitTestCase
     public function testLandingSectionsDoNotRenderRedundantTintedOuterPanelsOrExcessPadding(): void
     {
         $stylesheet = file_get_contents(ROOTPATH . 'assets/css/landing-page.css');
-        $normalized = str_replace(' ', '', $stylesheet);
+        $normalized = preg_replace('/\\s+/', '', $stylesheet);
         $this->assertStringContainsString('body.layout-landing .landing-section{display:grid;', $stylesheet);
         $this->assertStringContainsString('padding:0;border:0;border-radius:0;background:transparent;box-shadow:none', $normalized);
         $this->assertStringContainsString('body.layout-landing .landing-section.is-section-statistics', $stylesheet);

@@ -71,7 +71,7 @@ final class IntegrationDatasetServiceTest extends CIUnitTestCase
         $this->assertStringContainsString("'tampilan' => 'kartu'", $seed);
         $this->assertStringContainsString('news-card-grid', $renderer);
         $this->assertStringContainsString('loading="lazy"', $renderer);
-        $this->assertStringContainsString('.page-content>.landing-section{grid-column:1/-1', str_replace(' ', '', $stylesheet));
+        $this->assertStringContainsString('.page-content>.landing-section{grid-column:1/-1', preg_replace('/\\s+/', '', $stylesheet));
         $this->assertStringContainsString('.layout-landing .sapa-dashboard', $stylesheet);
     }
 

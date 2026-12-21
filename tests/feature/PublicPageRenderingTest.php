@@ -530,7 +530,7 @@ final class PublicPageRenderingTest extends CIUnitTestCase
         $this->assertStringContainsString('.site-nav-submenu', $stylesheet);
         $this->assertStringContainsString("event.key !== 'Escape'", $navigation);
         $this->assertStringContainsString('Escape', $navigation);
-        $this->assertStringContainsString('max-width:760px', str_replace(' ', '', $stylesheet));
+        $this->assertStringContainsString('max-width:760px', preg_replace('/\\s+/', '', $stylesheet));
         $this->assertStringContainsString('site-nav-toggle', $navigation);
     }
 
@@ -645,7 +645,7 @@ final class PublicPageRenderingTest extends CIUnitTestCase
         $this->assertLessThanOrEqual(1, substr_count($html, 'landing-contact-title'));
         $this->assertSame(1, substr_count($html, '<footer class="site-footer">'));
         $stylesheet = file_get_contents(ROOTPATH . 'assets/css/landing-page.css');
-        $this->assertStringContainsString('.page-content>.landing-section{grid-column:1/-1', str_replace(' ', '', $stylesheet));
+        $this->assertStringContainsString('.page-content>.landing-section{grid-column:1/-1', preg_replace('/\\s+/', '', $stylesheet));
     }
 
     public function testLandingKeepsRealManualStatisticsAndPreviewShowsMockupObjects(): void
