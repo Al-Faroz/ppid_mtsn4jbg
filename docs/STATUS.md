@@ -3,6 +3,8 @@
 - `landing-page.css` juga memuat aturan navigasi lama yang menimpa perilaku navigasi bersama, termasuk submenu absolut pada breakpoint ponsel. Ditambahkan lapisan akhir untuk mengunci perilaku desktop/mobile pada struktur markup aktual.
 - SAPA KPI kini memakai grid kolom terukur, ukuran angka responsif, label yang boleh membungkus, angka tabular, panel detail dengan kolom minimum, dan layout satu kolom pada layar sangat sempit. Kartu Statistik Madrasah diberi hierarki judul/nilai/keterangan dan tinggi minimum konsisten.
 - Cache stylesheet diperbarui agar browser meminta CSS baru. Regression contract ditambah untuk grid section, navigasi mobile, dan tipografi SAPA.
+- Commit implementasi utama: `57bfac566e63248e941201491b42813f2abc8089` (CSS), `59c20fba45079a224a475387cfa1fb81890f35f0` (cache), `a4d75365bfcb4eed2fc884e7e4918d83ff94f50c` (tes). HEAD dokumentasi terbaru: `4b78047b49dec0dd6b8ae108775bb107cc2b931e`.
+- CI run `50723156174` untuk commit tes `a4d75365bfcb4eed2fc884e7e4918d83ff94f50c` sedang berjalan pada MySQL 5.7 dan MariaDB 10.4.
 - Verifikasi browser visual dan PHPUnit/CI belum dijalankan pada sesi ini. Tidak mengklaim masalah visual selesai sebelum acceptance browser.
 - Database aplikasi tidak disentuh.
 
