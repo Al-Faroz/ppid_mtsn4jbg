@@ -1,7 +1,7 @@
 <?= $this->extend('manager/layout') ?>
 <?= $this->section('title') ?><?= empty($row['id']) ? 'Tambah Baris' : 'Ubah Baris' ?><?= $this->endSection() ?>
 <?= $this->section('content') ?>
-<?php $editing=isset($row['id']); $config=json_decode((string)($object['konfigurasi'] ?? '{}'),true) ?: []; $withDocument=($config['profil_dokumen'] ?? 'tanpa_dokumen')==='dengan_dokumen'; $isCalendar=($object['jenis_kode'] ?? '')==='kalender'; $itemName=$isCalendar?'Agenda':'Data'; ?>
+<?php $editing=isset($row['id']); $config=json_decode((string)($object['konfigurasi'] ?? '{}'),true) ?: []; $documentColumn=false; foreach (($config['kolom'] ?? []) as $column) { if (is_array($column) && ($column['field'] ?? '')==='tautan' && preg_match('/dokumen/i',(string)($column['label'] ?? ''))) { $documentColumn=true; break; } } $withDocument=($config['profil_dokumen'] ?? 'tanpa_dokumen')==='dengan_dokumen' || $documentColumn; $isCalendar=($object['jenis_kode'] ?? '')==='kalender'; $itemName=$isCalendar?'Agenda':'Data'; ?>
 <div class="mb-4"><h4 class="fw-bold mb-1"><?= $editing ? 'Ubah '.$itemName : 'Tambah '.$itemName ?></h4><p class="text-muted mb-0"><?= $isCalendar ? 'Kalender' : 'Datatable' ?>: <?= esc($object['nama']) ?></p></div>
 <?php if (session('error')): ?><div class="alert alert-danger"><?= esc(session('error')) ?></div><?php endif ?>
 <form method="post" action="<?= site_url('manager/item-konten/'.(int)$object['id'].($editing ? '/'.(int)$row['id'] : '')) ?>"><?= csrf_field() ?><div class="card"><div class="card-body">
