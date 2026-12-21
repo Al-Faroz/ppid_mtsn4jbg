@@ -1,7 +1,7 @@
 <?= $this->extend('manager/layout') ?>
 <?= $this->section('title') ?>Dashboard<?= $this->endSection() ?>
 <?= $this->section('content') ?>
-<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+<div class="ppid-dashboard-heading d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
     <div>
         <h4 class="fw-bold mb-1">Dashboard</h4>
         <p class="text-muted mb-0">Ringkasan pekerjaan pengelolaan konten dan kesiapan layanan informasi publik.</p>
