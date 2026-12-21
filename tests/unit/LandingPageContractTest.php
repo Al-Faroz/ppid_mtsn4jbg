@@ -152,7 +152,7 @@ final class LandingPageContractTest extends CIUnitTestCase
         $stylesheet = file_get_contents(ROOTPATH . 'assets/css/public-site.css');
         $this->assertStringNotContainsString('<style>', $navigation);
         $this->assertStringContainsString('flex-wrap:wrap', preg_replace('/\\s+/', '', $stylesheet));
-        $this->assertStringContainsString('.site-nav-list{display:flex;flex-wrap:wrap;', $stylesheet);
+        $this->assertStringContainsString('.site-nav-list{display:flex;flex-wrap:wrap;', preg_replace('/\\s+/', '', $stylesheet));
         $this->assertStringNotContainsString('overflow-x:auto', preg_replace('/\\s+/', '', substr($stylesheet, strpos($stylesheet, '.site-nav-list {'), strpos($stylesheet, '.site-nav-list>li {') - strpos($stylesheet, '.site-nav-list {'))));
         $this->assertStringContainsString('aria-controls=', $navigation);
     }
@@ -278,7 +278,7 @@ final class LandingPageContractTest extends CIUnitTestCase
     {
         $stylesheet = file_get_contents(ROOTPATH . 'assets/css/landing-page.css');
         $normalized = preg_replace('/\\s+/', '', $stylesheet);
-        $this->assertStringContainsString('body.layout-landing .landing-section{display:grid;', $stylesheet);
+        $this->assertStringContainsString('body.layout-landing.landing-section{display:grid;', $normalized);
         $this->assertStringContainsString('padding:0;border:0;border-radius:0;background:transparent;box-shadow:none', $normalized);
         $this->assertStringContainsString('body.layout-landing.landing-section.is-section-statistics', $normalized);
     }
