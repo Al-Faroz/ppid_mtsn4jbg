@@ -207,6 +207,37 @@ final class ItemKontenManagementTest extends CIUnitTestCase
         $this->assertSame(7, (int) $this->fixtureDb->table('item_konten')->where('id', $row2['id'])->get()->getRow('urutan'));
     }
 
+    public function testObjectLibraryProvidesAgendaManagementLinkForActiveCalendar(): void
+    {
+        $type = $this->fixtureDb->table('jenis_objek')->where('kode', 'kalender')->get()->getRowArray();
+        if (! $type) {
+            $this->fixtureDb->table('jenis_objek')->insert([
+                'kode' => 'kalender', 'nama' => 'Kalender', 'template_render' => 'kalender',
+                'skema_field' => '{}', 'konfigurasi_default' => '{}', 'kontainer' => 1, 'aktif' => 1,
+            ]);
+            $type = ['id' => $this->fixtureDb->insertID()];
+        }
+
+        $this->fixtureDb->table('objek')->insert([
+            'jenis_objek_id' => (int) $type['id'],
+            'nama' => 'Kalender ' . $this->suffix,
+            'data' => '{}',
+            'konfigurasi' => '{}',
+            'aktif' => 1,
+        ]);
+        $this->calendarObjectId = (int) $this->fixtureDb->insertID();
+
+        $response = $this->get('/manager/objek');
+        $response->assertOK();
+        $body = (string) $response->response()->getBody();
+
+        $this->assertStringContainsString(
+            'href="' . site_url('manager/item-konten/' . $this->calendarObjectId) . '"',
+            $body
+        );
+        $this->assertStringContainsString('Kelola Agenda', $body);
+    }
+
     public function testCalendarRequiresStartDateAndAcceptsValidAgenda(): void
     {
         $type=$this->fixtureDb->table('jenis_objek')->where('kode','kalender')->get()->getRowArray();
