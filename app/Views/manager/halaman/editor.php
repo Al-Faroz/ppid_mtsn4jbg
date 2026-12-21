@@ -283,7 +283,7 @@ document.querySelectorAll('.rich-form').forEach(function(form){
             const updated=currentRange();
             if(!updated)return;
             node=updated.startContainer.nodeType===Node.ELEMENT_NODE?updated.startContainer:updated.startContainer.parentElement;
-            while(node&&node!==editor&&!/^(P|H2|H3|H4|BLOCKQUOTE)$/.test(node.tagName))node=node.parentElement;
+            while(node&&node!==editor&&!/^(P|H1|H2|H3|H4|H5|H6|BLOCKQUOTE)$/.test(node.tagName))node=node.parentElement;
             if(node&&node!==editor)node.setAttribute('align',alignment);
         }
     }
