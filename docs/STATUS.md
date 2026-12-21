@@ -1,3 +1,11 @@
+## 21 Desember 2026 — Perbaikan responsif halaman publik R1
+- Menghapus pembatas lebar 72ch yang membuat paragraf, daftar, dan kutipan halaman dinamis hanya memakai kolom sempit pada desktop.
+- Konten Teks Kaya kini mengikuti lebar area halaman; tabel Teks Kaya dapat digeser horizontal tanpa memaksa seluruh halaman melebar.
+- Tabel Datatable diberi lebar minimum terukur di dalam wrapper scroll; scrolling horizontal dioptimalkan untuk touch pada tablet dan ponsel.
+- Penyesuaian jarak, ukuran teks, padding kartu, dan gutter diterapkan pada breakpoint tablet/mobile serta layar kecil.
+- Cache-busting stylesheet publik diperbarui. Perubahan berlaku pada shell publik bersama, bukan satu halaman tertentu.
+- Belum ada browser visual acceptance desktop/tablet/mobile atau hasil CI pada commit ini; jangan menyatakan tampilan final sebelum pemeriksaan aktual.
+
 ## 21 Desember 2026 — Penambahan fitur tabel pada Teks Kaya
 
 - Toolbar Teks Kaya kini menyediakan aksi **＋ Tabel**.
