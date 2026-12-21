@@ -1,3 +1,9 @@
+## 2026-12-21 — Paste berformat Word/Excel pada Teks Kaya
+- Editor kini memprioritaskan clipboard HTML tersanitasi; teks biasa tetap menjadi fallback.
+- Mempertahankan struktur tabel Excel dan format semantik dasar Word, sambil membuang markup Office dan konten aktif yang tidak aman.
+- Menambahkan regression contract untuk kebijakan paste.
+- Browser acceptance dan CI belum diverifikasi.
+
 ## 2026-12-21 — Perbaikan responsif halaman publik R1
 - Menghilangkan batas 72ch yang menyempitkan isi halaman dinamis pada desktop.
 - Menjaga tabel Teks Kaya dan Datatable tetap berada dalam viewport dengan scroll horizontal pada layar sempit.
