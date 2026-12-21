@@ -17,7 +17,7 @@ $managerFaviconUrl = $managerFaviconPath !== '' ? site_url(ltrim($managerFavicon
     <link rel="stylesheet" href="<?= base_url('assets/sneat/vendor/libs/perfect-scrollbar/perfect-scrollbar.css') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/sneat/vendor/css/core.css') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/sneat/css/demo.css') ?>">
-    <link rel="stylesheet" href="<?= base_url('assets/css/ppid-admin.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/css/ppid-admin.css') . '?v=20261221-dashboard-r1' ?>">
 </head>
 <body class="layout-menu-fixed">
 <?php
@@ -32,7 +32,7 @@ $currentPath = trim(service('uri')->getPath(), '/');
                 <a href="<?= url_to('manager') ?>" class="app-brand-link">
                     <?php $managerLogoPath = trim((string) ($managerSettings->get('Ppid.logo_path') ?? '')); if (!preg_match('~^/media/[1-9][0-9]*$~D', $managerLogoPath)) $managerLogoPath = ''; ?>
                     <span class="ppid-brand-logo"><?php if ($managerLogoPath !== ''): ?><img src="<?= esc(site_url(ltrim($managerLogoPath, '/')), 'attr') ?>" alt="Logo madrasah"><?php else: ?><span class="ppid-brand-mark">P</span><?php endif ?></span>
-                    <span class="app-brand-text demo menu-text fw-bold ms-2">PPID MTsN 4</span>
+                    <span class="app-brand-text demo menu-text fw-bold ms-2">MTsN 4</span>
                 </a>
                 <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large ms-auto" aria-label="Tutup navigasi">
                     <i class="icon-base bx bx-chevron-left d-block d-xl-none align-middle"></i>
@@ -43,29 +43,29 @@ $currentPath = trim(service('uri')->getPath(), '/');
                 <li class="menu-header small text-uppercase"><span class="menu-header-text">Menu Utama</span></li>
                 <li class="menu-item <?= $currentPath === 'manager' ? 'active' : '' ?>">
                     <a href="<?= url_to('manager') ?>" class="menu-link">
-                        <i class="menu-icon tf-icons">▦</i><div>Dashboard</div>
+                        <i class="menu-icon tf-icons bx bx-grid-alt"></i><div>Dashboard</div>
                     </a>
                 </li>
                 <li class="menu-header small text-uppercase"><span class="menu-header-text">Pengelolaan</span></li>
-                <li class="menu-item <?= str_starts_with($currentPath, 'manager/halaman') ? 'active' : '' ?>"><a href="<?= site_url('manager/halaman') ?>" class="menu-link"><i class="menu-icon tf-icons">▤</i><div>Halaman</div></a></li>
-                <li class="menu-item <?= str_starts_with($currentPath, 'manager/master/setting/landing') ? 'active' : '' ?>"><a href="<?= site_url('manager/master/setting/landing') ?>" class="menu-link"><i class="menu-icon tf-icons">▰</i><div>Hero Landing Page</div></a></li>
-                <li class="menu-item <?= str_starts_with($currentPath, 'manager/objek') ? 'active' : '' ?>"><a href="<?= site_url('manager/objek') ?>" class="menu-link"><i class="menu-icon tf-icons">▣</i><div>Objek</div></a></li>
-                <li class="menu-item <?= str_starts_with($currentPath, 'manager/media') ? 'active' : '' ?>"><a href="<?= site_url('manager/media') ?>" class="menu-link"><i class="menu-icon tf-icons">▧</i><div>Media Library</div></a></li>
-                <li class="menu-item <?= str_starts_with($currentPath, 'manager/master/setting/integrasi') ? 'active' : '' ?>"><a href="<?= site_url('manager/master/setting/integrasi') ?>" class="menu-link"><i class="menu-icon tf-icons">☁</i><div>Sumber Tepercaya</div></a></li>
+                <li class="menu-item <?= str_starts_with($currentPath, 'manager/halaman') ? 'active' : '' ?>"><a href="<?= site_url('manager/halaman') ?>" class="menu-link"><i class="menu-icon tf-icons bx bx-file"></i><div>Halaman</div></a></li>
+                <li class="menu-item <?= str_starts_with($currentPath, 'manager/master/setting/landing') ? 'active' : '' ?>"><a href="<?= site_url('manager/master/setting/landing') ?>" class="menu-link"><i class="menu-icon tf-icons bx bx-slideshow"></i><div>Hero Landing Page</div></a></li>
+                <li class="menu-item <?= str_starts_with($currentPath, 'manager/objek') ? 'active' : '' ?>"><a href="<?= site_url('manager/objek') ?>" class="menu-link"><i class="menu-icon tf-icons bx bx-cube"></i><div>Objek</div></a></li>
+                <li class="menu-item <?= str_starts_with($currentPath, 'manager/media') ? 'active' : '' ?>"><a href="<?= site_url('manager/media') ?>" class="menu-link"><i class="menu-icon tf-icons bx bx-images"></i><div>Media Library</div></a></li>
+                <li class="menu-item <?= str_starts_with($currentPath, 'manager/master/setting/integrasi') ? 'active' : '' ?>"><a href="<?= site_url('manager/master/setting/integrasi') ?>" class="menu-link"><i class="menu-icon tf-icons bx bx-cloud"></i><div>Sumber Tepercaya</div></a></li>
                 <li class="menu-header small text-uppercase"><span class="menu-header-text">Integrasi &amp; Sinkronisasi</span></li>
-                <li class="menu-item <?= str_starts_with($currentPath, 'manager/master/setting/wp') ? 'active' : '' ?>"><a href="<?= site_url('manager/master/setting/wp') ?>" class="menu-link"><i class="menu-icon tf-icons">W</i><div>WordPress</div></a></li>
-                <li class="menu-item <?= str_starts_with($currentPath, 'manager/master/setting/sapa') ? 'active' : '' ?>"><a href="<?= site_url('manager/master/setting/sapa') ?>" class="menu-link"><i class="menu-icon tf-icons">S</i><div>SAPA</div></a></li>
+                <li class="menu-item <?= str_starts_with($currentPath, 'manager/master/setting/wp') ? 'active' : '' ?>"><a href="<?= site_url('manager/master/setting/wp') ?>" class="menu-link"><i class="menu-icon tf-icons bxl-wordpress"></i><div>WordPress</div></a></li>
+                <li class="menu-item <?= str_starts_with($currentPath, 'manager/master/setting/sapa') ? 'active' : '' ?>"><a href="<?= site_url('manager/master/setting/sapa') ?>" class="menu-link"><i class="menu-icon tf-icons bx bx-support"></i><div>SAPA</div></a></li>
                 <?php if ($isSuperAdmin) : ?>
                     <li class="menu-header small text-uppercase"><span class="menu-header-text">Administrasi Sistem</span></li>
-                    <li class="menu-item"><a href="<?= site_url('manager/master/menu') ?>" class="menu-link"><i class="menu-icon tf-icons">☷</i><div>Menu &amp; Sub-menu</div></a></li>
+                    <li class="menu-item"><a href="<?= site_url('manager/master/menu') ?>" class="menu-link"><i class="menu-icon tf-icons bx bx-menu"></i><div>Menu &amp; Sub-menu</div></a></li>
                     <li class="menu-item <?= $currentPath === 'manager/system' ? 'active' : '' ?>">
-                        <a href="<?= url_to('manager-system') ?>" class="menu-link"><i class="menu-icon tf-icons">⚙</i><div>Area Super Admin</div></a>
+                        <a href="<?= url_to('manager-system') ?>" class="menu-link"><i class="menu-icon tf-icons bx bx-cog"></i><div>Area Super Admin</div></a>
                     </li>
-                    <li class="menu-item"><a href="<?= site_url('manager/master/users') ?>" class="menu-link"><i class="menu-icon tf-icons">♙</i><div>Pengguna</div></a></li>
-                    <li class="menu-item"><a href="<?= site_url('manager/master/activity') ?>" class="menu-link"><i class="menu-icon tf-icons">☷</i><div>Activity Log</div></a></li>
+                    <li class="menu-item"><a href="<?= site_url('manager/master/users') ?>" class="menu-link"><i class="menu-icon tf-icons bx bx-user"></i><div>Pengguna</div></a></li>
+                    <li class="menu-item"><a href="<?= site_url('manager/master/activity') ?>" class="menu-link"><i class="menu-icon tf-icons bx bx-menu"></i><div>Activity Log</div></a></li>
                     <li class="menu-header small text-uppercase"><span class="menu-header-text">Pengaturan</span></li>
                     <?php foreach (['umum'=>'Umum','sosial'=>'Sosial Media','link'=>'Link Eksternal','seo'=>'SEO'] as $key=>$label): ?>
-                    <li class="menu-item"><a href="<?= site_url('manager/master/setting/'.$key) ?>" class="menu-link"><i class="menu-icon tf-icons">⚙</i><div><?= esc($label) ?></div></a></li>
+                    <li class="menu-item"><a href="<?= site_url('manager/master/setting/'.$key) ?>" class="menu-link"><i class="menu-icon tf-icons bx bx-cog"></i><div><?= esc($label) ?></div></a></li>
                     <?php endforeach ?>
                 <?php endif ?>
             </ul>
