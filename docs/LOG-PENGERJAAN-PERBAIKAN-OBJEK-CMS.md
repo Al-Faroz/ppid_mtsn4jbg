@@ -204,3 +204,11 @@ Status akhir hanya boleh **LULUS** setelah pemeriksaan benar-benar berhasil. Jik
 - Ditambahkan `testGrafikPreviewRouteMatchesPublishedPageOutputForValidatedPairs()` pada `tests/feature/ObjekManagementTest.php`. Tes menjalankan create Objek Grafik → pasang ke Halaman → publish fixture → GET route `/manager/halaman/{id}/preview` sebagai Operator → GET halaman publik.
 - Tes memverifikasi kedua output hanya menampilkan pasangan label/nilai valid, satu polyline, serta route preview mengirim `Cache-Control: private, no-store` dan `X-Robots-Tag: noindex, nofollow`.
 - Commit implementasi tes: `4c2d7023d7816ca465473ed07cc17ce28b92d745`. Hasil eksekusi PHPUnit dan CI dua database masih menunggu; tes belum dinyatakan lulus sebelum workflow selesai.
+
+
+### Koreksi CI #2185 dan #2186 — namespace tes route Preview Grafik
+
+- CI #2185 (run `50800866401`) dan #2186 (run `50800891945`) gagal pada langkah PHP syntax check di kedua database; PHPUnit dilewati. Log menunjukkan parse error `unexpected token "\\"` pada `tests/feature/ObjekManagementTest.php:427`.
+- Akar masalah: pemanggilan constructor `PageBlockService` pada tes route preview Grafik ditulis dengan backslash namespace terduplikasi. Kesalahan ada pada tes baru, bukan pada kode aplikasi.
+- Diperbaiki menjadi namespace PHP valid `new \\App\\Services\\PageBlockService(...)` (satu backslash pada source code). File diperiksa ulang pada rentang baris 425–430 setelah commit; hasil fetch menunjukkan sintaks namespace tunggal.
+- Commit koreksi: `914ce63a46278c2183c6d70d8b76f20ac64487d7`. CI #2187 (run `50801536078`) dipicu untuk memvalidasi koreksi; belum dinyatakan lulus sampai syntax check dan PHPUnit selesai pada MySQL 5.7 serta MariaDB 10.4.
