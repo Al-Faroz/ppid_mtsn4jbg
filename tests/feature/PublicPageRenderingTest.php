@@ -525,6 +525,24 @@ final class PublicPageRenderingTest extends CIUnitTestCase
         $response->assertSee('Agenda lintas hari ' . $this->suffix);
     }
 
+    public function testCalendarUsesMonthGridOnDesktopAndChronologicalAgendaOnMobile(): void
+    {
+        $pageId = $this->createPage('calendar-responsive', 'publish');
+        $objectId = $this->createObjectBlock($pageId, 'kalender', ['mode' => 'bulan']);
+        $title = 'Agenda responsif ' . $this->suffix;
+        $this->createItem($objectId, $title, 'publish', ['tanggal' => '2026-12-21']);
+
+        $response = $this->get('/calendar-responsive-' . $this->suffix);
+        $response->assertOK();
+        $body = $response->getBody();
+        $response->assertSee('calendar-month-view');
+        $response->assertSee('calendar-agenda-fallback');
+        $response->assertSee($title);
+
+        $stylesheet = preg_replace('/\\s+/', '', file_get_contents(ROOTPATH . 'assets/css/public-site.css'));
+        $this->assertStringContainsString('@media(max-width:760px){/*MasterCMS§6.5:usethechronologicalagendalistonmobile.*/.calendar-month-view{display:none}.calendar-agenda-fallback{display:block}', $stylesheet);
+    }
+
     public function testCalendarMonthViewSpansMultiDayEventsAcrossMonths(): void
     {
         $pageId = $this->createPage('calendar-month', 'publish');
