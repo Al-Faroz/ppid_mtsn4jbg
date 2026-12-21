@@ -615,3 +615,11 @@ Bagian ini memperbarui pengalaman Page Editor dan menetapkan target pengembangan
 - Implementasi fitur yang sudah dikirim ke `main` tidak otomatis dianggap lulus acceptance. CI, PHP lint, tes integrasi, dan pemeriksaan browser tetap dicatat berdasarkan hasil nyata.
 - Jangan mengklaim Teks Kaya V2 telah diimplementasikan. Bagian 5.6 adalah target spesifikasi; baseline yang sudah ada tercantum pada §5.2.
 - Tidak boleh menambahkan konten dummy/simulasi pada halaman publik atau seed untuk menguji fitur; gunakan fixture pada database tes terisolasi.
+
+### 19.5 Kontrak legacy Teks Kaya dan Tahap A
+- Kontrak baseline HTML legacy dan fixture minimum dicatat pada `docs/TEKS-KAYA-CONTENT-CONTRACT-v1.md`. Dokumen tersebut adalah inventaris perilaku aktual, bukan schema V2 dan tidak mengubah ketentuan §5.6.
+- Tahap A wajib mengunci markup yang dipertahankan, payload aktif yang dibuang, kebijakan tautan, gambar Media Library, relasi junction per kemunculan, serta idempotensi sanitizer.
+- Test regresi awal memeriksa heading H2, format strong, blockquote, tabel, tautan internal, penolakan script/iframe/event/style/skema javascript, dan idempotensi sanitasi. CI dua database harus lulus sebelum cakupan Tahap A diperluas.
+- Daftar fixture minimum pada kontrak harus diselesaikan bertahap. Bagian yang belum memiliki test eksplisit tidak boleh dianggap lulus.
+- Migrasi editor/schema tidak boleh mengubah HTML lama secara massal. Adapter harus mempertahankan fallback sumber untuk markup yang belum dapat dipetakan tanpa kehilangan data.
+- Browser acceptance, inventaris sampel konten produksi, dan uji round-trip lintas browser tetap merupakan pekerjaan terpisah; audit statis atau CI tidak menggantikannya.
