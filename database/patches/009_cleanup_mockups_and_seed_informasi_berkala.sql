@@ -5,7 +5,7 @@ SET NAMES utf8mb4;
 START TRANSACTION;
 
 -- Remove placements and records for explicitly unconfigured placeholder objects.
-DELETE FROM halaman_blok WHERE objek_id BETWEEN 75 AND 84;
+DELETE FROM halaman_blok WHERE objek_id BETWEEN 75 AND 84 AND objek_id <> 81;
 DELETE FROM item_konten WHERE objek_id IN (80,82,83,84) OR (objek_id=81 AND LEFT(judul,10)='[SIMULASI]');
 DELETE FROM objek WHERE id BETWEEN 75 AND 84 AND is_mockup=1;
 
@@ -64,4 +64,4 @@ COMMIT;
 -- Post-conditions: 38 active records; retained CTA buttons are not mockups; placeholder objects 75-84 are removed.
 SELECT COUNT(*) AS total_informasi_berkala FROM item_konten WHERE objek_id=81 AND deleted_at IS NULL;
 SELECT id, nama, aktif, is_mockup FROM objek WHERE id=81;
-SELECT COUNT(*) AS remaining_placeholder_objects FROM objek WHERE id BETWEEN 75 AND 84 AND deleted_at IS NULL;
+SELECT COUNT(*) AS remaining_placeholder_objects FROM objek WHERE id BETWEEN 75 AND 84 AND id <> 81 AND deleted_at IS NULL;
