@@ -135,14 +135,32 @@ button,input,select,textarea {
   color:#d1e6db;
   font-size:.78rem
 }
-.site-header-note {
-  padding:7px 13px;
-  border:1px solid #ffffff45;
+.site-header-cta {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:40px;
+  padding:8px 16px;
+  border:1px solid #b91c1c;
   border-radius:999px;
-  color:#e5f5ec;
+  background:#dc2626;
+  color:#fff;
   font-size:.76rem;
-  font-weight:800;
-  letter-spacing:.12em
+  font-weight:850;
+  letter-spacing:.1em;
+  line-height:1;
+  text-decoration:none;
+  transition:background-color .18s ease,border-color .18s ease,transform .18s ease
+}
+.site-header-cta:hover {
+  border-color:#991b1b;
+  background:#b91c1c;
+  color:#fff;
+  transform:translateY(-1px)
+}
+.site-header-cta:focus-visible {
+  outline:3px solid #fecaca;
+  outline-offset:3px
 }
 .site-nav {
   position:relative;z-index:35;width:100%;border-bottom:1px solid rgba(255,255,255,.72);
@@ -1337,9 +1355,10 @@ tbody tr:last-child td {
   .site-brand-copy strong {
     font-size:.92rem
   }
-  .site-header-note {
+  .site-header-cta {
+    min-height:36px;
     font-size:.68rem;
-    padding:6px 9px
+    padding:6px 11px
   }
   .landing-hero {
     width:calc(100% - 24px);

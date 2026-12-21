@@ -43,8 +43,8 @@
     <?php if ($ogImage !== ''): ?><meta property="og:image" content="<?= esc($ogImage, 'attr') ?>"><?php endif ?>
     <meta name="twitter:card" content="<?= $ogImage !== '' ? 'summary_large_image' : 'summary' ?>">
     <link rel="icon" href="<?= esc($faviconUrl, 'attr') ?>" type="<?= esc($faviconType, 'attr') ?>">
-    <link rel="stylesheet" href="<?= esc(base_url('assets/css/public-site.css') . '?v=20261221-master-v35-hero-landscape-1', 'attr') ?>">
-    <?php if ($templateName === 'landing'): ?><link rel="stylesheet" href="<?= esc(base_url('assets/css/landing-page.css') . '?v=20261221-master-v35-hero-landscape-1', 'attr') ?>"><?php endif ?>
+    <link rel="stylesheet" href="<?= esc(base_url('assets/css/public-site.css') . '?v=20261221-master-v35-spmb-header-1', 'attr') ?>">
+    <?php if ($templateName === 'landing'): ?><link rel="stylesheet" href="<?= esc(base_url('assets/css/landing-page.css') . '?v=20261221-master-v35-spmb-header-1', 'attr') ?>"><?php endif ?>
 </head>
 <?php
 $siteName = trim((string) ($settings->get('Ppid.nama_situs') ?? '')) ?: 'PPID MTsN 4 Jombang';
@@ -70,9 +70,9 @@ $channels = [
     <div class="site-header-inner">
         <a class="site-brand" href="<?= esc(site_url('/'), 'attr') ?>">
             <span class="site-brand-mark" aria-hidden="true"><?php if ($logoPath !== ''): ?><img src="<?= esc(site_url(ltrim($logoPath, '/')), 'attr') ?>" alt=""><?php else: ?><?= esc(mb_substr($siteName, 0, 1)) ?><?php endif ?></span>
-            <span class="site-brand-copy"><strong><?= esc($siteName) ?></strong><small><?= esc($schoolName) ?></small></span>
+            <span class="site-brand-copy"><strong>MTsN 4 JOMBANG</strong><small>Portal Informasi Terpadu</small></span>
         </a>
-        <span class="site-header-note">PPID</span>
+        <a class="site-header-cta" href="https://spmb.mtsn4jombang.org/" target="_blank" rel="noopener noreferrer" aria-label="Buka portal SPMB MTsN 4 Jombang">SPMB</a>
     </div>
 </header>
 <?= view('public/navigation', ['navigation' => $navigation ?? []]) ?>

@@ -336,4 +336,20 @@ final class LandingPageContractTest extends CIUnitTestCase
         $this->assertStringContainsString('width:min(100%,220px)', $landingStyles);
     }
 
+    public function testPublicHeaderUsesFixedBrandingAndHardcodedSpmbDestination(): void
+    {
+        $layout = file_get_contents(APPPATH . 'Views/public/layout.php');
+        $stylesheet = preg_replace('/\\s+/', '', file_get_contents(ROOTPATH . 'assets/css/public-site.css'));
+
+        $this->assertStringContainsString('<strong>MTsN 4 JOMBANG</strong><small>Portal Informasi Terpadu</small>', $layout);
+        $this->assertStringContainsString('class="site-header-cta"', $layout);
+        $this->assertStringContainsString('href="https://spmb.mtsn4jombang.org/"', $layout);
+        $this->assertStringContainsString('target="_blank" rel="noopener noreferrer"', $layout);
+        $this->assertStringContainsString('>SPMB</a>', $layout);
+        $this->assertStringContainsString('.site-header-cta{', $stylesheet);
+        $this->assertStringContainsString('background:#dc2626', $stylesheet);
+        $this->assertStringContainsString('color:#fff', $stylesheet);
+        $this->assertStringContainsString('@media(max-width:520px)', $stylesheet);
+    }
+
 }
