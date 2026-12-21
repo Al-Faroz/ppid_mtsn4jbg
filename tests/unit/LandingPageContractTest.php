@@ -45,6 +45,7 @@ final class LandingPageContractTest extends CIUnitTestCase
     {
         $renderer = file_get_contents(APPPATH . 'Services/PageRendererService.php');
         $hero = file_get_contents(APPPATH . 'Views/public/landing_hero.php');
+        $layout = file_get_contents(APPPATH . 'Views/public/layout.php');
         $stylesheet = file_get_contents(ROOTPATH . 'assets/css/public-site.css');
 
         $this->assertStringContainsString("view('public/landing_hero'", $renderer);
@@ -234,6 +235,7 @@ final class LandingPageContractTest extends CIUnitTestCase
         $renderer = file_get_contents(APPPATH . 'Services/PageRendererService.php');
         $view = file_get_contents(APPPATH . 'Views/public/landing_contact.php');
         $layout = file_get_contents(APPPATH . 'Views/public/layout.php');
+        $stylesheet = file_get_contents(ROOTPATH . 'assets/css/public-site.css');
 
         $this->assertStringContainsString("service('settings')->get('Ppid.alamat')", $renderer);
         $this->assertStringContainsString("service('settings')->get('Ppid.email')", $renderer);
