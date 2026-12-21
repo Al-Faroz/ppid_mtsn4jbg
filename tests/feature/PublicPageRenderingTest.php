@@ -274,6 +274,41 @@ final class PublicPageRenderingTest extends CIUnitTestCase
         $this->assertStringNotContainsString('<polyline', $invalid->getBody());
     }
 
+    public function testGrafikRendererOmitsBlankAndOversizedLabelsAndHandlesUnevenStoredPairs(): void
+    {
+        $pageId = $this->createPage('graph-invalid-labels', 'publish');
+        $this->createObjectBlock($pageId, 'grafik', [], [
+            'judul' => 'Grafik Label Tidak Valid ' . $this->suffix,
+            'jenis' => 'bar',
+            'label' => ['   ', str_repeat('x', 81), 'Kategori Valid'],
+            'nilai' => [987654, 123456, 5, 999999],
+        ]);
+
+        $response = $this->get('/graph-invalid-labels-' . $this->suffix);
+        $response->assertOK();
+        $body = $response->getBody();
+        $this->assertStringContainsString('Kategori Valid', $body);
+        $this->assertStringNotContainsString('987654', $body);
+        $this->assertStringNotContainsString('123456', $body);
+        $this->assertStringNotContainsString('999999', $body);
+    }
+
+    public function testGrafikRendererShowsEmptyStateWhenEveryStoredLabelIsBlank(): void
+    {
+        $pageId = $this->createPage('graph-blank-labels', 'publish');
+        $this->createObjectBlock($pageId, 'grafik', [], [
+            'judul' => 'Grafik Tanpa Label ' . $this->suffix,
+            'jenis' => 'line',
+            'label' => ['', '   '],
+            'nilai' => [4, 8],
+        ]);
+
+        $response = $this->get('/graph-blank-labels-' . $this->suffix);
+        $response->assertOK();
+        $this->assertStringContainsString('Data grafik belum tersedia.', $response->getBody());
+        $this->assertStringNotContainsString('<polyline', $response->getBody());
+    }
+
     public function testSapaDatasetDoesNotFallBackToStaleManualStatisticValue(): void
     {
         $pageId = $this->createPage('sapa-empty', 'publish');
