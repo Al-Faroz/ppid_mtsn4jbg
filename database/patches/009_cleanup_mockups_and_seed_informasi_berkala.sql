@@ -61,7 +61,7 @@ INSERT INTO item_konten (objek_id, judul, slug, tautan, urutan, status, created_
 
 COMMIT;
 
--- Post-conditions: 38 active records; retained CTA buttons are not mockups; placeholder objects 75-84 are removed.
+-- Post-conditions: 38 active records; retained CTA buttons are not mockups; placeholder objects 75-80 and 82-84 are removed.
 SELECT COUNT(*) AS total_informasi_berkala FROM item_konten WHERE objek_id=81 AND deleted_at IS NULL;
 SELECT id, nama, aktif, is_mockup FROM objek WHERE id=81;
 SELECT COUNT(*) AS remaining_placeholder_objects FROM objek WHERE id BETWEEN 75 AND 84 AND id <> 81 AND deleted_at IS NULL;
