@@ -11,7 +11,7 @@ class PpidRegistrySeeder extends Seeder
         $db = db_connect();
         $now = date('Y-m-d H:i:s');
 
-        // Registry aktif CMS v3.1. Teks Kaya dan gambar inline adalah
+        // Registry jenis Objek aktif mengikuti Master CMS. Teks Kaya dan gambar inline adalah
         // kemampuan native Page Editor, bukan jenis Objek Library.
         $objects = [
             'tombol_cta' => [
@@ -79,7 +79,7 @@ class PpidRegistrySeeder extends Seeder
         $db->transStart();
 
         // Registry historis tidak dihapus atau ditulis ulang. Tipe di luar
-        // kontrak v3.0 dinonaktifkan; instance dan FK historis tetap aman.
+        // kontrak aktif dinonaktifkan; instance dan FK historis tetap aman.
         $db->table('jenis_objek')
             ->whereNotIn('kode', $activeCodes)
             ->update(['aktif' => 0, 'updated_at' => $now]);
