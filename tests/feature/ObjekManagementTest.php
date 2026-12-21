@@ -424,7 +424,7 @@ final class ObjekManagementTest extends CIUnitTestCase
         $this->assertIsArray($object);
         $this->objectIds[] = (int) $object['id'];
 
-        (new \\App\\Services\\PageBlockService($this->fixtureDb))->attachObject($pageId, (int) $object['id']);
+        (new \App\Services\PageBlockService($this->fixtureDb))->attachObject($pageId, (int) $object['id']);
         $this->fixtureDb->table('halaman')->where('id', $pageId)->update(['status' => 'publish']);
 
         $preview = $this->get('/manager/halaman/' . $pageId . '/preview');
