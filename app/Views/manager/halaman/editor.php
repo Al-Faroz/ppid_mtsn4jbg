@@ -41,7 +41,9 @@
 </section>
 <?php endif ?>
 </main>
-<aside class="ppid-side"><div class="card mb-3"><div class="card-header"><strong>Tambah blok</strong></div><div class="card-body"><form method="post" action="<?= site_url('manager/halaman/'.$page['id'].'/editor') ?>"><?= csrf_field() ?><input type="hidden" name="action" value="add_text"><button class="btn btn-primary w-100">＋ Teks Kaya</button></form><hr><form method="post" action="<?= site_url('manager/halaman/'.$page['id'].'/editor') ?>"><?= csrf_field() ?><input type="hidden" name="action" value="attach_object"><label class="form-label" for="objek_id">Objek dari Library</label><select class="form-select mb-2" name="objek_id" id="objek_id" required><option value="">Pilih objek...</option><?php foreach($objects as $object): ?><option value="<?= (int)$object['id'] ?>"><?= esc($object['nama']) ?> — <?= esc($object['jenis_nama']) ?></option><?php endforeach ?></select><button class="btn btn-outline-primary w-100" <?= !$objects?'disabled':'' ?>>Tambahkan Objek</button></form><a class="btn btn-sm btn-outline-primary w-100 mt-2" href="<?= site_url('manager/objek/new?halaman_id='.(int)$page['id']) ?>">Buat instance Objek baru</a><?php if(!$objects): ?><p class="small text-muted mt-2 mb-0">Belum ada instance objek khusus aktif di Library.</p><?php endif ?></div></div>
+<aside class="ppid-side"><div class="card mb-3"><div class="card-header"><strong>Tambah blok</strong></div><div class="card-body"><form method="post" action="<?= site_url('manager/halaman/'.$page['id'].'/editor') ?>"><?= csrf_field() ?><input type="hidden" name="action" value="add_text"><button class="btn btn-primary w-100">＋ Teks Kaya</button></form><hr><button type="button" class="btn btn-outline-primary w-100" id="open-object-picker" <?= !$objects?'disabled':'' ?>>Pilih dari Library</button>
+<a class="btn btn-sm btn-outline-primary w-100 mt-2" href="<?= site_url('manager/objek/new?halaman_id='.(int)$page['id']) ?>">Buat instance Objek baru</a>
+<?php if(!$objects): ?><p class="small text-muted mt-2 mb-0">Belum ada instance objek aktif yang dapat digunakan.</p><?php endif ?><?php if(!$objects): ?><p class="small text-muted mt-2 mb-0">Belum ada instance objek khusus aktif di Library.</p><?php endif ?></div></div>
 <div class="card mb-3"><div class="card-header d-flex justify-content-between align-items-center"><strong>Media Library</strong><a class="small" href="<?= site_url('manager/media') ?>" target="_blank" rel="noopener">Kelola</a></div><div class="card-body">
 <p class="small text-muted">Pilih gambar yang sudah tersimpan atau unggah gambar baru tanpa meninggalkan editor.</p>
 <form id="inline-media-upload" class="border rounded p-2 mb-3" action="<?= site_url('manager/media/upload') ?>" method="post" enctype="multipart/form-data"><?= csrf_field() ?><div class="mb-2"><label class="form-label small" for="inline-media-file">Unggah gambar baru</label><input class="form-control form-control-sm" type="file" name="media" id="inline-media-file" accept="image/jpeg,image/png,image/gif,image/webp" required><div class="form-text">JPG, PNG, GIF, WebP · Maksimal 5 MB.</div></div><div class="mb-2"><label class="form-label small" for="inline-media-title">Nama media</label><input class="form-control form-control-sm" type="text" name="judul" id="inline-media-title" maxlength="200"></div><div class="mb-2"><label class="form-label small" for="inline-media-alt">Teks alternatif</label><input class="form-control form-control-sm" type="text" name="teks_alt" id="inline-media-alt" maxlength="255" required></div><button class="btn btn-sm btn-primary w-100" type="submit">Unggah dan sisipkan</button><p id="inline-media-upload-status" class="small mt-2 mb-0" role="status" aria-live="polite"></p></form>
@@ -484,3 +486,76 @@ if(mediaPicker&&mediaSearch&&mediaMore){
 }
 </script>
 <?= $this->endSection() ?>
+
+<dialog id="object-picker-dialog" class="object-picker-dialog border-0 rounded-3 shadow-lg p-0">
+    <div class="object-picker-shell">
+        <div class="d-flex justify-content-between align-items-center p-3 border-bottom">
+            <div><h5 class="mb-0">Pilih Objek dari Library</h5><p class="small text-muted mb-0">Cari berdasarkan nama atau jenis Objek.</p></div>
+            <button type="button" class="btn-close" id="close-object-picker" aria-label="Tutup"></button>
+        </div>
+        <form method="post" action="<?= site_url('manager/halaman/'.$page['id'].'/editor') ?>" id="object-picker-form">
+            <?= csrf_field() ?>
+            <input type="hidden" name="action" value="attach_object">
+            <div class="p-3 border-bottom">
+                <label class="form-label small" for="object-picker-search">Cari Objek</label>
+                <input type="search" class="form-control" id="object-picker-search" placeholder="Ketik nama atau jenis objek..." autocomplete="off">
+                <div class="small text-muted mt-2"><span id="object-picker-count"><?= count($objects) ?></span> objek tersedia</div>
+            </div>
+            <div class="object-picker-list p-2" id="object-picker-list" role="radiogroup" aria-label="Daftar Objek">
+                <?php foreach($objects as $object): ?>
+                <label class="object-picker-item d-flex align-items-start gap-2 p-2 rounded" data-search="<?= esc(mb_strtolower($object['nama'].' '.$object['jenis_nama'].' '.$object['kode']), 'attr') ?>">
+                    <input class="form-check-input mt-1" type="radio" name="objek_id" value="<?= (int)$object['id'] ?>" required>
+                    <span class="flex-grow-1"><strong class="d-block"><?= esc($object['nama']) ?></strong><span class="small text-muted"><?= esc($object['jenis_nama']) ?> · <?= esc($object['kode']) ?></span></span>
+                </label>
+                <?php endforeach ?>
+                <p class="small text-muted text-center py-4 d-none" id="object-picker-empty">Objek tidak ditemukan.</p>
+            </div>
+            <div class="d-flex justify-content-between align-items-center gap-2 p-3 border-top">
+                <button type="button" class="btn btn-outline-secondary" id="cancel-object-picker">Batal</button>
+                <button type="submit" class="btn btn-primary" id="confirm-object-picker" disabled>Tambahkan Objek</button>
+            </div>
+        </form>
+    </div>
+</dialog>
+<style>
+.object-picker-dialog{width:min(620px,calc(100% - 1.5rem));max-width:620px;max-height:min(82vh,760px);overflow:hidden}
+.object-picker-dialog::backdrop{background:rgba(15,23,42,.52)}
+.object-picker-shell{display:flex;flex-direction:column;max-height:min(82vh,760px);background:#fff}
+.object-picker-list{overflow-y:auto;min-height:180px;max-height:48vh}
+.object-picker-item{cursor:pointer;border:1px solid transparent;margin:0}
+.object-picker-item:hover{background:#f5f6ff;border-color:#e0e1ff}
+.object-picker-item:has(input:checked){background:#f0f0ff;border-color:#696cff}
+@media(max-width:576px){.object-picker-list{max-height:52vh}}
+</style>
+<script>
+(function(){
+    const dialog=document.getElementById('object-picker-dialog');
+    if(!dialog)return;
+    const open=document.getElementById('open-object-picker');
+    const search=document.getElementById('object-picker-search');
+    const list=document.getElementById('object-picker-list');
+    const count=document.getElementById('object-picker-count');
+    const empty=document.getElementById('object-picker-empty');
+    const submit=document.getElementById('confirm-object-picker');
+    const close=()=>dialog.close();
+    open?.addEventListener('click',()=>{dialog.showModal();search.value='';filterItems();setTimeout(()=>search.focus(),50);});
+    document.getElementById('close-object-picker')?.addEventListener('click',close);
+    document.getElementById('cancel-object-picker')?.addEventListener('click',close);
+    function filterItems(){
+        const query=search.value.trim().toLocaleLowerCase();
+        let visible=0;
+        list.querySelectorAll('.object-picker-item').forEach(item=>{
+            const match=item.dataset.search.includes(query);
+            item.classList.toggle('d-none',!match);
+            if(match)visible++;
+        });
+        count.textContent=String(visible);
+        empty.classList.toggle('d-none',visible!==0);
+    }
+    search.addEventListener('input',filterItems);
+    list.addEventListener('change',event=>{
+        if(event.target.matches('input[name="objek_id"]'))submit.disabled=false;
+    });
+    dialog.addEventListener('click',event=>{if(event.target===dialog)close();});
+})();
+</script>
