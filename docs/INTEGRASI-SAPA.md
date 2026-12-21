@@ -27,19 +27,21 @@ Jalankan sekali secara manual dari direktori aplikasi:
 E:\xampp\php\php.exe E:\xampp\htdocs\ppid\spark sapa:sync --force
 ```
 
-Untuk pembaruan berkala, aktifkan pengaturan jadwal lalu buat task Windows dengan:
+Untuk pembaruan otomatis, aktifkan **sapa_jadwal_aktif** lalu buat task Windows:
 - Program: `E:\xampp\php\php.exe`
 - Arguments: `E:\xampp\htdocs\ppid\spark sapa:sync`
 - Start in: `E:\xampp\htdocs\ppid`
-- Trigger: setiap 30 menit.
+- Trigger: setiap **5 menit**.
 
-Pada hosting Linux, jadwalkan perintah berikut melalui cron setiap 30 menit:
+Pada hosting Linux:
 
 ```cron
-*/30 * * * * cd /path/to/ppid && php spark sapa:sync
+*/5 * * * * cd /path/to/ppid && php spark sapa:sync
 ```
 
-Perintah tanpa `--force` tidak berjalan jika jadwal dinonaktifkan dan akan melewati sinkronisasi bila snapshot sukses terakhir masih berada dalam TTL. TTL `0` menonaktifkan batas cache sehingga setiap pemanggilan terjadwal mencoba sinkronisasi. `--force` melewati pemeriksaan jadwal dan TTL untuk pengujian atau sinkronisasi manual.
+**Penting:** interval 5 menit adalah frekuensi pemeriksaan cache, bukan frekuensi pasti pemanggilan SAPA. Command memeriksa `sapa_ttl` (default 1.800 detik/30 menit) dan melewati API selama snapshot sukses terakhir masih berlaku. Request publik/refresh browser hanya membaca database lokal. SAPA tidak disinkronkan otomatis jika `sapa_jadwal_aktif` nonaktif. TTL `0` menyebabkan setiap pemeriksaan mencoba sinkronisasi dan tidak disarankan untuk produksi. Lock mencegah dua proses SAPA berjalan bersamaan. `--force` melewati pemeriksaan jadwal dan TTL untuk pengujian atau sinkronisasi manual.
+
+Jika task scheduler belum dipasang atau tidak berjalan, refresh halaman tidak memicu sinkronisasi; cache hanya berubah melalui sinkronisasi manual atau scheduler yang aktif.
 
 ## Ketahanan dan privasi
 
