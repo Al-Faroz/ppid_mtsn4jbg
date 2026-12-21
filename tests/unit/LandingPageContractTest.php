@@ -258,7 +258,7 @@ final class LandingPageContractTest extends CIUnitTestCase
         $navigation = file_get_contents(APPPATH . 'Views/public/navigation.php');
         $normalized = str_replace(' ', '', $stylesheet);
         $this->assertStringContainsString('aria-controls="public-primary-menu"', $navigation);
-        $this->assertStringContainsString('.site-nav.is-open .site-nav-list{display:flex}', $normalized);
+        $this->assertStringContainsString('.site-nav.is-open.site-nav-list{display:flex}', $normalized);
         $this->assertStringContainsString('.site-nav-submenu{position:static;', $normalized);
         $this->assertStringContainsString("event.key !== 'Escape'", $navigation);
     }

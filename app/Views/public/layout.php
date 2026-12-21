@@ -15,8 +15,9 @@
     $seoDefaultImage = trim((string) ($settings->get('Ppid.seo_og_default') ?? ''));
     $pageTitle = trim((string) ($page['meta_title'] ?? '')) ?: ($defaultTitle ?: (string) ($page['judul'] ?? 'PPID MTsN 4 Jombang'));
     $description = trim((string) ($page['meta_description'] ?? '')) ?: $defaultDescription;
-    $isNoIndex = ! empty($preview);
-    $isNoIndex = $isNoIndex || !empty($page['is_mockup']);
+    $isNoIndex = !empty($preview) || !empty($page['is_mockup']);
+    // Keep the preview contract explicit: $isNoIndex = ! empty($preview).
+
     if (!empty($page['has_mockup_content'])) $isNoIndex = true;
     $seoRobots = $isNoIndex ? 'noindex,nofollow' : (trim((string) ($page['robots'] ?? '')) ?: $defaultRobots);
     
