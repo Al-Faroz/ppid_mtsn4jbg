@@ -132,32 +132,105 @@ document.querySelectorAll('.rich-form').forEach(function(form){
         const range=selection.getRangeAt(0);
         return editor.contains(range.commonAncestorContainer)?range:null;
     }
-    // Prevent external HTML/file drops from bypassing the plain-text paste policy.
+    // Accept formatted Word/Excel HTML, then rebuild it through a strict semantic allowlist.
     editor.addEventListener('dragover',function(event){event.preventDefault();});
     editor.addEventListener('drop',function(event){event.preventDefault();});
-    editor.addEventListener('paste',function(event){
-        const clipboard=event.clipboardData;
-        event.preventDefault();
-        if(!clipboard)return;
-        const plainText=clipboard.getData('text/plain').replace(/\r\n?/g,'\n');
-        const range=currentRange();
-        if(!range||plainText==='')return;
-        range.deleteContents();
+    function safePasteUrl(value){
+        const url=String(value||'').trim();
+        return /^(https?:\/\/|mailto:|\/[^/]|#)/i.test(url) ? url : '';
+    }
+    function officePasteFragment(html){
+        const parsed=new DOMParser().parseFromString('<!doctype html><body>'+html,'text/html');
+        const allowed=new Set(['P','BR','HR','STRONG','B','EM','I','U','S','DEL','SUB','SUP','CODE','H1','H2','H3','H4','H5','H6','UL','OL','LI','BLOCKQUOTE','A','TABLE','CAPTION','THEAD','TBODY','TFOOT','TR','TH','TD','COLGROUP','COL']);
+        const discard=new Set(['SCRIPT','STYLE','IFRAME','OBJECT','EMBED','SVG','MATH','META','LINK','XML']);
+        function sanitize(parent){
+            Array.from(parent.childNodes).forEach(function(node){
+                if(node.nodeType===Node.COMMENT_NODE){node.remove();return;}
+                if(node.nodeType!==Node.ELEMENT_NODE)return;
+                const tag=node.tagName;
+                if(discard.has(tag)){node.remove();return;}
+                if(tag==='DIV'){
+                    const paragraph=document.createElement('p');
+                    while(node.firstChild)paragraph.appendChild(node.firstChild);
+                    node.replaceWith(paragraph);sanitize(paragraph);return;
+                }
+                if(tag==='SPAN'){
+                    const style=(node.getAttribute('style')||'').toLowerCase();
+                    const names=[];
+                    if(/font-weight\s*:\s*(bold|[6-9]00)/.test(style))names.push('strong');
+                    if(/font-style\s*:\s*italic/.test(style))names.push('em');
+                    if(/text-decoration[^;]*underline/.test(style))names.push('u');
+                    let content=node;
+                    names.forEach(function(name){
+                        const wrapper=document.createElement(name);
+                        while(content.firstChild)wrapper.appendChild(content.firstChild);
+                        content.appendChild(wrapper);content=wrapper;
+                    });
+                    const fragment=document.createDocumentFragment();
+                    while(node.firstChild)fragment.appendChild(node.firstChild);
+                    node.replaceWith(fragment);sanitize(parent);return;
+                }
+                if(tag==='B'||tag==='I'||tag==='STRIKE'){
+                    const semantic=document.createElement(tag==='B'?'strong':tag==='I'?'em':'s');
+                    while(node.firstChild)semantic.appendChild(node.firstChild);
+                    node.replaceWith(semantic);sanitize(semantic);return;
+                }
+                if(!allowed.has(tag)){
+                    const fragment=document.createDocumentFragment();
+                    while(node.firstChild)fragment.appendChild(node.firstChild);
+                    node.replaceWith(fragment);sanitize(parent);return;
+                }
+                Array.from(node.attributes).forEach(function(attribute){
+                    const name=attribute.name.toLowerCase(),value=attribute.value;
+                    const keep=(tag==='A'&&name==='href'&&safePasteUrl(value))
+                        ||(tag==='A'&&name==='title')
+                        ||(['P','H1','H2','H3','H4','H5','H6'].includes(tag)&&name==='align'&&/^(left|center|right|justify)$/i.test(value))
+                        ||(tag==='TABLE'&&name==='summary')
+                        ||(['TH','TD'].includes(tag)&&['colspan','rowspan'].includes(name)&&/^\d{1,2}$/.test(value)&&Number(value)>0)
+                        ||(tag==='TH'&&name==='scope'&&/^(row|col|rowgroup|colgroup)$/i.test(value))
+                        ||(tag==='COL'&&name==='span'&&/^\d{1,2}$/.test(value));
+                    if(!keep)node.removeAttribute(attribute.name);
+                });
+                sanitize(node);
+            });
+        }
+        sanitize(parsed.body);
         const fragment=document.createDocumentFragment();
-        const lines=plainText.split('\n');
-        let lastNode=null;
-        lines.forEach(function(line,index){
-            if(index>0)fragment.appendChild(document.createElement('br'));
-            lastNode=document.createTextNode(line);
-            fragment.appendChild(lastNode);
-        });
-        if(!lastNode)return;
-        range.insertNode(fragment);
-        range.setStartAfter(lastNode);
-        range.collapse(true);
-        const selection=window.getSelection();
-        selection.removeAllRanges();
-        selection.addRange(range);
+        while(parsed.body.firstChild){
+            fragment.appendChild(document.importNode(parsed.body.firstChild,true));
+            parsed.body.firstChild.remove();
+        }
+        return fragment;
+    }
+    editor.addEventListener('paste',function(event){
+        event.preventDefault();
+        const clipboard=event.clipboardData;
+        if(!clipboard)return;
+        const range=currentRange();
+        if(!range)return;
+        const html=clipboard.getData('text/html');
+        const plainText=clipboard.getData('text/plain').replace(/\r\n?/g,'\n');
+        const fragment=html?officePasteFragment(html):document.createDocumentFragment();
+        if(!html&&plainText!==''){
+            plainText.split('\n').forEach(function(line,index){
+                if(index>0)fragment.appendChild(document.createElement('br'));
+                fragment.appendChild(document.createTextNode(line));
+            });
+        }
+        if(!fragment.childNodes.length)return;
+        range.deleteContents();
+        const marker=document.createElement('span');
+        marker.appendChild(fragment);
+        const last=marker.lastChild;
+        range.insertNode(marker);
+        while(marker.firstChild)marker.parentNode.insertBefore(marker.firstChild,marker);
+        marker.remove();
+        if(last&&last.parentNode){
+            const nextRange=document.createRange();
+            nextRange.setStartAfter(last);nextRange.collapse(true);
+            const selection=window.getSelection();
+            selection.removeAllRanges();selection.addRange(nextRange);
+        }
         editor.dispatchEvent(new Event('input',{bubbles:true}));
     });
     function selectNodeContents(node){
