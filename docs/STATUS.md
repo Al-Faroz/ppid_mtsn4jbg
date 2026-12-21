@@ -947,5 +947,5 @@ CI #1377 (commit normalisasi grafik) gagal pada dua ekspektasi tes, bukan pada P
 - Koreksi memakai glass surface Master rgba(5,47,39,.54), border rgba(255,255,255,.18), blur/saturate lebih kuat, specular highlight, radial emerald bloom, dan shadow lembut.
 - Bahasa visual diterapkan konsisten pada SAPA, navigasi, kartu layanan/berita/program, statistik, CTA, dan latar area publik; Hero background image tidak diganti.
 - Fallback solid disediakan untuk browser tanpa backdrop-filter. Data dan struktur konten tidak diubah.
-- Cache stylesheet dinaikkan ke 20261221-master-v35-glass-3; regression test kini mengunci token glass normatif.
+- Cache stylesheet dinaikkan ke 20261221-master-v35-glass-4; regression test kini mengunci token glass normatif.
 - Verifikasi visual browser dan screenshot desktop/tablet/mobile tetap wajib sebelum acceptance final. Commit pekerjaan ini berada di main; cek CI setelah push.
