@@ -1,3 +1,7 @@
+
+
+### Pemilih gambar Social Preview
+Pengaturan `seo_og_default` wajib menyediakan pemilih visual Media Library beserta pratinjau agar admin tidak perlu mengetahui ID media. Format internal `/media/ID` tetap dipertahankan dan divalidasi terhadap media lokal aktif bertipe gambar.
 # MASTER DOKUMEN CMS PPID MTsN 4 Jombang
 ## Spesifikasi Sistem v3.7 — 21 Desember 2026
 
