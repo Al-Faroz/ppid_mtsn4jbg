@@ -56,7 +56,7 @@ $statColorClass = 'stat-color-' . $statColorKey;
 <?php else: ?>
 <section class="page-block object-card">
     <h2><?= esc($label) ?></h2>
-    <div class="stat-value <?= esc($statColorClass, 'attr') ?>"><?= esc((string) ($data['nilai'] ?? '—')) ?> <?= esc($data['satuan'] ?? '') ?></div>
+    <div class="stat-value <?= esc($statColorClass, 'attr') ?>"><span class="stat-number"><?= esc((string) ($data['nilai'] ?? '—')) ?></span><?php if (trim((string) ($data['satuan'] ?? '')) !== ''): ?><span class="stat-unit"><?= esc($data['satuan']) ?></span><?php endif ?></div>
     <?php if (!empty($data['keterangan'])): ?><p class="muted"><?= esc($description) ?></p><?php endif ?>
     <?php if (!empty($object['dataset_meta'])): ?><p class="muted small">Sumber: SAPA<?php if (!empty($object['dataset_meta']['last_success'])): ?> · Snapshot: <?= esc($object['dataset_meta']['last_success']) ?><?php endif ?><?php if (!empty($object['dataset_meta']['stale'])): ?> · Data mungkin kedaluwarsa<?php endif ?></p><?php endif ?>
     <?php if (!empty($object['is_mockup'])): ?><span class="mockup-note">Data simulasi</span><?php endif ?>
