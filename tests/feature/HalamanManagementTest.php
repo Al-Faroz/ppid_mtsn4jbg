@@ -828,6 +828,7 @@ final class HalamanManagementTest extends CIUnitTestCase
         $blockId = $service->createRichText($pageId);
         $legacyHtml = '<h2 align="center">Konten lintas alur</h2>'
             . '<p class="ppid-indent-2 injected-class" style="position:fixed"><strong>Teks tebal</strong>, <code>kode-contoh</code>, dan <a href="/layanan">tautan internal</a>.</p>'
+            . '<ul><li>Induk<ul><li>Anak bertingkat</li></ul></li></ul>'
             . '<table><tbody><tr><th scope="col">Jenis</th><td>Informasi</td></tr></tbody></table>'
             . '<script>alert(document.cookie)</script><a href="javascript:alert(1)">Jangan jalankan</a>';
 
@@ -841,6 +842,7 @@ final class HalamanManagementTest extends CIUnitTestCase
             ->where('id', $blockId)->get()->getRow('konten');
         $this->assertStringContainsString('Konten lintas alur', $stored);
         $this->assertStringContainsString('<code>kode-contoh</code>', $stored);
+        $this->assertStringContainsString('<ul><li>Induk<ul><li>Anak bertingkat</li></ul></li></ul>', $stored);
         $this->assertStringContainsString('class="ppid-indent-2"', $stored);
         $this->assertStringNotContainsString('injected-class', $stored);
         $this->assertStringNotContainsString('position:fixed', $stored);
@@ -856,6 +858,7 @@ final class HalamanManagementTest extends CIUnitTestCase
         $preview->assertSee('Konten lintas alur');
         $this->assertStringContainsString('<strong>Teks tebal</strong>', (string) $preview->response()->getBody());
         $this->assertStringContainsString('<code>kode-contoh</code>', (string) $preview->response()->getBody());
+        $this->assertStringContainsString('<ul><li>Induk<ul><li>Anak bertingkat</li></ul></li></ul>', (string) $preview->response()->getBody());
         $this->assertStringContainsString('class="ppid-indent-2"', (string) $preview->response()->getBody());
 
         $this->postWithCsrf('/manager/halaman/' . $pageId . '/publish')
@@ -865,6 +868,7 @@ final class HalamanManagementTest extends CIUnitTestCase
         $public->assertSee('Konten lintas alur');
         $this->assertStringContainsString('<strong>Teks tebal</strong>', (string) $public->response()->getBody());
         $this->assertStringContainsString('<code>kode-contoh</code>', (string) $public->response()->getBody());
+        $this->assertStringContainsString('<ul><li>Induk<ul><li>Anak bertingkat</li></ul></li></ul>', (string) $public->response()->getBody());
         $this->assertStringContainsString('class="ppid-indent-2"', (string) $public->response()->getBody());
         $publicHtml = strtolower((string) $public->response()->getBody());
         $this->assertStringNotContainsString('alert(document.cookie)', $publicHtml);

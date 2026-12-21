@@ -14,6 +14,8 @@ final class HalamanModuleContractTest extends CIUnitTestCase
         $this->assertStringContainsString('data-command="separator"', $view);
         $this->assertStringContainsString('data-command="indent"', $view);
         $this->assertStringContainsString('function indentBlock(direction)', $view);
+        $this->assertStringContainsString('nested.appendChild(node)', $view);
+        $this->assertStringContainsString('parentItem.after(node)', $view);
         $this->assertStringContainsString('ppid-indent-3', $view);
         $this->assertStringContainsString('mailto:|\\/(?!\\/)|#', $view);
         $this->assertStringNotContainsString('document.execCommand', $view);
