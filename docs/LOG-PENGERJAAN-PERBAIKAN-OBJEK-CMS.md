@@ -232,3 +232,10 @@ Status akhir hanya boleh **LULUS** setelah pemeriksaan benar-benar berhasil. Jik
 - CI #2191 (run `50803570952`, commit implementasi) dan CI #2192 (run `50803582558`, commit tes) keduanya **SUCCESS**. PHP syntax check dan PHPUnit berhasil pada MySQL 5.7 serta MariaDB 10.4.
 - Status: perlindungan input malformed Grafik **LULUS otomatis pada kedua engine**. Tahap 4 tetap **BELUM SELESAI** sampai acceptance browser Operator dan pemeriksaan visual/responsif Grafik serta Statistik dilakukan.
 
+### Grafik — label kategori lengkap pada grafik batang
+
+- Setelah perlindungan input Grafik lulus CI #2191 dan #2192 serta pencatatan CI #2193 selesai, ditemukan kekurangan presentasi yang spesifik: label batang pada SVG dipotong menjadi 26 karakter sehingga nama kategori panjang tidak terbaca utuh.
+- Renderer publik grafik batang kini menambahkan daftar kategori/nilai lengkap di bawah visualisasi. Label SVG ringkas tetap dipertahankan agar tata letak batang tidak bertabrakan; daftar lengkap menjadi referensi yang terbaca dan dapat diakses.
+- Tes feature baru `testGrafikBarShowsCompleteCategoryLabelsOutsideTheSvg` memeriksa bahwa label panjang dan nilai lengkap tampil pada halaman publik.
+- Commit renderer: `470cf0123fc339dc71415a6478883ca2fdc373d6`. Commit tes: `69aa4c3838a24d3dde73563a50586d49e85e7175`.
+- Status: MENUNGGU CI untuk perubahan renderer dan tes. Browser acceptance Operator Grafik/Statistik masih belum diverifikasi; perubahan ini tidak menandai Tahap 4 selesai.
