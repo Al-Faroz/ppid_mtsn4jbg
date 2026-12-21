@@ -42,7 +42,10 @@ class ItemKontenController extends BaseController
     {
         $object=$this->findDatatable($objekId);
         if (!$object) return $this->response->setStatusCode(404)->setBody('404 Not Found');
-        return view('manager/item_konten/form',['object'=>$object,'row'=>[],'files'=>$this->documentFiles()]);
+        $nextOrder = (int) db_connect()->table('item_konten')
+            ->selectMax('urutan')->where('objek_id', $objekId)->where('deleted_at', null)
+            ->get()->getRow('urutan') + 1;
+        return view('manager/item_konten/form',['object'=>$object,'row'=>['urutan'=>$nextOrder],'files'=>$this->documentFiles()]);
     }
 
     public function store(int $objekId)
@@ -64,6 +67,13 @@ class ItemKontenController extends BaseController
             if (! $this->lockDocumentFile($db, $data['file_id'] ?? null)) {
                 throw new \RuntimeException('Lampiran tidak lagi aktif atau tidak memenuhi syarat dokumen.');
             }
+
+            // Assign the next sequence while the parent object is locked.
+            // The form shows this value, but the server remains authoritative on create.
+            $lastOrder = (int) $db->table('item_konten')->selectMax('urutan')
+                ->where('objek_id', $objekId)->where('deleted_at', null)
+                ->get()->getRow('urutan');
+            $data['urutan'] = $lastOrder + 1;
 
             $now = date('Y-m-d H:i:s');
             $userId = (int) auth()->user()->id;
