@@ -152,3 +152,10 @@ Status akhir hanya boleh **LULUS** setelah pemeriksaan benar-benar berhasil. Jik
 - Tes feature ditambahkan untuk membuktikan nilai manual lama tidak bocor saat dataset SAPA tidak tersedia; tes editor memeriksa petunjuk mode manual/SAPA.
 - Commits implementasi/tes: `ef4d336599b1e28fba1156386724d25151579725`, `1b86ef5d5c1b752a1798c75736e532f9b37bbaac`, `89c2875554372d4818f0f0c9b23f898cd87a9772`, `95ef5a2e33b9d2b321f1af049a3619e0c9c3d269`, `dad17696a6b46fd24767a17be7b13d2e3235aaaf`.
 - CI untuk Tahap 4 masih berjalan; belum menyatakan lulus sampai kedua engine selesai.
+
+### Perbaikan antrean CI
+
+- Workflow ` .github/workflows/ci.yml ` sebelumnya memakai `cancel-in-progress: true`, sehingga setiap commit dokumentasi/perbaikan yang masuk berurutan dapat membatalkan validasi commit sebelumnya sebelum job MySQL selesai. Ini membuat bukti CI sulit dibaca.
+- Diubah menjadi antrean tanpa membatalkan proses validasi aktif (`cancel-in-progress: false`) dan group diberi nama workflow agar tidak berbenturan dengan workflow lain.
+- Tujuan: setiap commit yang masuk `main` memperoleh hasil CI yang utuh untuk kedua engine database; tidak mengubah source aplikasi atau data.
+- Commit: `217c00ac8a9b86c9374bd922e21a1d1342b7ef55`.
