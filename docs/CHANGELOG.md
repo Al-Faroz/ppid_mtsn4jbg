@@ -954,3 +954,11 @@ Master Dokumen asli (file 01–10).
 - Navigasi publik diperbarui dengan dropdown dan menu mobile yang dapat dioperasikan keyboard/touch.
 - Animasi reveal ringan berbasis IntersectionObserver; menghormati `prefers-reduced-motion` dan konten tetap tampil tanpa JavaScript.
 - Tidak ada perubahan schema database, data konten, angka statistik, atau URL layanan dalam revisi ini.
+
+## 2026-12-21 — Preview operator Embed HTML dipisahkan dari endpoint publik
+- Menambahkan endpoint preview khusus manager yang dilindungi filter session, PPID session, dan role Super Admin/Operator.
+- Preview dapat menampilkan file HTML milik instance nonaktif yang belum dihapus; endpoint publik tetap mensyaratkan instance dan jenis aktif.
+- Preview dan asset publik menggunakan validasi file yang sama, CSP sandbox, serta cache no-store; form Objek menggunakan route preview manager.
+- Menambahkan regression contract untuk otorisasi, cache, dan CSP. Empty state Library Objek di Page Editor diringkas agar tidak berulang.
+- Commit: a906f24, 872aff8, 4da044f, a3c3c2f, 53a817a.
+- CI untuk regression test sedang menunggu hasil; browser acceptance belum dilakukan.
