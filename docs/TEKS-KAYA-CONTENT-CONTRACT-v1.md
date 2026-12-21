@@ -27,8 +27,8 @@ Allowlist aktual pada `PageBlockService::sanitizeRichText()`:
 | Kelompok | Tag/atribut yang diizinkan |
 |---|---|
 | Paragraf dan pemisah | `p[align]`, `br`, `hr` |
-| Format inline | `strong`, `b`, `em`, `i`, `u` |
-| Heading | `h2[align]`, `h3[align]`, `h4[align]` |
+| Format inline | `strong`, `b`, `em`, `i`, `u`, `s`, `del`, `sub`, `sup`, `code` |
+| Heading | `h1[align]`, `h2[align]`, `h3[align]`, `h4[align]`, `h5[align]`, `h6[align]` |
 | Struktur | `ul`, `ol`, `li`, `blockquote` |
 | Tautan | `a[href|title]` |
 | Tabel | `table[summary]`, `caption`, `thead`, `tbody`, `tfoot`, `tr`, `th[colspan|rowspan|scope]`, `td[colspan|rowspan]`, `colgroup`, `col[span|width]` |
@@ -36,7 +36,7 @@ Allowlist aktual pada `PageBlockService::sanitizeRichText()`:
 
 Kelas `figure` dinormalisasi oleh service ke token terkurasi: `align-left`, `align-center`, `align-right`, `wrap-left`, `wrap-right`, `shape-left`, dan `shape-right`. Atribut style/event handler tidak termasuk kontrak.
 
-Heading H1/H5/H6, strike, sub/superscript, inline code, warna, dan format lain belum termasuk allowlist baseline. Jangan menambahkan kontrol editor sebelum sanitizer, penyimpanan, reopen, preview, dan renderer mendukung format itu secara konsisten.
+Heading H1–H6, strike/del, sub/superscript, dan inline code kini diizinkan oleh sanitizer server dan tersedia pada toolbar native. Warna/highlight, token tipografi, schema dokumen, serta round-trip lintas browser belum tersedia; jangan menampilkan kontrolnya sebelum seluruh jalur tersambung.
 
 ## 4. Kebijakan tautan
 
