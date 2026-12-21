@@ -27,7 +27,7 @@ $sectionLabels = [
     if ($sectionType !== null && $sectionType !== $activeSection):
         if ($activeSection !== null): ?></section><?php endif ?>
         <?php $activeSection = $sectionType; ?>
-        <section class="landing-section is-section-<?= esc($activeSection, 'attr') ?>" aria-label="<?= esc($sectionLabels[$activeSection]) ?>" data-reveal="<?= $activeSection === 'news' ? 'slide' : ($activeSection === 'program' ? 'soft' : 'up') ?>">
+        <section class="landing-section is-section-<?= esc($activeSection, 'attr') ?>" data-reveal="<?= $activeSection === 'news' ? 'slide' : ($activeSection === 'program' ? 'soft' : 'up') ?>">
     <?php endif ?>
     <?php
     $blockClass = match ($objectCode) {
