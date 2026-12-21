@@ -9,7 +9,7 @@ use CodeIgniter\HTTP\ResponseInterface;
 
 class ObjekController extends BaseController
 {
-    private const ACTIVE_TYPES = ['tombol_cta', 'datatable', 'grafik', 'statistik', 'kalender', 'album_foto_drive', 'embed_internal'];
+    private const ACTIVE_TYPES = ['tombol_cta', 'datatable', 'grafik', 'statistik', 'kalender', 'album_foto_drive', 'embed_internal', 'embed_html'];
     private const PALETTES = ['forest', 'emerald', 'teal', 'mint', 'gold', 'white'];
 
     public function index()
@@ -381,6 +381,7 @@ class ObjekController extends BaseController
             'kalender' => ['data' => [], 'config' => ['mode' => 'select:bulan,agenda']],
             'album_foto_drive' => ['data' => ['judul' => 'text', 'deskripsi' => 'text', 'sumber_kode' => 'drive_source'], 'config' => ['kolom' => 'number', 'tampilkan_caption' => 'check']],
             'embed_internal' => ['data' => ['judul' => 'text', 'sumber_kode' => 'embed_source', 'path' => 'path'], 'config' => ['tinggi' => 'number', 'tampilkan_tautan' => 'check']],
+            'embed_html' => ['data' => ['judul' => 'text'], 'config' => ['tinggi' => 'number', 'tampilkan_tautan' => 'check']],
         ];
     }
 
