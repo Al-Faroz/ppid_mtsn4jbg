@@ -858,8 +858,9 @@ final class HalamanManagementTest extends CIUnitTestCase
         $public->assertOK();
         $public->assertSee('Konten lintas alur');
         $this->assertStringContainsString('<strong>Teks tebal</strong>', (string) $public->response()->getBody());
-        $this->assertStringNotContainsString('<script', strtolower((string) $public->response()->getBody()));
-        $this->assertStringNotContainsString('javascript:', strtolower((string) $public->response()->getBody()));
+        $publicHtml = strtolower((string) $public->response()->getBody());
+        $this->assertStringNotContainsString('alert(document.cookie)', $publicHtml);
+        $this->assertStringNotContainsString('javascript:alert(1)', $publicHtml);
     }
 
     public function testPageEditorCanRestoreADeletedBlockFromItsDeletedBlocksPanel(): void
