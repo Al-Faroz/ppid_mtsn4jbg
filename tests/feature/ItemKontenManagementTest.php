@@ -284,6 +284,66 @@ final class ItemKontenManagementTest extends CIUnitTestCase
         $this->assertSame('15:00:00',$row['waktu_mulai']);
         $this->assertSame('16:00:00',$row['waktu_selesai']);
     }
+    public function testCalendarAgendaCanBeEditedSoftDeletedAndRestoredWithinItsObject(): void
+    {
+        $type = $this->fixtureDb->table('jenis_objek')->where('kode', 'kalender')->get()->getRowArray();
+        if (! $type) {
+            $this->fixtureDb->table('jenis_objek')->insert([
+                'kode' => 'kalender', 'nama' => 'Kalender', 'template_render' => 'kalender',
+                'skema_field' => '{}', 'konfigurasi_default' => '{}', 'kontainer' => 1, 'aktif' => 1,
+            ]);
+            $type = ['id' => $this->fixtureDb->insertID()];
+        }
+        $this->fixtureDb->table('objek')->insert([
+            'jenis_objek_id' => (int) $type['id'], 'nama' => 'Kalender CRUD ' . $this->suffix,
+            'data' => '{}', 'konfigurasi' => '{}', 'aktif' => 1,
+        ]);
+        $calendarId = (int) $this->fixtureDb->insertID();
+        $payload = [
+            'judul' => 'Agenda CRUD ' . $this->suffix,
+            'slug' => 'agenda-crud-' . $this->suffix,
+            'ringkasan' => 'Ringkasan awal',
+            'isi' => 'Deskripsi awal',
+            'tautan' => 'https://example.com/agenda',
+            'tanggal' => '2026-12-21',
+            'tanggal_selesai' => '2026-12-22',
+            'waktu_mulai' => '09:00',
+            'waktu_selesai' => '08:00',
+            'lokasi' => 'Aula Madrasah',
+            'urutan' => '1',
+            'status' => 'draft',
+        ];
+
+        $this->postWithCsrf('/manager/item-konten/' . $calendarId, $payload)
+            ->assertRedirectTo('manager/item-konten/' . $calendarId);
+        $row = $this->fixtureDb->table('item_konten')->where('objek_id', $calendarId)->get()->getRowArray();
+        $this->assertIsArray($row);
+        $this->items[] = (int) $row['id'];
+
+        $updated = array_merge($payload, [
+            'judul' => 'Agenda CRUD Diubah ' . $this->suffix,
+            'slug' => 'agenda-crud-diubah-' . $this->suffix,
+            'ringkasan' => 'Ringkasan diubah',
+            'status' => 'publish',
+        ]);
+        $this->postWithCsrf('/manager/item-konten/' . $calendarId . '/' . $row['id'], $updated)
+            ->assertRedirectTo('manager/item-konten/' . $calendarId);
+        $saved = $this->fixtureDb->table('item_konten')->where('id', $row['id'])->get()->getRowArray();
+        $this->assertSame($updated['judul'], $saved['judul']);
+        $this->assertSame('Ringkasan diubah', $saved['ringkasan']);
+        $this->assertSame('publish', $saved['status']);
+
+        $this->postWithCsrf('/manager/item-konten/' . $calendarId . '/' . $row['id'] . '/delete')
+            ->assertRedirectTo('manager/item-konten/' . $calendarId);
+        $this->assertNotEmpty($this->fixtureDb->table('item_konten')->where('id', $row['id'])->get()->getRow('deleted_at'));
+
+        $this->postWithCsrf('/manager/item-konten/' . $calendarId . '/' . $row['id'] . '/restore')
+            ->assertRedirectTo('manager/item-konten/' . $calendarId . '?terhapus=1');
+        $restored = $this->fixtureDb->table('item_konten')->where('id', $row['id'])->get()->getRowArray();
+        $this->assertNull($restored['deleted_at']);
+        $this->assertSame($updated['judul'], $restored['judul']);
+    }
+
     public function testDocumentProfileRequiresGoogleDriveLinkOnlyForPublishedRows(): void
     {
         $this->fixtureDb->table('objek')->where('id',$this->objectId)->update(['konfigurasi'=>json_encode(['kolom'=>[['field'=>'judul','label'=>'Nama Dokumen'],['field'=>'tautan','label'=>'Link Google Drive']],'profil_dokumen'=>'dengan_dokumen'])]);
