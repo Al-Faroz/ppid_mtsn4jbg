@@ -38,7 +38,7 @@ final class EmbedHtmlPackage
             for ($i = 0; $i < $zip->numFiles; $i++) {
                 $stat = $zip->statIndex($i);
                 if (! is_array($stat)) throw new RuntimeException('Metadata file ZIP tidak valid.');
-                $name = str_replace('\\\\', '/', (string) $stat['name']);
+                $name = str_replace('\\', '/', (string) $stat['name']);
                 if ($name === '' || str_starts_with($name, '/') || preg_match('/^[a-zA-Z]:/', $name) || str_contains($name, "\0")) throw new RuntimeException('ZIP memuat path absolut atau tidak valid.');
                 $parts = explode('/', $name);
                 if (in_array('..', $parts, true) || in_array('.', $parts, true)) throw new RuntimeException('ZIP memuat path traversal.');
@@ -83,7 +83,7 @@ final class EmbedHtmlPackage
     public function filePath(int $objectId, array $metadata, string $relative): ?string
     {
         if (($metadata['status'] ?? '') !== 'active' || ! preg_match('/^[0-9]{14}-[a-f0-9]{12}$/', (string) ($metadata['version'] ?? ''))) return null;
-        $relative = str_replace('\\\\', '/', $relative);
+        $relative = str_replace('\\', '/', $relative);
         if ($relative === '' || str_starts_with($relative, '/') || str_contains($relative, "\0") || in_array('..', explode('/', $relative), true)) return null;
         $path = WRITEPATH . 'uploads/html-packages/' . $objectId . '/' . $metadata['version'] . '/' . $relative;
         $root = realpath(WRITEPATH . 'uploads/html-packages/' . $objectId . '/' . $metadata['version']);
