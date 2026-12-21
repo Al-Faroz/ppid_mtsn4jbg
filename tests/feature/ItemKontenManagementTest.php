@@ -45,6 +45,18 @@ final class ItemKontenManagementTest extends CIUnitTestCase
         $this->fixtureDb->table('jenis_objek')->where('id', $this->typeId)->update(['aktif' => 1]);
     }
 
+    public function testObjectLibraryProvidesScopedManagementLinkForActiveDatatable(): void
+    {
+        $response = $this->get('/manager/objek');
+        $response->assertOK();
+        $body = (string) $response->response()->getBody();
+
+        $this->assertStringContainsString('href="' . site_url('manager/item-konten/' . $this->objectId) . '"', $body);
+        $this->assertStringContainsString('Kelola Data', $body);
+        $this->assertStringContainsString('Sumber: Data lokal', $body);
+        $this->assertStringContainsString('Tampilan tabel', $body);
+    }
+
     public function testOperatorCanCreateUpdateAndScopeItemsToOneObject(): void
     {
         $input=$this->payload(); $this->postWithCsrf('/manager/item-konten/'.$this->objectId,$input)->assertRedirectTo('manager/item-konten/'.$this->objectId);
