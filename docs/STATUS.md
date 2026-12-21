@@ -1,3 +1,10 @@
+## 21 Desember 2026 — Penambahan fitur tabel pada Teks Kaya
+
+- Toolbar Teks Kaya kini menyediakan aksi **＋ Tabel**.
+- Operator dapat menentukan jumlah baris (1–20) dan kolom (1–10); editor menyisipkan tabel HTML semantik dengan baris header (`thead/th`) dan isi (`tbody/td`) pada posisi kursor.
+- Kursor dipindahkan ke sel isi pertama agar pengetikan dapat langsung dilanjutkan. Perubahan masuk ke riwayat undo/redo dan tersimpan melalui alur Simpan Teks yang sudah ada.
+- Batasan saat ini: pengaturan struktur tabel lanjutan (tambah/hapus baris/kolom, merge cell, dan styling per sel) belum disediakan. Browser acceptance dan CI belum dijalankan dalam sesi ini.
+
 ## 21 Desember 2026 — Audit fondasi Teks Kaya terhadap Master CMS v3.7
 
 - CI commit `971b609fbc6bd0cc1d64b14a45de7198599c2d8a` lulus pada MariaDB 10.4 dan MySQL 5.7.
