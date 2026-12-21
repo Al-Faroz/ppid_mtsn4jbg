@@ -117,6 +117,7 @@ Operator dapat menyisipkan gambar pada posisi kursor di Teks Kaya: pilih dari Me
 | Kalender | Agenda berbasis tanggal |
 | Album Foto Google Drive | Galeri dari folder Drive internal tepercaya |
 | Embed Internal | Tampilan halaman/aplikasi dari subdomain madrasah di halaman PPID |
+| Embed HTML | Menampilkan satu berkas HTML terisolasi melalui iframe sandbox dengan kebijakan keamanan dan batas ukuran sesuai §6.8 |
 
 Teks Kaya dan gambar inline adalah kemampuan dasar editor, bukan objek khusus yang wajib dibuat lewat Library.
 
