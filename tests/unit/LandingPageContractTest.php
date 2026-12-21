@@ -245,4 +245,32 @@ final class LandingPageContractTest extends CIUnitTestCase
         $this->assertStringContainsString('.landing-contact{', str_replace(' ', '', $stylesheet));
     }
 
+    public function testLandingSectionWrappersOwnTheirGridAndPreventCardOverlap(): void
+    {
+        $stylesheet = file_get_contents(ROOTPATH . 'assets/css/landing-page.css');
+        $normalized = str_replace(' ', '', $stylesheet);
+        $this->assertStringContainsString('.layout-landing .landing-section{display:grid;', $normalized);
+        $this->assertStringContainsString('.landing-section>.page-block-wrap.is-statistic{grid-column:span4}', $normalized);
+        $this->assertStringContainsString('.page-block-wrap.is-statistic .stat-value{display:block;', $normalized);
+    }
+
+    public function testLandingMobileNavigationUsesOneHamburgerStateWithoutHorizontalMenuOverflow(): void
+    {
+        $stylesheet = file_get_contents(ROOTPATH . 'assets/css/landing-page.css');
+        $navigation = file_get_contents(APPPATH . 'Views/public/navigation.php');
+        $normalized = str_replace(' ', '', $stylesheet);
+        $this->assertStringContainsString('aria-controls="public-primary-menu"', $navigation);
+        $this->assertStringContainsString('.layout-landing .site-nav.is-open .site-nav-inner>ul{display:flex}', $normalized);
+        $this->assertStringContainsString('.layout-landing .site-nav details>ul{position:static;', $normalized);
+    }
+
+    public function testLandingSapaKpiTypographyAndCardsHaveConstrainedResponsiveLayout(): void
+    {
+        $stylesheet = file_get_contents(ROOTPATH . 'assets/css/landing-page.css');
+        $normalized = str_replace(' ', '', $stylesheet);
+        $this->assertStringContainsString('.landing-hero-sapa .sapa-kpis{grid-template-columns:repeat(2,minmax(0,1fr))', $normalized);
+        $this->assertStringContainsString('.landing-hero-sapa .sapa-kpi>strong{display:block;', $normalized);
+        $this->assertStringContainsString('font-variant-numeric:tabular-nums', $stylesheet);
+        $this->assertStringContainsString('overflow-wrap:anywhere', $stylesheet);
+    }
 }
