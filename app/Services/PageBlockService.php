@@ -19,6 +19,7 @@ class PageBlockService
         'kalender',
         'album_foto_drive',
         'embed_internal',
+        'embed_html',
     ];
 
     private BaseConnection $db;
