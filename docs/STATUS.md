@@ -988,12 +988,13 @@ CI #1377 (commit normalisasi grafik) gagal pada dua ekspektasi tes, bukan pada P
 - Batas operasional: perubahan dokumentasi tidak memasang task pada komputer/hosting. Pengelola server tetap harus mengaktifkan task scheduler/cron dan memverifikasi eksekusinya.
 - Tidak ada perubahan schema database, isi data, endpoint, atau credential.
 
-## 21 Desember 2026 — Fondasi Embed HTML
+## 21 Desember 2026 — Implementasi tahap awal Embed HTML
 
-- Dump acuan: `ppid (18).sql` (MariaDB 10.4.32, database `ppid`, 1.643 baris).
-- Tiga instance yang diminta teridentifikasi pada tabel `objek`: ID 74, 75, 76; semuanya masih memakai jenis `embed_internal` (jenis ID 26) dengan konfigurasi sumber/path kosong.
-- Instance ID 77 dan 78 tetap Embed Internal dan tidak termasuk migrasi.
-- Master CMS diperluas dengan spesifikasi Embed HTML sebagai paket web statis terisolasi, termasuk aturan ZIP, storage di luar public, iframe sandbox, CSP, audit, backup, dan pemetaan tiga instance.
-- Registry jenis Objek dan allowlist jenis pada ObjekController mulai diperluas untuk `embed_html`.
-- Belum ada paket HTML aktual pada dump/repository. Upload paket dan migrasi instance belum dinyatakan selesai; ketiga objek harus tetap kosong/jujur sampai file HTML resmi diberikan atau diunggah melalui CMS.
-- Pengujian aplikasi belum dijalankan pada perubahan ini; validasi runtime dan alur upload/render masih menjadi pekerjaan berikutnya.
+- Dump acuan: `ppid (18).sql` (MariaDB 10.4.32, database `ppid`). Objek yang disetujui: ID 74, 75, 76. ID 77 dan 78 tidak dimigrasikan.
+- Master CMS v3.6 menjadi acuan Embed HTML terisolasi. Registry dan ObjekController mengenali tipe `embed_html`.
+- Ditambahkan `EmbedHtmlPackage`: ekstraksi ZIP ke `writable/uploads/html-packages/{object-id}/{version}`, validasi path traversal/path absolut, ekstensi allowlist, batas ZIP 20 MB, 300 file, 10 MB/file, 50 MB hasil ekstraksi, rasio kompresi, dan keharusan `index.html` di root. File disajikan melalui controller dengan MIME allowlist, nosniff, CSP sandbox, dan tanpa akses cookie/session PPID.
+- Ditambahkan route upload terautentikasi, UI unggah/perbarui di Library Objek, pratinjau iframe sandbox tanpa `allow-same-origin`, dan empty state jujur jika paket belum ada.
+- Seeder `PpidEmbedHtmlObjectsSeeder` didaftarkan setelah registry. Seeder hanya mengubah jenis untuk ID 74–76 jika tipe asal masih `embed_internal`; ID, nama, data JSON, status, dan seluruh referensi halaman dipertahankan. Seeder belum dijalankan pada database produksi/lokal pemilik; eksekusinya mengikuti proses seeding yang disetujui.
+- Belum ada paket HTML resmi dalam dump/repository. Form PTSP/Pengaduan belum boleh dianggap operasional: CSP V1 memblokir `form-action` dan `connect-src` sampai endpoint HTTPS resmi didaftarkan serta diuji.
+- Batas pekerjaan yang masih terbuka: audit log upload, rollback/retensi versi terkelola, hardening uji ZIP (termasuk arsip adversarial), preview melalui Page Preview, uji integrasi upload/render, verifikasi backup/restore, dan pengujian browser responsif.
+- CI GitHub untuk commit terakhir sedang berjalan; status test belum boleh dinyatakan lulus sampai workflow selesai.
