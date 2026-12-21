@@ -78,15 +78,6 @@ $returnPageId = $returnPageId ?? null;
     </form>
 </div></div>
 <?php endif ?>
-    <form method="post" enctype="multipart/form-data" action="<?= site_url('manager/objek/' . (int) $row['id'] . '/embed-html') ?>">
-        <?= csrf_field() ?>
-        <label class="form-label" for="paket_html">Unggah paket ZIP</label>
-        <input class="form-control mb-2" type="file" id="paket_html" name="paket_html" accept=".zip,application/zip" required>
-        <div class="form-text mb-3">Maksimal ZIP 20 MB, hasil ekstraksi 50 MB, 300 file. Wajib memuat index.html pada direktori utama. File server-side dan executable ditolak. Versi aktif akan diganti setelah paket baru lolos validasi.</div>
-        <button class="btn btn-primary" type="submit" onclick="return confirm('Pasang versi paket HTML baru?')">Pasang / Perbarui Paket</button>
-    </form>
-</div></div>
-<?php endif ?>
 <form method="post" action="<?= site_url(!$editing ? 'manager/objek' : 'manager/objek/' . $row['id']) ?>" <?= ($usageCount > 0 || $referenceCount > 0 || $itemUsageCount > 0) ? 'onsubmit="return confirm(\'Perubahan akan berdampak pada seluruh pemakaian dan referensi tersimpan Objek. Lanjutkan?\')"' : '' ?>>
     <?= csrf_field() ?>
     <?php if (!$editing && !empty($returnPageId)): ?><input type="hidden" name="halaman_id" value="<?= (int) $returnPageId ?>"><?php endif ?>
