@@ -23,7 +23,7 @@
     
     $canonical = trim((string) ($page['canonical_url'] ?? ''));
     if ($canonical === '' && empty($preview)) $canonical = site_url(uri_string());
-    $ogImage = '';
+    $ogImage = site_url('seo/og-image.png');
     if (preg_match('~^/media/[1-9][0-9]*$~D', $seoDefaultImage)) $ogImage = site_url(ltrim($seoDefaultImage, '/'));
     elseif (filter_var($seoDefaultImage, FILTER_VALIDATE_URL) && in_array(strtolower((string) parse_url($seoDefaultImage, PHP_URL_SCHEME)), ['http','https'], true)) $ogImage = $seoDefaultImage;
     $favicon = trim((string) ($settings->get('Ppid.favicon_path') ?? ''));
@@ -40,7 +40,7 @@
     <meta property="og:type" content="website"><meta property="og:title" content="<?= esc($pageTitle, 'attr') ?>">
     <?php if ($description !== ''): ?><meta property="og:description" content="<?= esc($description, 'attr') ?>"><?php endif ?>
     <?php if ($canonical !== ''): ?><meta property="og:url" content="<?= esc($canonical, 'attr') ?>"><?php endif ?>
-    <?php if ($ogImage !== ''): ?><meta property="og:image" content="<?= esc($ogImage, 'attr') ?>"><?php endif ?>
+    <?php if ($ogImage !== ''): ?><meta property="og:image" content="<?= esc($ogImage, 'attr') ?>"><meta property="og:image:secure_url" content="<?= esc($ogImage, 'attr') ?>"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:image" content="<?= esc($ogImage, 'attr') ?>"><?php endif ?>
     <meta name="twitter:card" content="<?= $ogImage !== '' ? 'summary_large_image' : 'summary' ?>">
     <link rel="icon" href="<?= esc($faviconUrl, 'attr') ?>" type="<?= esc($faviconType, 'attr') ?>">
     <link rel="stylesheet" href="<?= esc(base_url('assets/css/public-site.css') . '?v=20261221-responsive-r1', 'attr') ?>">
