@@ -274,6 +274,26 @@ final class PublicPageRenderingTest extends CIUnitTestCase
         $this->assertStringNotContainsString('<polyline', $invalid->getBody());
     }
 
+    public function testSapaDatasetDoesNotFallBackToStaleManualStatisticValue(): void
+    {
+        $pageId = $this->createPage('sapa-empty', 'publish');
+        $this->createObjectBlock($pageId, 'statistik', ['dataset_kode' => 'sapa.jumlah_ulasan'], [
+            'label' => 'Total Ulasan SAPA',
+            'nilai' => 987654,
+            'satuan' => 'ulasan manual lama',
+            'keterangan' => 'Nilai manual yang harus disembunyikan',
+        ]);
+
+        $response = $this->get('/sapa-empty-' . $this->suffix);
+        $response->assertOK();
+        $body = $response->getBody();
+
+        $this->assertStringContainsString('Data SAPA belum tersedia.', $body);
+        $this->assertStringNotContainsString('987654', $body);
+        $this->assertStringNotContainsString('ulasan manual lama', $body);
+        $this->assertStringNotContainsString('Nilai manual yang harus disembunyikan', $body);
+    }
+
     public function testMockupObjectsAreNeverRenderedOnPublicPages(): void
     {
         $pageId = $this->createPage('statistic', 'publish');
