@@ -900,3 +900,14 @@ Master Dokumen asli (file 01–10).
 - File: `app/Services/PageRendererService.php`, `app/Views/public/objects/tombol_cta.php`, `tests/feature/PublicPageRenderingTest.php`.
 - Commit: `af0b07df105ddbdaa727fcfd5ce76aca0f664bf3`, `2a1add4fd82b560cefb9b9b2b3724041209d3e48`, `4e7a0eb6ccd7d6b134436c7c9edebcb80e7acffa`.
 - PHPUnit, CI, browser acceptance belum dikonfirmasi; database aplikasi tidak disentuh.
+
+## 21 Desember 2026 — Revisi visual publik A–F (Master CMS v3.5)
+
+- Master CMS v3.5 menetapkan ZIP `mtsn4jombang-portal.zip` sebagai acuan visual: deep green, green, emerald, mint, glass surface, border translucent, dan karakter pill/outline.
+- SAPA publik memakai panel glassmorphism; metadata snapshot/stale dan catatan peringkat layanan tidak ditampilkan kepada pengunjung, sementara metadata sinkronisasi tetap tersedia secara internal.
+- Tombol CTA diperhalus menjadi pill dengan gradient emerald, soft shadow, hover/focus yang jelas.
+- Section Landing Page dipisah secara visual melalui wrapper, spacing, latar, dan komposisi responsif.
+- Shell header, navigasi, dan footer publik diseragamkan untuk Landing Page dan halaman dinamis.
+- Navigasi publik diperbarui dengan dropdown dan menu mobile yang dapat dioperasikan keyboard/touch.
+- Animasi reveal ringan berbasis IntersectionObserver; menghormati `prefers-reduced-motion` dan konten tetap tampil tanpa JavaScript.
+- Tidak ada perubahan schema database, data konten, angka statistik, atau URL layanan dalam revisi ini.
