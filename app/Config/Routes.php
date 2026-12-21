@@ -59,8 +59,6 @@ $routes->group('manager/halaman', ['filter' => ['session', 'ppidSession', 'group
     $routes->post('(:num)/restore', 'Manager\\HalamanController::restore/$1');
 });
 
-$routes->post('embed-html/(:num)/(:any)', 'EmbedHtmlAssetController::show/$1/$2');
-$routes->post('embed-html/(:num)', 'EmbedHtmlAssetController::show/$1/index.html');
 $routes->get('embed-html/(:num)/(:any)', 'EmbedHtmlAssetController::show/$1/$2');
 $routes->get('embed-html/(:num)', 'EmbedHtmlAssetController::show/$1/index.html');
 
@@ -71,6 +69,7 @@ $routes->group('manager/objek', ['filter' => ['session', 'ppidSession', 'group:s
     $routes->get('(:num)/edit', 'Manager\\ObjekController::edit/$1');
     $routes->post('(:num)', 'Manager\\ObjekController::update/$1');
     $routes->post('(:num)/sync-album', 'Manager\\ObjekController::syncAlbum/$1');
+    $routes->post('(:num)/embed-html', 'Manager\\EmbedHtmlController::upload/$1');
     $routes->post('(:num)/delete', 'Manager\\ObjekController::delete/$1');
     $routes->post('(:num)/restore', 'Manager\\ObjekController::restore/$1');
 });
