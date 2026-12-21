@@ -353,4 +353,31 @@ final class LandingPageContractTest extends CIUnitTestCase
         $this->assertStringContainsString('@media(max-width:520px)', $stylesheet);
     }
 
+
+    public function testEmbedHtmlManagerPreviewIsAuthenticatedAndSeparateFromPublicEndpoint(): void
+    {
+        $routes = file_get_contents(APPPATH . 'Config/Routes.php');
+        $controller = file_get_contents(APPPATH . 'Controllers/EmbedHtmlAssetController.php');
+        $form = file_get_contents(APPPATH . 'Views/manager/objek/form.php');
+
+        $this->assertStringContainsString("'manager/objek', ['filter' => ['session', 'ppidSession', 'group:superadmin,operator']]", $routes);
+        $this->assertStringContainsString("(:num)/embed-html/preview', 'EmbedHtmlAssetController::preview/$1'", $routes);
+        $this->assertStringContainsString("->where('o.id', \$id)->where('o.aktif', 1)", $controller);
+        $this->assertStringContainsString("public function preview(int \$id)", $controller);
+        $this->assertStringContainsString("->where('o.id', \$id)->where('o.deleted_at', null)", $controller);
+        $this->assertStringContainsString("manager/objek/' . (int) \$row['id'] . '/embed-html/preview'", $form);
+    }
+
+    public function testEmbedHtmlAssetResponseDisablesCachingAndKeepsSandboxPolicy(): void
+    {
+        $controller = file_get_contents(APPPATH . 'Controllers/EmbedHtmlAssetController.php');
+
+        $this->assertStringContainsString("Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0", $controller);
+        $this->assertStringContainsString("connect-src 'none'", $controller);
+        $this->assertStringContainsString("form-action 'none'", $controller);
+        $this->assertStringContainsString("sandbox allow-scripts", $controller);
+        $this->assertStringContainsString("frame-ancestors ", $controller);
+    }
+
+
 }
