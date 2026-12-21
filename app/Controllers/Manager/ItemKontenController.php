@@ -93,7 +93,10 @@ class ItemKontenController extends BaseController
         } catch (\Throwable $e) {
             $db->transRollback();
             log_message('error', 'Gagal membuat item Datatable: {message}', ['message' => $e->getMessage()]);
-            return redirect()->back()->withInput()->with('error', 'Item gagal disimpan. Tidak ada perubahan yang disimpan.');
+            $message = ENVIRONMENT === 'development'
+                ? 'Item gagal disimpan: ' . $e->getMessage()
+                : 'Item gagal disimpan. Tidak ada perubahan yang disimpan.';
+            return redirect()->back()->withInput()->with('error', $message);
         }
         return redirect()->to(site_url('manager/item-konten/' . $objekId))->with('message', 'Item berhasil ditambahkan.');
     }
