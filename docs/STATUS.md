@@ -1048,3 +1048,11 @@ CI #1377 (commit normalisasi grafik) gagal pada dua ekspektasi tes, bukan pada P
 - Commit: `eb5c4a6` (fallback publik), `c7975a4` (regression contract create-and-attach).
 - CI untuk commit tes `c7975a4` terpicu dan masih queued saat catatan ini dibuat. Browser acceptance Embed HTML dan pengujian alur form sesungguhnya tetap belum dilakukan dari sesi ini.
 - Tidak ada database, data konten, file upload, atau endpoint integrasi yang dimutasi.
+
+## 21 Desember 2026 — Tahap A Teks Kaya: kontrak legacy dan regresi sanitasi
+- Menambahkan `docs/TEKS-KAYA-CONTENT-CONTRACT-v1.md`: baseline HTML allowlist, URL policy, gambar Media Library, junction per kemunculan, fixture minimum, dan aturan transisi ke schema V2.
+- Regression test pada `HalamanManagementTest` memastikan markup legacy sah (H2 alignment, strong, blockquote, tabel, tautan internal) tetap dipertahankan; script, iframe bebas, event handler, inline style, dan javascript URL dibuang.
+- Test juga memastikan sanitizer idempoten. Perubahan test pertama diperbaiki pada commit `8c3c2b6`; penambahan idempotency assertion berada pada commit `db7d9a7`.
+- CI untuk commit `8c3c2b6` selesai sukses pada MySQL 5.7 dan MariaDB 10.4. Commit idempotency assertion dan dokumen kontrak memerlukan CI baru; belum dinyatakan lulus.
+- Master CMS §19.5 diperbarui agar kontrak, fixture yang belum lengkap, adapter non-destruktif, dan batas acceptance menjadi bagian proses normatif.
+- Belum ada perubahan schema/database atau konten aplikasi. Belum ada browser acceptance atau pemeriksaan sampel konten produksi.
