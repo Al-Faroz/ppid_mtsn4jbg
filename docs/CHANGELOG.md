@@ -1,3 +1,12 @@
+## 2026-12-21 — Rebuild frontend publik
+- Tulis ulang stylesheet publik global dan stylesheet komposisi Landing Page dari nol; hapus ketergantungan pada cascade/override historis.
+- Tulis ulang shell publik, navigasi, renderer blok halaman, Hero, kontak, empty state, not-found, dan renderer Statistik/CTA/Embed Internal.
+- Samakan header, navigasi, area konten, dan footer pada Landing Page serta halaman dinamis.
+- Terapkan section grid terisolasi untuk Landing Page dan alur satu kolom untuk halaman dinamis agar judul/kartu tidak overlap.
+- Ganti navigasi details/summary dengan kontrol submenu tombol semantik dan state ARIA responsif.
+- Tambah cache-busting stylesheet dan sesuaikan regression contract tests.
+- Tidak ada perubahan database, data, URL, atau sumber integrasi.
+
 ## 2026-12-21
 - Hapus panel latar hijau/mint, border, shadow, dan padding berlebih pada wrapper section Landing Page.
 - Bersihkan aturan CSS lama yang menargetkan struktur page-content langsung dan bertentangan dengan struktur section baru.
