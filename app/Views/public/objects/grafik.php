@@ -10,7 +10,11 @@ $validPairs = [];
 foreach ($labels as $index => $label) {
     $value = $values[$index] ?? null;
     if (! is_scalar($label) || ! is_numeric($value) || ! is_finite((float) $value)) continue;
-    $validPairs[] = ['label' => (string) $label, 'value' => (float) $value];
+    $label = trim((string) $label);
+    // Stored legacy/config data must meet the same visible-label contract as
+    // the structured editor; blank or oversized labels are not chart categories.
+    if ($label === '' || mb_strlen($label) > 80) continue;
+    $validPairs[] = ['label' => $label, 'value' => (float) $value];
 }
 $labels = array_column($validPairs, 'label');
 $values = array_column($validPairs, 'value');
