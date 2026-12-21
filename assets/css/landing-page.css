@@ -179,3 +179,50 @@ body.layout-landing .landing-section.is-section-news .news-card-image-placeholde
   box-shadow:0 0 0 4px rgba(16,185,129,.12);
   content:"";
 }
+
+
+/* Four centered service groups on desktop, with smaller and tighter CTA controls. */
+@media(min-width:901px) {
+  body.layout-landing .landing-section.is-section-services {
+    justify-content:center;
+    column-gap:14px;
+    row-gap:12px;
+  }
+  body.layout-landing .landing-section.is-section-services>.page-block-wrap.is-cta {
+    grid-column:span 3;
+  }
+  body.layout-landing .landing-section.is-section-services>.page-block-wrap.is-cta>.object-card {
+    min-height:76px;
+    padding:10px 12px;
+    border-radius:15px;
+  }
+  body.layout-landing .landing-section.is-section-services>.page-block-wrap.is-cta .public-cta-button {
+    width:min(100%,220px);
+    min-height:40px;
+    padding:8px 13px;
+    font-size:.76rem;
+    letter-spacing:.01em;
+  }
+}
+@media(min-width:761px) and (max-width:900px) {
+  body.layout-landing .landing-section.is-section-services>.page-block-wrap.is-cta>.object-card {
+    min-height:72px;
+    padding:9px 11px;
+  }
+  body.layout-landing .landing-section.is-section-services>.page-block-wrap.is-cta .public-cta-button {
+    min-height:40px;
+    padding:8px 12px;
+    font-size:.76rem;
+  }
+}
+@media(max-width:760px) {
+  body.layout-landing .landing-section.is-section-services>.page-block-wrap.is-cta>.object-card {
+    min-height:64px;
+    padding:8px;
+  }
+  body.layout-landing .landing-section.is-section-services>.page-block-wrap.is-cta .public-cta-button {
+    min-height:40px;
+    padding:8px 10px;
+    font-size:.72rem;
+  }
+}
