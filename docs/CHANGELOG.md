@@ -1,3 +1,8 @@
+## 2026-12-21 — Finalisasi kontrak frontend
+- Perbaiki literal newline pada CSS yang membuat aturan tambahan tidak terbaca browser.
+- Pulihkan kontrak SEO noindex, preview/mockup, URL Hero Media Library, markup page-content, dan wrapper CTA tanpa mengubah perilaku data.
+- Perbarui pengujian navigasi publik agar menguji submenu tombol/ARIA baru, bukan implementasi details/summary lama.
+
 ## 2026-12-21 — Rebuild frontend publik
 - Tulis ulang stylesheet publik global dan stylesheet komposisi Landing Page dari nol; hapus ketergantungan pada cascade/override historis.
 - Tulis ulang shell publik, navigasi, renderer blok halaman, Hero, kontak, empty state, not-found, dan renderer Statistik/CTA/Embed Internal.

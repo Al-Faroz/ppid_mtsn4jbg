@@ -19,6 +19,6 @@
 5. Semua perubahan frontend harus diuji pada desktop, tablet, dan mobile; jangan menambah override CSS historis sebagai tambalan.
 
 ## Kondisi kerja terakhir
-- Frontend publik sedang direbuild menyeluruh setelah ditemukan overlap struktural pada judul section, kartu objek, dan layout halaman.
+- Frontend publik telah direbuild menyeluruh setelah ditemukan overlap struktural pada judul section, kartu objek, dan layout halaman. PHP syntax check telah lulus; CI PHPUnit final masih harus dikonfirmasi.
 - File utama: assets/css/public-site.css, assets/css/landing-page.css, serta view publik layout, navigation, page, hero, kontak, empty state, not-found, dan renderer objek.
 - Lihat STATUS.md untuk commit, hasil CI, batasan verifikasi browser, dan langkah sinkronisasi.

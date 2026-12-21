@@ -7,7 +7,7 @@
 - SAPA tetap menggunakan snapshot yang tersedia; KPI, sebaran, dan layanan ditata ulang. Metadata operasional snapshot tidak ditampilkan pada panel publik. Statistik Madrasah memakai angka dan satuan inline.
 - Halaman dinamis memakai shell dan stylesheet yang sama, dengan H1/ringkasan dan objek dalam alur satu kolom. Tidak ada perubahan database, konten, URL, atau integrasi.
 - Regression tests tampilan diselaraskan dengan kontrak baru. CI final masih perlu dipastikan; browser visual acceptance belum dapat dilakukan dari GitHub. Sinkronkan lalu kirim screenshot desktop dan mobile untuk validasi akhir.
-- HEAD implementasi saat pencatatan: 91395ac8be58bd699475cea684e28cada1fada11.
+- HEAD implementasi terbaru: c5094709a69facb149a12f892a74a31ca2110be3. Perbaikan lanjutan: sinkronisasi newline CSS, kompatibilitas kontrak SEO/preview, dan pembaruan regression test navigasi. PHP syntax check lulus; CI PHPUnit terakhir menemukan dua kontrak test lama yang telah diperbaiki. CI final pada HEAD ini harus dikonfirmasi sebelum acceptance.
 
 ## 21 Desember 2026 — Pembersihan panel section dan padding objek
 - Screenshot terbaru menunjukkan panel hijau/mint besar berasal dari CSS wrapper `.landing-section`: background gradient, border, shadow, dan padding diterapkan ke kelompok heading + objek, sehingga menciptakan panel luar yang tidak diperlukan.
