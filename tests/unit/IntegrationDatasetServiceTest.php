@@ -71,7 +71,7 @@ final class IntegrationDatasetServiceTest extends CIUnitTestCase
         $this->assertStringContainsString("'tampilan' => 'kartu'", $seed);
         $this->assertStringContainsString('news-card-grid', $renderer);
         $this->assertStringContainsString('loading="lazy"', $renderer);
-        $this->assertStringContainsString('.layout-landing .page-content{display:grid', str_replace(' ', '', $stylesheet));
+        $this->assertStringContainsString('.page-content>.landing-section{grid-column:1/-1', str_replace(' ', '', $stylesheet));
         $this->assertStringContainsString('.layout-landing .sapa-dashboard', $stylesheet);
     }
 
@@ -81,11 +81,10 @@ final class IntegrationDatasetServiceTest extends CIUnitTestCase
         $sapaView = file_get_contents(APPPATH . 'Views/public/objects/statistik.php');
         $wordpressView = file_get_contents(APPPATH . 'Views/public/objects/datatable.php');
 
-        $this->assertStringContainsString('jumlah_layanan_total', $sapaView);
-        $this->assertStringContainsString('Menampilkan ', $sapaView);
-        $this->assertStringNotContainsString('Menampilkan 6 dari', $sapaView);
-        $this->assertStringContainsString('Sinkronisasi terakhir gagal; snapshot sebelumnya tetap digunakan.', $sapaView);
-        $this->assertStringContainsString('Data mungkin kedaluwarsa.', $sapaView);
+        $this->assertStringNotContainsString('jumlah_layanan_total', $sapaView);
+        $this->assertStringNotContainsString('Menampilkan ', $sapaView);
+        $this->assertStringNotContainsString('Snapshot:', $sapaView);
+        $this->assertStringNotContainsString('Data mungkin kedaluwarsa.', $sapaView);
         $this->assertStringContainsString('WordPress Matsafour', $wordpressView);
         $this->assertStringContainsString('Sinkronisasi terakhir gagal; snapshot sebelumnya tetap digunakan.', $wordpressView);
         $this->assertStringContainsString('Data mungkin kedaluwarsa.', $wordpressView);
