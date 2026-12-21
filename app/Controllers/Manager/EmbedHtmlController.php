@@ -1,10 +1,12 @@
 <?php
 
-namespace App\\Controllers\\Manager;
+namespace App\Controllers\Manager;
 
-use App\\Controllers\\BaseController;
-use App\\Libraries\\EmbedHtmlPackage;
-use CodeIgniter\\HTTP\\ResponseInterface;
+use App\Controllers\BaseController;
+use App\Libraries\EmbedHtmlFile;
+use CodeIgniter\HTTP\ResponseInterface;
+use RuntimeException;
+use Throwable;
 
 class EmbedHtmlController extends BaseController
 {
@@ -14,25 +16,44 @@ class EmbedHtmlController extends BaseController
         $row = $db->table('objek o')->select('o.id,o.nama,o.data,jo.kode')
             ->join('jenis_objek jo', 'jo.id=o.jenis_objek_id')
             ->where('o.id', $id)->where('o.deleted_at', null)->get()->getRowArray();
-        if (! $row || $row['kode'] !== 'embed_html') return redirect()->back()->with('error', 'Objek Embed HTML tidak ditemukan.');
-        $file = $this->request->getFile('paket_html');
-        if (! $file || ! $file->isValid() || $file->hasMoved() || strtolower($file->getExtension()) !== 'zip') return redirect()->back()->with('error', 'Pilih satu file ZIP yang valid.');
+        if (! $row || $row['kode'] !== 'embed_html') {
+            return redirect()->back()->with('error', 'Objek Embed HTML tidak ditemukan.');
+        }
+
+        $file = $this->request->getFile('file_html');
+        if (! $file || ! $file->isValid() || $file->hasMoved()
+            || strtolower($file->getExtension()) !== 'html'
+        ) {
+            return redirect()->back()->with('error', 'Pilih satu file berekstensi .html yang valid.');
+        }
+
         try {
-            $package = (new EmbedHtmlPackage())->install($file->getTempName(), $id);
+            $html = (new EmbedHtmlFile())->install($file->getTempName(), $id);
             $data = json_decode((string) $row['data'], true) ?: [];
-            $data['paket_html'] = $package;
+            $data['file_html'] = $html;
+
             $db->transBegin();
             $db->table('objek')->where('id', $id)->update([
                 'data' => json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR),
                 'diubah_oleh' => (int) (auth()->user()->id ?? 0),
                 'updated_at' => date('Y-m-d H:i:s'),
             ]);
-            (new AuditLogger($db))->record('unggah', 'objek', $id, 'Memasang paket Embed HTML versi ' . $package['version']);
-            if ($db->transStatus() === false) throw new \RuntimeException('Transaksi metadata dan Audit Log Embed HTML gagal.');
+            (new AuditLogger($db))->record('unggah', 'objek', $id, 'Mengunggah file Embed HTML versi ' . $html['version']);
+            if ($db->transStatus() === false) {
+                throw new RuntimeException('Transaksi metadata dan Audit Log Embed HTML gagal.');
+            }
             $db->transCommit();
-            return redirect()->to(site_url('manager/objek/' . $id . '/edit'))->with('message', 'Paket HTML berhasil dipasang dan diaktifkan.');
-        } catch (\\Throwable $e) {
-            log_message('error', 'Embed HTML upload gagal untuk objek {id}: {message}', ['id' => $id, 'message' => $e->getMessage()]);
+
+            return redirect()->to(site_url('manager/objek/' . $id . '/edit'))
+                ->with('message', 'File HTML berhasil diunggah dan diaktifkan.');
+        } catch (Throwable $e) {
+            if ($db->transStatus() !== false) {
+                $db->transRollback();
+            }
+            log_message('error', 'Embed HTML upload gagal untuk objek {id}: {message}', [
+                'id' => $id,
+                'message' => $e->getMessage(),
+            ]);
             return redirect()->back()->with('error', $e->getMessage());
         }
     }
