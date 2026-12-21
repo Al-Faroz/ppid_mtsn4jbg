@@ -52,6 +52,14 @@ final class EmbedHtmlFile
         ];
     }
 
+    public function delete(int $objectId, array $metadata): void
+    {
+        $path = $this->filePath($objectId, $metadata);
+        if ($path !== null && is_file($path)) {
+            @unlink($path);
+        }
+    }
+
     public function filePath(int $objectId, array $metadata): ?string
     {
         $filename = (string) ($metadata['filename'] ?? '');
