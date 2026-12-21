@@ -112,3 +112,11 @@ Status akhir hanya boleh **LULUS** setelah pemeriksaan benar-benar berhasil. Jik
 - Tes baru `testCalendarRendersSafeAgendaLinksAndSuppressesUnsafeSchemes` ditambahkan ke `tests/feature/PublicPageRenderingTest.php`.
 - Commits: implementasi `e13bf8a5f1278e6f2e8c546795ae285c67846b08`; tes `52aa569e647dd037994e91f45dcf66c09cbacc96`.
 - Menunggu hasil CI untuk perubahan ini. Belum menandai Kalender selesai.
+
+### Lanjutan Kalender — kelengkapan editor dan ringkasan publik
+
+- Celah ditemukan: controller sudah menerima field `tautan`, tetapi form Kalender belum menyediakan inputnya. Field `ringkasan` juga tersimpan tetapi belum ditampilkan pada agenda publik.
+- Perbaikan: form agenda kini menyediakan input tautan informasi HTTPS; renderer agenda publik menampilkan ringkasan yang di-escape; tautan tetap melalui validasi renderer internal/HTTPS yang ditambahkan pada siklus sebelumnya.
+- Tes baru: `testCalendarEditorExposesAgendaInformationLinkField`; tes publik tautan diperluas untuk memastikan ringkasan tampil.
+- Commit: `904cfb816cd38370ebca086f4d54a330fe997cbc`, `d7c9cf7f90d7bd039a940601088b1ec82cbb04d0`, `8fea244420fb3ba05053bb2469e68d29e51a9c6f`, `49cba63d525ba7a91e243b021d6322b7d5f81746`.
+- Status: menunggu CI; browser acceptance belum diverifikasi.
