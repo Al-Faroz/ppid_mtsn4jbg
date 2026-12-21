@@ -821,6 +821,47 @@ final class HalamanManagementTest extends CIUnitTestCase
         $this->assertSame(1,$this->fixtureDb->table('log_audit')->where('entitas','halaman_blok')->where('entitas_id',$blockId)->where('aksi','ubah')->countAllResults());
     }
 
+    public function testRichTextSurvivesSaveReopenPreviewAndPublicRendering(): void
+    {
+        $pageId = $this->createPage('rich-text-lifecycle');
+        $service = new \\App\\Services\\PageBlockService($this->fixtureDb);
+        $blockId = $service->createRichText($pageId);
+        $legacyHtml = '<h2 align="center">Konten lintas alur</h2>'
+            . '<p><strong>Teks tebal</strong> dan <a href="/layanan">tautan internal</a>.</p>'
+            . '<table><tbody><tr><th scope="col">Jenis</th><td>Informasi</td></tr></tbody></table>'
+            . '<script>alert(document.cookie)</script><a href="javascript:alert(1)">Jangan jalankan</a>';
+
+        $this->postWithCsrf('/manager/halaman/' . $pageId . '/editor', [
+            'action' => 'save_text',
+            'block_id' => (string) $blockId,
+            'konten' => $legacyHtml,
+        ])->assertRedirectTo('/manager/halaman/' . $pageId . '/editor');
+
+        $stored = (string) $this->fixtureDb->table('halaman_blok')
+            ->where('id', $blockId)->get()->getRow('konten');
+        $this->assertStringContainsString('Konten lintas alur', $stored);
+        $this->assertStringNotContainsString('<script', strtolower($stored));
+        $this->assertStringNotContainsString('javascript:', strtolower($stored));
+
+        $reopened = $this->get('/manager/halaman/' . $pageId . '/editor');
+        $reopened->assertOK();
+        $reopened->assertSee('Konten lintas alur');
+
+        $preview = $this->get('/manager/halaman/' . $pageId . '/preview');
+        $preview->assertOK();
+        $preview->assertSee('Konten lintas alur');
+        $preview->assertSee('<strong>Teks tebal</strong>', 'Konten terformat harus dipertahankan pada preview.');
+
+        $this->postWithCsrf('/manager/halaman/' . $pageId . '/publish')
+            ->assertRedirectTo('/manager/halaman/' . $pageId . '/editor');
+        $public = $this->get('/rich-text-lifecycle-' . $this->suffix);
+        $public->assertOK();
+        $public->assertSee('Konten lintas alur');
+        $public->assertSee('<strong>Teks tebal</strong>', 'Konten terformat harus dipertahankan pada halaman publik.');
+        $this->assertStringNotContainsString('<script', strtolower((string) $public->response()->getBody()));
+        $this->assertStringNotContainsString('javascript:', strtolower((string) $public->response()->getBody()));
+    }
+
     public function testPageEditorCanRestoreADeletedBlockFromItsDeletedBlocksPanel(): void
     {
         $pageId = $this->createPage('editor-restore');
