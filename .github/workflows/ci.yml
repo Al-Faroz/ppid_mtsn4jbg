@@ -1,8 +1,8 @@
 name: PPID Foundation CI
 
 concurrency:
-  group: ppid-foundation-${{ github.ref }}
-  cancel-in-progress: true
+  group: ppid-foundation-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
 
 on:
   push:
