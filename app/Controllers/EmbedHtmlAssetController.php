@@ -29,15 +29,23 @@ class EmbedHtmlAssetController extends BaseController
         if (isset($site['port'])) {
             $origin .= ':' . (int) $site['port'];
         }
-        $csp = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; "
-            . "img-src data:; font-src data:; media-src data:; "
-            . "connect-src 'none'; object-src 'none'; base-uri 'none'; "
-            . "form-action 'none'; frame-ancestors " . $origin . "; sandbox allow-scripts";
+        // HTML is isolated in a sandboxed iframe. Permit common HTTPS CDNs for
+        // presentation libraries while keeping network APIs, forms, plugins and
+        // navigation unavailable to the embedded document.
+        $trustedStyles = 'https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com https://stackpath.bootstrapcdn.com https://fonts.googleapis.com';
+        $trustedScripts = 'https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com https://cdn.tailwindcss.com https://stackpath.bootstrapcdn.com';
+        $csp = "default-src 'none'; "
+            . "script-src 'unsafe-inline' " . $trustedScripts . "; "
+            . "style-src 'unsafe-inline' " . $trustedStyles . "; "
+            . "img-src data: https:; font-src data: https://fonts.gstatic.com; "
+            . "media-src data: https:; connect-src 'none'; "
+            . "object-src 'none'; base-uri 'none'; form-action 'none'; "
+            . "frame-ancestors " . $origin . "; sandbox allow-scripts";
 
         return $this->response
             ->setHeader('X-Content-Type-Options', 'nosniff')
             ->setHeader('Referrer-Policy', 'no-referrer')
-            ->setHeader('Cache-Control', 'private, max-age=300')
+            ->setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
             ->setHeader('Content-Security-Policy', $csp)
             ->setContentType('text/html', 'UTF-8')
             ->setBody((string) file_get_contents($file));
