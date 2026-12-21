@@ -278,7 +278,7 @@ class ItemKontenController extends BaseController
         if ($objectType === 'kalender') {
             $rules = [
                 'judul' => 'required|max_length[255]',
-                'slug' => 'permit_empty|alpha_dash|max_length[255]',
+                'slug' => 'permit_empty|max_length[255]',
                 'ringkasan' => 'permit_empty|max_length[2000]',
                 'isi' => 'permit_empty|max_length[60000]',
                 'tautan' => 'permit_empty|max_length[2048]',
@@ -298,7 +298,8 @@ class ItemKontenController extends BaseController
             $timeEnd = trim((string) ($post['waktu_selesai'] ?? ''));
             if ($end !== '' && $end < $start) return redirect()->back()->withInput()->with('error', 'Tanggal selesai tidak boleh lebih awal dari tanggal mulai.');
             if (($end === '' || $start === $end) && $timeStart !== '' && $timeEnd !== '' && $timeEnd < $timeStart) return redirect()->back()->withInput()->with('error', 'Waktu selesai tidak boleh lebih awal dari waktu mulai pada tanggal yang sama.');
-            $slug = trim((string) ($post['slug'] ?? '')) ?: $this->slugify($title);
+            $rawSlug = trim((string) ($post['slug'] ?? ''));
+            $slug = $this->slugify($rawSlug !== '' ? $rawSlug : $title);
             if ($slug === '') return redirect()->back()->withInput()->with('error', 'Slug tidak dapat dibentuk dari judul; isi slug secara manual.');
             $duplicate = db_connect()->table('item_konten')->where('slug', $slug);
             if ($ignoreId !== null) $duplicate->where('id !=', $ignoreId);
@@ -402,7 +403,8 @@ class ItemKontenController extends BaseController
         $start = (string) ($data['tanggal'] ?? '');
         $end = (string) ($data['tanggal_selesai'] ?? '');
 
-        $slug = trim((string) ($post['slug'] ?? '')) ?: $this->slugify($title);
+        $rawSlug = trim((string) ($post['slug'] ?? ''));
+        $slug = $this->slugify($rawSlug !== '' ? $rawSlug : $title);
         if ($slug === '') return redirect()->back()->withInput()->with('error', 'Slug tidak dapat dibentuk dari judul; isi slug secara manual.');
         $duplicate = db_connect()->table('item_konten')->where('slug', $slug);
         if ($ignoreId !== null) $duplicate->where('id !=', $ignoreId);
