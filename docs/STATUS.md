@@ -1,3 +1,10 @@
+
+## 21 Desember 2026 — Social preview default (Open Graph)
+- Public layout selalu menyediakan fallback `og:image` ke endpoint raster PNG `/seo/og-image.png` ketika pengaturan `seo_og_default` kosong; URL gambar dari pengaturan tetap menjadi prioritas.
+- Menambahkan metadata `og:image:secure_url`, MIME type, dimensi 1200×630, dan `twitter:image` agar crawler WhatsApp/social mendapat petunjuk gambar yang eksplisit.
+- Endpoint menghasilkan PNG 1200×630 dan dapat di-cache 24 jam. Memerlukan ekstensi PHP GD pada hosting.
+- Preview belum diverifikasi pada WhatsApp Sharing Debugger; cache WhatsApp dapat mempertahankan hasil lama.
+
 ## 21 Desember 2026 — Jembatan data WordPress untuk Embed HTML\n- Menambahkan endpoint baca publik `/api/public/wordpress-news` yang mengambil data hanya dari snapshot lokal `wp_cache_post`; pencarian dibatasi 100 karakter, halaman 1–100, dan maksimal 24 artikel per halaman.\n- Menambahkan bridge postMessage pada shell publik PPID. Bridge hanya melayani pesan dari iframe Embed HTML PPID yang ditandai renderer, lalu mengambil endpoint same-origin dengan kredensial same-origin.\n- Iframe tetap sandbox `allow-scripts` tanpa `allow-same-origin`; `connect-src 'none'` tetap dipertahankan. Tidak ada akses browser langsung ke REST API WordPress.\n- File `berita-wordpress.html` perlu menggunakan protokol `ppid:wordpress-news:request`; versi yang disesuaikan disediakan terpisah. Perbaikan lanjutan: renderer iframe sebelumnya belum memasang class penanda yang dipakai bridge sehingga request dari iframe diabaikan; class `embed-html-frame` kini dipasang pada iframe publik. CI dan browser acceptance produksi belum dijalankan.\n\n## 21 Desember 2026 — Penyegaran Dashboard Administrasi R1
 - Identitas sidebar disederhanakan dari “PPID MTsN 4” menjadi “MTsN 4”.
 - Ikon navigasi sidebar diganti dengan Boxicons yang konsisten untuk Dashboard, Halaman, Hero, Objek, Media, integrasi, administrasi, dan pengaturan.
