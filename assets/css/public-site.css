@@ -1661,3 +1661,48 @@ body:not(.layout-landing) .rich-content>blockquote { max-width:72ch; }
 
 /* R12: tinggi 404 dikurangi header */
 .site-header+.landing-unavailable { min-height:calc(100vh - 90px); }
+
+
+/* SAPA layout revision: heading, KPI row, then 1/3 + 2/3 detail panels. */
+@media (min-width:761px) {
+  body.layout-landing .landing-hero .sapa-dashboard {
+    grid-template-columns:minmax(0,1fr);
+    grid-template-areas:
+      "heading"
+      "kpis"
+      "details";
+    align-content:start;
+    align-items:stretch;
+  }
+  body.layout-landing .landing-hero .sapa-heading { grid-area:heading; }
+  body.layout-landing .landing-hero .sapa-kpis {
+    grid-area:kpis;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    align-content:stretch;
+    gap:10px;
+  }
+  body.layout-landing .landing-hero .sapa-detail-grid {
+    grid-area:details;
+    grid-template-columns:minmax(0,1fr) minmax(0,2fr);
+    align-items:stretch;
+    gap:10px;
+  }
+  body.layout-landing .landing-hero .sapa-detail-grid > .sapa-panel {
+    min-width:0;
+  }
+}
+@media (max-width:760px) {
+  body.layout-landing .landing-hero .sapa-dashboard {
+    display:flex;
+    flex-direction:column;
+    height:auto;
+  }
+  body.layout-landing .landing-hero .sapa-kpis {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  body.layout-landing .landing-hero .sapa-detail-grid {
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+  }
+}
