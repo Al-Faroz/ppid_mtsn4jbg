@@ -18,8 +18,9 @@ $typeLabels = ['tombol_cta'=>'Button CTA','datatable'=>'Datatable','grafik'=>'Gr
 $returnPageId = $returnPageId ?? null;
 ?>
 <div class="mb-4">
-    <h4 class="fw-bold mb-1"><?= !$editing ? 'Tambah Objek' : 'Ubah Objek' ?></h4>
-    <p class="text-muted mb-0">Kelola instance reusable. Penempatan Objek pada halaman dilakukan melalui Page Editor.</p>
+    <div class="text-muted small mb-1"><?php if (!$editing && !empty($returnPageId)): ?><a href="<?= site_url('manager/halaman/' . (int) $returnPageId . '/editor') ?>">Page Editor</a> / Buat instance<?php else: ?><a href="<?= site_url('manager/objek') ?>">Library Objek</a> / <?= $editing ? 'Edit instance' : 'Buat instance' ?><?php endif ?></div>
+    <h4 class="fw-bold mb-1"><?= !$editing ? (!empty($returnPageId) ? 'Buat dan Tambahkan Objek' : 'Buat Instance Objek') : 'Ubah Instance Objek' ?></h4>
+    <?php if (!$editing && !empty($returnPageId)): ?><p class="text-muted mb-0">Instance yang disimpan langsung dipasang sebagai blok pada halaman tujuan dan tetap tersimpan di Library untuk digunakan kembali.</p><?php elseif (!$editing): ?><p class="text-muted mb-0">Buat instance reusable di Library. Penempatan ke halaman dilakukan melalui Page Editor.</p><?php else: ?><p class="text-muted mb-0">Perubahan instance reusable akan berlaku pada seluruh halaman yang menggunakannya.</p><?php endif ?>
 </div>
 <?php if (session('message')): ?><div class="alert alert-success"><?= esc(session('message')) ?></div><?php endif ?>
 <?php if (session('error')): ?><div class="alert alert-danger"><?= esc(session('error')) ?></div><?php endif ?>
@@ -147,10 +148,10 @@ $fieldLabel = $key === 'label' ? (($selectedType['kode'] ?? '') === 'grafik' ? '
         <?php endforeach ?>
         <?php if (!empty($isIntegrationObject)): ?></div></details><?php endif ?>
         <hr>
-        <p class="text-muted small mb-3">Untuk menggunakan instance ini, buka Page Editor pada halaman tujuan dan pilih Objek dari Library.</p>
+        <?php if (empty($returnPageId) || $editing): ?><p class="text-muted small mb-3">Instance ini tersimpan di Library dan dapat digunakan pada satu atau beberapa halaman melalui Page Editor.</p><?php else: ?><div class="alert alert-info py-2 small mb-3">Setelah disimpan, instance ini otomatis ditambahkan sebagai blok pada halaman yang sedang Anda edit.</div><?php endif ?>
         <div class="form-check mb-2"><input class="form-check-input" type="checkbox" value="1" name="aktif" id="aktif" <?= old('aktif', $row['aktif'] ?? 1) ? 'checked' : '' ?>><label class="form-check-label" for="aktif">Aktif</label></div>
         <div class="form-check"><input class="form-check-input" type="checkbox" value="1" name="is_mockup" id="is_mockup" <?= old('is_mockup', $row['is_mockup'] ?? 0) ? 'checked' : '' ?>><label class="form-check-label" for="is_mockup">Belum diverifikasi (mockup)</label></div>
-    </div><div class="card-footer d-flex gap-2"><button class="btn btn-primary">Simpan</button><a class="btn btn-outline-secondary" href="<?= site_url('manager/objek') ?>">Batal</a></div></div>
+    </div><div class="card-footer d-flex gap-2"><button class="btn btn-primary">Simpan</button><a class="btn btn-outline-secondary" href="<?= !empty($returnPageId) ? site_url('manager/halaman/' . (int) $returnPageId . '/editor') : site_url('manager/objek') ?>">Batal</a></div></div>
 </form>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
