@@ -987,3 +987,13 @@ CI #1377 (commit normalisasi grafik) gagal pada dua ekspektasi tes, bukan pada P
 - Kebijakan stale-if-error dipertegas: pertahankan snapshot sukses terakhir, catat kegagalan, dan jangan menahan request publik menunggu endpoint eksternal.
 - Batas operasional: perubahan dokumentasi tidak memasang task pada komputer/hosting. Pengelola server tetap harus mengaktifkan task scheduler/cron dan memverifikasi eksekusinya.
 - Tidak ada perubahan schema database, isi data, endpoint, atau credential.
+
+## 21 Desember 2026 — Fondasi Embed HTML
+
+- Dump acuan: `ppid (18).sql` (MariaDB 10.4.32, database `ppid`, 1.643 baris).
+- Tiga instance yang diminta teridentifikasi pada tabel `objek`: ID 74, 75, 76; semuanya masih memakai jenis `embed_internal` (jenis ID 26) dengan konfigurasi sumber/path kosong.
+- Instance ID 77 dan 78 tetap Embed Internal dan tidak termasuk migrasi.
+- Master CMS diperluas dengan spesifikasi Embed HTML sebagai paket web statis terisolasi, termasuk aturan ZIP, storage di luar public, iframe sandbox, CSP, audit, backup, dan pemetaan tiga instance.
+- Registry jenis Objek dan allowlist jenis pada ObjekController mulai diperluas untuk `embed_html`.
+- Belum ada paket HTML aktual pada dump/repository. Upload paket dan migrasi instance belum dinyatakan selesai; ketiga objek harus tetap kosong/jujur sampai file HTML resmi diberikan atau diunggah melalui CMS.
+- Pengujian aplikasi belum dijalankan pada perubahan ini; validasi runtime dan alur upload/render masih menjadi pekerjaan berikutnya.
