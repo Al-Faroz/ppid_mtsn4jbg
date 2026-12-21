@@ -43,8 +43,8 @@
     <?php if ($ogImage !== ''): ?><meta property="og:image" content="<?= esc($ogImage, 'attr') ?>"><?php endif ?>
     <meta name="twitter:card" content="<?= $ogImage !== '' ? 'summary_large_image' : 'summary' ?>">
     <link rel="icon" href="<?= esc($faviconUrl, 'attr') ?>" type="<?= esc($faviconType, 'attr') ?>">
-    <link rel="stylesheet" href="<?= esc(base_url('assets/css/public-site.css') . '?v=20261221-public-rebuild-1', 'attr') ?>">
-    <?php if ($templateName === 'landing'): ?><link rel="stylesheet" href="<?= esc(base_url('assets/css/landing-page.css') . '?v=20261221-public-rebuild-1', 'attr') ?>"><?php endif ?>
+    <link rel="stylesheet" href="<?= esc(base_url('assets/css/public-site.css') . '?v=20261221-master-v35-visual-2', 'attr') ?>">
+    <?php if ($templateName === 'landing'): ?><link rel="stylesheet" href="<?= esc(base_url('assets/css/landing-page.css') . '?v=20261221-master-v35-visual-2', 'attr') ?>"><?php endif ?>
 </head>
 <?php
 $siteName = trim((string) ($settings->get('Ppid.nama_situs') ?? '')) ?: 'PPID MTsN 4 Jombang';
@@ -112,19 +112,50 @@ $channels = [
 </footer>
 <script>
 (() => {
-    const root = document.body;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reducedMotion || !('IntersectionObserver' in window)) return;
-    const targets = Array.from(root.querySelectorAll('.layout-landing [data-reveal]'));
-    if (!targets.length) return;
-    const observer = new IntersectionObserver((entries) => {
+    const targets = Array.from(document.querySelectorAll('.layout-landing [data-reveal]'));
+    if (!reducedMotion && 'IntersectionObserver' in window && targets.length) {
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (!entry.isIntersecting) return;
+                entry.target.classList.add('is-revealed');
+                revealObserver.unobserve(entry.target);
+            });
+        }, { threshold: 0.12, rootMargin: '0px 0px -28px 0px' });
+        targets.forEach((target) => {
+            target.classList.add('motion-pending');
+            revealObserver.observe(target);
+        });
+    }
+    const counters = Array.from(document.querySelectorAll('.layout-landing [data-count-up="true"]'));
+    if (reducedMotion || !('IntersectionObserver' in window) || !counters.length) return;
+    const parseLocalized = (value) => {
+        const normalized = value.trim().replace(/\./g, '').replace(',', '.');
+        if (!/^-?\d+(?:\.\d+)?$/.test(normalized)) return null;
+        return Number(normalized);
+    };
+    const counterObserver = new IntersectionObserver((entries) => {
         entries.forEach((entry) => {
             if (!entry.isIntersecting) return;
-            entry.target.classList.add('is-revealed');
-            observer.unobserve(entry.target);
+            const node = entry.target;
+            counterObserver.unobserve(node);
+            const original = node.textContent.trim();
+            const target = parseLocalized(original);
+            if (target === null || !Number.isFinite(target)) return;
+            const decimals = (original.split(',')[1] || '').length;
+            const formatter = new Intl.NumberFormat('id-ID', { maximumFractionDigits: decimals, minimumFractionDigits: decimals });
+            const started = performance.now();
+            const tick = (now) => {
+                const progress = Math.min(1, (now - started) / 850);
+                const eased = 1 - Math.pow(1 - progress, 3);
+                node.textContent = formatter.format(target * eased);
+                if (progress < 1) requestAnimationFrame(tick);
+                else node.textContent = original;
+            };
+            requestAnimationFrame(tick);
         });
-    }, { threshold: 0.12, rootMargin: '0px 0px -28px 0px' });
-    targets.forEach((target) => observer.observe(target));
+    }, { threshold: 0.55 });
+    counters.forEach((counter) => counterObserver.observe(counter));
 })();
 </script>
 </body>
