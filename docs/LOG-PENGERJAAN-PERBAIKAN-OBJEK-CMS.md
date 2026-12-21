@@ -34,6 +34,8 @@ Urutan mengikuti tahapan perbaikan di `docs/TAHAPAN-PERBAIKAN-OBJEK-CMS.md`. Sin
 | 8 | Tombol CTA | Belum dikerjakan | Belum dijalankan | MENUNGGU | — |
 | 9 | Uji penerimaan lintas-objek | Belum dikerjakan | Belum dijalankan | MENUNGGU | — |
 
+| 2b | Perbaikan penyimpanan item dan urutan otomatis | Diagnostik exception ditampilkan hanya pada environment development; urutan item baru dihitung server-side sebagai nilai maksimum aktif + 1 saat objek terkunci; form tambah menampilkan nilai berikutnya dan form edit tetap dapat mengubah urutan; tes feature ditambahkan | CI belum selesai untuk perubahan ini | MENUNGGU CI | `34406c1a291a9e60816cc028d1b8c559e69fcee6`, `591c1d06923251add2078229a70788c83eca746c`, `311f19bbe79f1a03ceb17a4ffa6fce174acdee1c` |
+
 ## Format pembaruan
 
 Untuk setiap siklus, catat:
