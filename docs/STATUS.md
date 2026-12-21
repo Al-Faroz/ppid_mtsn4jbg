@@ -1029,3 +1029,12 @@ CI #1377 (commit normalisasi grafik) gagal pada dua ekspektasi tes, bukan pada P
 - CI push untuk commit tes terakhir terpicu; status awal pending/queued. PHPUnit dan PHP lint belum dinyatakan lulus sampai workflow selesai.
 - Belum dilakukan browser acceptance pada HTML sumber aktual. Khusus CDN, stylesheet/script eksternal, font, gambar, dan asset relatif perlu diperiksa terhadap CSP; asset relatif/multi-file tidak didukung kontrak satu-file.
 - Berikutnya: verifikasi create-and-attach instance di UI dan tes transaksi/rollback; jalankan CI hingga selesai; lakukan browser acceptance Embed HTML; setelah itu mulai Tahap 1 Teks Kaya V2 (audit fondasi editor/schema/sanitizer sebelum menambah toolbar).
+
+
+## 21 Desember 2026 — Verifikasi alur create-and-attach dan fallback Embed HTML
+- Audit ulang form `manager/objek/form.php` dan `ObjekController::store()` mengonfirmasi nama field `halaman_id` konsisten. Pembuatan dari Page Editor mengunci halaman dinamis, memvalidasi jenis Objek aktif, membuat record Library, memasang `halaman_blok`, mencatat kedua Audit Log, dan commit dalam satu transaksi; kegagalan me-rollback seluruh operasi.
+- Regression contract ditambahkan untuk menjaga kontrak field, transaksi, relasi, Audit Log, dan redirect kembali ke Page Editor. Pengujian runtime lintas MySQL/MariaDB tetap menunggu hasil CI; static contract bukan pengganti acceptance browser.
+- Renderer Embed HTML sudah memeriksa file fisik melalui `EmbedHtmlFile::filePath()` sebelum membentuk URL iframe. Empty state publik diperjelas menjadi “Konten HTML belum tersedia saat ini” agar tidak menyatakan file belum diunggah ketika metadata aktif tetapi file fisik hilang/tidak terbaca.
+- Commit: `eb5c4a6` (fallback publik), `c7975a4` (regression contract create-and-attach).
+- CI untuk commit tes `c7975a4` terpicu dan masih queued saat catatan ini dibuat. Browser acceptance Embed HTML dan pengujian alur form sesungguhnya tetap belum dilakukan dari sesi ini.
+- Tidak ada database, data konten, file upload, atau endpoint integrasi yang dimutasi.
