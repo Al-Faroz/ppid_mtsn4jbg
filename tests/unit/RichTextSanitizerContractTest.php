@@ -77,20 +77,22 @@ final class RichTextSanitizerContractTest extends CIUnitTestCase
         $this->assertStringContainsString('Protocol relative', $safe);
     }
 
-    public function testUnsupportedRichTextV2ElementsAreNotSilentlyEnabledInLegacySanitizer(): void
+    public function testSemanticFormattingAndAllHeadingLevelsSurviveSanitization(): void
     {
-        $html = '<h1>Heading baru</h1><h5>Subheading</h5><s>Coret</s>'
-            . '<sub>2</sub><sup>3</sup><code>inline()</code>'
-            . '<span style="color:red;background:url(javascript:evil)">Warna</span>';
+        $html = '<h1 align="center">Heading satu</h1><h5>Subheading lima</h5><h6>Subheading enam</h6>'
+            . '<p><s>Coret</s> <del>Dihapus</del> <sub>2</sub><sup>3</sup><code>inline()</code></p>'
+            . '<span style="color:red;background:url(javascript:evil)">Warna tanpa style</span>';
 
         $safe = $this->service->sanitizeRichTextForOutput($html);
 
-        $this->assertStringNotContainsString('<h1', strtolower($safe));
-        $this->assertStringNotContainsString('<h5', strtolower($safe));
-        $this->assertStringNotContainsString('<s>', strtolower($safe));
-        $this->assertStringNotContainsString('<sub>', strtolower($safe));
-        $this->assertStringNotContainsString('<sup>', strtolower($safe));
-        $this->assertStringNotContainsString('<code>', strtolower($safe));
+        $this->assertStringContainsString('<h1 align="center">Heading satu</h1>', $safe);
+        $this->assertStringContainsString('<h5>Subheading lima</h5>', $safe);
+        $this->assertStringContainsString('<h6>Subheading enam</h6>', $safe);
+        $this->assertStringContainsString('<s>Coret</s>', $safe);
+        $this->assertStringContainsString('<del>Dihapus</del>', $safe);
+        $this->assertStringContainsString('<sub>2</sub>', $safe);
+        $this->assertStringContainsString('<sup>3</sup>', $safe);
+        $this->assertStringContainsString('<code>inline()</code>', $safe);
         $this->assertStringNotContainsString('style=', strtolower($safe));
         $this->assertSame($safe, $this->service->sanitizeRichTextForOutput($safe));
     }
