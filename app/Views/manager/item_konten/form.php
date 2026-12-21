@@ -25,7 +25,13 @@
 <?php else: ?><input id="<?= esc($field,'attr') ?>" class="form-control" name="<?= esc($field,'attr') ?>" maxlength="<?= $field==='tautan' ? '2048' : ($field==='judul' ? '255' : '255') ?>" <?= $field==='judul' ? 'required' : '' ?> value="<?= esc($value) ?>" <?= $field==='tautan' ? 'placeholder="https://… atau /rute-internal"' : '' ?>><?php if ($field==='tautan'): ?><div class="form-text">Gunakan URL HTTPS atau path internal website.</div><?php endif ?><?php endif ?>
 </div>
 <?php endforeach ?>
-<?php if ($withDocument && !in_array('file_id',array_column($columns,'field'),true)): ?><div class="alert alert-warning">Profil dokumen ini mewajibkan lampiran saat diterbitkan, tetapi kolom Lampiran belum dikonfigurasi. Tambahkan kolom File Dokumen pada konfigurasi Datatable.</div><?php endif ?>
+<?php if ($withDocument && !in_array('file_id',array_column($columns,'field'),true)): ?>
+<div class="mb-3">
+<label class="form-label" for="file_id">Lampiran Dokumen<?= old('status',$row['status'] ?? 'draft')==='publish' ? ' (wajib untuk terbit)' : ' (opsional untuk draft)' ?></label>
+<select id="file_id" class="form-select" name="file_id"><option value="">— Pilih dokumen —</option><?php foreach ($files as $file): ?><option value="<?= (int)$file['id'] ?>" <?= (string)old('file_id',$row['file_id'] ?? '')===(string)$file['id']?'selected':'' ?>><?= esc($file['judul']) ?> (<?= esc($file['mime_type']) ?>)</option><?php endforeach ?></select>
+<?php if (!$files): ?><div class="form-text text-warning">Belum ada dokumen terverifikasi di Media Library.</div><?php else: ?><div class="form-text">Pilih dokumen Media Library yang sudah terverifikasi. Lampiran wajib dipilih sebelum status diterbitkan.</div><?php endif ?>
+</div>
+<?php endif ?>
 <?php endif ?>
 <div class="mb-3"><label class="form-label" for="slug">Slug (opsional)</label><input id="slug" class="form-control" name="slug" maxlength="255" value="<?= esc(old('slug',$row['slug'] ?? '')) ?>"><div class="form-text">Kosongkan untuk membentuk slug dari judul.</div></div>
 <div class="row"><div class="col-md-6 mb-3"><label class="form-label" for="urutan">Urutan Tampil</label><div class="form-text mb-1">Angka lebih kecil tampil lebih dahulu.</div><input id="urutan" class="form-control" type="number" min="0" name="urutan" value="<?= esc(old('urutan',$row['urutan'] ?? 0)) ?>"></div><div class="col-md-6 mb-3"><label class="form-label" for="status">Status</label><select id="status" class="form-select" name="status"><option value="draft" <?= old('status',$row['status'] ?? 'draft')==='draft'?'selected':'' ?>>Draft</option><option value="publish" <?= old('status',$row['status'] ?? 'draft')==='publish'?'selected':'' ?>>Terbit</option></select></div></div>
