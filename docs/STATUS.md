@@ -1,3 +1,11 @@
+## 21 Desember 2026 — Penyederhanaan Embed HTML menjadi satu file mandiri
+- Keputusan produk: Embed HTML V1 menerima tepat satu file .html per Objek; ZIP, direktori, arsip, dan unggahan multi-file tidak digunakan.
+- File disimpan di luar public pada writable/uploads/html-embeds/{object-id}/{version}.html. Metadata mencatat versi, nama file, ukuran, SHA-256, waktu unggah, dan status.
+- Upload dibatasi 5 MB. CSS/JavaScript inline dan data URI diperbolehkan; dependensi eksternal, koneksi jaringan, form submission, popup, dan navigasi top-level diblokir melalui CSP serta iframe sandbox.
+- Form Manager, controller upload, controller publik, renderer, route, dan Master CMS v3.6 diselaraskan dengan kontrak satu file. Handler ZIP lama dihapus.
+- File versi lama dipertahankan agar pergantian dapat dipulihkan; backup wajib mencakup writable/uploads/html-embeds.
+- Verifikasi PHPUnit, PHP lint, CI MySQL/MariaDB, dan browser preview masih menunggu. Jangan pull sebelum CI terbaru selesai.
+
 ## 21 Desember 2026 — Revisi identitas header publik dan tombol SPMB
 - **Tujuan dan gejala:** Header publik masih menampilkan identitas lama "PPID MTsN 4 Jombang" / "MTsN 4 Jombang" dan penanda teks "PPID", sedangkan kebutuhan terbaru meminta identitas portal dan akses SPMB yang jelas.
 - **Akar masalah:** `app/Views/public/layout.php` merender nama header dari Settings dan menampilkan `PPID` sebagai elemen non-interaktif; stylesheet hanya memberi gaya label transparan.
