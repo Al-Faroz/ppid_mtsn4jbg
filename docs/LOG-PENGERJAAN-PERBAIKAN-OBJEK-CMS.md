@@ -239,3 +239,13 @@ Status akhir hanya boleh **LULUS** setelah pemeriksaan benar-benar berhasil. Jik
 - Tes feature baru `testGrafikBarShowsCompleteCategoryLabelsOutsideTheSvg` memeriksa bahwa label panjang dan nilai lengkap tampil pada halaman publik.
 - Commit renderer: `470cf0123fc339dc71415a6478883ca2fdc373d6`. Commit tes: `69aa4c3838a24d3dde73563a50586d49e85e7175`.
 - CI #2194 (run `50808870239`) **SUCCESS** pada MySQL 5.7 dan MariaDB 10.4; PHP syntax check dan PHPUnit lulus untuk commit renderer `470cf0123fc339dc71415a6478883ca2fdc373d6`. Commit tes `69aa4c3` sempat memicu run #2195 tetapi run tersebut **CANCELLED** sebelum pengujian. Karena itu #2194 belum membuktikan tes baru ikut dijalankan. Commit pembaruan log ini memicu validasi baru terhadap HEAD yang sudah memuat renderer dan tes. Browser acceptance Operator Grafik/Statistik masih belum diverifikasi; perubahan ini tidak menandai Tahap 4 selesai.
+
+
+### Grafik dan Statistik SAPA — hasil CI #2198 dan #2199
+
+- CI #2198 (run `50809130943`) memvalidasi penguatan tes label kategori lengkap Grafik: PHP syntax check dan PHPUnit **SUCCESS** pada MySQL 5.7 serta MariaDB 10.4.
+- Perbaikan Statistik SAPA: opsi `sapa.overview` sebelumnya sudah didukung oleh `PageRendererService` dan `IntegrationDatasetService`, tetapi tidak tersedia pada pilihan `dataset_kode` di form Manager. Opsi tersebut kini ditambahkan ke registry pilihan dan label form sebagai **SAPA — Panel ringkasan layanan**.
+- Tes feature `testStatistikSapaOverviewCanBeSelectedAndSaved` memverifikasi opsi tampil pada form, dapat dikirim Operator, dan tersimpan sebagai konfigurasi Statistik.
+- Commit kode dan tes: `bd5a0bd185b464dccfe2126ad9a71be269729c5e`.
+- CI #2199 (run `50809459036`) **SUCCESS**: PHP syntax check dan PHPUnit lulus pada Foundation CI MySQL 5.7 serta MariaDB 10.4.
+- Status: dua perubahan Grafik/Statistik tersebut **LULUS verifikasi otomatis**. Ini tidak menggantikan acceptance visual melalui browser Operator; Tahap 4 belum dinyatakan selesai. Tidak ada perubahan database aplikasi atau konten produksi.
