@@ -129,3 +129,23 @@
         block-size: 100dvh;
     }
 }
+
+/* Dashboard refinement */
+#layout-menu .app-brand-text { letter-spacing: -.025em; }
+#layout-menu .menu-link { transition: background-color .18s ease, color .18s ease, transform .18s ease; }
+#layout-menu .menu-link .menu-icon { font-size: 1.25rem; }
+#layout-menu .menu-item.active > .menu-link { font-weight: 600; }
+.ppid-dashboard-heading { padding: .15rem 0 .35rem; }
+.ppid-dashboard-heading h4 { letter-spacing: -.035em; }
+.ppid-dashboard-heading p { max-width: 52rem; line-height: 1.65; }
+.ppid-dashboard-heading > .badge { padding: .55rem .8rem; border-radius: 2rem; }
+body:has(.ppid-dashboard-heading) .card { border: 1px solid rgba(67, 89, 113, .09); box-shadow: 0 2px 10px rgba(67, 89, 113, .035); }
+body:has(.ppid-dashboard-heading) .card:hover { box-shadow: 0 8px 24px rgba(67, 89, 113, .075); }
+body:has(.ppid-dashboard-heading) .row > [class*="col-"] > a .card { transition: transform .18s ease, box-shadow .18s ease; }
+body:has(.ppid-dashboard-heading) .row > [class*="col-"] > a:hover .card { transform: translateY(-2px); }
+body:has(.ppid-dashboard-heading) .card-header { padding: 1.1rem 1.25rem; }
+body:has(.ppid-dashboard-heading) .card-body { padding: 1.25rem; }
+body:has(.ppid-dashboard-heading) .table th { white-space: nowrap; font-size: .75rem; letter-spacing: .025em; text-transform: uppercase; color: #697a8d; }
+body:has(.ppid-dashboard-heading) .table td { vertical-align: middle; }
+body:has(.ppid-dashboard-heading) .btn-outline-primary { border-radius: .55rem; padding: .65rem .8rem; }
+@media (max-width: 575.98px) { .ppid-dashboard-heading { margin-bottom: 1.25rem !important; } body:has(.ppid-dashboard-heading) .card-header, body:has(.ppid-dashboard-heading) .card-body { padding: 1rem; } body:has(.ppid-dashboard-heading) .table { min-width: 560px; } }
