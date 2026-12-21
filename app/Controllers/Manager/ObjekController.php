@@ -91,6 +91,7 @@ class ObjekController extends BaseController
         } catch (\Throwable $exception) {
             $db->transRollback();
             log_message('error', 'Gagal membuat Objek: {message}', ['message' => $exception->getMessage()]);
+            if ($returnPageId !== null) return redirect()->to(site_url('manager/objek'))->with('error', $exception->getMessage());
             return redirect()->back()->withInput()->with('error', $exception->getMessage());
         }
         if ($returnPageId !== null) return redirect()->to(site_url('manager/halaman/' . $returnPageId . '/editor'))->with('message', $attached ? 'Instance berhasil dibuat dan langsung ditambahkan ke halaman.' : 'Instance berhasil dibuat.');
