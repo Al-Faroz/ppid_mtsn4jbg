@@ -188,3 +188,11 @@ Status akhir hanya boleh **LULUS** setelah pemeriksaan benar-benar berhasil. Jik
 - Ini kesalahan penulisan tes, bukan kegagalan renderer Grafik. Tes tersebut belum boleh dihitung sebagai bukti perilaku sampai CI berikutnya menjalankan PHPUnit.
 - Koreksi namespace dilakukan pada commit `4fc97f26586c229212ea8aa40fcbaa446841bf95`; CI #2182 (run `50799717293`) sedang antre.
 - Status sementara: CI #2179 tetap lulus untuk renderer Grafik. Tes tambahan preview–publik menunggu hasil #2182; tidak ada klaim lulus sebelum PHP syntax check dan PHPUnit keduanya berhasil.
+
+
+### Koreksi tes kontrak preview Grafik — hasil CI #2182 dan #2183
+
+- Koreksi namespace pada tes preview Grafik sudah masuk ke CI dan terbukti lulus. CI #2182 (run `50799717293`, commit `4fc97f26586c229212ea8aa40fcbaa446841bf95`) menyelesaikan PHP syntax check dan PHPUnit dengan **SUCCESS** pada MySQL 5.7 serta MariaDB 10.4.
+- CI #2183 (run `50799751039`, commit `bfd085efcb470e6f9f2f7a371eaa512786458414`) juga menyelesaikan PHP syntax check dan PHPUnit dengan **SUCCESS** pada kedua engine.
+- Dengan demikian, kegagalan sintaks #2181 telah dikoreksi dan tes regresi `testGrafikPreviewUsesSameValidatedLabelValuePairsAsPublicRenderer()` telah dijalankan oleh PHPUnit pada kedua engine. Ini membuktikan kontrak render preview melalui `PageRendererService` dan render publik untuk fixture tes yang dicakup, bukan acceptance browser.
+- Status Tahap 4 tetap **BELUM SELESAI** sampai alur Grafik/Statistik melalui browser Operator dan acceptance visual/responsif diperiksa. Tidak ada perubahan data produksi.
