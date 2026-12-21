@@ -293,6 +293,26 @@ final class PublicPageRenderingTest extends CIUnitTestCase
         $this->assertStringNotContainsString('999999', $body);
     }
 
+    public function testGrafikBarShowsCompleteCategoryLabelsOutsideTheSvg(): void
+    {
+        $pageId = $this->createPage('graph-bar-full-labels', 'publish');
+        $fullLabel = 'Jumlah Peserta Didik Kelas VII Tahun Pelajaran 2026/2027';
+        $this->createObjectBlock($pageId, 'grafik', [], [
+            'judul' => 'Grafik Label Lengkap ' . $this->suffix,
+            'jenis' => 'bar',
+            'label' => [$fullLabel],
+            'nilai' => [42],
+        ]);
+
+        $response = $this->get('/graph-bar-full-labels-' . $this->suffix);
+        $response->assertOK();
+        $body = $response->getBody();
+
+        $this->assertStringContainsString('class="chart-category-list"', $body);
+        $this->assertStringContainsString($fullLabel, $body);
+        $this->assertStringContainsString('<strong>42</strong>', $body);
+    }
+
     public function testGrafikPreviewUsesSameValidatedLabelValuePairsAsPublicRenderer(): void
     {
         $pageId = $this->createPage('grafik-preview-contract', 'publish');
