@@ -15,7 +15,7 @@
 <?php foreach([['bold','Tebal'],['italic','Miring'],['underline','Garis bawah'],['strikeThrough','Coret'],['inlineCode','Kode'],['subscript','Subskrip'],['superscript','Superskrip'],['insertUnorderedList','• Daftar'],['insertOrderedList','1. Daftar'],['undo','Urungkan'],['redo','Ulangi']] as $tool): ?><button type="button" class="btn btn-sm btn-outline-secondary" data-command="<?= $tool[0] ?>"><?= $tool[1] ?></button><?php endforeach ?>
 <?php foreach(['h1'=>'H1','h2'=>'H2','h3'=>'H3','h4'=>'H4','h5'=>'H5','h6'=>'H6','blockquote'=>'Kutipan'] as $tag=>$label): ?><button type="button" class="btn btn-sm btn-outline-secondary" data-command="formatBlock" data-value="<?= $tag ?>"><?= $label ?></button><?php endforeach ?>
 <?php foreach(['left'=>'Rata kiri','center'=>'Tengah','right'=>'Rata kanan','justify'=>'Rata kanan-kiri'] as $align=>$label): ?><button type="button" class="btn btn-sm btn-outline-secondary" data-command="align" data-value="<?= $align ?>"><?= $label ?></button><?php endforeach ?><button type="button" class="btn btn-sm btn-outline-secondary" data-command="indent" data-value="in">Tambah inden</button><button type="button" class="btn btn-sm btn-outline-secondary" data-command="indent" data-value="out">Kurangi inden</button>
-<button type="button" class="btn btn-sm btn-outline-secondary" data-command="separator">Garis pemisah</button>
+<button type="button" class="btn btn-sm btn-outline-secondary" data-command="separator">Garis pemisah</button><button type="button" class="btn btn-sm btn-outline-secondary" data-command="insertTable">＋ Tabel</button>
 <button type="button" class="btn btn-sm btn-outline-secondary" data-command="createLink">Tautan</button></div><div class="ppid-rich" contenteditable="true" role="textbox" aria-multiline="true"><?= $block['konten'] ?></div><textarea name="konten" class="d-none"></textarea><div class="d-flex justify-content-end mt-2"><button class="btn btn-primary btn-sm">Simpan Teks</button></div></form>
 <?php else: ?><div class="fw-semibold mb-1"><?= esc($block['objek_nama'] ?? ('Instance Library #' . (int) $block['objek_id'])) ?></div><p class="text-muted small mb-0">Jenis: <?= esc($block['jenis_objek_nama'] ?? 'Objek Library') ?>. Menghapus blok tidak menghapus instance.</p><?php if (isset($block['jenis_objek_aktif']) && (int) $block['jenis_objek_aktif'] !== 1): ?><div class="alert alert-warning py-2 px-3 small mt-2 mb-0">Jenis Objek ini dinonaktifkan. Blok tidak ditampilkan pada halaman publik sampai jenisnya diaktifkan kembali.</div><?php endif ?><a class="btn btn-sm btn-outline-primary mt-2" href="<?= site_url('manager/objek/'.(int)$block['objek_id'].'/edit') ?>">Buka Objek</a><?php endif ?>
 <div class="d-flex justify-content-between align-items-center border-top mt-3 pt-3"><form method="post" action="<?= site_url('manager/halaman/'.$page['id'].'/editor') ?>"><?= csrf_field() ?><input type="hidden" name="action" value="toggle"><input type="hidden" name="block_id" value="<?= (int)$block['id'] ?>"><input type="hidden" name="aktif" value="<?= $block['aktif']?'0':'1' ?>"><button class="btn btn-sm btn-outline-secondary"><?= $block['aktif']?'Sembunyikan':'Tampilkan' ?></button></form><form method="post" action="<?= site_url('manager/halaman/'.$page['id'].'/editor') ?>" onsubmit="return confirm('Hapus blok ini dari halaman? Instance Library tidak dihapus.');"><?= csrf_field() ?><input type="hidden" name="action" value="delete"><input type="hidden" name="block_id" value="<?= (int)$block['id'] ?>"><button class="btn btn-sm btn-outline-danger">Hapus blok</button></form></div></div></section><?php endforeach ?>
@@ -330,6 +330,51 @@ document.querySelectorAll('.rich-form').forEach(function(form){
         }
         selectNodeContents(node);
     }
+    function insertTable(){
+        const range=currentRange();
+        if(!range){window.alert('Letakkan kursor pada posisi tabel akan disisipkan.');return;}
+        const rowInput=window.prompt('Jumlah baris tabel (1–20):','3');
+        if(rowInput===null)return;
+        const rows=Number.parseInt(rowInput,10);
+        if(!Number.isInteger(rows)||rows<1||rows>20){window.alert('Jumlah baris harus 1 sampai 20.');return;}
+        const colInput=window.prompt('Jumlah kolom tabel (1–10):','3');
+        if(colInput===null)return;
+        const cols=Number.parseInt(colInput,10);
+        if(!Number.isInteger(cols)||cols<1||cols>10){window.alert('Jumlah kolom harus 1 sampai 10.');return;}
+        const table=document.createElement('table');
+        table.className='table table-bordered';
+        const thead=document.createElement('thead');
+        const headerRow=document.createElement('tr');
+        for(let col=0;col<cols;col++){
+            const cell=document.createElement('th');
+            cell.setAttribute('scope','col');
+            cell.textContent='Judul '+(col+1);
+            headerRow.appendChild(cell);
+        }
+        thead.appendChild(headerRow);
+        table.appendChild(thead);
+        const tbody=document.createElement('tbody');
+        for(let row=0;row<rows;row++){
+            const tr=document.createElement('tr');
+            for(let col=0;col<cols;col++){
+                const td=document.createElement('td');
+                td.appendChild(document.createElement('br'));
+                tr.appendChild(td);
+            }
+            tbody.appendChild(tr);
+        }
+        table.appendChild(tbody);
+        range.deleteContents();
+        range.insertNode(table);
+        const firstCell=tbody.querySelector('td');
+        const cellRange=document.createRange();
+        cellRange.selectNodeContents(firstCell);
+        cellRange.collapse(true);
+        const selection=window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(cellRange);
+        editor.dispatchEvent(new Event('input',{bubbles:true}));
+    }
     function insertSeparator(){
         const range=currentRange();
         if(!range)return;
@@ -364,6 +409,7 @@ document.querySelectorAll('.rich-form').forEach(function(form){
             else if(command==='align')alignBlock(button.dataset.value||'left');
             else if(command==='indent')indentBlock(button.dataset.value||'in');
             else if(command==='separator')insertSeparator();
+            else if(command==='insertTable')insertTable();
             else if(command==='createLink')makeLink();
             editor.dispatchEvent(new Event('input',{bubbles:true}));
         });
