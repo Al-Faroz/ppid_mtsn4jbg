@@ -8,11 +8,34 @@ class EmbedHtmlAssetController extends BaseController
 {
     public function show(int $id)
     {
-        $db = db_connect();
-        $row = $db->table('objek o')->select('o.data,jo.kode')
+        $row = db_connect()->table('objek o')->select('o.data')
             ->join('jenis_objek jo', 'jo.id=o.jenis_objek_id')
             ->where('o.id', $id)->where('o.aktif', 1)->where('o.deleted_at', null)
             ->where('jo.kode', 'embed_html')->where('jo.aktif', 1)->get()->getRowArray();
+
+        return $this->serveFile($id, $row);
+    }
+
+    /**
+     * Authenticated manager preview. Unlike the public endpoint, this permits
+     * inactive instances so operators can inspect content before activation.
+     * The route itself is protected by session, PPID session and role filters.
+     */
+    public function preview(int $id)
+    {
+        $row = db_connect()->table('objek o')->select('o.data')
+            ->join('jenis_objek jo', 'jo.id=o.jenis_objek_id')
+            ->where('o.id', $id)->where('o.deleted_at', null)
+            ->where('jo.kode', 'embed_html')->get()->getRowArray();
+
+        $response = $this->serveFile($id, $row);
+        return $response
+            ->setHeader('Cache-Control', 'private, no-store, no-cache, must-revalidate, max-age=0')
+            ->setHeader('X-Robots-Tag', 'noindex, nofollow');
+    }
+
+    private function serveFile(int $id, ?array $row)
+    {
         if (! $row) {
             return $this->response->setStatusCode(404);
         }
