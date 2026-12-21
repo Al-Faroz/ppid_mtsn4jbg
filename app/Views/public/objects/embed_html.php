@@ -8,7 +8,7 @@ $height = max(200, min(2000, (int) ($object['embed_height'] ?? 720)));
     <h2><?= esc($title) ?></h2>
     <?php if (is_string($url) && $url !== ''): ?>
         <div class="embed-frame">
-            <iframe src="<?= esc($url, 'attr') ?>" title="<?= esc($title, 'attr') ?>" width="100%" height="<?= $height ?>" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts"></iframe>
+            <iframe class="embed-html-frame" src="<?= esc($url, 'attr') ?>" title="<?= esc($title, 'attr') ?>" width="100%" height="<?= $height ?>" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts"></iframe>
         </div>
     <?php else: ?>
         <p class="muted" role="status">Konten HTML belum tersedia saat ini.</p>
