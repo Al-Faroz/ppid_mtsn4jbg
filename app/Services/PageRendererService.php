@@ -133,8 +133,12 @@ class PageRendererService
 
             if ($object['kode'] === 'embed_html') {
                 $package = is_array($object['data']['file_html'] ?? null) ? $object['data']['file_html'] : [];
-                $object['embed_html_url'] = ($package['status'] ?? '') === 'active'
-                    ? site_url('embed-html/' . (int) $object['id'])
+                $embedFile = (new \App\Libraries\EmbedHtmlFile())->filePath((int) $object['id'], $package);
+                $checksum = preg_match('/^[a-f0-9]{64}$/', (string) ($package['checksum'] ?? ''))
+                    ? (string) $package['checksum']
+                    : '';
+                $object['embed_html_url'] = $embedFile !== null && $checksum !== ''
+                    ? site_url('embed-html/' . (int) $object['id']) . '?v=' . $checksum
                     : null;
                 $object['embed_height'] = max(200, min(2000, (int) ($object['config']['tinggi'] ?? 720)));
                 $object['embed_package'] = $package;
