@@ -913,4 +913,38 @@ final class PublicPageRenderingTest extends CIUnitTestCase
         ]);
         $this->blockIds[] = (int) $this->db->insertID();
     }
+
+    public function testLandingPresentationOrdersNewsBeforeProgramWithoutChangingStoredBlockOrder(): void
+    {
+        $this->db->table('halaman')->insert([
+            'judul' => 'Landing Order Uji ' . $this->suffix,
+            'slug' => 'landing-order-' . $this->suffix,
+            'rezim' => 'landing',
+            'template' => 'default',
+            'status' => 'publish',
+            'is_mockup' => 0,
+        ]);
+        $pageId = (int) $this->db->insertID();
+        $this->pageIds[] = $pageId;
+
+        // Intentionally store Program before News to verify presentation sorting.
+        $this->createTextBlock($pageId, '<h2>Program Unggulan Madrasah</h2><p>Program editorial.</p>', 1, 1);
+        $this->createTextBlock($pageId, '<h2>Kabar Terbaru</h2><p>Berita editorial.</p>', 2, 1);
+        $stored = $this->db->table('halaman_blok')->where('halaman_id', $pageId)->orderBy('urutan', 'ASC')->get()->getResultArray();
+        $this->assertStringContainsString('Program Unggulan Madrasah', $stored[0]['konten']);
+        $this->assertStringContainsString('Kabar Terbaru', $stored[1]['konten']);
+
+        $page = $this->db->table('halaman')->where('id', $pageId)->get()->getRowArray();
+        $html = (new \App\Services\PageRendererService($this->db))->renderPage($page);
+        $newsPosition = strpos($html, 'Berita editorial.');
+        $programPosition = strpos($html, 'Program editorial.');
+
+        $this->assertNotFalse($newsPosition);
+        $this->assertNotFalse($programPosition);
+        $this->assertLessThan($programPosition, $newsPosition);
+        $after = $this->db->table('halaman_blok')->where('halaman_id', $pageId)->orderBy('urutan', 'ASC')->get()->getResultArray();
+        $this->assertSame($stored[0]['konten'], $after[0]['konten']);
+        $this->assertSame($stored[1]['konten'], $after[1]['konten']);
+    }
+
 }
