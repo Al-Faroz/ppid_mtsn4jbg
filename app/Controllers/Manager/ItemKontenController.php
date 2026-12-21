@@ -327,7 +327,17 @@ class ItemKontenController extends BaseController
         }
         if ($fields === []) return redirect()->back()->withInput()->with('error', 'Datatable belum memiliki kolom input yang valid. Atur kolom pada konfigurasi Objek.');
 
-        $rules = ['slug' => 'permit_empty|alpha_dash|max_length[255]', 'status' => 'required|in_list[draft,publish]', 'urutan' => 'permit_empty|integer'];
+        $withDocument = ($config['profil_dokumen'] ?? 'tanpa_dokumen') === 'dengan_dokumen';
+        // These are system-level fields: validate them even when they are not
+        // displayed as configurable Datatable columns.
+        $rules = [
+            'slug' => 'permit_empty|alpha_dash|max_length[255]',
+            'status' => 'required|in_list[draft,publish]',
+            'urutan' => 'permit_empty|integer',
+            'tanggal' => 'permit_empty|valid_date[Y-m-d]',
+            'tanggal_selesai' => 'permit_empty|valid_date[Y-m-d]',
+            'file_id' => 'permit_empty|integer',
+        ];
         foreach ($fields as $field) {
             $rules[$field] = match ($field) {
                 'judul' => 'required|max_length[255]',
@@ -350,6 +360,12 @@ class ItemKontenController extends BaseController
         foreach ($fields as $field) {
             $value = trim((string) ($post[$field] ?? ''));
             $data[$field] = $value === '' ? null : ($field === 'file_id' ? (int) $value : $value);
+        }
+        // Attachment is governed by the document profile, not by whether its
+        // selector is configured as a visible data column.
+        if ($withDocument) {
+            $rawFileId = trim((string) ($post['file_id'] ?? ''));
+            $data['file_id'] = $rawFileId === '' ? null : (int) $rawFileId;
         }
 
         // The database still requires a title for identity/search. If the operator
@@ -376,9 +392,15 @@ class ItemKontenController extends BaseController
             if (! $isInternal && ! $isHttps) return redirect()->back()->withInput()->with('error', 'Tautan harus berupa path internal atau URL HTTPS yang valid.');
         }
 
+        // Reject contradictory date ranges even if a client submits values for
+        // date fields that are not currently exposed in the configured columns.
+        $submittedStart = trim((string) ($post['tanggal'] ?? ''));
+        $submittedEnd = trim((string) ($post['tanggal_selesai'] ?? ''));
+        if ($submittedStart !== '' && $submittedEnd !== '' && $submittedEnd < $submittedStart) {
+            return redirect()->back()->withInput()->with('error', 'Tanggal selesai tidak boleh lebih awal dari tanggal mulai.');
+        }
         $start = (string) ($data['tanggal'] ?? '');
         $end = (string) ($data['tanggal_selesai'] ?? '');
-        if ($start !== '' && $end !== '' && $end < $start) return redirect()->back()->withInput()->with('error', 'Tanggal selesai tidak boleh lebih awal dari tanggal mulai.');
 
         $slug = trim((string) ($post['slug'] ?? '')) ?: $this->slugify($title);
         if ($slug === '') return redirect()->back()->withInput()->with('error', 'Slug tidak dapat dibentuk dari judul; isi slug secara manual.');
@@ -386,8 +408,11 @@ class ItemKontenController extends BaseController
         if ($ignoreId !== null) $duplicate->where('id !=', $ignoreId);
         if ($duplicate->countAllResults() > 0) return redirect()->back()->withInput()->with('error', 'Slug item sudah digunakan.');
 
-        $withDocument = ($config['profil_dokumen'] ?? 'tanpa_dokumen') === 'dengan_dokumen';
+        $submittedFileId = trim((string) ($post['file_id'] ?? ''));
         $fileId = $data['file_id'] !== null ? (int) $data['file_id'] : null;
+        if (! $withDocument && $submittedFileId !== '') {
+            return redirect()->back()->withInput()->with('error', 'Datatable tanpa dokumen tidak menerima lampiran.');
+        }
         if (! $withDocument && $fileId !== null) return redirect()->back()->withInput()->with('error', 'Datatable tanpa dokumen tidak menerima lampiran.');
         if ($withDocument && $post['status'] === 'publish' && $fileId === null) return redirect()->back()->withInput()->with('error', 'Lampiran wajib dipilih sebelum item diterbitkan pada tabel profil dokumen.');
         if ($fileId !== null && ! $this->documentFileExists($fileId)) return redirect()->back()->withInput()->with('error', 'Lampiran tidak ditemukan atau sudah dihapus.');
