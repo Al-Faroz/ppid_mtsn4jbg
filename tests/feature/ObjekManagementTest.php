@@ -540,17 +540,18 @@ final class ObjekManagementTest extends CIUnitTestCase
         $this->assertSame(1, (int) $block['aktif']);
         $this->assertSame(1, (int) $object['aktif']);
         $this->assertGreaterThan(0, $this->fixtureDb->table('log_audit')->where('entitas','objek')->where('entitas_id',$object['id'])->countAllResults());
-        $this->assertGreaterThan(0, $this->fixtureDb->table('audit_log')->where('entitas','halaman_blok')->where('entitas_id',$block['id'])->countAllResults());
+        $this->assertGreaterThan(0, $this->fixtureDb->table('log_audit')->where('entitas','halaman_blok')->where('entitas_id',$block['id'])->countAllResults());
     }
 
     public function testInvalidReturnPageDoesNotRedirectToArbitraryEditor(): void
     {
-        $before = $this->fixtureDb->table('objek')->countAllResults();
+        $beforeObjects = $this->fixtureDb->table('objek')->countAllResults();
+        $beforePlacements = $this->fixtureDb->table('halaman_blok')->where('jenis_blok', 'objek')->countAllResults();
         $this->postWithCsrf('/manager/objek', $this->input() + ['halaman_id'=>999999])->assertRedirectTo('manager/objek');
 
         // A stale/forged Page Editor target must not silently become a Library-only create.
-        $this->assertSame($before, $this->fixtureDb->table('objek')->countAllResults());
-        $this->assertSame(0, $this->fixtureDb->table('halaman_blok')->where('jenis_blok','objek')->countAllResults());
+        $this->assertSame($beforeObjects, $this->fixtureDb->table('objek')->countAllResults());
+        $this->assertSame($beforePlacements, $this->fixtureDb->table('halaman_blok')->where('jenis_blok', 'objek')->countAllResults());
     }
 
     public function testPageEditorRejectsInactiveObjectWithoutCreatingBlock(): void
