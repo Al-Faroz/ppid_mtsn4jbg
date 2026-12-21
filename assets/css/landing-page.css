@@ -125,3 +125,57 @@ body.layout-landing .landing-section.is-section-program>.page-block-wrap.is-cta>
  body.layout-landing .landing-section.is-section-program>.page-block-wrap.is-cta>.object-card { background:#f0f8f3 }
  body.layout-landing .landing-section.is-section-statistics { background:linear-gradient(125deg,#07513f,#087052) }
 }
+
+
+/* Tighten the program feature around its real CTA; do not reserve space for absent copy. */
+body.layout-landing .landing-section.is-section-program>.page-block-wrap.is-cta {
+  width:min(100%,520px);
+  max-width:520px;
+}
+body.layout-landing .landing-section.is-section-program>.page-block-wrap.is-cta>.object-card {
+  min-height:0;
+  padding:16px 18px;
+  border-color:rgba(16,185,129,.22);
+  background:
+    radial-gradient(ellipse at 100% 0,rgba(167,243,208,.42),transparent 52%),
+    linear-gradient(125deg,rgba(255,255,255,.76),rgba(225,247,235,.62));
+}
+body.layout-landing .landing-section.is-section-program>.page-block-wrap.is-cta .public-cta-button {
+  min-width:190px;
+  min-height:48px;
+}
+
+/* News without a source image gets an honest, consistent media placeholder. */
+body.layout-landing .landing-section.is-section-news .news-card-image-placeholder {
+  display:grid;
+  min-height:0;
+  aspect-ratio:16/9;
+  place-items:center;
+  overflow:hidden;
+  border-bottom:1px solid rgba(7,93,72,.08);
+  background:
+    radial-gradient(circle at 50% 35%,rgba(167,243,208,.5),transparent 38%),
+    linear-gradient(135deg,#e2f3e9,#f2f8f3 58%,#d9eee2);
+  color:#47705b;
+}
+body.layout-landing .landing-section.is-section-news .news-card-image-placeholder span {
+  display:inline-flex;
+  align-items:center;
+  gap:9px;
+  padding:8px 13px;
+  border:1px solid rgba(7,93,72,.12);
+  border-radius:999px;
+  background:rgba(255,255,255,.55);
+  color:#47705b;
+  font-size:.78rem;
+  font-weight:750;
+  letter-spacing:.01em;
+}
+body.layout-landing .landing-section.is-section-news .news-card-image-placeholder span:before {
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:#10a875;
+  box-shadow:0 0 0 4px rgba(16,185,129,.12);
+  content:"";
+}
