@@ -3,8 +3,8 @@ $isLanding = ($page['rezim'] ?? '') === 'landing';
 $activeSection = null;
 $sectionTypes = [
     'portal layanan digital' => 'services',
-    'program unggulan' => 'program',
     'kabar terbaru' => 'news',
+    'program unggulan' => 'program',
     'statistik madrasah' => 'statistics',
 ];
 $objectClasses = [
@@ -17,9 +17,48 @@ $objectClasses = [
     'embed_internal' => 'is-embed',
 ];
 $allowedObjects = array_keys($objectClasses);
+$renderBlocks = array_values($blocks ?? []);
+
+/* Sort presentation groups only; never mutate the saved halaman_blok order. */
+if ($isLanding && $renderBlocks !== []) {
+    $groups = [];
+    $currentGroup = null;
+    $currentType = null;
+    foreach ($renderBlocks as $block) {
+        $detectedType = null;
+        if (($block['jenis_blok'] ?? '') === 'teks_kaya') {
+            $rich = trim((string) ($block['konten'] ?? ''));
+            if ($rich !== '') {
+                $plain = mb_strtolower(trim(preg_replace('/\s+/u', ' ', strip_tags($rich)) ?? ''));
+                foreach ($sectionTypes as $needle => $type) {
+                    if (str_contains($plain, $needle)) { $detectedType = $type; break; }
+                }
+            }
+        }
+        if ($detectedType !== null && $detectedType !== $currentType) {
+            $groups[] = ['type' => $detectedType, 'blocks' => []];
+            $currentGroup = array_key_last($groups);
+            $currentType = $detectedType;
+        }
+        if ($currentGroup === null) {
+            $groups[] = ['type' => null, 'blocks' => []];
+            $currentGroup = array_key_last($groups);
+        }
+        $groups[$currentGroup]['blocks'][] = $block;
+    }
+    $priority = ['services' => 10, 'news' => 20, 'program' => 30, 'statistics' => 40];
+    foreach ($groups as $index => &$group) {
+        $group['source_order'] = $index;
+        $group['priority'] = $group['type'] === null ? 0 : ($priority[$group['type']] ?? 50);
+    }
+    unset($group);
+    usort($groups, static fn (array $a, array $b): int => ($a['priority'] <=> $b['priority']) ?: ($a['source_order'] <=> $b['source_order']));
+    $renderBlocks = [];
+    foreach ($groups as $group) foreach ($group['blocks'] as $block) $renderBlocks[] = $block;
+}
 ?>
 <div class="page-content">
-<?php foreach (($blocks ?? []) as $index => $block): ?>
+<?php foreach ($renderBlocks as $index => $block): ?>
     <?php
     $blockType = (string) ($block['jenis_blok'] ?? '');
     $object = is_array($block['object'] ?? null) ? $block['object'] : [];
