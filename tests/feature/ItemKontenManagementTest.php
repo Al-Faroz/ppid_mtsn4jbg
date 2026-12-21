@@ -171,6 +171,52 @@ final class ItemKontenManagementTest extends CIUnitTestCase
         $this->postWithCsrf('/manager/item-konten/'.$this->objectId,array_merge($this->payload(),['status'=>'publish','slug'=>'publish-'.$this->suffix]))->assertRedirect();
         $this->assertSame(1,$this->fixtureDb->table('item_konten')->where('objek_id',$this->objectId)->countAllResults());
     }
+    public function testDocumentProfileShowsAttachmentSelectorWithoutConfiguredFileColumn(): void
+    {
+        $this->fixtureDb->table('objek')->where('id', $this->objectId)->update([
+            'konfigurasi' => json_encode([
+                'kolom' => [['field' => 'judul', 'label' => 'Nama Dokumen']],
+                'profil_dokumen' => 'dengan_dokumen',
+            ]),
+        ]);
+        $this->fixtureDb->table('file')->insert([
+            'jenis' => 'drive',
+            'judul' => 'Lampiran terverifikasi ' . $this->suffix,
+            'drive_file_id' => 'verified-' . $this->suffix,
+            'drive_url' => 'https://drive.google.com/file/d/verified-' . $this->suffix . '/view',
+            'view_url' => 'https://drive.google.com/file/d/verified-' . $this->suffix . '/view',
+            'mime_type' => 'application/pdf',
+            'status_link' => 'ok',
+            'created_at' => date('Y-m-d H:i:s'),
+            'updated_at' => date('Y-m-d H:i:s'),
+        ]);
+        $fileId = (int) $this->fixtureDb->insertID();
+        $this->files[] = $fileId;
+
+        $form = $this->get('/manager/item-konten/' . $this->objectId . '/new');
+        $form->assertOK();
+        $body = (string) $form->response()->getBody();
+        $this->assertStringContainsString('name="file_id"', $body);
+        $this->assertStringContainsString('Lampiran Dokumen', $body);
+        $this->assertStringNotContainsString('Tambahkan kolom File Dokumen', $body);
+
+        $payload = array_merge($this->payload(), [
+            'judul' => 'Dokumen terbit ' . $this->suffix,
+            'slug' => 'dokumen-terbit-' . $this->suffix,
+            'status' => 'publish',
+            'file_id' => (string) $fileId,
+        ]);
+        $this->postWithCsrf('/manager/item-konten/' . $this->objectId, $payload)
+            ->assertRedirectTo('manager/item-konten/' . $this->objectId);
+
+        $row = $this->fixtureDb->table('item_konten')->where('objek_id', $this->objectId)
+            ->where('slug', 'dokumen-terbit-' . $this->suffix)->get()->getRowArray();
+        $this->assertIsArray($row);
+        $this->items[] = (int) $row['id'];
+        $this->assertSame('publish', $row['status']);
+        $this->assertSame($fileId, (int) $row['file_id']);
+    }
+
     public function testDocumentAttachmentRequiresVerifiedActiveLink(): void
     {
         $this->fixtureDb->table('objek')->where('id',$this->objectId)->update(['konfigurasi'=>json_encode(['profil_dokumen'=>'dengan_dokumen'])]);
