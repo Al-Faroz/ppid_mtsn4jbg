@@ -1,3 +1,9 @@
+## 2026-12-21
+- Perbaikan Landing Page: grid mandiri untuk section yang membungkus blok, mencegah item Statistik/CTA kehilangan konteks grid dan saling bertumpuk.
+- Perapian navigasi responsif: satu state hamburger untuk layar kecil, dropdown relatif pada desktop, submenu mengalir di bawah item pada mobile.
+- Perapian SAPA KPI dan kartu Statistik: ukuran tipografi responsif, angka tabular, label wrap, panel detail tidak memaksa lebar minimum, dan breakpoint layar sempit.
+- Cache-busting stylesheet publik.
+
 ## 20 Desember 2026 — Penyatuan tampilan publik Landing Page dan halaman dinamis
 - Menambahkan stylesheet publik bersama yang memoles identitas situs, navigasi, Hero, konten teks kaya, kartu objek, tabel/pencarian/paginasi, berita, SAPA, grafik, kalender, album foto, kontak, dan footer dengan tata letak responsif desktop/tablet/ponsel.
 - Seluruh aturan CSS lama dari layout dan navigasi dipindahkan keluar dari PHP view ke `assets/css/public-site.css`; view publik tidak lagi menyisipkan blok `<style>`. CSS komponen Kalender juga berada di stylesheet yang sama.
