@@ -73,7 +73,7 @@ $returnPageId = $returnPageId ?? null;
         <?= csrf_field() ?>
         <label class="form-label" for="file_html">Unggah satu file HTML</label>
         <input class="form-control mb-2" type="file" id="file_html" name="file_html" accept=".html,text/html" required>
-        <div class="form-text mb-3">Hanya satu file .html, maksimal 5 MB. CSS dan JavaScript harus ditulis inline; aset eksternal dan pengiriman formulir diblokir pada V1.</div>
+        <div class="form-text mb-3">Hanya satu file .html, maksimal 5 MB. CSS/JavaScript inline didukung. Library CDN tepercaya (jsDelivr, cdnjs, unpkg, Bootstrap, Tailwind, dan Google Fonts) dapat dimuat melalui HTTPS. API/koneksi jaringan, formulir, plugin, dan navigasi dari dokumen tetap diblokir.</div>
         <button class="btn btn-primary" type="submit" onclick="return confirm('Unggah dan aktifkan file HTML ini?')">Unggah / Perbarui HTML</button>
     </form>
 </div></div>
