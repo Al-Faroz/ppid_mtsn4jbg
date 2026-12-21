@@ -247,8 +247,8 @@ final class LandingPageContractTest extends CIUnitTestCase
         $stylesheet = file_get_contents(ROOTPATH . 'assets/css/landing-page.css');
         $normalized = str_replace(' ', '', $stylesheet);
         $this->assertStringContainsString('body.layout-landing .landing-section{display:grid;', $stylesheet);
-        $this->assertStringContainsString('.landing-section>.page-block-wrap.is-cta{grid-column:span4}', $normalized);
-        $this->assertStringContainsString('.landing-section>.page-block-wrap.is-statistic{grid-column:span3', $normalized);
+        $this->assertStringContainsString('.landing-section.is-section-services>.page-block-wrap.is-cta{grid-column:span4}', $normalized);
+        $this->assertStringContainsString('.landing-section.is-section-statistics>.page-block-wrap.is-statistic{grid-column:span3', $normalized);
         $this->assertStringContainsString('grid-template-columns:repeat(12,minmax(0,1fr))', $normalized);
     }
 
