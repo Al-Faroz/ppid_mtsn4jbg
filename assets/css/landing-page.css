@@ -226,3 +226,22 @@ body.layout-landing .landing-section.is-section-news .news-card-image-placeholde
     font-size:.72rem;
   }
 }
+
+/* R03: latar statistik tetap glass, tetapi hampir pekat */
+body.layout-landing .landing-section.is-section-statistics {
+  background:linear-gradient(125deg,rgba(5,47,39,.96),rgba(7,93,72,.94));
+}
+
+/* R06 */
+body.layout-landing .landing-section.is-section-news>.page-block-wrap.is-news>.object-card {
+  padding:0; border:0; background:transparent; box-shadow:none;
+  -webkit-backdrop-filter:none; backdrop-filter:none;
+}
+
+/* R07: layanan rata tengah */
+body.layout-landing .landing-section.is-section-services { display:flex; flex-wrap:wrap; justify-content:center; column-gap:14px; }
+body.layout-landing .landing-section.is-section-services>.page-block-wrap[data-block-type="teks_kaya"] { flex:0 0 100%; }
+body.layout-landing .landing-section.is-section-services>.page-block-wrap.is-cta { flex:0 0 calc((100% - 42px)/4); }
+@media(max-width:900px) {
+  body.layout-landing .landing-section.is-section-services>.page-block-wrap.is-cta { flex-basis:calc((100% - 14px)/2); }
+}

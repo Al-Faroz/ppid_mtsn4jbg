@@ -43,8 +43,8 @@
     <?php if ($ogImage !== ''): ?><meta property="og:image" content="<?= esc($ogImage, 'attr') ?>"><?php endif ?>
     <meta name="twitter:card" content="<?= $ogImage !== '' ? 'summary_large_image' : 'summary' ?>">
     <link rel="icon" href="<?= esc($faviconUrl, 'attr') ?>" type="<?= esc($faviconType, 'attr') ?>">
-    <link rel="stylesheet" href="<?= esc(base_url('assets/css/public-site.css') . '?v=20261221-master-v35-spmb-header-1', 'attr') ?>">
-    <?php if ($templateName === 'landing'): ?><link rel="stylesheet" href="<?= esc(base_url('assets/css/landing-page.css') . '?v=20261221-master-v35-spmb-header-1', 'attr') ?>"><?php endif ?>
+    <link rel="stylesheet" href="<?= esc(base_url('assets/css/public-site.css') . '?v=20261221-revisi-tampilan-1', 'attr') ?>">
+    <?php if ($templateName === 'landing'): ?><link rel="stylesheet" href="<?= esc(base_url('assets/css/landing-page.css') . '?v=20261221-revisi-tampilan-1', 'attr') ?>"><?php endif ?>
 </head>
 <?php
 $siteName = trim((string) ($settings->get('Ppid.nama_situs') ?? '')) ?: 'PPID MTsN 4 Jombang';
@@ -84,6 +84,28 @@ $channels = [
         <article>
             <header class="page-heading">
                 <?php if ($templateName !== 'landing'): ?>
+                    <?php
+                    $trail = [];
+                    $herePaths = [
+                        rtrim((string) parse_url(site_url(uri_string()), PHP_URL_PATH), '/'),
+                        rtrim('/' . trim((string) uri_string(), '/'), '/'),
+                    ];
+                    foreach (($navigation ?? []) as $parent) {
+                        foreach (($parent['children'] ?? []) as $child) {
+                            $path = rtrim((string) parse_url((string) ($child['url'] ?? ''), PHP_URL_PATH), '/');
+                            if ($path !== '' && in_array($path, $herePaths, true)) { $trail = [$parent, $child]; break 2; }
+                        }
+                    }
+                    ?>
+                    <?php if ($trail !== []): ?>
+                    <nav class="breadcrumb" aria-label="Breadcrumb">
+                        <ol>
+                            <li><a href="<?= esc(site_url('/'), 'attr') ?>">Beranda</a></li>
+                            <li><?= esc($trail[0]['nama'] ?? '') ?></li>
+                            <li aria-current="page"><?= esc($trail[1]['nama'] ?? '') ?></li>
+                        </ol>
+                    </nav>
+                    <?php endif ?>
                     <?php if (!empty($page['is_mockup'])): ?><p><span class="mockup-note">Konten simulasi</span></p><?php endif ?>
                     <h1><?= esc($page['judul'] ?? '') ?></h1>
                     <?php if (!empty($page['ringkasan'])): ?><p class="page-summary"><?= esc($page['ringkasan']) ?></p><?php endif ?>

@@ -962,3 +962,14 @@ Master Dokumen asli (file 01–10).
 - Menambahkan regression contract untuk otorisasi, cache, dan CSP. Empty state Library Objek di Page Editor diringkas agar tidak berulang.
 - Commit: a906f24, 872aff8, 4da044f, a3c3c2f, 53a817a.
 - CI untuk regression test sedang menunggu hasil; browser acceptance belum dilakukan.
+
+## 2026-12-21 — Revisi tampilan publik R01–R13
+
+- Lebarkan panel ulasan terbaru SAPA, rapikan blockquote, dan perbaiki warna rating.
+- Perbaiki aturan submenu agar dapat tertutup kembali setelah tombol diklik.
+- Tingkatkan kontras section Statistik Madrasah dan ukuran teks panel SAPA; ulasan dapat digeser horizontal pada layar kecil.
+- Hilangkan bingkai ganda kartu berita dan pusatkan kartu layanan pada baris yang tidak penuh.
+- Format tanggal berita dalam bahasa Indonesia dan batasi nomor paginasi yang ditampilkan.
+- Batasi lebar paragraf halaman dinamis, tambahkan breadcrumb berdasarkan navigasi CMS, dan tampilkan identitas header pada halaman 404.
+- Perbarui cache-busting stylesheet. Tidak mengubah data SAPA, urutan section, header utama/SPMB, atau database.
+- PHPUnit dan browser visual acceptance belum dijalankan pada sesi perubahan ini.

@@ -66,7 +66,7 @@ $safeItemUrl = static function ($value): ?string {
                         <div class="news-card-image-placeholder" role="img" aria-label="Foto berita belum tersedia"><span>Dokumentasi belum tersedia</span></div>
                     <?php endif ?>
                     <div class="news-card-body">
-                        <?php if (!empty($item['tanggal'])): ?><time class="news-card-date" datetime="<?= esc(date('c', strtotime((string) $item['tanggal'])), 'attr') ?>"><?= esc(date('d M Y', strtotime((string) $item['tanggal']))) ?></time><?php endif ?>
+                        <?php if (!empty($item['tanggal'])): ?><time class="news-card-date" datetime="<?= esc(date('c', strtotime((string) $item['tanggal'])), 'attr') ?>"><?php $ts = strtotime((string) $item['tanggal']); $bulan = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des']; ?><?= esc(date('d', $ts) . ' ' . $bulan[(int) date('n', $ts) - 1] . ' ' . date('Y', $ts)) ?></time><?php endif ?>
                         <h3><?php if ($safeNewsUrl !== null): ?><a href="<?= esc($safeNewsUrl, 'attr') ?>" target="_blank" rel="noopener noreferrer"><?= esc($item['judul']) ?></a><?php else: ?><?= esc($item['judul']) ?><?php endif ?></h3>
                         <?php if (!empty($item['ringkasan'])): ?><p><?= esc($item['ringkasan']) ?></p><?php endif ?>
                         <?php if ($safeNewsUrl !== null): ?><a class="news-card-readmore" href="<?= esc($safeNewsUrl, 'attr') ?>" target="_blank" rel="noopener noreferrer">Baca berita</a><?php endif ?>
@@ -83,6 +83,7 @@ $safeItemUrl = static function ($value): ?string {
             <nav class="datatable-pagination" aria-label="Paginasi tabel">
                 <span>Halaman <?= (int) $pagination['page'] ?> dari <?= (int) $pagination['pages'] ?> · <?= (int) $pagination['total'] ?> data</span>
                 <?php for ($page = 1; $page <= $pagination['pages']; $page++): ?>
+                    <?php if ($page !== 1 && $page !== (int) $pagination['pages'] && abs($page - (int) $pagination['page']) > 2) continue; ?>
                     <?php $params = array_merge($_GET ?? [], [$pagination['query_key'] => $pagination['search'], $pagination['page_key'] => $page]); ?>
                     <a href="<?= esc($baseUrl . '?' . http_build_query($params), 'attr') ?>" <?= $page === $pagination['page'] ? 'aria-current="page"' : '' ?>><?= $page ?></a>
                 <?php endfor ?>

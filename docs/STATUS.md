@@ -1056,3 +1056,11 @@ CI #1377 (commit normalisasi grafik) gagal pada dua ekspektasi tes, bukan pada P
 - CI untuk commit `8c3c2b6` selesai sukses pada MySQL 5.7 dan MariaDB 10.4. Commit idempotency assertion dan dokumen kontrak memerlukan CI baru; belum dinyatakan lulus.
 - Master CMS §19.5 diperbarui agar kontrak, fixture yang belum lengkap, adapter non-destruktif, dan batas acceptance menjadi bagian proses normatif.
 - Belum ada perubahan schema/database atau konten aplikasi. Belum ada browser acceptance atau pemeriksaan sampel konten produksi.
+
+## 21 Desember 2026 — Revisi tampilan publik R01–R13
+
+- Menyelesaikan penyesuaian panel ulasan SAPA, perilaku submenu, kontras Statistik Madrasah, ukuran teks SAPA, dan carousel ulasan pada layar kecil.
+- Menyempurnakan kartu berita, pemusatan kartu layanan, format tanggal Indonesia, paginasi ringkas, lebar teks halaman dinamis, breadcrumb, dan header halaman 404.
+- Memperbarui cache-busting stylesheet publik.
+- Perubahan dibatasi pada CSS dan view publik sesuai instruksi revisi; tidak mengubah data SAPA, urutan section, identitas header, tombol SPMB, database, controller, service, route, atau tes.
+- PHPUnit dan browser visual acceptance belum dijalankan pada sesi perubahan ini.

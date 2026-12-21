@@ -245,7 +245,7 @@ button,input,select,textarea {
   -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
   box-shadow:0 20px 48px rgba(4,47,39,.18),inset 0 1px 0 #fff
 }
-.site-nav-item.is-open>.site-nav-submenu,.site-nav-item:focus-within>.site-nav-submenu {
+.site-nav-item.is-open>.site-nav-submenu {
   display:grid;
   gap:2px
 }
@@ -1628,3 +1628,36 @@ tbody tr:last-child td {
 .layout-landing .landing-hero .sapa-recent-reviews { grid-column:1/-1; }
 .sapa-review blockquote { margin:6px 0 0; padding:8px 10px; border-radius:8px; }
 .sapa-review header span { color:#f5c451; }
+
+/* R04: minimal 12px */
+.layout-landing .sapa-dashboard .sapa-eyebrow,
+.layout-landing .sapa-dashboard .sapa-kpi>span,
+.layout-landing .sapa-dashboard .sapa-kpi>small,
+.layout-landing .sapa-dashboard .sapa-distribution-row,
+.layout-landing .sapa-dashboard .sapa-distribution-row strong,
+.layout-landing .sapa-dashboard .sapa-service-row strong,
+.layout-landing .sapa-dashboard .sapa-service-row small { font-size:.75rem; }
+.layout-landing .sapa-dashboard .sapa-distribution-row { grid-template-columns:4.4rem minmax(20px,1fr) 2.2rem; }
+
+/* R05: ulasan digeser horizontal di HP */
+@media(max-width:760px) {
+  .layout-landing .sapa-recent-reviews {
+    display:grid; grid-auto-flow:column; grid-auto-columns:85%; gap:10px;
+    overflow-x:auto; scroll-snap-type:x mandatory;
+  }
+  .layout-landing .sapa-recent-reviews>h3 { grid-row:1; grid-column:1/-1; position:sticky; left:0; margin:0; }
+  .layout-landing .sapa-recent-reviews>.sapa-review { grid-row:2; scroll-snap-align:start; border:0; }
+}
+
+/* R10 */
+body:not(.layout-landing) .rich-content>p,
+body:not(.layout-landing) .rich-content>ul,
+body:not(.layout-landing) .rich-content>ol,
+body:not(.layout-landing) .rich-content>blockquote { max-width:72ch; }
+
+/* R11 */
+.breadcrumb ol { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 10px; padding:0; list-style:none; font-size:.82rem; color:var(--muted); }
+.breadcrumb li+li::before { content:"/"; margin-right:6px; }
+
+/* R12: tinggi 404 dikurangi header */
+.site-header+.landing-unavailable { min-height:calc(100vh - 90px); }
