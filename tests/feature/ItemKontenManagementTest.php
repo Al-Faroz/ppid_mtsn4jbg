@@ -103,6 +103,18 @@ final class ItemKontenManagementTest extends CIUnitTestCase
         $this->assertSame('Judul Baru',$this->fixtureDb->table('item_konten')->where('id',$row['id'])->get()->getRow('judul'));
         $this->get('/manager/item-konten/999999/'.$row['id'].'/edit')->assertNotFound();
     }
+    public function testDatatableNormalizesHumanReadableSlug(): void
+    {
+        $payload = array_merge($this->payload(), ['slug' => 'Susunan Personil Madrasah']);
+        $this->postWithCsrf('/manager/item-konten/' . $this->objectId, $payload)
+            ->assertRedirectTo('manager/item-konten/' . $this->objectId);
+
+        $row = $this->fixtureDb->table('item_konten')->where('objek_id', $this->objectId)->get()->getRowArray();
+        $this->assertIsArray($row);
+        $this->items[] = (int) $row['id'];
+        $this->assertSame('susunan-personil-madrasah', $row['slug']);
+    }
+
     public function testCalendarRequiresStartDateAndAcceptsValidAgenda(): void
     {
         $type=$this->fixtureDb->table('jenis_objek')->where('kode','kalender')->get()->getRowArray();
