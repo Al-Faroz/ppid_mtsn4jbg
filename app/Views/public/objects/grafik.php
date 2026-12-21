@@ -102,6 +102,11 @@ $zeroY = 20 + ($maxValue / $valueRange * 180);
                 <text x="592" y="<?= esc((string) ($barY + $barHeight), 'attr') ?>" text-anchor="end" font-size="11" fill="#34443c"><?= esc((string) $barValue) ?></text>
             <?php endforeach ?>
         </svg></div>
+        <ul class="chart-category-list" aria-label="Kategori dan nilai grafik">
+            <?php foreach ($labels as $i => $label): ?>
+                <li><span><?= esc($label) ?></span>: <strong><?= esc((string) $values[$i]) ?></strong></li>
+            <?php endforeach ?>
+        </ul>
     <?php endif ?>
     <?php if (!empty($object['is_mockup'])): ?><span class="mockup-note">Data simulasi</span><?php endif ?>
 </section>
