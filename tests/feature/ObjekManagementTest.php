@@ -350,6 +350,30 @@ final class ObjekManagementTest extends CIUnitTestCase
         $response->assertDontSee('nilai manual tetap menjadi fallback');
     }
 
+    public function testStatistikSapaOverviewCanBeSelectedAndSaved(): void
+    {
+        $form = $this->get('/manager/objek/new?jenis=statistik');
+        $form->assertOK();
+        $form->assertSee('value="sapa.overview"');
+        $form->assertSee('SAPA — Panel ringkasan layanan');
+
+        $payload = [
+            'jenis_objek_id' => (string) $this->objectTypeId,
+            'nama' => 'Panel SAPA ' . $this->suffix,
+            'konten' => ['label' => 'Ringkasan SAPA', 'nilai' => '', 'satuan' => '', 'keterangan' => ''],
+            'opsi' => ['dataset_kode' => 'sapa.overview', 'warna' => 'emerald'],
+            'aktif' => '1',
+            'is_mockup' => '1',
+        ];
+
+        $this->postWithCsrf('/manager/objek', $payload)->assertRedirectTo('manager/objek');
+        $row = $this->fixtureDb->table('objek')->where('nama', $payload['nama'])->get()->getRowArray();
+        $this->assertIsArray($row);
+        $this->objectIds[] = (int) $row['id'];
+        $config = json_decode($row['konfigurasi'], true);
+        $this->assertSame('sapa.overview', $config['dataset_kode']);
+    }
+
     public function testStatistikFormShowsOnlyMeaningfulFields(): void
     {
         $response = $this->get('/manager/objek/new?jenis=statistik');
