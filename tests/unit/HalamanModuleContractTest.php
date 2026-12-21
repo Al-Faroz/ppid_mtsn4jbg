@@ -66,7 +66,8 @@ final class HalamanModuleContractTest extends CIUnitTestCase
     {
         $layout = file_get_contents(APPPATH . 'Views/public/layout.php');
         $this->assertStringContainsString("!empty(\$preview) || !empty(\$page['is_mockup'])", $layout);
-        $this->assertStringContainsString('name="robots" content="noindex,nofollow"', $layout);
+        $this->assertStringContainsString("\$seoRobots = \$isNoIndex ? 'noindex,nofollow'", $layout);
+        $this->assertStringContainsString('name="robots" content="<?= esc($seoRobots,', $layout);
     }
 
     public function testPagesContainingMockupObjectsAreExcludedFromSearchIndexing(): void
