@@ -332,7 +332,7 @@ class ItemKontenController extends BaseController
         // These are system-level fields: validate them even when they are not
         // displayed as configurable Datatable columns.
         $rules = [
-            'slug' => 'permit_empty|alpha_dash|max_length[255]',
+            'slug' => 'permit_empty|max_length[255]',
             'status' => 'required|in_list[draft,publish]',
             'urutan' => 'permit_empty|integer',
             'tanggal' => 'permit_empty|valid_date[Y-m-d]',
