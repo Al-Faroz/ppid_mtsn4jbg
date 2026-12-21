@@ -179,3 +179,12 @@ Status akhir hanya boleh **LULUS** setelah pemeriksaan benar-benar berhasil. Jik
 - Berkas kode: `app/Views/public/objects/grafik.php`; tes: `tests/feature/PublicPageRenderingTest.php`.
 - CI #2179, run `50798169944`, commit `8fe494d6f48c58d5d2ddf5ab34916efcc1d7d127`: Foundation CI MySQL 5.7 **SUCCESS** dan MariaDB 10.4 **SUCCESS**; langkah PHPUnit kedua job **SUCCESS**.
 - Status: validasi otomatis renderer Grafik **LULUS**. Tahap 4 belum dinyatakan selesai penuh: browser acceptance Operator serta verifikasi alur preview dan render dengan kontrak data yang sama masih harus dibuktikan.
+
+
+### Koreksi tes kontrak preview Grafik — CI #2181
+
+- CI #2181 (run `50799086621`, commit `5c73cd5d6ca788725b93d23030a94c8bc0e90aa4`) **GAGAL pada PHP syntax check** di kedua matriks database. PHPUnit tidak dijalankan.
+- Akar masalah berada pada tes baru `testGrafikPreviewUsesSameValidatedLabelValuePairsAsPublicRenderer()`: nama kelas `PageRendererService` ditulis dengan backslash namespace terduplikasi pada baris 309 `tests/feature/PublicPageRenderingTest.php`.
+- Ini kesalahan penulisan tes, bukan kegagalan renderer Grafik. Tes tersebut belum boleh dihitung sebagai bukti perilaku sampai CI berikutnya menjalankan PHPUnit.
+- Koreksi namespace dilakukan pada commit `4fc97f26586c229212ea8aa40fcbaa446841bf95`; CI #2182 (run `50799717293`) sedang antre.
+- Status sementara: CI #2179 tetap lulus untuk renderer Grafik. Tes tambahan preview–publik menunggu hasil #2182; tidak ada klaim lulus sebelum PHP syntax check dan PHPUnit keduanya berhasil.
