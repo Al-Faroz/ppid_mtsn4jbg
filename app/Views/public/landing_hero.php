@@ -59,7 +59,7 @@ $resolveHeroUrl = static function (string $url): string {
         </div>
         <?php endif ?>
     </div>
-    <aside class="landing-hero-sapa" aria-label="Statistik Layanan Publik SAPA">
+    <aside class="landing-hero-sapa" aria-label="Statistik Layanan Publik SAPA" data-reveal="soft">
         <?= $sapaContent !== '' ? $sapaContent : '<div class="sapa-dashboard"><h2>Statistik Layanan Publik</h2><p class="muted">Data SAPA belum tersedia. Sinkronkan sumber SAPA melalui Dashboard.</p></div>' ?>
     </aside>
 </section>
