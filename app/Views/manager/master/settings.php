@@ -151,7 +151,7 @@ $currentOgPreview = $currentOg !== '' ? (str_starts_with($currentOg, '/media/') 
     </div>
     <div class="flex-grow-1" style="min-width:260px">
         <label class="form-label" for="seo-og-default-picker">Pilih gambar dari Media Library</label>
-        <select class="form-select" id="seo-og-default-picker" <?= $locked ?>>
+        <select class="form-select" id="seo-og-default-picker" name="seo_og_media" <?= $locked ?>>
             <option value="">Gunakan gambar preview bawaan</option>
             <?php foreach (($mediaFiles ?? []) as $media): ?>
             <option value="/media/<?= (int) $media['id'] ?>" <?= $currentOg === '/media/'.(int)$media['id'] ? 'selected' : '' ?>><?= esc($media['judul']) ?> (<?= esc($media['mime_type'] ?? 'gambar') ?>)</option>
@@ -163,10 +163,10 @@ $currentOgPreview = $currentOg !== '' ? (str_starts_with($currentOg, '/media/') 
 </div>
 <div class="mt-2">
     <label class="form-label" for="seo-og-external">Atau gunakan URL gambar eksternal (HTTP/HTTPS)</label>
-    <input class="form-control" type="url" id="seo-og-external" placeholder="https://contoh.sch.id/gambar-preview.jpg" value="<?= $currentOg !== '' && !$currentOgIsMedia ? esc($currentOg) : '' ?>" <?= $locked ?>>
+    <input class="form-control" type="url" id="seo-og-external" name="seo_og_external" placeholder="https://contoh.sch.id/gambar-preview.jpg" value="<?= $currentOg !== '' && !$currentOgIsMedia ? esc($currentOg) : '' ?>" <?= $locked ?>>
     <div class="form-text">Gunakan gambar rasio 1200 × 630 agar preview social sharing tampil optimal. Pilihan Media Library tetap menjadi cara yang disarankan.</div>
 </div>
-<input type="hidden" id="seo_og_default" name="seo_og_default" value="<?= esc($currentOg) ?>">
+<input type="hidden" id="seo_og_default" value="<?= esc($currentOg) ?>">
 <script>
 (function () {
     const picker = document.getElementById('seo-og-default-picker');
