@@ -1,3 +1,13 @@
+## 21 Desember 2026 — Revisi identitas header publik dan tombol SPMB
+- **Tujuan dan gejala:** Header publik masih menampilkan identitas lama "PPID MTsN 4 Jombang" / "MTsN 4 Jombang" dan penanda teks "PPID", sedangkan kebutuhan terbaru meminta identitas portal dan akses SPMB yang jelas.
+- **Akar masalah:** `app/Views/public/layout.php` merender nama header dari Settings dan menampilkan `PPID` sebagai elemen non-interaktif; stylesheet hanya memberi gaya label transparan.
+- **Perubahan:** Identitas header publik kini ditetapkan sementara sebagai **MTsN 4 JOMBANG** dan **Portal Informasi Terpadu**. Label PPID diganti tautan tombol **SPMB** ke `https://spmb.mtsn4jombang.org/`, dibuka pada tab baru dengan `rel="noopener noreferrer"`. Tombol memakai latar merah `#dc2626`, teks putih, hover/focus state, dan ukuran responsif. Cache-busting stylesheet diperbarui. Regression contract ditambahkan untuk teks, URL, atribut keamanan, dan warna tombol.
+- **File berubah:** `app/Views/public/layout.php`, `assets/css/public-site.css`, `tests/unit/LandingPageContractTest.php`, `docs/STATUS.md`, `docs/CHANGELOG.md`.
+- **Commit implementasi:** `c8d506068b082624f59c006181fc6a0f3f11dd30`.
+- **Verifikasi:** Perubahan kode dan regression contract telah dikirim ke branch `main`. PHPUnit, PHP lint, CI, dan browser visual belum dijalankan/diverifikasi dalam sesi ini.
+- **Belum diverifikasi:** Screenshot desktop/mobile pada browser aktual; hasil workflow CI setelah commit; navigasi SPMB pada perangkat nyata.
+- **Berikutnya:** Sinkronkan `main`, jalankan tes sesuai `10-panduan-kerja-ai.md`, lalu periksa header pada desktop dan mobile sebelum menyatakan acceptance.
+
 ## 21 Desember 2026 — Rebuild menyeluruh frontend publik (CSS + PHP/HTML)
 - Screenshot setelah patch CSS membuktikan override bertahap tidak dapat dipercaya: judul section, kartu, dan konten halaman saling menimpa. Penyebab sistemik adalah stylesheet publik 108 KB dengan banyak lapisan historis, struktur renderer yang menggabungkan blok secara implisit, dan navigasi dengan pola kontrol bawaan.
 - Rebuild dilakukan pada sistem tampilan publik bersama, bukan Landing Page saja. assets/css/public-site.css ditulis ulang sebagai design system global; assets/css/landing-page.css ditulis ulang sebagai komposisi Landing Page saja. Seluruh halaman publik/dinamis kembali memakai satu shell header, menu, konten, dan footer.

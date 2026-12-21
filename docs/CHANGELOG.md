@@ -1,3 +1,11 @@
+## 2026-12-21 — Revisi header publik dan tautan SPMB
+- Ganti identitas header menjadi "MTsN 4 JOMBANG" dan "Portal Informasi Terpadu".
+- Ganti label PPID di kanan header dengan tombol merah "SPMB" yang membuka https://spmb.mtsn4jombang.org/ pada tab baru.
+- Tambahkan styling tombol responsif, hover/focus, dan cache-busting stylesheet.
+- Tambahkan regression contract untuk branding dan tautan SPMB.
+- Commit implementasi: c8d506068b082624f59c006181fc6a0f3f11dd30.
+- PHPUnit, PHP lint, CI, dan browser visual acceptance belum dijalankan pada sesi perubahan ini.
+
 ## 2026-12-21 — Finalisasi kontrak frontend
 - Perbaiki literal newline pada CSS yang membuat aturan tambahan tidak terbaca browser.
 - Pulihkan kontrak SEO noindex, preview/mockup, URL Hero Media Library, markup page-content, dan wrapper CTA tanpa mengubah perilaku data.
