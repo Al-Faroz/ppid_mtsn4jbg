@@ -284,6 +284,7 @@ final class HalamanManagementTest extends CIUnitTestCase
             . '<iframe src="https://attacker.example"></iframe>';
 
         $safeHtml = $service->sanitizeRichTextForOutput($legacyHtml);
+        $this->assertSame($safeHtml, $service->sanitizeRichTextForOutput($safeHtml), 'Sanitasi harus idempoten agar preview dan render berulang tidak mengubah markup.');
 
         $this->assertStringContainsString('<h2 align="center">Judul lama</h2>', $safeHtml);
         $this->assertStringContainsString('<strong>tebal</strong>', $safeHtml);
