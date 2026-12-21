@@ -78,6 +78,43 @@
 document.querySelectorAll('.rich-form').forEach(function(form){
     const editor=form.querySelector('[contenteditable=true]');
     const output=form.querySelector('textarea[name=konten]');
+    const historyButtons={undo:form.querySelector('[data-command="undo"]'),redo:form.querySelector('[data-command="redo"]')};
+    const history=[editor.innerHTML];
+    let historyIndex=0;
+    let restoringHistory=false;
+    function updateHistoryButtons(){
+        if(historyButtons.undo)historyButtons.undo.disabled=historyIndex<=0;
+        if(historyButtons.redo)historyButtons.redo.disabled=historyIndex>=history.length-1;
+    }
+    function recordEditorChange(){
+        if(restoringHistory)return;
+        const snapshot=editor.innerHTML;
+        if(snapshot===history[historyIndex])return;
+        history.splice(historyIndex+1);
+        history.push(snapshot);
+        if(history.length>100)history.shift();
+        historyIndex=history.length-1;
+        updateHistoryButtons();
+    }
+    function restoreEditorHistory(direction){
+        const nextIndex=historyIndex+(direction==='undo'?-1:1);
+        if(nextIndex<0||nextIndex>=history.length)return;
+        historyIndex=nextIndex;
+        restoringHistory=true;
+        editor.innerHTML=history[historyIndex];
+        editor.focus();
+        const range=document.createRange();
+        range.selectNodeContents(editor);
+        range.collapse(false);
+        const selection=window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        restoringHistory=false;
+        editor.dispatchEvent(new Event('input',{bubbles:true}));
+        updateHistoryButtons();
+    }
+    editor.addEventListener('input',recordEditorChange);
+    updateHistoryButtons();
     function currentRange(){
         const selection=window.getSelection();
         if(!selection||selection.rangeCount===0)return null;
@@ -254,8 +291,12 @@ document.querySelectorAll('.rich-form').forEach(function(form){
     form.querySelectorAll('[data-command]').forEach(function(button){
         button.addEventListener('mousedown',function(event){event.preventDefault();});
         button.addEventListener('click',function(){
-            editor.focus();
             const command=button.dataset.command;
+            if(command==='undo'||command==='redo'){
+                restoreEditorHistory(command);
+                return;
+            }
+            editor.focus();
             if(command==='bold')wrapInline('strong');
             else if(command==='italic')wrapInline('em');
             else if(command==='underline')wrapInline('u');
