@@ -130,7 +130,7 @@ jobs:
           counts="$(mysql --batch --skip-column-names --host=127.0.0.1 --user=root --password=root ppid_test -e "SELECT (SELECT COUNT(*) FROM menu), (SELECT COUNT(*) FROM sub_menu), (SELECT COUNT(*) FROM tahun), (SELECT COUNT(*) FROM jenis_objek), (SELECT COUNT(*) FROM halaman), (SELECT COUNT(*) FROM objek), (SELECT COUNT(*) FROM halaman_blok), (SELECT COUNT(*) FROM struktur_organisasi), (SELECT COUNT(*) FROM indeks_pencarian);")"
           actual="$(printf '%s' "$counts" | tr '\t' ' ')"
           echo "Seeded row counts (menu submenu tahun jenis_objek halaman objek halaman_blok struktur_organisasi indeks_pencarian): $actual"
-          test "$actual" = "7 29 0 7 35 2 2 0 0"
+          test "$actual" = "7 29 0 8 35 2 2 0 0"
           # The starter website contains blank draft pages and only live
           # integration objects. No simulated editorial records are seeded.
           item_count="$(mysql --batch --skip-column-names --host=127.0.0.1 --user=root --password=root ppid_test -e "SELECT COUNT(*) FROM item_konten;")"
@@ -144,7 +144,7 @@ jobs:
           test "$unlinked_menu_count" = "0"
           unlinked_submenu_count="$(mysql --batch --skip-column-names --host=127.0.0.1 --user=root --password=root ppid_test -e "SELECT COUNT(*) FROM sub_menu sm LEFT JOIN halaman h ON h.id=sm.halaman_id WHERE h.id IS NULL;")"
           test "$unlinked_submenu_count" = "0"
-          legacy_object_type_count="$(mysql --batch --skip-column-names --host=127.0.0.1 --user=root --password=root ppid_test -e "SELECT COUNT(*) FROM jenis_objek WHERE kode NOT IN ('tombol_cta','datatable','grafik','statistik','kalender','album_foto_drive','embed_internal') AND aktif=1;")"
+          legacy_object_type_count="$(mysql --batch --skip-column-names --host=127.0.0.1 --user=root --password=root ppid_test -e "SELECT COUNT(*) FROM jenis_objek WHERE kode NOT IN ('tombol_cta','datatable','grafik','statistik','kalender','album_foto_drive','embed_internal','embed_html') AND aktif=1;")"
           test "$legacy_object_type_count" = "0"
           admin_count="$(mysql --batch --skip-column-names --host=127.0.0.1 --user=root --password=root ppid_test -e "SELECT COUNT(*) FROM users WHERE username='ci-superadmin';")"
           group_count="$(mysql --batch --skip-column-names --host=127.0.0.1 --user=root --password=root ppid_test -e "SELECT COUNT(*) FROM auth_groups_users WHERE \`group\`='superadmin';")"
