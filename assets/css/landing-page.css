@@ -232,3 +232,9 @@
  .layout-landing .page-content{grid-template-columns:1fr}
  .layout-landing .page-content>.page-block-wrap,.layout-landing .page-content>.page-block-wrap.is-cta,.layout-landing .page-content>.page-block-wrap.is-statistic{grid-column:1/-1}
 }
+
+@media(max-width:800px){
+ .layout-landing .site-nav-inner{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end}
+ .layout-landing .site-nav-inner>ul{display:none;flex:0 0 100%;grid-template-columns:1fr;flex-direction:column;align-items:stretch}
+ .layout-landing .site-nav.is-open .site-nav-inner>ul{display:flex}
+}
