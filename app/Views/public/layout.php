@@ -43,7 +43,7 @@
     <?php if ($ogImage !== ''): ?><meta property="og:image" content="<?= esc($ogImage, 'attr') ?>"><?php endif ?>
     <meta name="twitter:card" content="<?= $ogImage !== '' ? 'summary_large_image' : 'summary' ?>">
     <link rel="icon" href="<?= esc($faviconUrl, 'attr') ?>" type="<?= esc($faviconType, 'attr') ?>">
-    <link rel="stylesheet" href="<?= esc(base_url('assets/css/public-site.css') . '?v=20261221-revisi-tampilan-1', 'attr') ?>">
+    <link rel="stylesheet" href="<?= esc(base_url('assets/css/public-site.css') . '?v=20261221-responsive-r1', 'attr') ?>">
     <?php if ($templateName === 'landing'): ?><link rel="stylesheet" href="<?= esc(base_url('assets/css/landing-page.css') . '?v=20261221-revisi-tampilan-1', 'attr') ?>"><?php endif ?>
 </head>
 <?php
