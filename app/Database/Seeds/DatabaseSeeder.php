@@ -9,6 +9,7 @@ class DatabaseSeeder extends Seeder
     public function run()
     {
         $this->call('PpidRegistrySeeder');
+        $this->call('PpidEmbedHtmlObjectsSeeder');
         $this->call('PpidTaxonomySeeder');
         $this->call('PpidAdminSeeder');
         $this->call('PpidSettingsSeeder');
