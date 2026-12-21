@@ -1,3 +1,7 @@
+## 21 Desember 2026 — Pemilih visual gambar SEO Open Graph
+- Pengaturan SEO OG Default kini memakai dropdown Media Library, thumbnail pratinjau, opsi URL eksternal, dan pilihan fallback bawaan. Admin tidak perlu mengetahui ID media.
+- Nilai media tetap disimpan dalam format `/media/ID`; validasi server untuk media aktif bertipe gambar tetap digunakan. Deploy dan uji simpan di hosting masih diperlukan.
+
 
 ## 21 Desember 2026 — Social preview default (Open Graph)
 - Public layout selalu menyediakan fallback `og:image` ke endpoint raster PNG `/seo/og-image.png` ketika pengaturan `seo_og_default` kosong; URL gambar dari pengaturan tetap menjadi prioritas.
