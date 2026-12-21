@@ -163,22 +163,22 @@ Tujuan: menampilkan halaman/aplikasi dari subdomain milik/dikelola madrasah di d
 8. Aplikasi dengan data terbatas tidak boleh di-embed publik tanpa otorisasi sesuai.
 9. Tolak mixed content, open redirect, dan sumber non-HTTPS di production.
 
-### 6.8 Embed HTML (paket HTML terisolasi)
+### 6.8 Embed HTML (satu file HTML mandiri)
 
-Tujuan: menampilkan dokumen HTML statis atau aplikasi front-end ringan yang disediakan madrasah (misalnya bagan organisasi dan formulir layanan) sebagai bagian halaman publik. Embed HTML adalah jenis Objek tersendiri dan tidak mengubah kontrak Embed Internal.
+Tujuan: menampilkan satu dokumen HTML statis yang disediakan madrasah (misalnya bagan organisasi atau tampilan formulir layanan) sebagai bagian halaman publik. Embed HTML adalah jenis Objek tersendiri dan tidak mengubah kontrak Embed Internal.
 
-1. Super Admin dan Operator yang memiliki akses Library Objek dapat membuat/mengelola instance Embed HTML. Pengunggahan paket dilakukan melalui form Objek; format yang diterima adalah ZIP berisi satu paket web statis, bukan arsip aplikasi server.
-2. Paket V1 wajib memiliki `index.html` pada direktori root ZIP. Dukungan pemilihan entrypoint/subdirektori belum tersedia. Simpan paket di luar `public/`, misalnya `writable/uploads/html-packages/{object-id}/{package-version}/`; database menyimpan metadata paket, entrypoint relatif, ukuran, checksum, versi, dan status.
-3. Jangan pernah mengekstrak arsip secara langsung tanpa validasi. Tolak path traversal/absolute path, symlink, nama file berbahaya, arsip terenkripsi, file executable/server-side (PHP, CGI, DLL, EXE, dll.), nested archive, jumlah file/ukuran total/rasio kompresi di atas batas, dan entrypoint yang tidak ditemukan. Ekstraksi dilakukan ke direktori sementara lalu dipindahkan atomik setelah validasi.
-4. Sajikan file paket hanya melalui controller publik yang memetakan ID Objek aktif dan path relatif tervalidasi ke direktori paket. Jangan expose direktori writable, jangan menerima filesystem path dari request, dan jangan izinkan directory listing. MIME ditentukan dari allowlist ekstensi; kirim `X-Content-Type-Options: nosniff`, cache policy yang sesuai, serta CSP pembatas.
-5. HTML paket dirender dalam iframe sandbox dengan `allow-scripts` dan `allow-forms` bila diperlukan, tetapi tanpa `allow-same-origin`, `allow-top-navigation`, `allow-popups`, atau akses parent. Jangan menyuntikkan HTML paket ke DOM/origin utama PPID. Respons dokumen juga menerapkan CSP sandbox agar isolasi tidak hanya bergantung pada atribut iframe.
-6. Resource relatif (CSS, JS, gambar, font) diperbolehkan di dalam paket. Permintaan eksternal dibatasi oleh CSP; tidak ada PHP/server-side execution, akses cookie/session PPID, atau akses langsung ke database. Form submission harus diblokir sampai endpoint HTTPS resmi didaftarkan dalam allowlist. Pada implementasi V1 saat ini, CSP menetapkan `form-action 'none'` dan `connect-src 'none'`; form hanya dapat ditampilkan, belum dapat mengirim data. Jangan menyatakan PTSP/Pengaduan siap menerima kiriman sebelum integrasi endpoint dan pengujian alur data selesai.
-7. Validasi dan sanitasi bukan pengganti sandbox. Paket tetap dianggap konten tidak tepercaya. Upload dibatasi ukuran dan jumlah file, dicatat pada Audit Log, serta dilakukan secara transaksional untuk metadata. Penggantian paket menghasilkan versi baru; versi aktif sebelumnya tidak dihapus sampai pergantian berhasil. Penghapusan Objek harus mempertimbangkan referensi halaman dan paket.
-8. Preview tersedia untuk Operator sebelum publish. Empty state harus menyatakan paket belum diunggah; jangan menampilkan konten contoh/dummy.
-9. Backup database saja tidak cukup: backup juga harus mencakup direktori paket di `writable/uploads/html-packages`. Prosedur restore memverifikasi checksum dan kecocokan metadata.
+1. Super Admin dan Operator yang memiliki akses Library Objek dapat mengunggah tepat satu file berekstensi `.html` melalui form Objek. ZIP, arsip, direktori, dan unggahan multi-file tidak diterima.
+2. Ukuran file maksimal 5 MB. Simpan file di luar `public/`, misalnya `writable/uploads/html-embeds/{object-id}/{version}.html`. Database hanya menyimpan metadata file: nama versi, ukuran, checksum SHA-256, waktu unggah, dan status.
+3. HTML harus mandiri: CSS dan JavaScript ditulis inline; gambar boleh menggunakan data URI. File pendamping, stylesheet/script eksternal, font eksternal, dan dependensi jaringan bukan bagian V1.
+4. Sajikan dokumen hanya melalui controller publik yang memetakan ID Objek aktif ke file aktif tervalidasi. Jangan expose direktori writable, jangan menerima filesystem path dari request, dan jangan izinkan directory listing. Kirim `Content-Type: text/html`, `X-Content-Type-Options: nosniff`, cache policy, dan CSP pembatas.
+5. HTML dirender dalam iframe sandbox dengan `allow-scripts` tanpa `allow-same-origin`, `allow-forms`, `allow-top-navigation`, atau akses parent. Respons dokumen juga menerapkan CSP sandbox. Script inline boleh berjalan dalam batas origin opaque.
+6. Akses jaringan keluar, koneksi API, pengiriman form, navigasi top-level, popup, object/embed, dan pemuatan sumber eksternal diblokir pada V1. Formulir PTSP/Pengaduan hanya boleh menjadi tampilan; jangan menyatakan siap menerima kiriman sebelum endpoint HTTPS resmi dirancang, diizinkan, dan diuji melalui revisi Master.
+7. File dianggap konten tidak tepercaya. Validasi ekstensi, MIME/isi, ukuran, dan struktur HTML; tolak file server-side/executable. Upload dicatat pada Audit Log dan perubahan metadata harus transaksional. File versi aktif sebelumnya dipertahankan sampai versi baru berhasil diaktifkan.
+8. Preview tersedia untuk Operator sebelum publish. Empty state menyatakan file belum diunggah; jangan menampilkan konten contoh/dummy.
+9. Backup database saja tidak cukup: backup juga harus mencakup `writable/uploads/html-embeds`. Prosedur restore memverifikasi checksum dan kecocokan metadata.
 10. Objek seed yang dipetakan ke Embed HTML: `SEED:2_E:Struktur Organisasi — Embed`, `SEED:4_A:PTSP — Formulir`, dan `SEED:4_B:Pengaduan — Formulir`. Migrasi hanya mengubah tiga instance tersebut; instance Embed Internal lainnya tidak ikut dikonversi.
 
-HTML bebas hanya dapat ditambahkan melalui keputusan terpisah beserta threat model dan sanitasi.
+HTML bebas hanya dapat ditambahkan melalui satu file HTML mandiri sesuai batas sandbox di atas; tidak ada mekanisme ZIP/paket multi-file pada V1.
 
 ## 7. Media dan integrasi
 
