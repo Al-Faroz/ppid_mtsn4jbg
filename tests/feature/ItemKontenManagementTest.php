@@ -57,6 +57,38 @@ final class ItemKontenManagementTest extends CIUnitTestCase
         $this->assertStringContainsString('Tampilan tabel', $body);
     }
 
+    public function testWordPressDatatableIsReadOnlyInManagerAndRejectsMutations(): void
+    {
+        $this->fixtureDb->table('objek')->where('id', $this->objectId)->update([
+            'konfigurasi' => json_encode([
+                'dataset_sumber' => 'wordpress.berita',
+                'tampilan' => 'kartu',
+                'kolom' => [['field' => 'judul', 'label' => 'Judul']],
+            ]),
+        ]);
+
+        $index = $this->get('/manager/item-konten/' . $this->objectId);
+        $index->assertOK();
+        $body = (string) $index->response()->getBody();
+        $this->assertStringContainsString('Dataset baca-saja.', $body);
+        $this->assertStringContainsString('snapshot WordPress Matsafour', $body);
+        $this->assertStringNotContainsString('/manager/item-konten/' . $this->objectId . '/new', $body);
+
+        $this->get('/manager/item-konten/' . $this->objectId . '/new')
+            ->assertRedirectTo('manager/item-konten/' . $this->objectId);
+        $this->postWithCsrf('/manager/item-konten/' . $this->objectId, $this->payload())
+            ->assertNotFound();
+        $this->postWithCsrf('/manager/item-konten/' . $this->objectId . '/999999', $this->payload())
+            ->assertNotFound();
+        $this->postWithCsrf('/manager/item-konten/' . $this->objectId . '/999999/delete')
+            ->assertNotFound();
+        $this->postWithCsrf('/manager/item-konten/' . $this->objectId . '/999999/restore')
+            ->assertNotFound();
+
+        $this->assertSame(0, $this->fixtureDb->table('item_konten')
+            ->where('objek_id', $this->objectId)->countAllResults());
+    }
+
     public function testDatatableItemFormAndPersistenceFollowConfiguredColumns(): void
     {
         $columns = [
