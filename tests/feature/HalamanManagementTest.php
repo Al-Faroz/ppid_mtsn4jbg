@@ -824,7 +824,7 @@ final class HalamanManagementTest extends CIUnitTestCase
     public function testRichTextSurvivesSaveReopenPreviewAndPublicRendering(): void
     {
         $pageId = $this->createPage('rich-text-lifecycle');
-        $service = new \\App\\Services\\PageBlockService($this->fixtureDb);
+        $service = new \App\Services\PageBlockService($this->fixtureDb);
         $blockId = $service->createRichText($pageId);
         $legacyHtml = '<h2 align="center">Konten lintas alur</h2>'
             . '<p><strong>Teks tebal</strong> dan <a href="/layanan">tautan internal</a>.</p>'
