@@ -139,13 +139,61 @@ $currentAsset = (string) ($values[$key] ?? '');
 </select>
 <div class="form-text">Unggah aset melalui <a href="<?= site_url('manager/media') ?>" target="_blank" rel="noopener">Media Library</a>, lalu pilih di sini. <?= $isFavicon ? 'Gunakan PNG persegi 32×32 atau 48×48.' : 'Logo mendukung JPEG, PNG, GIF, dan WebP. Favicon hanya PNG.' ?></div>
 <?php elseif ($key === 'seo_og_default'): ?>
-<input class="form-control" id="<?= esc($key) ?>" name="<?= esc($key) ?>" list="seo-og-media-options" value="<?= esc((string) $values[$key]) ?>" placeholder="https://... atau /media/ID" <?= $locked ?>>
-<datalist id="seo-og-media-options">
-<?php foreach (($mediaFiles ?? []) as $media): ?>
-<option value="/media/<?= (int) $media['id'] ?>"><?= esc($media['judul']) ?> (<?= esc($media['mime_type'] ?? 'gambar') ?>)</option>
-<?php endforeach ?>
-</datalist>
-<div class="form-text">Isi URL gambar HTTP(S) atau pilih alamat gambar dari Media Library dengan format /media/ID. Hanya JPEG, PNG, GIF, dan WebP yang didukung.</div>
+<?php
+$currentOg = (string) ($values[$key] ?? '');
+$currentOgIsMedia = preg_match('~^/media/[1-9][0-9]*$~D', $currentOg) === 1;
+$currentOgPreview = $currentOg !== '' ? (str_starts_with($currentOg, '/media/') ? site_url(ltrim($currentOg, '/')) : $currentOg) : '';
+?>
+<div class="d-flex flex-wrap align-items-start gap-3 mb-2">
+    <div class="border rounded bg-light d-flex align-items-center justify-content-center p-2" style="width:180px;height:100px;flex:0 0 auto">
+        <img id="seo-og-preview" src="<?= esc($currentOgPreview, 'attr') ?>" alt="Pratinjau gambar social sharing" style="max-width:100%;max-height:100%;object-fit:contain;<?= $currentOgPreview === '' ? 'display:none;' : '' ?>">
+        <span id="seo-og-empty" class="small text-muted" <?= $currentOgPreview !== '' ? 'hidden' : '' ?>>Belum memilih gambar</span>
+    </div>
+    <div class="flex-grow-1" style="min-width:260px">
+        <label class="form-label" for="seo-og-default-picker">Pilih gambar dari Media Library</label>
+        <select class="form-select" id="seo-og-default-picker" <?= $locked ?>>
+            <option value="">Gunakan gambar preview bawaan</option>
+            <?php foreach (($mediaFiles ?? []) as $media): ?>
+            <option value="/media/<?= (int) $media['id'] ?>" <?= $currentOg === '/media/'.(int)$media['id'] ? 'selected' : '' ?>><?= esc($media['judul']) ?> (<?= esc($media['mime_type'] ?? 'gambar') ?>)</option>
+            <?php endforeach ?>
+        </select>
+        <div class="form-text">Pilih gambar yang akan tampil saat tautan dibagikan ke WhatsApp, Facebook, dan platform lain.</div>
+        <div class="mt-2"><a class="btn btn-sm btn-outline-secondary" href="<?= site_url('manager/media') ?>" target="_blank" rel="noopener">Buka Media Library</a></div>
+    </div>
+</div>
+<div class="mt-2">
+    <label class="form-label" for="seo-og-external">Atau gunakan URL gambar eksternal (HTTP/HTTPS)</label>
+    <input class="form-control" type="url" id="seo-og-external" placeholder="https://contoh.sch.id/gambar-preview.jpg" value="<?= $currentOg !== '' && !$currentOgIsMedia ? esc($currentOg) : '' ?>" <?= $locked ?>>
+    <div class="form-text">Gunakan gambar rasio 1200 × 630 agar preview social sharing tampil optimal. Pilihan Media Library tetap menjadi cara yang disarankan.</div>
+</div>
+<input type="hidden" id="seo_og_default" name="seo_og_default" value="<?= esc($currentOg) ?>">
+<script>
+(function () {
+    const picker = document.getElementById('seo-og-default-picker');
+    const external = document.getElementById('seo-og-external');
+    const hidden = document.getElementById('seo_og_default');
+    const preview = document.getElementById('seo-og-preview');
+    const empty = document.getElementById('seo-og-empty');
+    if (!picker || !external || !hidden || !preview || !empty) return;
+    const update = () => {
+        const value = external.value.trim() || picker.value;
+        hidden.value = value;
+        if (!value) {
+            preview.removeAttribute('src');
+            preview.style.display = 'none';
+            empty.hidden = false;
+            return;
+        }
+        preview.src = value.startsWith('/media/') ? '<?= esc(rtrim(site_url(), '/'), 'js') ?>' + value : value;
+        preview.style.display = '';
+        empty.hidden = true;
+    };
+    picker.addEventListener('change', () => { if (picker.value) external.value = ''; update(); });
+    external.addEventListener('input', () => { if (external.value.trim()) picker.value = ''; update(); });
+    preview.addEventListener('error', () => { preview.style.display = 'none'; empty.hidden = false; });
+    update();
+})();
+</script>
 <?php elseif (in_array($key, ['drive_album_sources', 'embed_internal_sources'], true)): ?>
 <?php $sourceLocked = $key === 'drive_album_sources' ? ($canEditDriveSources ? '' : 'disabled') : ($canEditEmbedSources ? '' : 'disabled'); ?>
 <textarea class="form-control font-monospace" id="<?= esc($key) ?>" name="<?= esc($key) ?>" rows="6" <?= $sourceLocked ?>><?= esc((string) $values[$key]) ?></textarea>
