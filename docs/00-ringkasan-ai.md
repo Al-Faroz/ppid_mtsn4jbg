@@ -19,7 +19,7 @@
 5. Semua perubahan frontend harus diuji pada desktop, tablet, dan mobile; jangan menambah override CSS historis sebagai tambalan.
 
 ## Kondisi kerja terakhir
-- Frontend publik telah direbuild menyeluruh dan dilanjutkan penyelarasan visual Master CMS v3.5: SAPA green glassmorphism, CTA konsisten, urutan section Berita sebelum Program, navigasi frosted/pill, Program feature surface, animasi reveal/count-up, serta penyempurnaan kontak/footer.
+- Koreksi Green Glass Master v3.5 §18 telah diterapkan setelah audit menemukan permukaan SAPA sebelumnya terlalu opak. Token glass kini mengikuti rgba(5,47,39,.54) dan rgba(255,255,255,.18), dengan blur/saturate, highlight, emerald glow, dan fallback. Bahasa visual meluas ke navigasi, CTA, kartu section, statistik, dan latar area publik; Hero background image tetap.
 - Renderer Landing Page mengurutkan kelompok presentasi tanpa mengubah urutan data halaman_blok. Regression test unit dan feature ditambahkan untuk kontrak visual serta urutan section.
 - CI belum melaporkan workflow/status untuk HEAD terakhir dan browser visual acceptance belum dilakukan. Jangan menyatakan FIX sebelum pemeriksaan screenshot desktop, tablet, dan mobile.
 - File utama: assets/css/public-site.css, assets/css/landing-page.css, app/Views/public/page.php, layout.php, objects/statistik.php, dan tes Landing Page.
