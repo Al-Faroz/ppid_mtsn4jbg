@@ -1,3 +1,13 @@
+## 21 Desember 2026 — Audit fondasi Teks Kaya terhadap Master CMS v3.7
+
+- CI commit `971b609fbc6bd0cc1d64b14a45de7198599c2d8a` lulus pada MariaDB 10.4 dan MySQL 5.7.
+- Audit statis Page Editor, `PageBlockService`, `composer.json`, dan Master CMS §5.6 menunjukkan fondasi saat ini masih native `contenteditable` + DOM Range. Fitur dasar, simpan eksplisit, sanitasi server-side, dan relasi Media Library sudah ada.
+- Gap V2 yang belum terpenuhi: H1/H4–H6 lengkap, strike/sub/sup/inline code, token tipografi, nested list, undo/redo, galeri, tabel visual, video/audio aman, group/columns/spacer/accordion, inserter/outline/duplicate/transform, rich paste tersanitasi, drag/drop terkontrol, dan acceptance aksesibilitas/browser.
+- Keputusan: tidak menambah toolbar secara kosmetik dan tidak migrasi langsung. Pertahankan konten HTML lama; lakukan POC terisolasi Tiptap/ProseMirror dan Quill 2 dengan aset lokal, schema, adapter legacy, sanitizer, dan renderer sebagai kriteria pembanding.
+- Audit lengkap: `docs/EDITOR-RICH-TEXT-AUDIT-v3.7.md`. Dokumen evaluasi v3.0 ditandai sebagai arsip historis.
+- Batas: audit statis saja. Browser acceptance, uji visual desktop/tablet/mobile, dan pemeriksaan konten produksi belum dilakukan.
+- Berikutnya: Tahap A kontrak konten + fixture legacy; setelah itu POC editor terisolasi. Jangan mengaktifkan editor baru di Page Editor sampai acceptance round-trip dan keamanan lulus.
+
 ## 21 Desember 2026 — Penyederhanaan Embed HTML menjadi satu file mandiri
 - Keputusan produk: Embed HTML V1 menerima tepat satu file .html per Objek; ZIP, direktori, arsip, dan unggahan multi-file tidak digunakan.
 - File disimpan di luar public pada writable/uploads/html-embeds/{object-id}/{version}.html. Metadata mencatat versi, nama file, ukuran, SHA-256, waktu unggah, dan status.
