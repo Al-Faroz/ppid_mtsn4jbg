@@ -1,3 +1,11 @@
+## 21 Desember 2026 — Pembersihan panel section dan padding objek
+- Screenshot terbaru menunjukkan panel hijau/mint besar berasal dari CSS wrapper `.landing-section`: background gradient, border, shadow, dan padding diterapkan ke kelompok heading + objek, sehingga menciptakan panel luar yang tidak diperlukan.
+- CSS lama yang menargetkan `.page-content > .page-block-wrap` sudah tidak sesuai struktur HTML saat ini karena blok berada di dalam `.landing-section`. Aturan duplikat/bertentangan dibersihkan; styling section sekarang transparan tanpa panel, border, shadow, atau padding luar.
+- Kartu layanan dan statistik mempertahankan permukaan putih masing-masing dengan padding internal terukur. Nilai dan satuan statistik dipisah menjadi elemen inline agar tidak terpecah pada lebar kartu normal.
+- Menu responsif dipertahankan sebagai lapisan navigasi tersendiri. Cache stylesheet diperbarui; regression tests ditambahkan.
+- Belum ada browser visual acceptance dari lingkungan lokal. CI perlu selesai dan halaman harus dicek ulang di desktop/mobile.
+- Tidak ada perubahan database atau konten.
+
 ## 21 Desember 2026 — Isolasi grid Landing, perapian SAPA, dan navigasi publik
 - Audit HEAD `9fc41087a1067ed00518b8cb9788d50de9ee2d8f` menemukan akar overlap: `page.php` membungkus beberapa blok dalam `.landing-section`, tetapi grid sebelumnya hanya diterapkan ke `.page-content`; wrapper section tidak memiliki grid sendiri sehingga aturan kolom CTA/Statistik tidak berlaku pada anaknya.
 - `landing-page.css` juga memuat aturan navigasi lama yang menimpa perilaku navigasi bersama, termasuk submenu absolut pada breakpoint ponsel. Ditambahkan lapisan akhir untuk mengunci perilaku desktop/mobile pada struktur markup aktual.
