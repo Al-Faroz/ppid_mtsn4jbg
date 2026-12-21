@@ -53,7 +53,7 @@ $currentPath = trim(service('uri')->getPath(), '/');
                 <li class="menu-item <?= str_starts_with($currentPath, 'manager/media') ? 'active' : '' ?>"><a href="<?= site_url('manager/media') ?>" class="menu-link"><i class="menu-icon tf-icons bx bx-images"></i><div>Media Library</div></a></li>
                 <li class="menu-item <?= str_starts_with($currentPath, 'manager/master/setting/integrasi') ? 'active' : '' ?>"><a href="<?= site_url('manager/master/setting/integrasi') ?>" class="menu-link"><i class="menu-icon tf-icons bx bx-cloud"></i><div>Sumber Tepercaya</div></a></li>
                 <li class="menu-header small text-uppercase"><span class="menu-header-text">Integrasi &amp; Sinkronisasi</span></li>
-                <li class="menu-item <?= str_starts_with($currentPath, 'manager/master/setting/wp') ? 'active' : '' ?>"><a href="<?= site_url('manager/master/setting/wp') ?>" class="menu-link"><i class="menu-icon tf-icons bxl-wordpress"></i><div>WordPress</div></a></li>
+                <li class="menu-item <?= str_starts_with($currentPath, 'manager/master/setting/wp') ? 'active' : '' ?>"><a href="<?= site_url('manager/master/setting/wp') ?>" class="menu-link"><i class="menu-icon tf-icons bx bxl-wordpress"></i><div>WordPress</div></a></li>
                 <li class="menu-item <?= str_starts_with($currentPath, 'manager/master/setting/sapa') ? 'active' : '' ?>"><a href="<?= site_url('manager/master/setting/sapa') ?>" class="menu-link"><i class="menu-icon tf-icons bx bx-support"></i><div>SAPA</div></a></li>
                 <?php if ($isSuperAdmin) : ?>
                     <li class="menu-header small text-uppercase"><span class="menu-header-text">Administrasi Sistem</span></li>
@@ -62,7 +62,7 @@ $currentPath = trim(service('uri')->getPath(), '/');
                         <a href="<?= url_to('manager-system') ?>" class="menu-link"><i class="menu-icon tf-icons bx bx-cog"></i><div>Area Super Admin</div></a>
                     </li>
                     <li class="menu-item"><a href="<?= site_url('manager/master/users') ?>" class="menu-link"><i class="menu-icon tf-icons bx bx-user"></i><div>Pengguna</div></a></li>
-                    <li class="menu-item"><a href="<?= site_url('manager/master/activity') ?>" class="menu-link"><i class="menu-icon tf-icons bx bx-menu"></i><div>Activity Log</div></a></li>
+                    <li class="menu-item"><a href="<?= site_url('manager/master/activity') ?>" class="menu-link"><i class="menu-icon tf-icons bx bx-list-ul"></i><div>Activity Log</div></a></li>
                     <li class="menu-header small text-uppercase"><span class="menu-header-text">Pengaturan</span></li>
                     <?php foreach (['umum'=>'Umum','sosial'=>'Sosial Media','link'=>'Link Eksternal','seo'=>'SEO'] as $key=>$label): ?>
                     <li class="menu-item"><a href="<?= site_url('manager/master/setting/'.$key) ?>" class="menu-link"><i class="menu-icon tf-icons bx bx-cog"></i><div><?= esc($label) ?></div></a></li>
