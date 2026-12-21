@@ -328,6 +328,12 @@ final class LandingPageContractTest extends CIUnitTestCase
         $this->assertStringContainsString('min-height:0', $landingStyles);
         $this->assertStringContainsString('news-card-image-placeholder', $newsView);
         $this->assertStringContainsString('Dokumentasi belum tersedia', $newsView);
+
+        $this->assertStringContainsString('grid-template-columns:minmax(0,.88fr) minmax(440px,1.12fr)', $publicStyles);
+        $this->assertStringContainsString('grid-template-areas:"heading heading" "kpis details"', $publicStyles);
+        $this->assertStringContainsString('font-size:clamp(2.05rem,3.45vw,3.15rem)', $publicStyles);
+        $this->assertStringContainsString('grid-column:span 3', $landingStyles);
+        $this->assertStringContainsString('width:min(100%,220px)', $landingStyles);
     }
 
 }
