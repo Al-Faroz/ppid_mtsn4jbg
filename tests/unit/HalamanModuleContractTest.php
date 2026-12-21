@@ -12,8 +12,13 @@ final class HalamanModuleContractTest extends CIUnitTestCase
         $this->assertStringContainsString('range.extractContents()', $view);
         $this->assertStringContainsString('data-command="align"', $view);
         $this->assertStringContainsString('data-command="separator"', $view);
+        $this->assertStringContainsString('data-command="indent"', $view);
+        $this->assertStringContainsString('function indentBlock(direction)', $view);
+        $this->assertStringContainsString('ppid-indent-3', $view);
         $this->assertStringContainsString('mailto:|\\/(?!\\/)|#', $view);
         $this->assertStringNotContainsString('document.execCommand', $view);
+        $this->assertStringContainsString('p[align|class]', file_get_contents(APPPATH . 'Services/PageBlockService.php'));
+        $this->assertStringContainsString('array_intersect($classes, [\'ppid-indent-1\'', file_get_contents(APPPATH . 'Services/PageBlockService.php'));
         $this->assertStringContainsString("getData('text/plain')", $view);
         $this->assertStringContainsString("const lines=plainText.split('\\n');", $view);
         $this->assertStringContainsString("editor.addEventListener('paste'", $view);

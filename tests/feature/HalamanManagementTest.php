@@ -827,7 +827,7 @@ final class HalamanManagementTest extends CIUnitTestCase
         $service = new \App\Services\PageBlockService($this->fixtureDb);
         $blockId = $service->createRichText($pageId);
         $legacyHtml = '<h2 align="center">Konten lintas alur</h2>'
-            . '<p><strong>Teks tebal</strong>, <code>kode-contoh</code>, dan <a href="/layanan">tautan internal</a>.</p>'
+            . '<p class="ppid-indent-2 injected-class" style="position:fixed"><strong>Teks tebal</strong>, <code>kode-contoh</code>, dan <a href="/layanan">tautan internal</a>.</p>'
             . '<table><tbody><tr><th scope="col">Jenis</th><td>Informasi</td></tr></tbody></table>'
             . '<script>alert(document.cookie)</script><a href="javascript:alert(1)">Jangan jalankan</a>';
 
@@ -841,6 +841,9 @@ final class HalamanManagementTest extends CIUnitTestCase
             ->where('id', $blockId)->get()->getRow('konten');
         $this->assertStringContainsString('Konten lintas alur', $stored);
         $this->assertStringContainsString('<code>kode-contoh</code>', $stored);
+        $this->assertStringContainsString('class="ppid-indent-2"', $stored);
+        $this->assertStringNotContainsString('injected-class', $stored);
+        $this->assertStringNotContainsString('position:fixed', $stored);
         $this->assertStringNotContainsString('<script', strtolower($stored));
         $this->assertStringNotContainsString('javascript:', strtolower($stored));
 
@@ -853,6 +856,7 @@ final class HalamanManagementTest extends CIUnitTestCase
         $preview->assertSee('Konten lintas alur');
         $this->assertStringContainsString('<strong>Teks tebal</strong>', (string) $preview->response()->getBody());
         $this->assertStringContainsString('<code>kode-contoh</code>', (string) $preview->response()->getBody());
+        $this->assertStringContainsString('class="ppid-indent-2"', (string) $preview->response()->getBody());
 
         $this->postWithCsrf('/manager/halaman/' . $pageId . '/publish')
             ->assertRedirectTo('/manager/halaman/' . $pageId . '/editor');
@@ -861,6 +865,7 @@ final class HalamanManagementTest extends CIUnitTestCase
         $public->assertSee('Konten lintas alur');
         $this->assertStringContainsString('<strong>Teks tebal</strong>', (string) $public->response()->getBody());
         $this->assertStringContainsString('<code>kode-contoh</code>', (string) $public->response()->getBody());
+        $this->assertStringContainsString('class="ppid-indent-2"', (string) $public->response()->getBody());
         $publicHtml = strtolower((string) $public->response()->getBody());
         $this->assertStringNotContainsString('alert(document.cookie)', $publicHtml);
         $this->assertStringNotContainsString('javascript:alert(1)', $publicHtml);

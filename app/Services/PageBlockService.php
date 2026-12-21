@@ -435,7 +435,7 @@ class PageBlockService
     {
         $html = $this->normalizeInlineImages($html);
         $config = HTMLPurifier_Config::createDefault();
-        $config->set('HTML.Allowed', 'p[align],br,strong,b,em,i,u,s,del,sub,sup,code,h1[align],h2[align],h3[align],h4[align],h5[align],h6[align],ul,ol,li,blockquote,a[href|title],hr,table[summary],caption,thead,tbody,tfoot,tr,th[colspan|rowspan|scope],td[colspan|rowspan],colgroup,col[span|width],figure[class],figcaption,img[src|alt|title|width|height]');
+        $config->set('HTML.Allowed', 'p[align|class],br,strong,b,em,i,u,s,del,sub,sup,code,h1[align|class],h2[align|class],h3[align|class],h4[align|class],h5[align|class],h6[align|class],ul,ol,li,blockquote[class],a[href|title],hr,table[summary],caption,thead,tbody,tfoot,tr,th[colspan|rowspan|scope],td[colspan|rowspan],colgroup,col[span|width],figure[class],figcaption,img[src|alt|title|width|height]');
         $config->set('HTML.DefinitionID', 'ppid-rich-text-html5');
         $config->set('HTML.DefinitionRev', 1);
         $config->set('URI.AllowedSchemes', ['http' => true, 'https' => true, 'mailto' => true]);
@@ -479,13 +479,21 @@ class PageBlockService
                 return '';
             }
 
-            foreach (['p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6'] as $tag) {
+            foreach (['p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'blockquote'] as $tag) {
                 foreach ($root->getElementsByTagName($tag) as $block) {
                     $alignment = strtolower($block->getAttribute('align'));
                     if (! in_array($alignment, ['left', 'center', 'right', 'justify'], true)) {
                         $block->removeAttribute('align');
                     } else {
                         $block->setAttribute('align', $alignment);
+                    }
+
+                    $classes = preg_split('/\\s+/', trim($block->getAttribute('class'))) ?: [];
+                    $safeClasses = array_values(array_intersect($classes, ['ppid-indent-1', 'ppid-indent-2', 'ppid-indent-3']));
+                    if ($safeClasses === []) {
+                        $block->removeAttribute('class');
+                    } else {
+                        $block->setAttribute('class', implode(' ', array_unique($safeClasses)));
                     }
                 }
             }

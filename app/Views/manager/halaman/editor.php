@@ -2,7 +2,7 @@
 <?= $this->section('title') ?>Page Editor<?= $this->endSection() ?>
 <?= $this->section('content') ?>
 <style>
-.ppid-editor{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:1rem;align-items:start}.ppid-canvas{min-height:520px;background:#f8f9fc;border:1px solid #e5e7eb;border-radius:.65rem;padding:1rem}.ppid-block{background:#fff;border:1px solid #dfe3eb;border-radius:.55rem;margin-bottom:1rem;overflow:hidden}.ppid-block-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.65rem .85rem;background:#f8f9fc;border-bottom:1px solid #e5e7eb}.ppid-block-body{padding:1rem}.ppid-rich{min-height:150px;border:1px solid #d0d5dd;border-radius:.4rem;padding:.85rem;background:#fff;outline:none}.ppid-rich:focus{border-color:#696cff;box-shadow:0 0 0 .15rem rgba(105,108,255,.15)}.ppid-rich img{max-width:100%;height:auto}.ppid-rich figure{margin:1rem 0}.ppid-rich figure.align-left{text-align:left}.ppid-rich figure.align-center{text-align:center}.ppid-rich figure.align-right{text-align:right}.ppid-rich figcaption{color:#697a8d;font-size:.875rem;margin-top:.35rem}.ppid-rich figure.float-left,.ppid-rich figure.shape-left{float:left;max-width:50%;margin:0 1rem 1rem 0}.ppid-rich figure.float-right,.ppid-rich figure.shape-right{float:right;max-width:50%;margin:0 0 1rem 1rem}.ppid-rich figure.shape-left,.ppid-rich figure.shape-right{shape-outside:margin-box}.editor-media-preview-image{width:46px;height:40px;object-fit:cover;border-radius:.25rem}.inline-image-dialog{width:min(520px,calc(100% - 2rem))}.ppid-toolbar{display:flex;gap:.35rem;flex-wrap:wrap;margin-bottom:.5rem}.ppid-side{position:sticky;top:1rem}@media(max-width:991px){.ppid-editor{grid-template-columns:1fr}.ppid-side{position:static}}
+.ppid-editor{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:1rem;align-items:start}.ppid-canvas{min-height:520px;background:#f8f9fc;border:1px solid #e5e7eb;border-radius:.65rem;padding:1rem}.ppid-block{background:#fff;border:1px solid #dfe3eb;border-radius:.55rem;margin-bottom:1rem;overflow:hidden}.ppid-block-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.65rem .85rem;background:#f8f9fc;border-bottom:1px solid #e5e7eb}.ppid-block-body{padding:1rem}.ppid-rich{min-height:150px;border:1px solid #d0d5dd;border-radius:.4rem;padding:.85rem;background:#fff;outline:none}.ppid-rich:focus{border-color:#696cff;box-shadow:0 0 0 .15rem rgba(105,108,255,.15)}.ppid-rich img{max-width:100%;height:auto}.ppid-rich figure{margin:1rem 0}.ppid-rich figure.align-left{text-align:left}.ppid-rich figure.align-center{text-align:center}.ppid-rich figure.align-right{text-align:right}.ppid-rich figcaption{color:#697a8d;font-size:.875rem;margin-top:.35rem}.ppid-rich figure.float-left,.ppid-rich figure.shape-left{float:left;max-width:50%;margin:0 1rem 1rem 0}.ppid-rich figure.float-right,.ppid-rich figure.shape-right{float:right;max-width:50%;margin:0 0 1rem 1rem}.ppid-rich figure.shape-left,.ppid-rich figure.shape-right{shape-outside:margin-box}.editor-media-preview-image{width:46px;height:40px;object-fit:cover;border-radius:.25rem}.inline-image-dialog{width:min(520px,calc(100% - 2rem))}.ppid-toolbar{display:flex;gap:.35rem;flex-wrap:wrap;margin-bottom:.5rem}.ppid-rich .ppid-indent-1{margin-inline-start:2rem}.ppid-rich .ppid-indent-2{margin-inline-start:4rem}.ppid-rich .ppid-indent-3{margin-inline-start:6rem}.ppid-side{position:sticky;top:1rem}@media(max-width:991px){.ppid-editor{grid-template-columns:1fr}.ppid-side{position:static}}
 </style>
 <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4"><div><div class="text-muted small mb-1"><a href="<?= site_url('manager/halaman') ?>">Halaman</a> / Editor</div><h4 class="fw-bold mb-1"><?= esc($page['judul']) ?></h4><p class="text-muted mb-0">Susun konten halaman dengan blok. Perubahan disimpan per blok.</p></div><div class="d-flex flex-wrap gap-2"><a class="btn btn-outline-secondary" href="<?= site_url('manager/halaman/'.$page['id'].'/preview') ?>" target="_blank" rel="noopener">Pratinjau</a><?php if ($page['status'] === 'publish'): ?><form method="post" action="<?= site_url('manager/halaman/'.$page['id'].'/unpublish') ?>" onsubmit="return confirm('Tarik halaman ini dari publikasi? Halaman akan kembali menjadi draft.');"><?= csrf_field() ?><button class="btn btn-outline-warning" type="submit">Tarik publikasi</button></form><?php else: ?><form method="post" action="<?= site_url('manager/halaman/'.$page['id'].'/publish') ?>" onsubmit="return confirm('Terbitkan halaman ini agar dapat diakses pengunjung?');"><?= csrf_field() ?><button class="btn btn-success" type="submit">Terbitkan</button></form><?php endif ?><a class="btn btn-outline-secondary" href="<?= site_url('manager/halaman') ?>">Kembali</a></div></div>
 <?php if(session('message')): ?><div class="alert alert-success"><?= esc(session('message')) ?></div><?php endif ?><?php if(session('error')): ?><div class="alert alert-danger"><?= esc(session('error')) ?></div><?php endif ?>
@@ -14,7 +14,7 @@
 <?php if($block['jenis_blok']==='teks_kaya'): ?><form method="post" action="<?= site_url('manager/halaman/'.$page['id'].'/editor') ?>" class="rich-form"><?= csrf_field() ?><input type="hidden" name="action" value="save_text"><input type="hidden" name="block_id" value="<?= (int)$block['id'] ?>"><div class="ppid-toolbar" role="toolbar" aria-label="Pemformatan teks">
 <?php foreach([['bold','Tebal'],['italic','Miring'],['underline','Garis bawah'],['strikeThrough','Coret'],['inlineCode','Kode'],['subscript','Subskrip'],['superscript','Superskrip'],['insertUnorderedList','• Daftar'],['insertOrderedList','1. Daftar'],['undo','Urungkan'],['redo','Ulangi']] as $tool): ?><button type="button" class="btn btn-sm btn-outline-secondary" data-command="<?= $tool[0] ?>"><?= $tool[1] ?></button><?php endforeach ?>
 <?php foreach(['h1'=>'H1','h2'=>'H2','h3'=>'H3','h4'=>'H4','h5'=>'H5','h6'=>'H6','blockquote'=>'Kutipan'] as $tag=>$label): ?><button type="button" class="btn btn-sm btn-outline-secondary" data-command="formatBlock" data-value="<?= $tag ?>"><?= $label ?></button><?php endforeach ?>
-<?php foreach(['left'=>'Rata kiri','center'=>'Tengah','right'=>'Rata kanan','justify'=>'Rata kanan-kiri'] as $align=>$label): ?><button type="button" class="btn btn-sm btn-outline-secondary" data-command="align" data-value="<?= $align ?>"><?= $label ?></button><?php endforeach ?>
+<?php foreach(['left'=>'Rata kiri','center'=>'Tengah','right'=>'Rata kanan','justify'=>'Rata kanan-kiri'] as $align=>$label): ?><button type="button" class="btn btn-sm btn-outline-secondary" data-command="align" data-value="<?= $align ?>"><?= $label ?></button><?php endforeach ?><button type="button" class="btn btn-sm btn-outline-secondary" data-command="indent" data-value="in">Tambah inden</button><button type="button" class="btn btn-sm btn-outline-secondary" data-command="indent" data-value="out">Kurangi inden</button>
 <button type="button" class="btn btn-sm btn-outline-secondary" data-command="separator">Garis pemisah</button>
 <button type="button" class="btn btn-sm btn-outline-secondary" data-command="createLink">Tautan</button></div><div class="ppid-rich" contenteditable="true" role="textbox" aria-multiline="true"><?= $block['konten'] ?></div><textarea name="konten" class="d-none"></textarea><div class="d-flex justify-content-end mt-2"><button class="btn btn-primary btn-sm">Simpan Teks</button></div></form>
 <?php else: ?><div class="fw-semibold mb-1"><?= esc($block['objek_nama'] ?? ('Instance Library #' . (int) $block['objek_id'])) ?></div><p class="text-muted small mb-0">Jenis: <?= esc($block['jenis_objek_nama'] ?? 'Objek Library') ?>. Menghapus blok tidak menghapus instance.</p><?php if (isset($block['jenis_objek_aktif']) && (int) $block['jenis_objek_aktif'] !== 1): ?><div class="alert alert-warning py-2 px-3 small mt-2 mb-0">Jenis Objek ini dinonaktifkan. Blok tidak ditampilkan pada halaman publik sampai jenisnya diaktifkan kembali.</div><?php endif ?><a class="btn btn-sm btn-outline-primary mt-2" href="<?= site_url('manager/objek/'.(int)$block['objek_id'].'/edit') ?>">Buka Objek</a><?php endif ?>
@@ -287,6 +287,30 @@ document.querySelectorAll('.rich-form').forEach(function(form){
             if(node&&node!==editor)node.setAttribute('align',alignment);
         }
     }
+    function indentBlock(direction){
+        const range=currentRange();
+        if(!range)return;
+        let node=range.startContainer.nodeType===Node.ELEMENT_NODE?range.startContainer:range.startContainer.parentElement;
+        while(node&&node!==editor&&!/^(P|H1|H2|H3|H4|H5|H6|BLOCKQUOTE)$/.test(node.tagName))node=node.parentElement;
+        if(!node||node===editor){
+            formatBlock('p');
+            const updated=currentRange();
+            if(!updated)return;
+            node=updated.startContainer.nodeType===Node.ELEMENT_NODE?updated.startContainer:updated.startContainer.parentElement;
+            while(node&&node!==editor&&!/^(P|H1|H2|H3|H4|H5|H6|BLOCKQUOTE)$/.test(node.tagName))node=node.parentElement;
+        }
+        if(!node||node===editor)return;
+        const levels=['ppid-indent-1','ppid-indent-2','ppid-indent-3'];
+        const current=levels.findIndex(function(level){return node.classList.contains(level);});
+        if(direction==='in'&&current<2){
+            if(current>=0)node.classList.remove(levels[current]);
+            node.classList.add(levels[current+1]);
+        }else if(direction==='out'&&current>=0){
+            node.classList.remove(levels[current]);
+            if(current>0)node.classList.add(levels[current-1]);
+        }
+        selectNodeContents(node);
+    }
     function insertSeparator(){
         const range=currentRange();
         if(!range)return;
@@ -319,6 +343,7 @@ document.querySelectorAll('.rich-form').forEach(function(form){
             else if(command==='insertOrderedList')makeList('ol');
             else if(command==='formatBlock')formatBlock(button.dataset.value||'p');
             else if(command==='align')alignBlock(button.dataset.value||'left');
+            else if(command==='indent')indentBlock(button.dataset.value||'in');
             else if(command==='separator')insertSeparator();
             else if(command==='createLink')makeLink();
             editor.dispatchEvent(new Event('input',{bubbles:true}));
