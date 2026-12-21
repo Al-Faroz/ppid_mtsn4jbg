@@ -1104,3 +1104,13 @@ CI #1377 (commit normalisasi grafik) gagal pada dua ekspektasi tes, bukan pada P
 - Memperbarui cache-busting stylesheet publik.
 - Perubahan dibatasi pada CSS dan view publik sesuai instruksi revisi; tidak mengubah data SAPA, urutan section, identitas header, tombol SPMB, database, controller, service, route, atau tes.
 - PHPUnit dan browser visual acceptance belum dijalankan pada sesi perubahan ini.
+
+## 21 Desember 2026 — Fondasi sitemap dan koreksi metadata SEO
+
+- Menambahkan endpoint publik `/sitemap.xml` yang menyusun URL Beranda kanonis dan halaman dinamis yang publish, aktif, tidak terhapus, serta bukan mockup; metadata `lastmod` memakai `updated_at`.
+- Memperbarui `robots.txt` agar crawler diizinkan dan diarahkan ke sitemap kanonis `https://mtsn4jombang.sch.id/sitemap.xml`.
+- Metadata SEO global kini diprioritaskan pada Beranda; metadata per halaman tetap diprioritaskan pada halaman dinamis.
+- Metadata MIME gambar Open Graph mengikuti MIME Media Library atau ekstensi URL yang diketahui. Dimensi hardcoded 1200×630 dihapus agar crawler tidak menerima dimensi palsu untuk gambar pilihan.
+- Menambahkan regression contract untuk route, robots, filter sitemap, prioritas metadata Beranda, dan MIME gambar.
+- Commit implementasi terakhir: `10a7bcc61946c170352ec1f2823314c1613c645a`. PHPUnit, PHP lint, CI, serta crawler/Google Search Console belum dijalankan pada sesi ini. Redirect URL WordPress lama belum dipetakan karena daftar URL lama belum direkonsiliasi dengan data redirect CMS.
+
