@@ -132,3 +132,6 @@ Status akhir hanya boleh **LULUS** setelah pemeriksaan benar-benar berhasil. Jik
 - Tes baru: `testCalendarUsesMonthGridOnDesktopAndChronologicalAgendaOnMobile` memeriksa struktur render dan aturan breakpoint CSS.
 - Commit implementasi: `d9288a46e7d0636202e75e2c886517cd292248fb`; commit tes: `bed2636c571758bf2b99fd92ba361432c292434e`.
 - Status: menunggu CI perubahan responsif; browser acceptance manual belum diverifikasi.
+
+- Tes siklus CRUD khusus Kalender ditambahkan: `testCalendarAgendaCanBeEditedSoftDeletedAndRestoredWithinItsObject`, mencakup create/edit, perubahan status draft→publish, ringkasan, tautan, agenda lintas hari, soft delete, dan restore dengan data tetap utuh.
+- Commit tes CRUD: `480087f14aee4aa050e1172a4b628e7cb2f8e99d`; menunggu CI gabungan terbaru.
