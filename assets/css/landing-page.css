@@ -1,5 +1,6 @@
 /* Landing Page composition only. Shared public shell and objects use public-site.css. */
-body.layout-landing{background:#f4f8f5}\nbody.layout-landing .landing-hero{margin-top:28px}
+body.layout-landing{background:#f4f8f5}
+body.layout-landing .landing-hero{margin-top:28px}
 body.layout-landing .site-content{overflow:clip}
 body.layout-landing main{padding:0}
 body.layout-landing .page-heading{display:none}
