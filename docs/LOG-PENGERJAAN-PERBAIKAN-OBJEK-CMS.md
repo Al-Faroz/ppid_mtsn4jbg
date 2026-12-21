@@ -123,3 +123,12 @@ Status akhir hanya boleh **LULUS** setelah pemeriksaan benar-benar berhasil. Jik
 
 - Tes tambahan Kalender: `testCalendarPublishesOnlyActivePublishedAgendaInChronologicalOrder` memastikan agenda draft/terhapus tidak bocor ke publik dan urutan agenda kronologis.
 - Commit tes: `a7bbfebb35dd01a3c8cc5f592936db271deacfa6`; menunggu CI terbaru.
+
+### Kalender — responsivitas desktop/mobile
+
+- CI #2158 pada HEAD `3d729418c1f50c9db4c4debb8d662745345b2810` **SUCCESS**.
+- Celah yang diperbaiki: mode Kalender `bulan` masih menampilkan grid bulan pada layar kecil, padahal Master CMS §6.5 mensyaratkan daftar kronologis pada mobile.
+- Perubahan: pada breakpoint 760px ke bawah, grid bulan disembunyikan dan daftar agenda kronologis ditampilkan. Desktop tetap memakai grid bulan; daftar agenda tetap menjadi fallback/konten pendamping.
+- Tes baru: `testCalendarUsesMonthGridOnDesktopAndChronologicalAgendaOnMobile` memeriksa struktur render dan aturan breakpoint CSS.
+- Commit implementasi: `d9288a46e7d0636202e75e2c886517cd292248fb`; commit tes: `bed2636c571758bf2b99fd92ba361432c292434e`.
+- Status: menunggu CI perubahan responsif; browser acceptance manual belum diverifikasi.
