@@ -4,6 +4,7 @@ use CodeIgniter\Router\RouteCollection;
 
 /** @var RouteCollection $routes */
 $routes->get('/', 'Home::index');
+$routes->get('sitemap.xml', 'SitemapController::index');
 
 // Inline images are public assets; management endpoints remain authenticated.
 $routes->get('media/(:num)', 'Manager\\MediaController::show/$1');
