@@ -60,6 +60,7 @@ $routes->group('manager/halaman', ['filter' => ['session', 'ppidSession', 'group
 });
 
 $routes->get('embed-html/(:num)', 'EmbedHtmlAssetController::show/$1');
+$routes->get('api/public/wordpress-news', 'PublicWordPressNewsController::index');
 
 $routes->group('manager/objek', ['filter' => ['session', 'ppidSession', 'group:superadmin,operator']], static function ($routes) {
     $routes->get('/', 'Manager\\ObjekController::index');
