@@ -26,7 +26,21 @@
             <?php foreach ($rows as $row): ?>
                 <tr>
                     <td><strong><?= esc($row['nama']) ?></strong></td>
-                    <td><?= esc($row['jenis_objek_nama']) ?> <small class="text-muted">(<?= esc($row['jenis_objek_kode']) ?>)</small></td>
+                    <td>
+                        <?= esc($row['jenis_objek_nama']) ?> <small class="text-muted">(<?= esc($row['jenis_objek_kode']) ?>)</small>
+                        <?php if ($row['jenis_objek_kode'] === 'datatable'): ?>
+                            <?php $datatableConfig = json_decode((string) ($row['konfigurasi'] ?? '{}'), true) ?: []; ?>
+                            <?php $datasetSource = trim((string) ($datatableConfig['dataset_sumber'] ?? '')); ?>
+                            <br><small class="text-muted">
+                                <?= $datasetSource === 'wordpress.berita' ? 'Sumber: WordPress · snapshot baca-saja' : 'Sumber: Data lokal' ?>
+                                · <?= ($datatableConfig['tampilan'] ?? 'tabel') === 'kartu' ? 'Tampilan kartu' : 'Tampilan tabel' ?>
+                            </small>
+                            <?php if (!empty($datatableConfig['kolom']) && is_array($datatableConfig['kolom'])): ?>
+                                <?php $columnLabels = array_values(array_filter(array_map(static fn ($column) => is_array($column) ? trim((string) ($column['label'] ?? '')) : '', $datatableConfig['kolom']))); ?>
+                                <?php if ($columnLabels !== []): ?><br><small class="text-muted">Kolom: <?= esc(implode(' · ', $columnLabels)) ?></small><?php endif ?>
+                            <?php endif ?>
+                        <?php endif ?>
+                    </td>
                     <td><?= (int) $row['jumlah_halaman'] ?> Halaman<?php if ((int) ($row['jumlah_item'] ?? 0) > 0): ?><br><small class="text-muted"><?= (int) $row['jumlah_item'] ?> item konten</small><?php endif ?></td>
                     <td><?php if ($row['deleted_at']): ?>Terhapus<?php elseif ((int) $row['jenis_objek_aktif'] !== 1): ?>Nonaktif <small class="text-muted">(Jenis Objek dinonaktifkan)</small><?php else: ?><?= (int) $row['aktif'] === 1 ? 'Aktif' : 'Nonaktif' ?><?php endif ?></td>
                     <td><?= $row['is_mockup'] ? 'Ya' : 'Tidak' ?></td>
@@ -34,6 +48,9 @@
                     <?php if ($row['deleted_at']): ?>
                         <form method="post" action="<?= site_url('manager/objek/' . $row['id'] . '/restore') ?>" class="d-inline-flex align-items-center gap-1"><?= csrf_field() ?><label class="visually-hidden" for="restore-aktif-<?= (int) $row['id'] ?>">Status setelah dipulihkan</label><select id="restore-aktif-<?= (int) $row['id'] ?>" class="form-select form-select-sm" name="aktif"><option value="0" selected>Nonaktif</option><option value="1">Aktif</option></select><button class="btn btn-sm btn-outline-success">Pulihkan</button></form>
                     <?php else: ?>
+                        <?php if ($row['jenis_objek_kode'] === 'datatable' && (int) $row['aktif'] === 1 && (int) $row['jenis_objek_aktif'] === 1): ?>
+                            <a class="btn btn-sm btn-outline-success" href="<?= site_url('manager/item-konten/' . (int) $row['id']) ?>">Kelola Data</a>
+                        <?php endif ?>
                         <a class="btn btn-sm btn-outline-primary" href="<?= site_url('manager/objek/' . $row['id'] . '/edit') ?>">Ubah</a>
                         <form method="post" action="<?= site_url('manager/objek/' . $row['id'] . '/delete') ?>" class="d-inline" onsubmit="return confirm('Pindahkan Objek ini ke daftar terhapus?')"><?= csrf_field() ?><button class="btn btn-sm btn-outline-danger">Hapus</button></form>
                     <?php endif ?>
