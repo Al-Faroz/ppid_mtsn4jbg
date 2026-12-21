@@ -24,3 +24,9 @@
 - CI belum melaporkan workflow/status untuk HEAD terakhir dan browser visual acceptance belum dilakukan. Jangan menyatakan FIX sebelum pemeriksaan screenshot desktop, tablet, dan mobile.
 - File utama: assets/css/public-site.css, assets/css/landing-page.css, app/Views/public/page.php, layout.php, objects/statistik.php, dan tes Landing Page.
 - Lihat STATUS.md untuk commit, hasil CI, batasan verifikasi browser, dan langkah sinkronisasi.
+
+
+## Penyempurnaan screenshot desktop terakhir
+- SAPA glass diperbaiki dengan selector spesifik karena generic object-card sebelumnya menimpa latar glass panel. Kontras teks/KPI/panel diperkuat.
+- CTA Program diringkas mengikuti isi aktual; berita tanpa foto memakai placeholder jujur, bukan gambar dummy.
+- Cache versi: 20261221-master-v35-glass-5. Periksa STATUS.md untuk commit dan status CI/acceptance.
