@@ -222,3 +222,13 @@ Status akhir hanya boleh **LULUS** setelah pemeriksaan benar-benar berhasil. Jik
 - Commit koreksi fixture: `222063de9313021eadb5e11d179abb47568fa5dc`.
 - CI #2189 (run `50802082591`, commit tersebut): PHP syntax check **SUCCESS** dan PHPUnit **SUCCESS** pada Foundation CI MySQL 5.7 serta MariaDB 10.4. Kedua job selesai dengan status **SUCCESS**.
 - Status verifikasi otomatis tes route Preview Grafik: **LULUS pada kedua engine database**. Ini bukan pengganti browser acceptance Operator; acceptance visual/responsif Grafik dan Statistik masih belum tercatat. Tahap 4 belum dinyatakan selesai penuh.
+
+### Grafik — perlindungan input baris non-scalar dan hasil CI #2191/#2192
+
+- Ditemukan celah validasi pada `ObjekController::validatedTypedContent()`: nilai label/nilai Grafik berbentuk array bersarang atau tipe non-scalar dikonversi langsung ke string dan dapat memicu peringatan PHP sebelum validasi menolak input.
+- Normalisasi input Grafik kini hanya menerima string atau angka scalar; tipe lain dinormalisasi menjadi string kosong sehingga ditolak oleh validasi yang sudah ada. Tidak ada baris Objek yang disimpan untuk input malformed tersebut.
+- Tes regresi `testGrafikRejectsNestedArrayLabelsAndValuesWithoutWarningsOrPersistence` mencakup nested array pada label dan nilai, serta memastikan tidak ada record yang tersimpan.
+- Commit implementasi: `b85fea8fa176909cb7a8672b4f2733f1210b61a3`. Commit tes: `5afd986203d5d07d007d260e7ed4714f8ed14716`.
+- CI #2191 (run `50803570952`, commit implementasi) dan CI #2192 (run `50803582558`, commit tes) keduanya **SUCCESS**. PHP syntax check dan PHPUnit berhasil pada MySQL 5.7 serta MariaDB 10.4.
+- Status: perlindungan input malformed Grafik **LULUS otomatis pada kedua engine**. Tahap 4 tetap **BELUM SELESAI** sampai acceptance browser Operator dan pemeriksaan visual/responsif Grafik serta Statistik dilakukan.
+
