@@ -485,8 +485,6 @@ if(mediaPicker&&mediaSearch&&mediaMore){
     loadMediaPicker(true);
 }
 </script>
-<?= $this->endSection() ?>
-
 <dialog id="object-picker-dialog" class="object-picker-dialog border-0 rounded-3 shadow-lg p-0">
     <div class="object-picker-shell">
         <div class="d-flex justify-content-between align-items-center p-3 border-bottom">
@@ -559,3 +557,5 @@ if(mediaPicker&&mediaSearch&&mediaMore){
     dialog.addEventListener('click',event=>{if(event.target===dialog)close();});
 })();
 </script>
+
+<?= $this->endSection() ?>
