@@ -626,3 +626,8 @@ Bagian ini memperbarui pengalaman Page Editor dan menetapkan target pengembangan
 - Daftar fixture minimum pada kontrak harus diselesaikan bertahap. Bagian yang belum memiliki test eksplisit tidak boleh dianggap lulus.
 - Migrasi editor/schema tidak boleh mengubah HTML lama secara massal. Adapter harus mempertahankan fallback sumber untuk markup yang belum dapat dipetakan tanpa kehilangan data.
 - Browser acceptance, inventaris sampel konten produksi, dan uji round-trip lintas browser tetap merupakan pekerjaan terpisah; audit statis atau CI tidak menggantikannya.
+
+
+### Social sharing metadata
+- Semua halaman publik harus mengeluarkan `og:image` raster absolut HTTPS. Jika `Ppid.seo_og_default` belum diisi, gunakan endpoint internal `/seo/og-image.png` sebagai fallback. Jika pengaturan berisi path Media Library atau URL HTTPS valid, gunakan gambar konfigurasi tersebut.
+- Sertakan `og:image:secure_url`, `og:image:type`, dimensi gambar, dan `twitter:image`. Target default 1200×630. Uji akses endpoint tanpa autentikasi dan preview melalui crawler sosial sebelum menyatakan selesai.
