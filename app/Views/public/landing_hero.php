@@ -12,9 +12,9 @@ $slides = array_values(array_filter($slides, static function (array $slide) use 
     $seenSlides[$fingerprint] = true;
     return true;
 }));
-$heroImage = '';
+$backgroundUrl = '';
 if (is_string($background ?? null) && preg_match('~^/media/[1-9][0-9]*$~D', $background)) {
-    $heroImage = site_url(ltrim($background, '/'));
+    $backgroundUrl = site_url(ltrim($background, '/'));
 }
 $resolveLink = static function ($value): string {
     $url = trim((string) $value);
@@ -25,7 +25,7 @@ $resolveLink = static function ($value): string {
 };
 ?>
 <section class="landing-hero" aria-label="Informasi utama PPID">
-    <?php if ($heroImage !== ''): ?><img class="landing-hero-background" src="<?= esc($heroImage, 'attr') ?>" alt="" aria-hidden="true" fetchpriority="high" decoding="async"><?php endif ?>
+    <?php if ($backgroundUrl !== ''): ?><img class="landing-hero-background" src="<?= esc($backgroundUrl, 'attr') ?>" alt="" aria-hidden="true" fetchpriority="high" decoding="async"><?php endif ?>
     <div class="landing-hero-copy">
         <?php if ($isMockup ?? false): ?><span class="mockup-note">Konten simulasi</span><?php endif ?>
         <?php if ($slides === []): ?>

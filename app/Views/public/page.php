@@ -18,7 +18,7 @@ $objectClasses = [
 ];
 $allowedObjects = array_keys($objectClasses);
 ?>
-<div class="page-content<?= $isLanding ? ' page-content--landing' : ' page-content--dynamic' ?>">
+<div class="page-content">
 <?php foreach (($blocks ?? []) as $index => $block): ?>
     <?php
     $blockType = (string) ($block['jenis_blok'] ?? '');

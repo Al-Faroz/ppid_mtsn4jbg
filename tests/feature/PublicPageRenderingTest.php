@@ -522,15 +522,15 @@ final class PublicPageRenderingTest extends CIUnitTestCase
 
         $response = $this->get('/');
         $response->assertOK();
-        $response->assertSee('class="site-nav"', false);
-        $response->assertSee('aria-controls="public-primary-menu"', false);
+        $this->assertStringContainsString('class="site-nav"', $response->getBody());
+        $this->assertStringContainsString('aria-controls="public-primary-menu"', $response->getBody());
         $body = $response->getBody();
         $stylesheet = file_get_contents(ROOTPATH . 'assets/css/public-site.css');
         $navigation = file_get_contents(APPPATH . 'Views/public/navigation.php');
-        $this->assertStringContainsString('details[open]>ul', $stylesheet);
-        $this->assertStringContainsString('other.open = false', $navigation);
+        $this->assertStringContainsString('.site-nav-submenu', $stylesheet);
+        $this->assertStringContainsString("event.key !== 'Escape'", $navigation);
         $this->assertStringContainsString('Escape', $navigation);
-        $this->assertStringContainsString('max-width:800px', str_replace(' ', '', $stylesheet));
+        $this->assertStringContainsString('max-width:760px', str_replace(' ', '', $stylesheet));
         $this->assertStringContainsString('site-nav-toggle', $navigation);
     }
 

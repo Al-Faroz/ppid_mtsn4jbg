@@ -12,16 +12,19 @@
     $defaultTitle = trim((string) ($settings->get('Ppid.seo_judul_default') ?? ''));
     $defaultDescription = trim((string) ($settings->get('Ppid.seo_deskripsi_default') ?? ''));
     $defaultRobots = trim((string) ($settings->get('Ppid.seo_robots_default') ?? 'index,follow'));
-    $defaultImage = trim((string) ($settings->get('Ppid.seo_og_default') ?? ''));
+    $seoDefaultImage = trim((string) ($settings->get('Ppid.seo_og_default') ?? ''));
     $pageTitle = trim((string) ($page['meta_title'] ?? '')) ?: ($defaultTitle ?: (string) ($page['judul'] ?? 'PPID MTsN 4 Jombang'));
     $description = trim((string) ($page['meta_description'] ?? '')) ?: $defaultDescription;
-    $noIndex = !empty($preview) || !empty($page['is_mockup']) || !empty($page['has_mockup_content']);
-    $robots = $noIndex ? 'noindex,nofollow' : (trim((string) ($page['robots'] ?? '')) ?: $defaultRobots);
+    $isNoIndex = ! empty($preview);
+    $isNoIndex = $isNoIndex || !empty($page['is_mockup']);
+    if (!empty($page['has_mockup_content'])) $isNoIndex = true;
+    $seoRobots = $isNoIndex ? 'noindex,nofollow' : (trim((string) ($page['robots'] ?? '')) ?: $defaultRobots);
+    
     $canonical = trim((string) ($page['canonical_url'] ?? ''));
     if ($canonical === '' && empty($preview)) $canonical = site_url(uri_string());
     $ogImage = '';
-    if (preg_match('~^/media/[1-9][0-9]*$~D', $defaultImage)) $ogImage = site_url(ltrim($defaultImage, '/'));
-    elseif (filter_var($defaultImage, FILTER_VALIDATE_URL) && in_array(strtolower((string) parse_url($defaultImage, PHP_URL_SCHEME)), ['http','https'], true)) $ogImage = $defaultImage;
+    if (preg_match('~^/media/[1-9][0-9]*$~D', $seoDefaultImage)) $ogImage = site_url(ltrim($seoDefaultImage, '/'));
+    elseif (filter_var($seoDefaultImage, FILTER_VALIDATE_URL) && in_array(strtolower((string) parse_url($seoDefaultImage, PHP_URL_SCHEME)), ['http','https'], true)) $ogImage = $seoDefaultImage;
     $favicon = trim((string) ($settings->get('Ppid.favicon_path') ?? ''));
     if (!preg_match('~^/media/[1-9][0-9]*$~D', $favicon)) $favicon = '';
     $faviconUrl = $favicon !== '' ? site_url(ltrim($favicon, '/')) : base_url('favicon.ico');
@@ -31,7 +34,7 @@
     <?php if (!empty($framePolicy)): ?><meta http-equiv="Content-Security-Policy" content="<?= esc($framePolicy, 'attr') ?>"><?php endif ?>
     <title><?= esc($pageTitle) ?></title>
     <?php if ($description !== ''): ?><meta name="description" content="<?= esc($description, 'attr') ?>"><?php endif ?>
-    <meta name="robots" content="<?= esc($robots, 'attr') ?>">
+    <meta name="robots" content="<?= esc($seoRobots, 'attr') ?>">
     <?php if ($canonical !== ''): ?><link rel="canonical" href="<?= esc($canonical, 'attr') ?>"><?php endif ?>
     <meta property="og:type" content="website"><meta property="og:title" content="<?= esc($pageTitle, 'attr') ?>">
     <?php if ($description !== ''): ?><meta property="og:description" content="<?= esc($description, 'attr') ?>"><?php endif ?>
@@ -78,13 +81,13 @@ $channels = [
     <main>
         <?php if (!empty($preview)): ?><div class="preview-banner" role="status">Mode pratinjau — konten ini belum tentu tampil untuk pengunjung publik.</div><?php endif ?>
         <article>
-            <?php if ($templateName !== 'landing'): ?>
             <header class="page-heading">
-                <?php if (!empty($page['is_mockup'])): ?><p><span class="mockup-note">Konten simulasi</span></p><?php endif ?>
-                <h1><?= esc($page['judul'] ?? '') ?></h1>
-                <?php if (!empty($page['ringkasan'])): ?><p class="page-summary"><?= esc($page['ringkasan']) ?></p><?php endif ?>
+                <?php if ($templateName !== 'landing'): ?>
+                    <?php if (!empty($page['is_mockup'])): ?><p><span class="mockup-note">Konten simulasi</span></p><?php endif ?>
+                    <h1><?= esc($page['judul'] ?? '') ?></h1>
+                    <?php if (!empty($page['ringkasan'])): ?><p class="page-summary"><?= esc($page['ringkasan']) ?></p><?php endif ?>
+                <?php endif ?>
             </header>
-            <?php endif ?>
             <?= $content ?? '' ?>
         </article>
     </main>
