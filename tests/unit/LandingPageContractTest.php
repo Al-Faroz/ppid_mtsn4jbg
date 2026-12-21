@@ -117,7 +117,7 @@ final class LandingPageContractTest extends CIUnitTestCase
         $end = strpos($seed, '} else {', $start);
         $existingBranch = substr($seed, $start, $end - $start);
 
-        $this->assertStringContainsString("\\$pageId = (int) \\$existing['id'];", $existingBranch);
+        $this->assertStringContainsString("\$pageId = (int) \$existing['id'];", $existingBranch);
         $this->assertStringNotContainsString("'status' => 'draft'", $existingBranch);
         $this->assertStringNotContainsString("'is_mockup'", $existingBranch);
         $this->assertStringNotContainsString("->update(", $existingBranch);
