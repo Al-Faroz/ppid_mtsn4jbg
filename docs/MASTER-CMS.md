@@ -632,6 +632,13 @@ Bagian ini memperbarui pengalaman Page Editor dan menetapkan target pengembangan
 - Browser acceptance, inventaris sampel konten produksi, dan uji round-trip lintas browser tetap merupakan pekerjaan terpisah; audit statis atau CI tidak menggantikannya.
 
 
+### Sitemap dan pengindeksan
+
+- Endpoint publik `/sitemap.xml` wajib menghasilkan sitemap XML absolut HTTPS dari Landing Page kanonis dan halaman dinamis yang berstatus publish, aktif, tidak terhapus, serta bukan mockup.
+- `robots.txt` wajib mengizinkan crawling halaman publik dan menunjuk sitemap pada domain kanonis `https://mtsn4jombang.sch.id/sitemap.xml`.
+- Draft, halaman terhapus, halaman mockup, endpoint administrasi, preview, dan URL yang tidak dapat diakses publik tidak boleh masuk sitemap.
+- Sitemap diperbarui dari data CMS saat diminta; tidak boleh memasukkan URL lama WordPress secara otomatis tanpa pemetaan yang tervalidasi.
+
 ### Social sharing metadata
 - Semua halaman publik harus mengeluarkan `og:image` raster absolut HTTPS. Jika `Ppid.seo_og_default` belum diisi, gunakan endpoint internal `/seo/og-image.png` sebagai fallback. Jika pengaturan berisi path Media Library atau URL HTTPS valid, gunakan gambar konfigurasi tersebut.
 - Sertakan `og:image:secure_url`, `og:image:type`, dimensi gambar, dan `twitter:image`. Target default 1200×630. Uji akses endpoint tanpa autentikasi dan preview melalui crawler sosial sebelum menyatakan selesai.
