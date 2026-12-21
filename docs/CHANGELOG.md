@@ -1,3 +1,9 @@
+## 2026-12-21 — Perbaikan responsif halaman publik R1
+- Menghilangkan batas 72ch yang menyempitkan isi halaman dinamis pada desktop.
+- Menjaga tabel Teks Kaya dan Datatable tetap berada dalam viewport dengan scroll horizontal pada layar sempit.
+- Menyetel ulang gutter, tipografi, dan padding komponen pada breakpoint tablet/mobile.
+- Memperbarui cache-busting stylesheet. Browser acceptance dan CI masih perlu diverifikasi.
+
 ## 21 Desember 2026 — Penambahan fitur tabel pada Teks Kaya
 
 - Toolbar Teks Kaya kini menyediakan aksi **＋ Tabel**.
