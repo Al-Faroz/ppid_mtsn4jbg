@@ -310,6 +310,7 @@ final class PublicPageRenderingTest extends CIUnitTestCase
 
         $this->assertStringContainsString('class="chart-category-list"', $body);
         $this->assertStringContainsString($fullLabel, $body);
+        $this->assertSame(1, substr_count($body, $fullLabel));
         $this->assertStringContainsString('<strong>42</strong>', $body);
     }
 
