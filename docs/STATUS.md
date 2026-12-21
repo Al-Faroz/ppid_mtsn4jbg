@@ -978,3 +978,12 @@ CI #1377 (commit normalisasi grafik) gagal pada dua ekspektasi tes, bukan pada P
 - Tidak ada perubahan pada data, jumlah/urutan CTA, URL, konten Hero, maupun gambar latar.
 - Cache stylesheet diperbarui ke 20261221-master-v35-hero-landscape-1.
 - Regression test ditambah untuk ukuran judul, proporsi panel SAPA, dan empat kolom layanan. CI dan screenshot acceptance setelah hard refresh tetap harus diverifikasi.
+
+
+## 21 Desember 2026 — Penyelarasan pembaruan otomatis WordPress dan SAPA
+- Audit memastikan halaman publik membaca snapshot lokal; tidak ada sinkronisasi API pada setiap refresh browser.
+- TTL bawaan tetap: WordPress 900 detik (15 menit), SAPA 1.800 detik (30 menit). Frekuensi pemeriksaan scheduler diselaraskan menjadi setiap 5 menit; command hanya memanggil API ketika TTL telah kedaluwarsa.
+- Dokumentasi Windows Task Scheduler dan Linux cron diperbarui untuk kedua sumber. SAPA tetap mensyaratkan `sapa_jadwal_aktif`; TTL 0 tidak direkomendasikan untuk produksi.
+- Kebijakan stale-if-error dipertegas: pertahankan snapshot sukses terakhir, catat kegagalan, dan jangan menahan request publik menunggu endpoint eksternal.
+- Batas operasional: perubahan dokumentasi tidak memasang task pada komputer/hosting. Pengelola server tetap harus mengaktifkan task scheduler/cron dan memverifikasi eksekusinya.
+- Tidak ada perubahan schema database, isi data, endpoint, atau credential.
