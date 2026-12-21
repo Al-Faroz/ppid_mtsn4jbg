@@ -15,21 +15,15 @@
 <?php else: ?>
 <?php $columns = is_array($config['kolom'] ?? null) && $config['kolom'] !== [] ? $config['kolom'] : [['field'=>'judul','label'=>'Judul']]; ?>
 <p class="text-muted small mb-3">Isian mengikuti kolom yang ditentukan pada konfigurasi Objek Datatable.</p>
-<?php foreach ($columns as $column): $field=(string)($column['field'] ?? ''); $label=trim((string)($column['label'] ?? $field)); if (!in_array($field,['judul','ringkasan','tautan','isi','tanggal','tanggal_selesai','lokasi','file_id'],true)) continue; $value=old($field,$row[$field] ?? ''); ?>
+<?php foreach ($columns as $column): $field=(string)($column['field'] ?? ''); $label=trim((string)($column['label'] ?? $field)); if (!in_array($field,['judul','ringkasan','tautan','isi','tanggal','tanggal_selesai','lokasi'],true)) continue; $value=old($field,$row[$field] ?? ''); ?>
 <div class="mb-3">
 <label class="form-label" for="<?= esc($field,'attr') ?>"><?= esc($label) ?><?= $field==='judul' ? ' (wajib)' : '' ?></label>
 <?php if ($field==='ringkasan'): ?><textarea id="ringkasan" class="form-control" name="ringkasan" rows="2" maxlength="2000"><?= esc($value) ?></textarea>
 <?php elseif ($field==='isi'): ?><textarea id="isi" class="form-control" name="isi" rows="5" maxlength="60000"><?= esc($value) ?></textarea>
 <?php elseif ($field==='tanggal' || $field==='tanggal_selesai'): ?><input id="<?= esc($field,'attr') ?>" class="form-control" type="date" name="<?= esc($field,'attr') ?>" value="<?= esc($value) ?>">
-<?php elseif ($field==='file_id'): ?><select id="file_id" class="form-select" name="file_id"><option value="">— Pilih dokumen —</option><?php foreach ($files as $file): ?><option value="<?= (int)$file['id'] ?>" <?= (string)$value===(string)$file['id']?'selected':'' ?>><?= esc($file['judul']) ?> (<?= esc($file['mime_type']) ?>)</option><?php endforeach ?></select><?php if (!$files): ?><div class="form-text text-warning">Belum ada dokumen terverifikasi di Media Library.</div><?php endif ?>
-<?php else: ?><input id="<?= esc($field,'attr') ?>" class="form-control" name="<?= esc($field,'attr') ?>" maxlength="<?= $field==='tautan' ? '2048' : ($field==='judul' ? '255' : '255') ?>" <?= $field==='judul' ? 'required' : '' ?> value="<?= esc($value) ?>" <?= $field==='tautan' ? 'placeholder="https://… atau /rute-internal"' : '' ?>><?php if ($field==='tautan'): ?><div class="form-text">Gunakan URL HTTPS atau path internal website.</div><?php endif ?><?php endif ?>
+<?php else: ?><input id="<?= esc($field,'attr') ?>" class="form-control" name="<?= esc($field,'attr') ?>" maxlength="<?= $field==='tautan' ? '2048' : ($field==='judul' ? '255' : '255') ?>" <?= $field==='judul' ? 'required' : '' ?> value="<?= esc($value) ?>" <?= $field==='tautan' ? 'placeholder="https://… atau /rute-internal"' : '' ?>><?php if ($field==='tautan'): ?><div class="form-text"><?= $withDocument ? 'Tempel tautan berbagi Google Drive. Dokumen tetap berada di Google Drive; website hanya menyimpan tautannya.' : 'Gunakan URL HTTPS atau path internal website.' ?></div><?php endif ?><?php endif ?>
 </div>
 <?php endforeach ?>
-<?php if ($withDocument && !in_array('file_id',array_column($columns,'field'),true)): ?>
-<div class="mb-3">
-<label class="form-label" for="file_id">Lampiran Dokumen<?= old('status',$row['status'] ?? 'draft')==='publish' ? ' (wajib untuk terbit)' : ' (opsional untuk draft)' ?></label>
-<select id="file_id" class="form-select" name="file_id"><option value="">— Pilih dokumen —</option><?php foreach ($files as $file): ?><option value="<?= (int)$file['id'] ?>" <?= (string)old('file_id',$row['file_id'] ?? '')===(string)$file['id']?'selected':'' ?>><?= esc($file['judul']) ?> (<?= esc($file['mime_type']) ?>)</option><?php endforeach ?></select>
-<?php if (!$files): ?><div class="form-text text-warning">Belum ada dokumen terverifikasi di Media Library.</div><?php else: ?><div class="form-text">Pilih dokumen Media Library yang sudah terverifikasi. Lampiran wajib dipilih sebelum status diterbitkan.</div><?php endif ?>
 </div>
 <?php endif ?>
 <?php endif ?>
