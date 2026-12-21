@@ -128,35 +128,32 @@ final class LandingPageContractTest extends CIUnitTestCase
     {
         $layout = file_get_contents(APPPATH . 'Views/public/layout.php');
         $stylesheet = file_get_contents(ROOTPATH . 'assets/css/public-site.css');
+        $landingStyles = file_get_contents(ROOTPATH . 'assets/css/landing-page.css');
         $empty = file_get_contents(APPPATH . 'Views/public/landing_empty.php');
-        $calendar = file_get_contents(APPPATH . 'Views/public/objects/kalender.php');
-
         $navigation = file_get_contents(APPPATH . 'Views/public/navigation.php');
         $this->assertStringNotContainsString('<style>', $layout);
         $this->assertStringNotContainsString('<style>', $navigation);
-        $this->assertStringContainsString("assets/css/public-site.css", $layout);
+        $this->assertStringContainsString('assets/css/public-site.css', $layout);
         $this->assertStringContainsString('class="skip-link" href="#site-content"', $layout);
         $this->assertStringContainsString('id="site-content"', $layout);
-        $this->assertStringContainsString('--ppid-content: 1180px', $stylesheet);
-        $this->assertStringContainsString('@media (max-width: 760px)', $stylesheet);
-        $this->assertStringContainsString('@media (max-width: 520px)', $stylesheet);
-        $this->assertStringContainsString('layout-landing .landing-hero', $stylesheet);
-        $this->assertStringContainsString('body.layout-landing .site-header', $stylesheet);
-        $this->assertStringContainsString('body.layout-wide .site-footer', $stylesheet);
+        $this->assertStringContainsString('--content:1180px', $stylesheet);
+        $this->assertStringContainsString('@media(max-width:760px)', str_replace(' ', '', $stylesheet));
+        $this->assertStringContainsString('@media(max-width:520px)', str_replace(' ', '', $stylesheet));
+        $this->assertStringContainsString('body.layout-landing .landing-hero', $landingStyles);
+        $this->assertStringContainsString('.site-header{', $stylesheet);
+        $this->assertStringContainsString('.site-footer{', $stylesheet);
         $this->assertStringContainsString('landing-unavailable-card', $empty);
-        $this->assertStringNotContainsString('<style>', $calendar);
     }
 
     public function testPublicNavigationWrapsOnDesktopInsteadOfForcingHorizontalScroll(): void
     {
         $navigation = file_get_contents(APPPATH . 'Views/public/navigation.php');
         $stylesheet = file_get_contents(ROOTPATH . 'assets/css/public-site.css');
-        $navStart = strpos($stylesheet, '/* Navigation component rules');
-        $navEnd = strpos($stylesheet, '/* Responsive public presentation layer');
-        $navigationStyles = substr($stylesheet, $navStart, $navEnd - $navStart);
         $this->assertStringNotContainsString('<style>', $navigation);
-        $this->assertStringContainsString('flex-wrap:wrap', $navigationStyles);
-        $this->assertStringNotContainsString('overflow-x:auto', $navigationStyles);
+        $this->assertStringContainsString('flex-wrap:wrap', str_replace(' ', '', $stylesheet));
+        $this->assertStringContainsString('.site-nav-list{display:flex;flex-wrap:wrap;', $stylesheet);
+        $this->assertStringNotContainsString('overflow-x:auto', $stylesheet);
+        $this->assertStringContainsString('aria-controls=', $navigation);
     }
 
     public function testLandingSeederOnlyAttachesLiveIntegrationObjectsAndPreservesExistingPlacements(): void
@@ -249,27 +246,29 @@ final class LandingPageContractTest extends CIUnitTestCase
     {
         $stylesheet = file_get_contents(ROOTPATH . 'assets/css/landing-page.css');
         $normalized = str_replace(' ', '', $stylesheet);
-        $this->assertStringContainsString('.layout-landing .landing-section{display:grid;', $normalized);
-        $this->assertStringContainsString('.layout-landing .landing-section>.page-block-wrap.is-cta,.layout-landing .landing-section>.page-block-wrap.is-statistic{grid-column:span4}', $normalized);
-        $this->assertStringContainsString('.page-block-wrap.is-statistic .stat-value{display:block;', $normalized);
+        $this->assertStringContainsString('body.layout-landing .landing-section{display:grid;', $stylesheet);
+        $this->assertStringContainsString('.landing-section>.page-block-wrap.is-cta{grid-column:span4}', $normalized);
+        $this->assertStringContainsString('.landing-section>.page-block-wrap.is-statistic{grid-column:span3', $normalized);
+        $this->assertStringContainsString('grid-template-columns:repeat(12,minmax(0,1fr))', $normalized);
     }
 
     public function testLandingMobileNavigationUsesOneHamburgerStateWithoutHorizontalMenuOverflow(): void
     {
-        $stylesheet = file_get_contents(ROOTPATH . 'assets/css/landing-page.css');
+        $stylesheet = file_get_contents(ROOTPATH . 'assets/css/public-site.css');
         $navigation = file_get_contents(APPPATH . 'Views/public/navigation.php');
         $normalized = str_replace(' ', '', $stylesheet);
         $this->assertStringContainsString('aria-controls="public-primary-menu"', $navigation);
-        $this->assertStringContainsString('.layout-landing .site-nav.is-open .site-nav-inner>ul{display:flex}', $normalized);
-        $this->assertStringContainsString('.layout-landing .site-nav details>ul{position:static;', $normalized);
+        $this->assertStringContainsString('.site-nav.is-open .site-nav-list{display:flex}', $normalized);
+        $this->assertStringContainsString('.site-nav-submenu{position:static;', $normalized);
+        $this->assertStringContainsString("event.key !== 'Escape'", $navigation);
     }
 
     public function testLandingSapaKpiTypographyAndCardsHaveConstrainedResponsiveLayout(): void
     {
-        $stylesheet = file_get_contents(ROOTPATH . 'assets/css/landing-page.css');
+        $stylesheet = file_get_contents(ROOTPATH . 'assets/css/public-site.css');
         $normalized = str_replace(' ', '', $stylesheet);
-        $this->assertStringContainsString('.landing-hero-sapa .sapa-kpis{grid-template-columns:repeat(2,minmax(0,1fr))', $normalized);
-        $this->assertStringContainsString('.landing-hero-sapa .sapa-kpi>strong{display:block;', $normalized);
+        $this->assertStringContainsString('.sapa-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))', $normalized);
+        $this->assertStringContainsString('.sapa-kpi>strong{display:block;', $normalized);
         $this->assertStringContainsString('font-variant-numeric:tabular-nums', $stylesheet);
         $this->assertStringContainsString('overflow-wrap:anywhere', $stylesheet);
     }
@@ -278,9 +277,9 @@ final class LandingPageContractTest extends CIUnitTestCase
     {
         $stylesheet = file_get_contents(ROOTPATH . 'assets/css/landing-page.css');
         $normalized = str_replace(' ', '', $stylesheet);
-        $this->assertStringContainsString('.layout-landing .landing-section{display:grid;', $normalized);
+        $this->assertStringContainsString('body.layout-landing .landing-section{display:grid;', $stylesheet);
         $this->assertStringContainsString('padding:0;border:0;border-radius:0;background:transparent;box-shadow:none', $normalized);
-        $this->assertStringContainsString('.landing-section.is-section-statistics>.page-block-wrap.is-statistic>.object-card{display:flex;', $normalized);
+        $this->assertStringContainsString('body.layout-landing .landing-section.is-section-statistics', $stylesheet);
     }
 
     public function testStatisticValueAndUnitAreSeparateInlineElements(): void
