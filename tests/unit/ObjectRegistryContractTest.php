@@ -88,7 +88,7 @@ final class ObjectRegistryContractTest extends CIUnitTestCase
         $this->assertStringContainsString("->where('jo.aktif', 1)", $renderer);
     }
 
-    public function testItemAndMediaReferencesSerializeWithObjectAndFileDeletion(): void
+    public function testItemAndMediaReferencesSerializeWithoutLegacyDocumentFileReferences(): void
     {
         $items = file_get_contents(APPPATH . 'Controllers/Manager/ItemKontenController.php');
         $media = file_get_contents(APPPATH . 'Controllers/Manager/MediaController.php');
@@ -96,20 +96,17 @@ final class ObjectRegistryContractTest extends CIUnitTestCase
         $master = file_get_contents(APPPATH . 'Controllers/Manager/MasterController.php');
 
         $itemLock = strpos($items, '$this->lockManageableObject($db, $objekId)');
-        $itemInsert = strpos($items, "->table('item_konten')->insert(\$data)");
+        $itemInsert = strpos($items, "->table('item_konten')->insert(\\$data)");
         $typeLock = strpos($items, 'SELECT id, kode, aktif FROM jenis_objek WHERE id = ? FOR UPDATE');
         $objectLock = strpos($items, 'WHERE o.id = ? AND o.deleted_at IS NULL');
-        $fileLock = strpos($items, 'AND mime_type IN ($placeholders)');
         $this->assertNotFalse($itemLock);
         $this->assertNotFalse($itemInsert);
         $this->assertNotFalse($typeLock);
         $this->assertNotFalse($objectLock);
-        $this->assertNotFalse($fileLock);
         $this->assertLessThan($itemInsert, $itemLock);
         $this->assertLessThan($objectLock, $typeLock);
-        $fileLockStart = strpos($items, 'private function lockDocumentFile');
-        $this->assertNotFalse($fileLockStart);
-        $this->assertStringContainsString('FOR UPDATE', substr($items, $fileLockStart));
+        $this->assertStringNotContainsString('lockDocumentFile', $items);
+        $this->assertStringNotContainsString('file_id', $items);
 
         $deleteStart = strpos($media, 'public function delete(int $id)');
         $deleteEnd = strpos($media, 'public function restore(int $id)', $deleteStart);
@@ -117,10 +114,8 @@ final class ObjectRegistryContractTest extends CIUnitTestCase
         $this->assertNotFalse($deleteEnd);
         $delete = substr($media, $deleteStart, $deleteEnd - $deleteStart);
         $fileRowLock = strpos($delete, 'SELECT id FROM file WHERE id = ? AND jenis = ? AND deleted_at IS NULL FOR UPDATE');
-        $referenceCheck = strpos($delete, "->table('item_konten')->where('file_id', \$id)");
         $this->assertNotFalse($fileRowLock);
-        $this->assertNotFalse($referenceCheck);
-        $this->assertLessThan($referenceCheck, $fileRowLock);
+        $this->assertStringNotContainsString("->table('item_konten')->where('file_id', \\$id)", $delete);
 
         $richStart = strpos($blocks, 'public function updateRichText');
         $richEnd = strpos($blocks, 'public function attachObject', $richStart);
