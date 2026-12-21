@@ -1,8 +1,8 @@
 <?php
 
-namespace App\\Database\\Seeds;
+namespace App\Database\Seeds;
 
-use CodeIgniter\\Database\\Seeder;
+use CodeIgniter\Database\Seeder;
 
 class PpidEmbedHtmlObjectsSeeder extends Seeder
 {
@@ -11,7 +11,7 @@ class PpidEmbedHtmlObjectsSeeder extends Seeder
         $db = $this->db;
         $type = $db->table('jenis_objek')->where('kode', 'embed_html')->get()->getRowArray();
         if (! $type) {
-            throw new \\RuntimeException('Jenis objek embed_html belum terdaftar. Jalankan PpidRegistrySeeder terlebih dahulu.');
+            throw new \RuntimeException('Jenis objek embed_html belum terdaftar. Jalankan PpidRegistrySeeder terlebih dahulu.');
         }
 
         // IDs 74-76 are the three explicitly approved legacy Embed Internal objects.
