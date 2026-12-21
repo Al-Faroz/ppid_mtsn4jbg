@@ -91,7 +91,7 @@ try {
         throw "Verifikasi pembersihan placeholder gagal (tersisa $placeholders). Backup tersedia di $backup."
     }
 
-    Write-Host "BERHASIL: 38 dokumen aktif; objek placeholder 75-84 dibersihkan." -ForegroundColor Green
+    Write-Host "BERHASIL: 38 dokumen aktif; objek placeholder 75-80 dan 82-84 dibersihkan." -ForegroundColor Green
     Write-Host "Tombol CTA dan integrasi nyata tetap dipertahankan."
     Write-Host "Backup: $backup"
 } finally {
