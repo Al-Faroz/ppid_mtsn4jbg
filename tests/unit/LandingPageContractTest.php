@@ -273,4 +273,22 @@ final class LandingPageContractTest extends CIUnitTestCase
         $this->assertStringContainsString('font-variant-numeric:tabular-nums', $stylesheet);
         $this->assertStringContainsString('overflow-wrap:anywhere', $stylesheet);
     }
+
+    public function testLandingSectionsDoNotRenderRedundantTintedOuterPanelsOrExcessPadding(): void
+    {
+        $stylesheet = file_get_contents(ROOTPATH . 'assets/css/landing-page.css');
+        $normalized = str_replace(' ', '', $stylesheet);
+        $this->assertStringContainsString('.layout-landing .landing-section{display:grid;', $normalized);
+        $this->assertStringContainsString('padding:0;border:0;border-radius:0;background:transparent;box-shadow:none', $normalized);
+        $this->assertStringContainsString('.landing-section.is-section-statistics>.page-block-wrap.is-statistic>.object-card{display:flex;', $normalized);
+    }
+
+    public function testStatisticValueAndUnitAreSeparateInlineElements(): void
+    {
+        $view = file_get_contents(APPPATH . 'Views/public/objects/statistik.php');
+        $stylesheet = file_get_contents(ROOTPATH . 'assets/css/landing-page.css');
+        $this->assertStringContainsString('class="stat-number"', $view);
+        $this->assertStringContainsString('class="stat-unit"', $view);
+        $this->assertStringContainsString('white-space:nowrap', $stylesheet);
+    }
 }
