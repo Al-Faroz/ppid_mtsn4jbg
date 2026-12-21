@@ -1,15 +1,15 @@
 <?php
 $slides = array_values(array_filter($slides ?? [], static fn ($slide) => is_array($slide) && trim((string) ($slide['judul'] ?? '')) !== ''));
-$seen = [];
-$slides = array_values(array_filter($slides, static function (array $slide) use (&$seen): bool {
+$seenSlides = [];
+$slides = array_values(array_filter($slides, static function (array $slide) use (&$seenSlides): bool {
     $fingerprint = hash('sha256', json_encode([
         trim((string) ($slide['judul'] ?? '')),
         trim((string) ($slide['deskripsi'] ?? '')),
         trim((string) ($slide['portal_url'] ?? '')),
         trim((string) ($slide['manajemen_url'] ?? '')),
     ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
-    if (isset($seen[$fingerprint])) return false;
-    $seen[$fingerprint] = true;
+    if (isset($seenSlides[$fingerprint])) return false;
+    $seenSlides[$fingerprint] = true;
     return true;
 }));
 $heroImage = '';
