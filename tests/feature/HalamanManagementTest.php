@@ -269,6 +269,36 @@ final class HalamanManagementTest extends CIUnitTestCase
         $this->assertSame(0, $this->fixtureDb->table('halaman_blok_media')->where('halaman_blok_id', $blockId)->countAllResults());
     }
 
+    public function testRichTextOutputSanitizerPreservesLegacyMarkupAndRemovesActiveContent(): void
+    {
+        $service = new \\App\\Services\\PageBlockService($this->fixtureDb);
+        $legacyHtml = '<h2 align="center">Judul lama</h2>'
+            . '<p>Paragraf <strong>tebal</strong>, <em>miring</em>, dan <u>garis bawah</u>.</p>'
+            . '<blockquote>Kutipan lama</blockquote>'
+            . '<table summary="Data lama"><thead><tr><th scope="col">Kolom</th></tr></thead>'
+            . '<tbody><tr><td>Isi</td></tr></tbody></table>'
+            . '<a href="/halaman-lama" title="Tautan internal">Buka</a>'
+            . '<script>alert(document.cookie)</script>'
+            . '<img src="x" onerror="alert(1)" style="position:fixed" alt="Gambar asing">'
+            . '<a href="javascript:alert(1)">Tautan berbahaya</a>'
+            . '<iframe src="https://attacker.example"></iframe>';
+
+        $safeHtml = $service->sanitizeRichTextForOutput($legacyHtml);
+
+        $this->assertStringContainsString('<h2 align="center">Judul lama</h2>', $safeHtml);
+        $this->assertStringContainsString('<strong>tebal</strong>', $safeHtml);
+        $this->assertStringContainsString('<blockquote>Kutipan lama</blockquote>', $safeHtml);
+        $this->assertStringContainsString('<table', $safeHtml);
+        $this->assertStringContainsString('href="/halaman-lama"', $safeHtml);
+        $this->assertStringNotContainsString('<script', strtolower($safeHtml));
+        $this->assertStringNotContainsString('document.cookie', $safeHtml);
+        $this->assertStringNotContainsString('onerror', strtolower($safeHtml));
+        $this->assertStringNotContainsString('position:fixed', strtolower($safeHtml));
+        $this->assertStringNotContainsString('javascript:', strtolower($safeHtml));
+        $this->assertStringNotContainsString('<iframe', strtolower($safeHtml));
+        $this->assertStringNotContainsString('attacker.example', strtolower($safeHtml));
+    }
+
     public function testMediaCannotBeDeletedWhileAnInlineBlockReferencesIt(): void
     {
         $pageId = $this->createPage('media-in-use');
