@@ -249,3 +249,10 @@ Status akhir hanya boleh **LULUS** setelah pemeriksaan benar-benar berhasil. Jik
 - Commit kode dan tes: `bd5a0bd185b464dccfe2126ad9a71be269729c5e`.
 - CI #2199 (run `50809459036`) **SUCCESS**: PHP syntax check dan PHPUnit lulus pada Foundation CI MySQL 5.7 serta MariaDB 10.4.
 - Status: dua perubahan Grafik/Statistik tersebut **LULUS verifikasi otomatis**. Ini tidak menggantikan acceptance visual melalui browser Operator; Tahap 4 belum dinyatakan selesai. Tidak ada perubahan database aplikasi atau konten produksi.
+
+
+### Statistik SAPA — uji perilaku pemeringkatan dan batas lima layanan
+
+- Tes unit `testSapaOverviewActuallyRanksAndLimitsServicesToFive` menjalankan `IntegrationDatasetService::sapaOverview()` terhadap fixture database tes terisolasi: tujuh layanan diberi nilai berbeda, lalu hasil diperiksa berdasarkan urutan nilai dan batas lima item. Fixture dibersihkan melalui rollback transaksi.
+- CI #2201 (run `50810089037`, commit `a0db2a99d98c471608fbb07f8d70ca0b113ff002`) **SUCCESS** pada MySQL 5.7 dan MariaDB 10.4; syntax check dan PHPUnit selesai pada kedua engine.
+- Status verifikasi otomatis: pemeringkatan dan pembatasan lima layanan **LULUS**. Tidak ada perubahan pada database aplikasi atau konten produksi.

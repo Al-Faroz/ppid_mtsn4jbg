@@ -272,12 +272,15 @@ final class HalamanManagementTest extends CIUnitTestCase
     public function testRichTextOutputSanitizerPreservesLegacyMarkupAndRemovesActiveContent(): void
     {
         $service = new \App\Services\PageBlockService($this->fixtureDb);
-        $legacyHtml = '<h2 align="center">Judul lama</h2>'
+        $legacyHtml = '<h2 align="center">Judul lama</h2><h6>Subjudul lama</h6>'
             . '<p>Paragraf <strong>tebal</strong>, <em>miring</em>, dan <u>garis bawah</u>.</p>'
-            . '<blockquote>Kutipan lama</blockquote>'
-            . '<table summary="Data lama"><thead><tr><th scope="col">Kolom</th></tr></thead>'
-            . '<tbody><tr><td>Isi</td></tr></tbody></table>'
+            . '<blockquote>Kutipan lama</blockquote><ul><li>Butir satu</li><li>Butir dua</li></ul><ol><li>Nomor satu</li></ol>'
+            . '<table summary="Data lama"><caption>Ringkasan tabel</caption><thead><tr><th scope="col" colspan="2">Kolom</th></tr></thead>'
+            . '<tbody><tr><td rowspan="2">Isi</td><td>Nilai satu</td></tr><tr><td>Nilai dua</td></tr></tbody></table>'
             . '<a href="/halaman-lama" title="Tautan internal">Buka</a>'
+            . '<a href="https://example.org/info">HTTPS</a><a href="mailto:ppid@example.org">Email</a>'
+            . '<a href="data:text/html,alert(1)">Data berbahaya</a><a href="vbscript:msgbox(1)">VBScript berbahaya</a>'
+            . '<a href="//attacker.example/path">Protocol relative</a>'
             . '<script>alert(document.cookie)</script>'
             . '<img src="x" onerror="alert(1)" style="position:fixed" alt="Gambar asing">'
             . '<a href="javascript:alert(1)">Tautan berbahaya</a>'
@@ -287,15 +290,26 @@ final class HalamanManagementTest extends CIUnitTestCase
         $this->assertSame($safeHtml, $service->sanitizeRichTextForOutput($safeHtml), 'Sanitasi harus idempoten agar preview dan render berulang tidak mengubah markup.');
 
         $this->assertStringContainsString('<h2 align="center">Judul lama</h2>', $safeHtml);
+        $this->assertStringContainsString('<h6>Subjudul lama</h6>', $safeHtml);
         $this->assertStringContainsString('<strong>tebal</strong>', $safeHtml);
         $this->assertStringContainsString('<blockquote>Kutipan lama</blockquote>', $safeHtml);
-        $this->assertStringContainsString('<table', $safeHtml);
+        $this->assertStringContainsString('<ul>', $safeHtml);
+        $this->assertStringContainsString('<ol>', $safeHtml);
+        $this->assertStringContainsString('<caption>Ringkasan tabel</caption>', $safeHtml);
+        $this->assertStringContainsString('colspan="2"', $safeHtml);
+        $this->assertStringContainsString('rowspan="2"', $safeHtml);
+        $this->assertStringContainsString('scope="col"', $safeHtml);
         $this->assertStringContainsString('href="/halaman-lama"', $safeHtml);
+        $this->assertStringContainsString('href="https://example.org/info"', $safeHtml);
+        $this->assertStringContainsString('href="mailto:ppid@example.org"', $safeHtml);
         $this->assertStringNotContainsString('<script', strtolower($safeHtml));
         $this->assertStringNotContainsString('document.cookie', $safeHtml);
         $this->assertStringNotContainsString('onerror', strtolower($safeHtml));
         $this->assertStringNotContainsString('position:fixed', strtolower($safeHtml));
         $this->assertStringNotContainsString('javascript:', strtolower($safeHtml));
+        $this->assertStringNotContainsString('data:text/html', strtolower($safeHtml));
+        $this->assertStringNotContainsString('vbscript:', strtolower($safeHtml));
+        $this->assertStringNotContainsString('href="//attacker.example', strtolower($safeHtml));
         $this->assertStringNotContainsString('<iframe', strtolower($safeHtml));
         $this->assertStringNotContainsString('attacker.example', strtolower($safeHtml));
     }
