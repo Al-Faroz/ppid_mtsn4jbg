@@ -15,6 +15,7 @@ $objectClasses = [
     'grafik' => 'is-chart',
     'kalender' => 'is-calendar',
     'embed_internal' => 'is-embed',
+    'embed_html' => 'is-embed-html',
 ];
 $allowedObjects = array_keys($objectClasses);
 $renderBlocks = array_values($blocks ?? []);
