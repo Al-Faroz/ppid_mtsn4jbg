@@ -67,6 +67,7 @@ foreach ($items as $item) {
                     <div class="agenda-date"><?= esc($startDate) ?><?php if ($endDate !== '' && $endDate !== $startDate): ?> – <?= esc($endDate) ?><?php endif ?><?php if (!empty($item['waktu_mulai'])): ?> · <?= esc(substr($item['waktu_mulai'], 0, 5)) ?><?php if (!empty($item['waktu_selesai'])): ?>–<?= esc(substr($item['waktu_selesai'], 0, 5)) ?><?php endif ?><?php endif ?></div>
                     <strong><?= esc($item['judul']) ?></strong>
                     <?php if (!empty($item['lokasi'])): ?><div class="muted"><?= esc($item['lokasi']) ?></div><?php endif ?>
+                    <?php if (!empty($item['ringkasan'])): ?><p class="agenda-summary"><?= esc($item['ringkasan']) ?></p><?php endif ?>
                     <?php if (!empty($item['isi'])): ?><p><?= esc(strip_tags($item['isi'])) ?></p><?php endif ?>
                     <?php
                     $eventUrl = trim((string) ($item['tautan'] ?? ''));
