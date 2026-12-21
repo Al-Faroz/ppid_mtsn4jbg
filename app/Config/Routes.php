@@ -59,8 +59,7 @@ $routes->group('manager/halaman', ['filter' => ['session', 'ppidSession', 'group
     $routes->post('(:num)/restore', 'Manager\\HalamanController::restore/$1');
 });
 
-$routes->get('embed-html/(:num)/(:any)', 'EmbedHtmlAssetController::show/$1/$2');
-$routes->get('embed-html/(:num)', 'EmbedHtmlAssetController::show/$1/index.html');
+$routes->get('embed-html/(:num)', 'EmbedHtmlAssetController::show/$1');
 
 $routes->group('manager/objek', ['filter' => ['session', 'ppidSession', 'group:superadmin,operator']], static function ($routes) {
     $routes->get('/', 'Manager\\ObjekController::index');
