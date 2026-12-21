@@ -159,3 +159,13 @@ Status akhir hanya boleh **LULUS** setelah pemeriksaan benar-benar berhasil. Jik
 - Diubah menjadi antrean tanpa membatalkan proses validasi aktif (`cancel-in-progress: false`) dan group diberi nama workflow agar tidak berbenturan dengan workflow lain.
 - Tujuan: setiap commit yang masuk `main` memperoleh hasil CI yang utuh untuk kedua engine database; tidak mengubah source aplikasi atau data.
 - Commit: `217c00ac8a9b86c9374bd922e21a1d1342b7ef55`.
+
+
+### Koreksi Tahap 4 — empty state Statistik SAPA dan hasil CI #2176
+
+- CI #2174 dan #2175 gagal pada tes `testSapaDatasetDoesNotFallBackToStaleManualStatisticValue`: renderer masih menampilkan nilai manual lama walaupun `dataset_kode` SAPA dipilih dan metrik tidak tersedia.
+- Akar penyebab: kondisi view memakai `isset($object['sapa_metric'])` untuk membedakan metrik `null`. Dalam PHP, `isset()` mengembalikan false untuk key yang ada tetapi bernilai null, sehingga alur jatuh ke renderer Statistik manual.
+- Perbaikan: `app/Views/public/objects/statistik.php` memakai `array_key_exists('sapa_metric', $object)` agar null eksplisit tetap diperlakukan sebagai snapshot SAPA yang belum tersedia.
+- Commit koreksi: `e9d622e91075ae66675f3276c7ef9446550ce568`.
+- CI #2176 untuk commit tersebut: Foundation CI MariaDB 10.4 **SUCCESS** dan MySQL 5.7 **SUCCESS**; langkah PHPUnit pada kedua job **SUCCESS**. Run: `50797694705`.
+- Status bug fallback nilai manual: **LULUS — otomatis pada dua engine database**. Browser acceptance Operator untuk Tahap 4 masih perlu diverifikasi; lanjutkan pemeriksaan Grafik/Statistik sesuai kriteria Tahap 4, tanpa mengulang pekerjaan yang sudah lulus.
