@@ -1,3 +1,11 @@
+## 21 Desember 2026 — Isolasi grid Landing, perapian SAPA, dan navigasi publik
+- Audit HEAD `9fc41087a1067ed00518b8cb9788d50de9ee2d8f` menemukan akar overlap: `page.php` membungkus beberapa blok dalam `.landing-section`, tetapi grid sebelumnya hanya diterapkan ke `.page-content`; wrapper section tidak memiliki grid sendiri sehingga aturan kolom CTA/Statistik tidak berlaku pada anaknya.
+- `landing-page.css` juga memuat aturan navigasi lama yang menimpa perilaku navigasi bersama, termasuk submenu absolut pada breakpoint ponsel. Ditambahkan lapisan akhir untuk mengunci perilaku desktop/mobile pada struktur markup aktual.
+- SAPA KPI kini memakai grid kolom terukur, ukuran angka responsif, label yang boleh membungkus, angka tabular, panel detail dengan kolom minimum, dan layout satu kolom pada layar sangat sempit. Kartu Statistik Madrasah diberi hierarki judul/nilai/keterangan dan tinggi minimum konsisten.
+- Cache stylesheet diperbarui agar browser meminta CSS baru. Regression contract ditambah untuk grid section, navigasi mobile, dan tipografi SAPA.
+- Verifikasi browser visual dan PHPUnit/CI belum dijalankan pada sesi ini. Tidak mengklaim masalah visual selesai sebelum acceptance browser.
+- Database aplikasi tidak disentuh.
+
 ## 20 Desember 2026 — Penyatuan tampilan publik Landing Page dan halaman dinamis
 - Menambahkan stylesheet publik bersama yang memoles identitas situs, navigasi, Hero, konten teks kaya, kartu objek, tabel/pencarian/paginasi, berita, SAPA, grafik, kalender, album foto, kontak, dan footer dengan tata letak responsif desktop/tablet/ponsel.
 - Seluruh aturan CSS lama dari layout dan navigasi dipindahkan keluar dari PHP view ke `assets/css/public-site.css`; view publik tidak lagi menyisipkan blok `<style>`. CSS komponen Kalender juga berada di stylesheet yang sama.
