@@ -96,7 +96,7 @@ final class ObjectRegistryContractTest extends CIUnitTestCase
         $master = file_get_contents(APPPATH . 'Controllers/Manager/MasterController.php');
 
         $itemLock = strpos($items, '$this->lockManageableObject($db, $objekId)');
-        $itemInsert = strpos($items, "->table('item_konten')->insert(\\$data)");
+        $itemInsert = strpos($items, "->table('item_konten')->insert(\$data)");
         $typeLock = strpos($items, 'SELECT id, kode, aktif FROM jenis_objek WHERE id = ? FOR UPDATE');
         $objectLock = strpos($items, 'WHERE o.id = ? AND o.deleted_at IS NULL');
         $this->assertNotFalse($itemLock);
