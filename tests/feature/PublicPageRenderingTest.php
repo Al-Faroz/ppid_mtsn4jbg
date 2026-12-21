@@ -306,7 +306,7 @@ final class PublicPageRenderingTest extends CIUnitTestCase
         $public = $this->get('/grafik-preview-contract-' . $this->suffix);
         $public->assertOK();
         $page = $this->db->table('halaman')->where('id', $pageId)->get()->getRowArray();
-        $preview = (new \\App\\Services\\PageRendererService($this->db))->renderPage($page, true);
+        $preview = (new \App\Services\PageRendererService($this->db))->renderPage($page, true);
 
         foreach ([$public->getBody(), $preview] as $html) {
             $this->assertStringContainsString('Grafik Preview Contract ' . $this->suffix, $html);
