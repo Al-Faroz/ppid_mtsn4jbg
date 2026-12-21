@@ -49,15 +49,15 @@ $logoPath = trim((string) ($settings->get('Ppid.logo_path') ?? ''));
 if (!preg_match('~^/media/[1-9][0-9]*$~D', $logoPath)) $logoPath = '';
 $footerText = trim((string) ($settings->get('Ppid.footer_teks') ?? ''));
 $footerCredit = trim((string) ($settings->get('Ppid.footer_kredit') ?? ''));
-$address = trim((string) ($settings->get('Ppid.alamat') ?? ''));
-$email = trim((string) ($settings->get('Ppid.email') ?? ''));
-$phone = trim((string) ($settings->get('Ppid.telepon') ?? ''));
+$publicAddress = trim((string) ($settings->get('Ppid.alamat') ?? ''));
+$publicEmail = trim((string) ($settings->get('Ppid.email') ?? ''));
+$publicPhone = trim((string) ($settings->get('Ppid.telepon') ?? ''));
 $channels = [
     ['Website','https://mtsn4jombang.sch.id'], ['Instagram','https://www.instagram.com/mtsn4jombang/'],
     ['TikTok','https://www.tiktok.com/@mtsn4jombang'], ['Facebook','https://www.facebook.com/KabarMatsaFour'],
     ['YouTube','https://www.youtube.com/@MTsN4JBG'], ['WhatsApp','https://wa.me/6285646409921'],
-    ['Email',$email !== '' ? 'mailto:' . $email : ''],
-    ['Telepon',$phone !== '' ? 'tel:' . preg_replace('/[^0-9+]/', '', $phone) : ''],
+    ['Email',$publicEmail !== '' ? 'mailto:' . $publicEmail : ''],
+    ['Telepon',$publicPhone !== '' ? 'tel:' . preg_replace('/[^0-9+]/', '', $publicPhone) : ''],
 ];
 ?>
 <body class="layout-<?= esc($templateName, 'attr') ?>">
@@ -95,7 +95,7 @@ $channels = [
         <div class="site-footer-identity"><strong><?= esc($schoolName) ?></strong><?php if ($footerText !== ''): ?><p><?= esc($footerText) ?></p><?php endif ?></div>
         <div class="site-footer-links">
             <h2>Kontak Resmi</h2>
-            <?php if ($address !== ''): ?><p class="site-footer-address"><?= esc($address) ?></p><?php endif ?>
+            <?php if ($publicAddress !== ''): ?><p class="site-footer-address"><?= esc($publicAddress) ?></p><?php endif ?>
             <h2>Kanal Resmi</h2>
             <nav aria-label="Kanal resmi madrasah"><ul class="site-footer-channels">
                 <?php foreach ($channels as [$label,$url]): if ($url === '') continue; ?>
