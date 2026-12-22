@@ -1894,3 +1894,31 @@ Batch ini dibaca langsung dari isi file di branch `main`. Catatan berikut bukan 
 - `assets/sneat/js/dashboards-analytics.js`: skrip contoh dashboard analytics Sneat; `assets/sneat/js/main.js` merupakan layout bootstrap utama.
 - File PNG/JPG/ICO dalam `assets/sneat/img/` adalah gambar/avatar/background/ilustrasi/logo/brand demo dan favicon template. File-file tersebut adalah binary asset, bukan source PHP/JS; inventarisasi berdasarkan path dan tipe, bukan klaim bahwa pixel/image content telah dianalisis.
 - Aset vendor Sneat merupakan library/template pihak ketiga yang dipakai sebagai dependency UI. Jangan mencampur fungsinya dengan kode bisnis PPID; perubahan khusus aplikasi sebaiknya berada pada stylesheet/skrip custom.
+
+
+## 50. Batch 32 — Dokumen arah kerja dan Master CMS aktif
+
+### `docs/00-ringkasan-ai.md`
+- Peta sumber kebenaran proyek: MASTER-CMS v3.7 sebagai acuan normatif tunggal; STATUS untuk pekerjaan/commit/verifikasi; CHANGELOG untuk riwayat; dokumen panduan, desain data, menu, dan open questions sebagai turunan.
+- Menetapkan invariants: `halaman_blok` satu-satunya sumber susunan konten; tidak ada konten dummy publik; satu shell/stylesheet publik untuk landing dan halaman dinamis; uji desktop/tablet/mobile; hindari override CSS historis.
+- Merangkum status visual Green Glass, renderer landing yang mengurutkan presentasi tanpa mengubah urutan data, status CI/browser acceptance, dan pekerjaan Teks Kaya V2.
+- Dokumen ini menyebut Master CMS v3.7 bertanggal 21 Desember 2026. Ini mengoreksi README yang masih menyebut v3.3.
+
+### `docs/MASTER-CMS.md`
+- Spesifikasi normatif tunggal versi 3.7 tanggal 21 Desember 2026, 645 baris; menggantikan spesifikasi lama. Kode/schema lama adalah bukti kondisi, bukan sumber kebutuhan.
+- Invarian transaksi: Settings group + audit atomik; roster Super Admin dikunci sebelum hapus/turun role; attach dan delete Objek mengunci row Objek yang sama; operasi multi-tabel diaudit dalam transaksi; renderer menerima konteks Halaman; tautan Datatable hanya path internal atau HTTPS dan divalidasi saat simpan/render.
+- Mengatur tujuan CMS/CMA/CDA, prinsip tanpa konten dummy, fase pembangunan CMS dan pengisian website, reset konten lama dengan proteksi akun/auth/settings/secret, dan larangan taxonomy kategori Berkala/Serta Merta/Setiap Saat/Dikecualikan.
+- Arsitektur Page Editor: `halaman_blok` tunggal, Teks Kaya native, inline image via `halaman_blok_media`, reusable Objek Library, modal picker, dan create-from-page yang sekaligus attach dalam satu transaksi.
+- Teks Kaya V2 merupakan target bertahap, bukan klaim fitur yang sudah selesai: toolbar penuh, schema/allowlist, sanitasi, tabel/galeri, group/columns, interaksi, aksesibilitas, round-trip, browser tests, dan POC editor lokal sebelum migrasi.
+- Spesifikasi delapan tipe Objek: CTA, Datatable, Grafik, Statistik, Kalender, Album Foto Drive, Embed Internal, Embed HTML. Embed HTML tepat satu file mandiri maksimum 5 MB, di luar public, sandbox scripts-only tanpa same-origin/form/top-navigation, CSP terbatas, CDN hanya allowlist, dan bridge data internal terkontrol.
+- Integrasi WordPress/SAPA/Drive dipisahkan dari Objek presentasi: adapter, validasi payload, snapshot/cache, TTL, stale-if-error, lock per sumber, dan request publik hanya membaca cache lokal.
+- Landing menggunakan shell/renderer/Page Editor yang sama, komposisi Hero split + SAPA, section yang dikurasi, data nyata, empty state, satu sumber menu, dan tidak boleh ada konten/angka/kontak yang direka.
+- Bagian 18 menetapkan Green Glass visual system, SAPA, CTA, section, shell global, navigasi desktop/mobile, reveal/reduced-motion, dan acceptance visual; bagian 19 mengunci picker, create-and-attach, Embed HTML, Tahap A legacy Teks Kaya, sitemap dan social sharing.
+- Dokumen memuat riwayat versi dan invarian lanjutan untuk lock, restore, trusted source, schema renderer, media references, CSP, dan SEO. Ini acuan utama saat melakukan pekerjaan kode berikutnya.
+
+### `docs/STATUS.md`
+- Log status dan riwayat implementasi yang sangat panjang (1.117 baris), berisi commit, file berubah, test/CI, langkah deployment, risiko dan batas acceptance.
+- Bagian teratas (21 Desember 2026) mencatat pemilih visual OG, social preview PNG 1200×630, bridge berita WordPress untuk Embed HTML, dashboard admin, paste Word/Excel, responsive layout, rich text table, audit Teks Kaya V2, Embed HTML satu file, branding SPMB, rebuild frontend, revisi SAPA/landing, integrasi, serta sitemap.
+- Status berulang kali membedakan code committed dari acceptance browser; banyak entri menyatakan screenshot desktop/tablet/mobile, CI terbaru, deploy, atau WhatsApp debugger masih perlu diverifikasi.
+- Ada catatan historis berlapis tanggal 19–21 Desember dan beberapa blok status lama; saat menentukan status terkini gunakan bagian paling atas/terbaru, jangan menyimpulkan dari heading lama di bagian bawah.
+- Master §19.4 menegaskan commit implementasi bukan acceptance otomatis dan Teks Kaya V2 belum selesai.
