@@ -6,11 +6,11 @@
 
 ## 1. Stack baseline
 - Backend: CodeIgniter 4.7.7.
-- Runtime: PHP 8.4; ekstensi minimal CI4 termasuk intl dan mbstring; aktifkan pdo_mysql/mysqli sesuai driver yang dipilih, fileinfo, curl, gd/imagick sesuai fitur media.
+- Runtime: PHP 8.2 sebagai minimum dan baseline pengembangan lokal (XAMPP 3.3.0); ekstensi minimum CI4 termasuk intl dan mbstring, ditambah mysqli/pdo_mysql, fileinfo, curl, dan gd sesuai fitur media. Seluruh source wajib kompatibel PHP 8.2.
 - Database: MySQL 8.4 LTS, InnoDB, utf8mb4.
 - Frontend: Vite 8.x; JavaScript ES modules, TypeScript pada modul kompleks.
 - Public rendering: server-side rendering CI4.
-- Deployment target: Linux VPS, Nginx, PHP-FPM, HTTPS.
+- Deployment target: cPanel dengan Apache atau LiteSpeed dan HTTPS; tidak mensyaratkan VPS, Nginx, akses root, atau PHP-FPM khusus.
 - Media: persistent filesystem di luar webroot melalui Storage Adapter.
 - Versi adalah baseline rekomendasi yang diperiksa pada 22 Desember 2026; pin ulang berdasarkan patch/security status ketika project scaffold dibuat.
 
@@ -35,7 +35,7 @@
 - app/Modules/PublicSite
 - resources/js dan resources/css untuk source frontend
 - public/assets/build untuk output Vite
-- storage/media untuk file persisten privat/publik sesuai policy, di luar webroot pada deployment
+- storage/media untuk file persisten privat/publik sesuai policy; pada cPanel letakkan di luar `public_html` bila memungkinkan
 Struktur dapat memakai namespace/module layout CI4; jangan membuat framework modular tambahan tanpa kebutuhan.
 
 ## 4. Standar backend
@@ -99,12 +99,12 @@ Struktur dapat memakai namespace/module layout CI4; jangan membuat framework mod
 - Fixture sintetis hanya di database tes terisolasi; seed produksi hanya system minimum.
 
 ## 10. Operasi
-- Dev/test/staging/production terpisah.
+- Dev/test/staging/production dipisah sejauh fasilitas hosting memungkinkan; local development menggunakan XAMPP 3.3.0 dengan PHP 8.2.
 - Backup DB dan media dengan jadwal serta retention yang ditentukan operator; restore diuji berkala.
 - Deployment atomic/release-based; migration destructive memerlukan backup dan rollback plan.
-- Nginx hanya expose public/; storage, .env, source, dan vendor tidak public.
+- Hanya folder `public` CI4 yang diekspos sebagai document root. Pada cPanel yang tidak mendukung custom document root, tempatkan source, `.env`, `vendor`, dan storage privat di luar `public_html`; expose hanya aset dan entry point dari folder `public`.
 - Log aplikasi, security/audit, dan web access dipisah; redaksi token/secret.
-- Monitoring disk, database, PHP-FPM, HTTP error, backup, dan provider quota.
+- Monitoring disk, database, HTTP error, backup, dan provider quota menggunakan fasilitas yang tersedia pada cPanel/hosting.
 - RPO/RTO dan kapasitas VPS ditetapkan setelah ukuran konten/traffic diketahui.
 
 ## 11. Konvensi kualitas
@@ -114,5 +114,14 @@ Struktur dapat memakai namespace/module layout CI4; jangan membuat framework mod
 - Tidak ada query database di view; tidak ada business logic di JavaScript yang dapat melewati server validation.
 - Setiap requirement implementasi memiliki test ID dan acceptance link.
 
-## 12. Sumber
+## 12. Persyaratan deployment cPanel
+- Aplikasi harus berjalan pada Apache/LiteSpeed dengan rewrite URL ke `public/index.php` dan konfigurasi `.htaccess` yang sesuai.
+- PHP CLI dan PHP web harus menggunakan versi kompatibel; target minimum keduanya PHP 8.2. Bila CLI tidak tersedia, proses build/dependency diselesaikan sebelum upload.
+- Composer dependencies dipasang dengan `--no-dev` untuk produksi. Jika Composer tidak tersedia pada akun hosting, `vendor` disiapkan di lingkungan build yang kompatibel.
+- Vite hanya diperlukan pada tahap build; server produksi cukup menyajikan hasil build statis.
+- Database harus menyediakan driver MySQLi/PDO MySQL yang didukung CI4. Charset `utf8mb4` dan InnoDB digunakan.
+- Upload dan media privat tidak boleh tersimpan di direktori yang dapat dieksekusi atau diakses tanpa policy.
+- CMS LT tidak mensyaratkan SSH, cron, Node.js, root access, Nginx, atau custom PHP-FPM pool untuk fungsi inti.
+
+## 13. Sumber
 CodeIgniter requirements/download, MySQL lifecycle, Vite guide/releases, Editor.js package metadata, CKEditor licensing, Master CMS LT dan keputusan proyek. Rujukan resmi dan batas lisensi dicatat pada Technology Decisions dan Dependency Register.
