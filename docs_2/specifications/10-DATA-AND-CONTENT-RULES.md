@@ -73,7 +73,8 @@ Nama tabel, kolom, tipe data, relasi fisik, dan teknologi database dirinci pada 
 - Perubahan instance reusable menampilkan halaman terdampak sebelum konfirmasi.
 - Instance yang dibuat dari Object Manager tanpa konteks halaman tidak otomatis dipasang.
 - Create-from-page dapat membuat instance dan placement dalam satu operasi konsisten.
-- Menghapus placement hanya melepas relasi. Memindahkan Object ke Trash diblokir jika masih dipakai Page Terbit/placement yang belum dilepas; restore memeriksa konflik. Permanent purge memerlukan permission dan konfirmasi.
+- Menghapus placement hanya melepas relasi. Memindahkan Object ke Trash diblokir selama masih ada PageBlock placement, baik Page Draft maupun Terbit; restore memeriksa konflik. Permanent purge memerlukan permission dan konfirmasi.
+- Deaktivasi Object Aktif diblokir bila masih dipakai Page Terbit; Page Draft yang masih memakai Object Nonaktif tidak dapat diterbitkan sampai Object diaktifkan kembali atau placement dilepas.
 - Format konfigurasi (JSON/kolom/tabel khusus) belum diputuskan. Jangan membuat tabel per jenis secara otomatis.
 
 ## 7. Aturan minimum per jenis Objek
