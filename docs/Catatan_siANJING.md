@@ -1547,3 +1547,55 @@ Batch ini dibaca langsung dari isi file di branch `main`. Catatan berikut bukan 
 - Featured image hanya menerima media HTTPS dari host Matsafour; gambar dari host tidak tepercaya ditolak.
 - Refresh cache mempertahankan override gambar lokal Media Library; post baru mulai tanpa override.
 - Menguji endpoint REST read-only, field yang diminta, tabel cache/log, penghapusan post yang tidak ada pada snapshot, dan proteksi agar snapshot invalid tidak menggantikan cache sukses terakhir.
+
+
+## 43. Batch 25 — Kontrak test modul Halaman, Landing, Master, dan Registry Objek
+
+### `tests/unit/HalamanModuleContractTest.php`
+- Berisi 24 test kontrak lintas modul halaman, editor, media, objek, datatable, grafik, dan kalender.
+- Editor rich text: memastikan formatting memakai DOM Range, mendukung alignment/separator/indent, list bertingkat, paste teks biasa/HTML, drop, dan tidak memakai API deprecated `document.execCommand`.
+- Media Library: menguji batas upload 5 MB, pemeriksaan image signature/dimensi, header keamanan, referensi media inline, route role-protected, pencarian dan pagination.
+- SEO: halaman preview, halaman mockup, serta halaman yang berisi objek mockup harus noindex.
+- Halaman: route role-protected; query blok mengkualifikasi kolom join dan mengurutkan; metadata/publikasi/restore mengunci row dalam transaksi; perubahan slug menghasilkan redirect 301 tanpa chain.
+- Landing: menggunakan editor dan renderer bersama, tidak dapat dihapus, dan controller Home tidak memanggil integrasi langsung atau memakai model slot lama.
+- Batas tanggung jawab: HalamanController tidak mengerjakan CRUD objek/item konten; objek dapat ditempatkan tanpa pembatasan content-type legacy.
+- Renderer: grafik pie memiliki warna segmen berbeda; bar/line mendukung nilai negatif dengan skala berpusat nol; kalender mendukung mode agenda/bulan dan fallback mobile.
+- Integritas objek: membedakan penggunaan aktif dari seluruh referensi tersimpan; perubahan/penghapusan objek memperhitungkan blok nonaktif/terhapus; tautan dokumen Google Drive tervalidasi.
+- Catatan kontrak: nama test terakhir menyatakan tujuh tipe objek dan daftar kode hanya mencakup CTA, Datatable, Grafik, Statistik, Kalender, Album Foto Drive, Embed Internal. Embed HTML belum masuk daftar tujuh ini.
+
+### `tests/unit/LandingPageContractTest.php`
+- Berisi 30 test kontrak landing page, pengaturan Hero, SAPA, seeder halaman, navigasi responsif, integrasi, dan Embed HTML.
+- Hero: setting terstruktur dan tersedia untuk kedua role CMS; background wajib media aktif dengan MIME gambar; slide dideduplikasi; tombol eksternal harus mengikuti kebijakan URL.
+- Canonical homepage: halaman `beranda` rezim `landing` menjadi prioritas tanpa bergantung pada status publish/is_mockup di query pemilihan canonical; renderer tetap memiliki mekanisme penekanan konten mockup tersendiri.
+- Rendering: memakai partial Hero khusus, mengekstrak panel SAPA, menghindari duplikasi slide/panel SAPA, tidak merender container utama kosong, dan memiliki empty state jujur.
+- Tidak ada default slide/konten simulasi; seeder membuat halaman draft kosong, tidak menurunkan status/menulis ulang halaman existing, tidak mengarang seksi editorial, CTA, tujuan portal, atau galeri.
+- Seeder hanya memasang objek integrasi live WordPress/SAPA dan mempertahankan penempatan existing; tidak membuat data konten contoh.
+- Program dan CTA homepage dipisah; galeri tidak ditampilkan. Kontak footer berasal dari Settings dan tidak menggandakan/menebak informasi kontak.
+- Tampilan publik: stylesheet bersama responsif, skip navigation, navigasi desktop wrap tanpa horizontal scroll, hamburger mobile satu state, layout SAPA/KPI responsif, glass visual system, urutan seksi, reduced-motion dan aksesibilitas.
+- Kontrak brand: header publik menggunakan branding tetap dan tujuan SPMB hardcoded; ini perilaku yang secara eksplisit diuji.
+- Embed HTML: preview Manager harus terautentikasi dan terpisah dari endpoint publik; pembuatan instance dari Page Editor dan page block dilakukan atomik; asset response mematikan cache dan mempertahankan sandbox policy.
+
+### `tests/unit/MasterModuleConfigurationTest.php`
+- Berisi 30 test konfigurasi dan kontrak Master/administrasi.
+- Akses: route Master mewajibkan role admin terautentikasi; pembatasan role juga ditegakkan di controller; daftar resource CRUD tidak mencampur Settings dan Activity.
+- Mutasi CRUD, pengaturan, dan audit memakai transaksi; penulisan Settings memakai named lock, melepas lock pada finally, menormalkan duplikasi row legacy sebelum upsert, dan memakai library Settings bawaan.
+- Pengelolaan Super Admin: operasi hapus/ubah role memakai row lock dan transaksi; akun sendiri tidak dapat dikunci keluar; Super Admin terakhir tidak dapat dihapus atau diturunkan role.
+- Sumber tepercaya: Drive sources dapat dikelola dua role, Embed Internal hanya Super Admin; perubahan allowlist melindungi referensi objek aktif maupun arsip; perubahan tipe objek dan sumber diserialisasi dengan row lock.
+- Menu/submenu: penghapusan mengunci parent/page/child dalam urutan konsisten; validasi referensi mengikuti rezim halaman; restore melacak cascade ownership; mutasi navigasi diserialisasi terhadap penghapusan halaman.
+- Audit: sync audit dimiliki service sinkronisasi atomik; AuditLogger tidak menerima nilai lama/baru; user dibuat melalui lifecycle Shield.
+- Settings: key dan validasi mengikuti Master Document; URL umum menolak embedded credentials; WordPress base URL harus origin tanpa port/path/query/fragment; URL Hero eksternal harus HTTPS case-insensitive.
+- Legacy homepage settings diarahkan ke Page Editor bersama. Retensi activity hanya menghapus record lebih lama dari satu tahun.
+- Upgrade DB: seeder boleh menambah setting default yang hilang tanpa mengurangi row yang ada; test merujuk script historis `db-upgrade-v3.1.ps1`.
+- WordPress image override: harus memakai Media Library aktif dan file yang direferensikan dilindungi; route khusus tersedia.
+- Shield filter `superadminOnly` harus tetap terdaftar.
+
+### `tests/unit/ObjectRegistryContractTest.php`
+- Berisi 12 test kontrak registry objek, lock transaksi, referensi media, dan rendering publik.
+- Attach/delete objek diserialisasi dengan row lock; Page Editor mengunci halaman sebelum mutasi; restore objek mengunci tipe dan objek lalu memvalidasi trusted source.
+- Tipe master nonaktif tidak boleh di-attach atau dirender publik; picker dan daftar objek memperlihatkan status tipe master efektif.
+- Restore blok halaman mengunci page, jenis objek, instance objek, dan blok sebelum validasi/restore; transaksi rollback/commit diuji secara statis.
+- Referensi item/media: insert item mengunci objek/jenis; media restore/delete mengunci row; rich text mengunci media dan menyimpan junction `halaman_blok_media`.
+- Pengaturan identitas media mengunci file sebelum menyimpan Settings, memakai named lock dan finally release.
+- Renderer publik menerima konteks halaman; tautan lokal datatable mensyaratkan HTTPS.
+- Registry test menguji tujuh jenis aktif, JSON schema/default valid, kode renderer cocok, dan file view tersedia.
+- Daftar tujuh jenis yang diharapkan sama dengan test HalamanModuleContractTest; `embed_html` tidak tercantum. Perlu dibandingkan dengan registry/seeder aktif sebelum menyimpulkan apakah ini celah atau tipe khusus di luar daftar tujuh.
