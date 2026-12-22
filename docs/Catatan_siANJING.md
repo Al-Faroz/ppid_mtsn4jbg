@@ -470,3 +470,69 @@ Batch ini dibaca langsung dari isi file di branch `main`. Catatan berikut bukan 
 | Tests / Scripts / CI | Belum dibaca |
 
 **Area berikutnya:** Controllers. Urutan pembacaan dimulai dari controller publik dan controller dasar, kemudian controller Manager per domain. Setiap controller akan dibaca utuh dan dicatat bersama route, service, model, view, dan pemeriksaan aksesnya.
+
+
+## 14. Log pembacaan aktual — Batch 5 (Controller Publik)
+
+### `app/Controllers/Home.php`
+- **Kategori:** controller publik.
+- **Fungsi:** melayani halaman beranda.
+- **Isi aktual:** membuat PageRendererService dan mencari landing page. Jika tidak ditemukan, menampilkan view `public/landing_empty`. Jika ditemukan, merender landing page melalui renderer halaman/blok yang sama dengan halaman CMS lain.
+- **Relasi:** Routes '/', PageRendererService, view public/landing_empty.
+- **Catatan:** controller tidak memanggil integrasi secara langsung; integrasi dikonsumsi melalui objek halaman sesuai komentar implementasi.
+- **Status:** selesai dibaca lengkap.
+
+### `app/Controllers/PublicPageController.php`
+- **Kategori:** controller halaman publik.
+- **Fungsi:** merender halaman CMS berdasarkan slug hierarkis dan menangani redirect path lama.
+- **Isi aktual:** menggabungkan segmen URL menjadi slug, mencari halaman publish melalui PageRendererService, dan merender jika ditemukan. Jika tidak, mencari satu baris redirect berdasarkan dari_path. Target harus berupa path internal dengan segmen yang diizinkan, bukan path eksternal atau double slash; redirect self-loop ditolak. Status hanya boleh 301/302/307/308. Tujuan redirect juga harus merupakan halaman dinamis yang sudah publish; selain itu 404. Not-found menggunakan status 404 dan view public/not_found.
+- **Relasi:** catch-all Routes, PageRendererService, tabel redirect, view public/not_found.
+- **Catatan:** hanya satu hop redirect; tidak mengikuti rantai redirect. Validasi target membatasi redirect ke halaman internal yang sudah publish.
+- **Status:** selesai dibaca lengkap.
+
+### `app/Controllers/PublicSocialImageController.php`
+- **Kategori:** controller aset SEO publik.
+- **Fungsi:** menghasilkan gambar Open Graph/social preview PNG.
+- **Isi aktual:** memeriksa ekstensi GD; jika tidak tersedia mengembalikan 503. Jika tersedia, membuat kanvas 1200×630, menggambar panel/ornamen, simbol sederhana, dan teks identitas PPID, mengeluarkan PNG, lalu mengirim header image/png, cache publik 1 hari, dan nosniff.
+- **Relasi:** route `seo/og-image.png`, pengaturan SEO/social preview, GD.
+- **Catatan:** implementasi saat ini menggambar gambar generik langsung di controller; perlu ditelusuri apakah konfigurasi pemilih gambar default yang disebut Master CMS v3.7 digunakan di tempat lain.
+- **Status:** selesai dibaca lengkap.
+
+### `app/Controllers/PublicWordPressNewsController.php`
+- **Kategori:** controller endpoint API publik.
+- **Fungsi:** menyediakan dataset berita WordPress dalam JSON dengan pagination dan pencarian.
+- **Isi aktual:** page dibatasi 1–100; per_page dibatasi 1–24 dengan default 9; search dipotong 100 karakter. Mengambil dataset maksimal 100 dari IntegrationDatasetService, filter judul/ringkasan secara case-insensitive, menghitung pagination, mengembalikan data dan metadata dengan cache 60 detik serta stale-while-revalidate 120. Exception dicatat sebagai error log dan menghasilkan HTTP 503 dengan pesan umum.
+- **Relasi:** route api/public/wordpress-news, IntegrationDatasetService, WordPress sync/cache.
+- **Catatan:** pesan error publik tidak membocorkan exception; detail exception tetap masuk log server.
+- **Status:** selesai dibaca lengkap.
+
+### `app/Controllers/SitemapController.php`
+- **Kategori:** controller SEO publik.
+- **Fungsi:** menghasilkan sitemap XML.
+- **Isi aktual:** menambahkan URL beranda sebagai canonical landing walaupun status editorial draft, selama row beranda rezim landing tidak terhapus. Mengambil halaman dinamis berstatus publish, bukan mockup, tidak terhapus, diurutkan slug. Membentuk XML urlset dengan loc dan lastmod yang di-escape untuk XML. Header application/xml dan cache 900 detik.
+- **Relasi:** route sitemap.xml, tabel halaman, site_url.
+- **Catatan:** halaman mockup tidak dimasukkan; halaman landing beranda diperlakukan khusus.
+- **Status:** selesai dibaca lengkap.
+
+### `app/Controllers/EmbedHtmlAssetController.php`
+- **Kategori:** controller penyaji aset Embed HTML.
+- **Fungsi:** melayani file HTML embed aktif secara publik dan preview untuk manager.
+- **Isi aktual:** show hanya mencari objek aktif/tidak terhapus dengan jenis embed_html aktif. preview mencari objek embed_html yang tidak terhapus tanpa syarat aktif; route preview dilindungi filter manager. Keduanya membaca metadata file_html dari JSON objek dan meminta EmbedHtmlFile memvalidasi path. Response HTML menerapkan nosniff, no-referrer, no-store, dan CSP ketat: default-src none, script/style hanya inline dan CDN allowlist, img/media https/data, connect-src none, object-src none, base-uri none, form-action none, frame-ancestors origin situs, sandbox allow-scripts. Preview menambah no-cache dan X-Robots-Tag noindex/nofollow.
+- **Relasi:** Routes.php, EmbedHtmlFile, tabel objek dan jenis_objek, manager preview.
+- **Catatan:** sandbox iframe dan CSP merupakan lapisan isolasi penting; view renderer yang memasang iframe perlu dibaca untuk memastikan atribut sandbox dan origin sesuai.
+- **Status:** selesai dibaca lengkap.
+
+## 15. Rekap kemajuan controller
+
+| Area | Status |
+|---|---|
+| Controller publik | Selesai untuk 6 file Batch 5 |
+| Controller Manager | Belum dibaca |
+| BaseController | Selesai pada Batch 3 |
+| Libraries / Contracts | Selesai |
+| Services / Commands | Belum dibaca |
+| Database / Models / Seeds | Belum dibaca |
+| Views / CSS / JS | Belum dibaca |
+| Tests / Scripts / CI | Belum dibaca |
+
+**Batch berikutnya:** Controller Manager. Dibaca per domain, dimulai Dashboard dan Media, kemudian Halaman/Editor, Objek/Embed, Item Konten, Master, dan Preview.
