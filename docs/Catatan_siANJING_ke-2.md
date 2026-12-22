@@ -286,3 +286,57 @@ Ketentuan:
 |---|---|---|
 | 22 Desember 2026 | Menetapkan SortableJS sebagai dependency standar drag-and-drop umum CMS; Editor.js tetap menangani mekanisme blok Page Editor. | Disetujui pengguna |
 
+## 15. Kesepakatan pola dan flow Object Manager
+
+Pada 22 Desember 2026, pengguna menyetujui rancangan Object Manager terpusat untuk 14 jenis Objek.
+
+### 15.1 Struktur konseptual
+
+1. **Object Library** menampilkan katalog jenis Objek yang tersedia.
+2. **Object Manager** mengelola instance Objek: identitas, konfigurasi, sumber data, item konten bila diperlukan, tampilan, status, dan preview.
+3. **Page Editor** memilih instance aktif dari Library atau membuat instance baru dari konteks halaman.
+4. **PageBlockService** mengelola pemasangan/referensi instance pada halaman melalui halaman_blok.
+5. **PageRendererService** merender Objek berdasarkan jenisnya dengan konteks halaman.
+
+Satu instance Objek dapat digunakan ulang pada beberapa halaman. Perubahan instance reusable berdampak pada seluruh halaman yang menggunakannya; UI wajib menampilkan daftar/dampak penggunaan sebelum perubahan disimpan.
+
+### 15.2 Pola pengelolaan berdasarkan karakteristik
+
+Form dan workflow tidak diseragamkan secara paksa untuk seluruh jenis:
+- **Komponen konfigurasi sederhana:** CTA Button; form identitas, tujuan, dan tampilan.
+- **Komponen berbasis data/item:** Datatable, Kalender, FAQ, Document Library, Video Gallery, Pengumuman, Testimoni, Card Collection; menyediakan pengelolaan item yang sesuai dan pengurutan item bila relevan.
+- **Komponen visualisasi:** Grafik dan Statistik; form data/metric terstruktur serta konfigurasi visual.
+- **Komponen integrasi/berkas eksternal:** Album Foto Google Drive, Embed Internal, Embed HTML; pengelolaan sumber, validasi, status integrasi, dan preview mengikuti batas keamanan masing-masing.
+
+Klasifikasi ini adalah pola UX/arsitektur untuk membedakan workflow; bukan penambahan tabel atau perubahan schema yang telah diputuskan.
+
+### 15.3 Flow Object Manager
+
+Object Library → pilih jenis → buat instance → isi konfigurasi → kelola data/item atau sumber sesuai jenis → preview → simpan → instance tersedia di Library.
+
+Dari Page Editor tersedia dua jalur:
+- Pilih instance aktif dari Library melalui picker.
+- Buat instance baru dari konteks halaman dan pasang instance tersebut ke halaman tujuan dalam satu transaksi.
+
+Pembuatan dari menu Library tanpa konteks halaman hanya membuat instance reusable; tidak otomatis memasangnya ke halaman. Menghapus blok dari halaman hanya melepas referensi, bukan menghapus instance Library.
+
+### 15.4 Penggunaan drag-and-drop
+
+- Editor.js tetap mengendalikan penyusunan dan urutan blok halaman.
+- SortableJS menjadi dependency drag-and-drop umum untuk urutan/pemindahan item dalam Object Manager bila jenis Objek memerlukan urutan.
+- Tidak boleh ada dua library yang mengendalikan elemen yang sama.
+- Pengurutan item wajib memiliki alternatif kontrol non-drag-and-drop.
+- Perubahan urutan disimpan melalui backend yang memvalidasi otorisasi dan konsistensi data.
+
+### 15.5 Prinsip backend dan penyimpanan
+
+- Pertahankan jenis_objek sebagai registry jenis, objek sebagai instance/configuration, item_konten untuk item yang sesuai dengan model tersebut, dan halaman_blok sebagai satu-satunya placement.
+- Jangan membuat tabel khusus per jenis secara otomatis. Evaluasi kebutuhan berdasarkan bentuk data dan perilaku tiap jenis; perubahan schema memerlukan desain dan keputusan tersendiri.
+- Pertahankan validasi server-side, otorisasi, transaksi, audit, dan renderer terpusat.
+- Renderer menerima konteks Halaman, termasuk perbedaan Landing Page dan halaman dinamis.
+- Satu jenis Objek dapat memiliki konfigurasi form dan renderer tersendiri tanpa membuat sistem penyimpanan/placement paralel.
+
+| Tanggal | Kesepakatan / pembaruan | Status |
+|---|---|---|
+| 22 Desember 2026 | Menetapkan Object Library dan Object Manager terpusat untuk 14 jenis Objek; instance reusable; form/workflow menyesuaikan karakteristik jenis; Page Editor menyediakan picker dan create-from-page yang sekaligus attach dalam satu transaksi. | Disetujui pengguna |
+
