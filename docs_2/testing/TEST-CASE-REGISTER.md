@@ -26,12 +26,12 @@ P0 = blocker release; P1 = high; P2 = medium. Hasil aktual dan bukti hanya diisi
 | TC-PAGE-007 | FR-037 | Page Editor | Payload block type/reference/order/schema invalid ditolak server | Unit/Integration | P0 | Not Ready |
 | TC-PAGE-008 | FR-039 | Page Editor | Unsaved changes memunculkan warning saat meninggalkan editor | UI/E2E | P1 | Not Ready |
 | TC-PAGE-009 | FR-030–036, AC-030–033 | Page Editor | Rich Text dan Object blocks dimuat, diedit, diurutkan, disimpan, konsisten setelah reload | E2E | P0 | Not Ready |
-| TC-PAGE-010 | FR-024, AC-023 | Preview | Preview memakai renderer publik tanpa mengubah status/cache publik | Integration/Security | P0 | Not Ready |
+| TC-PAGE-010 | FR-024, AC-064 | Preview | Preview hanya memakai Draft tersimpan; perubahan lokal memicu pilihan Save/Cancel | Integration/Security/E2E | P0 | Not Ready |
 | TC-PUB-001 | FR-070–074, AC-053–054 | Public Site | Hanya Page Terbit dirender; urutan dan empty state sesuai data | E2E | P0 | Not Ready |
 | TC-PUB-002 | FR-073 | Public Navigation | Hanya Menu/Submenu aktif dengan tujuan valid ditampilkan | Integration/E2E | P1 | Not Ready |
 | TC-PUB-003 | FR-070 | Public Renderer | Error Object memberi fallback aman tanpa stack trace/secret | Integration/Security | P1 | Not Ready |
 | TC-PUB-004 | FR-072 | Public Cache | Draft/preview tidak masuk cache publik dan tidak terindeks | Security | P0 | Not Ready |
-| TC-PUB-005 | NFR-008 | Public Site | 404/403/500 tidak membocorkan path, SQL, stack trace, konfigurasi | Security | P1 | Not Ready |
+| TC-PUB-005 | NFR-001, AC-NFR-001, TH-14 | Public Site | 404/403/500 tidak membocorkan path, SQL, stack trace, konfigurasi | Security | P1 | Not Ready |
 | TC-NAV-001 | FR-010–012, AC-010–011 | Navigation | CRUD Menu/Submenu mempertahankan parent-child dan status | Integration | P0 | Not Ready |
 | TC-NAV-002 | FR-013, AC-012 | Navigation | Drag reorder tersimpan dan bertahan setelah reload | E2E | P1 | Not Ready |
 | TC-NAV-003 | FR-015, AC-013 | Navigation | Move up/down dan pemilih parent bekerja tanpa drag | Accessibility/E2E | P0 | Not Ready |
@@ -45,11 +45,11 @@ P0 = blocker release; P1 = high; P2 = medium. Hasil aktual dan bukti hanya diisi
 | TC-OBJ-006 | FR-047, AC-044 | Objects | Lepas placement tidak menghapus instance/placement halaman lain | Integration | P0 | Not Ready |
 | TC-OBJ-007 | FR-048, AC-050 | Objects | Validator 14 jenis menerima data valid dan menolak invalid | Unit/Contract | P0 | Not Ready |
 | TC-OBJ-008 | FR-049, AC-046 | Objects | Preview Object tidak mempublikasikan Page/instance otomatis | E2E | P1 | Not Ready |
-| TC-OBJ-009 | ADR-014 | Objects | Delete Object yang masih dipakai diblokir dan menampilkan referensi | Integration | P0 | Not Ready |
-| TC-MEDIA-001 | FR-059, AC-051 | Media | Upload file valid menyimpan binary dan metadata konsisten | Integration | P0 | Not Ready |
+| TC-OBJ-009 | FR-090, FR-094, AC-066 | Objects | Object yang masih dipakai diblokir dari Trash/purge dan menampilkan Page pemakai | Integration | P0 | Not Ready |
+| TC-MEDIA-001 | FR-059, AC-067 | Media | Upload file valid menyimpan binary dan metadata konsisten | Integration | P0 | Not Ready |
 | TC-MEDIA-002 | TH-07 | Media | MIME palsu, ekstensi berbahaya, ukuran berlebih, signature mismatch ditolak | Security | P0 | Not Ready |
 | TC-MEDIA-003 | TH-07 | Media | Path traversal/nama file tidak dapat overwrite atau keluar storage root | Security | P0 | Not Ready |
-| TC-MEDIA-004 | ADR-014 | Media | Media yang direferensikan tidak dapat dihapus tanpa resolusi relasi | Integration | P0 | Not Ready |
+| TC-MEDIA-004 | FR-090, FR-094, AC-066 | Media | Media yang direferensikan tidak dapat dipindah ke Trash/purge sebelum relasi dilepas | Integration | P0 | Not Ready |
 | TC-MEDIA-005 | TH-07 | Media Delivery | File privat ditolak tanpa permission; file publik content type aman | Security | P0 | Not Ready |
 | TC-MEDIA-006 | ADR-009 | Media | DB gagal setelah binary tersimpan memicu compensation; metadata yatim tidak ada | Integration | P1 | Not Ready |
 | TC-SEC-001 | TH-05 | Rich Text/Embed | Script, event handler, javascript URL, markup berbahaya disanitasi/ditolak | XSS/Security | P0 | Not Ready |
@@ -60,15 +60,28 @@ P0 = blocker release; P1 = high; P2 = medium. Hasil aktual dan bukti hanya diisi
 | TC-SEC-006 | TH-14 | Deployment | Request ke .env, app, vendor, writable, backup, source file ditolak | Security/Deployment | P0 | Not Ready |
 | TC-SEC-007 | TH-12 | Backup | Backup DB+media dipulihkan di environment terisolasi dan smoke test lulus | Operational | P0 | Not Ready |
 | TC-SEC-008 | TH-10 | Data Integrity | Concurrent delete/update Object/Media tidak meninggalkan orphan/race corruption | Integration | P1 | Not Ready |
-| TC-OPS-001 | Deployment | Build | Production build dari lockfile menghasilkan manifest; hosting tidak perlu Node | Build/CI | P1 | Not Ready |
-| TC-OPS-002 | Deployment | Migration | Fresh install dan upgrade berjalan pada database target yang didukung | Migration | P0 | Not Ready |
-| TC-OPS-003 | Deployment | Release | Deploy cPanel mengikuti checklist; source/private storage tidak terekspos | Manual/Operational | P0 | Not Ready |
-| TC-OPS-004 | Deployment | Rollback | Rollback kode dan pemulihan data diuji; tidak mengasumsikan migration reversible | Operational | P1 | Not Ready |
-| TC-OPS-005 | NFR-010 | Logging | Log tidak menyimpan password, token, session ID, atau payload pribadi | Security | P1 | Not Ready |
+| TC-OPS-001 | NFR-007 | Build | Production build dari lockfile menghasilkan manifest; hosting tidak perlu Node | Build/CI | P1 | Not Ready |
+| TC-OPS-002 | NFR-003, AC-NFR-002 | Migration | Fresh install dan upgrade berjalan pada database target yang didukung tanpa data parsial | Migration | P0 | Not Ready |
+| TC-OPS-003 | NFR-008, TH-14 | Release | Deploy cPanel 138.0.46 mengikuti checklist; source/private storage tidak terekspos | Manual/Operational | P0 | Not Ready |
+| TC-OPS-004 | NFR-010, AC-NFR-007, TH-12 | Rollback | Rollback kode dan pemulihan data diuji; tidak mengasumsikan migration reversible | Operational | P1 | Not Ready |
+| TC-OPS-005 | NFR-006, TH-09 | Logging | Log tidak menyimpan password, token, session ID, atau payload pribadi | Security | P1 | Not Ready |
 | TC-UI-001 | NFR-004, AC-NFR-003 | UI | Alur utama keyboard operable; fokus terlihat dan urutan logis | Accessibility | P1 | Not Ready |
 | TC-UI-002 | NFR-008, AC-NFR-005 | UI | Viewport 360, 390, 768, 1024, 1366, 1920 diuji tanpa overflow utama | Responsive | P1 | Not Ready |
-| TC-UI-003 | UI/UX Guidelines | UI | Modal/drawer memiliki focus management dan status/error announcement | Accessibility | P1 | Not Ready |
-| TC-UI-004 | Public Objects | Object Renderer | Grafik punya ringkasan data; kalender agenda mobile; tabel/galeri responsif | Responsive/E2E | P2 | Not Ready |
+| TC-UI-003 | NFR-004, AC-NFR-003 | UI | Modal/drawer memiliki focus management dan status/error announcement | Accessibility | P1 | Not Ready |
+| TC-UI-004 | FR-054, FR-071, AC-053, AC-NFR-005 | Object Renderer | Grafik punya ringkasan data; kalender agenda mobile; tabel/galeri responsif | Responsive/E2E | P2 | Not Ready |
+
+
+| TC-PAGE-011 | FR-076, FR-077, AC-024, AC-025 | Publication | Pengelola Konten berizin dapat publish/unpublish langsung tanpa approval; audit atomik | Integration/E2E | P0 | Not Ready |
+| TC-PAGE-012 | FR-090, FR-094, AC-065 | Pages/Trash | Page yang menjadi target Navigation diblokir dari Trash; setelah relasi dilepas, Page dapat dipulihkan atau dipurge sesuai izin | Integration | P0 | Not Ready |
+| TC-NAV-006 | FR-016, FR-019, AC-062 | Navigation | Menu/Submenu mendukung target Page, internal URL, external HTTPS; Menu parent boleh tanpa target | Integration/E2E | P0 | Not Ready |
+| TC-OBJ-010 | FR-041, FR-044, AC-063 | Objects | Lifecycle Draft→Aktif→Nonaktif; hanya Aktif dapat dipasang; nonaktif diblokir bila masih dipakai Page Terbit | Integration | P0 | Not Ready |
+| TC-OBJ-011 | FR-090, FR-094, AC-066 | Objects/Trash | Object dengan placement aktif tidak dapat masuk Trash; setelah dilepas dapat Trash/restore/purge | Integration | P0 | Not Ready |
+| TC-MEDIA-007 | FR-090–FR-094, AC-066 | Media/Trash | Media yang masih dipakai tidak dapat masuk Trash; restore/purge memeriksa relasi dan mencatat audit | Integration | P0 | Not Ready |
+| TC-SEO-001 | FR-080, FR-081, AC-060 | SEO | SEO Title otomatis dari Page title; Meta Description dari Summary lalu excerpt teks bersih | Integration | P1 | Not Ready |
+| TC-SEO-002 | FR-080, FR-081, AC-060 | SEO | Override manual SEO Title/Description diprioritaskan dan bertahan setelah reload | Integration/E2E | P1 | Not Ready |
+| TC-SEO-003 | FR-083–FR-086, AC-060, AC-061 | SEO/Public Renderer | Canonical, robots, OG Title/Description, X Card dirender sesuai status dan metadata Page | Integration/E2E | P1 | Not Ready |
+| TC-SEO-004 | FR-085, AC-061 | SEO/Media | OG Image hanya berasal dari pilihan manual Media Library; tidak memilih gambar otomatis | Integration/E2E | P1 | Not Ready |
+| TC-TRASH-001 | FR-091–FR-093, AC-065, AC-066 | Trash | Restore menolak konflik slug/code/parent; permanent purge memerlukan permission/konfirmasi dan tidak menghapus audit history | Integration/Security | P0 | Not Ready |
 
 ## 2. Template detail eksekusi
 
