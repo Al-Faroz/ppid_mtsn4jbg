@@ -135,6 +135,7 @@ MUST = kebutuhan baseline dari keputusan/tujuan tercatat; SHOULD = kebutuhan pen
 | FR-092 | Restore memvalidasi ulang slug/code, parent, posisi, target, dan relasi; konflik tidak menimpa data aktif. | P0 |
 | FR-093 | Permanent purge memerlukan permission khusus, konfirmasi, pemeriksaan relasi, dan Audit Event; Audit Event historis tidak ikut dihapus. | P0 |
 | FR-094 | Item yang masih direferensikan tidak dapat dipindah ke Trash/purge sebelum relasi diselesaikan; Menu beserta Submenu dipindahkan secara atomik. | P0 |
+| FR-095 | Page berstatus Terbit harus di-unpublish menjadi Draft sebelum dipindahkan ke Trash. | P0 |
 
 ## 12. Keputusan pemilik tambahan
 - Menu dan Submenu mendukung Page, internal URL, dan external URL.
