@@ -100,3 +100,42 @@
 
 ## Aturan perubahan
 Keputusan yang telah disetujui pemilik tidak diubah diam-diam. Rekomendasi baseline yang belum disetujui tetap diberi status rekomendasi; persetujuan dapat dicatat kemudian tanpa menulis ulang riwayat. CMS LT tidak mewarisi schema atau requirement PPID secara otomatis.
+
+
+## ADR-017 — Navigation target types
+- Status: **Disetujui pemilik (22-12-2026)**
+- Menu maupun Submenu dapat menjadi tujuan ke Page, internal URL, atau external URL. Menu tanpa target diperbolehkan sebagai parent/grouping node.
+- Model target eksplisit: `none`, `page`, `internal_url`, `external_url`; hanya field yang sesuai dengan target_type boleh terisi.
+- Page target memakai FK; internal URL harus berupa path relatif pada origin situs; external URL wajib HTTPS dan melewati validasi URL.
+- Target Page yang Draft/di Trash tidak ditampilkan sebagai tautan publik aktif.
+
+## ADR-018 — Object lifecycle
+- Status: **Disetujui pemilik (22-12-2026)**
+- Object Instance memiliki status Draft → Aktif → Nonaktif.
+- Hanya Object Aktif yang dapat dipasang pada Page baru dan dirender pada halaman publik.
+- Object Draft tidak tersedia untuk pengunjung publik. Preview Object hanya untuk pengelola berizin.
+- Object yang digunakan pada Page Terbit tidak dapat dinonaktifkan sebelum placement pada Page Terbit diselesaikan/dilepas; UI wajib menampilkan daftar pemakai.
+
+## ADR-019 — Saved-draft preview
+- Status: **Disetujui pemilik (22-12-2026)**
+- Preview Page hanya merender snapshot Draft yang sudah tersimpan.
+- Jika editor memiliki perubahan belum tersimpan, pengguna harus menyimpan terlebih dahulu atau membatalkan preview; preview tidak mengambil state lokal browser.
+- Preview terproteksi, noindex/no-store, tidak mengubah status publikasi.
+
+## ADR-020 — Trash, restore, and permanent purge
+- Status: **Disetujui pemilik (22-12-2026)**
+- Delete melalui Trash terlebih dahulu; item dapat dipulihkan sebelum permanent purge.
+- Trash bukan status publikasi/lifecycle aktif; implementasi menggunakan soft-delete metadata pada entitas yang mendukung Trash.
+- Page yang masih menjadi target Navigation, Object yang masih ditempatkan, dan Media yang masih direferensikan tidak dapat dipindah ke Trash sebelum relasi diselesaikan.
+- Menu yang dipindah ke Trash membawa Submenu di bawahnya ke Trash dalam satu transaksi.
+- Restore memeriksa konflik slug/code/parent/position dan tidak menimpa data aktif. Permanent purge memerlukan permission, konfirmasi, pemeriksaan relasi, dan audit; audit event tidak ikut dihapus.
+
+## ADR-021 — SEO V1 sederhana dan otomatis
+- Status: **Disetujui pemilik (22-12-2026)**
+- SEO metadata Page dihasilkan otomatis dengan opsi override sederhana.
+- SEO Title default dari judul Page; Meta Description default dari Summary, lalu teks awal konten bersih bila Summary kosong.
+- Slug dibuat otomatis dari judul saat pembuatan dan tetap dapat diedit; perubahan judul berikutnya tidak mengubah slug otomatis.
+- Canonical URL dihitung dari URL kanonis situs + slug; tidak ada editor canonical manual pada V1.
+- Page Terbit default `index,follow`; Draft/Trash/preview selalu `noindex` dan preview memakai `no-store`.
+- Open Graph Title/Description mengikuti SEO Title/Description; Open Graph Image dipilih manual dari Media Library.
+- Twitter/X Card menggunakan metadata Open Graph. Sitemap otomatis termasuk perilaku teknis public renderer bila diimplementasikan; bukan panel konfigurasi SEO terpisah.
