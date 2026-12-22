@@ -221,7 +221,7 @@ Daftar berikut diperiksa terhadap path repository pada branch `main` untuk final
 | Editor | Editor.js mengendalikan block; CKEditor 5 untuk Rich Text | Diperjelas pada Technology Decisions, Technical Standards, Product Overview, dan glossary. |
 | Drag-and-drop | SortableJS untuk tree/item, bukan lifecycle block Editor.js | Dipertahankan pada TDR, UI/UX, workflow, dan glossary. |
 | Role | Dua role internal; Pengunjung Publik bukan role | Diselaraskan pada Product Overview, Role Matrix, Security, Acceptance, glossary. |
-| Runtime | PHP 8.2 + CI4 4.7.7 | PHP 8.2 compatibility floor lokal; PHP 8.3+ production direkomendasikan karena PHP 8.2 security support berakhir 31-12-2026. |
+| Runtime | PHP 8.2 + CI4 4.7.7 | PHP 8.2 compatibility floor lokal; PHP 8.4.1+ production direkomendasikan karena PHP 8.2 security support berakhir 31-12-2026. |
 | Database | MySQL 8.4 LTS, InnoDB, utf8mb4 | Rekomendasi desain; versi hosting belum diperiksa. |
 | Frontend | Vite 8.x, Node build-time | Tidak menjadi runtime requirement hosting. |
 | Deployment | cPanel 138.0.46, Apache/LiteSpeed sesuai provider | Versi panel ditetapkan pemilik; ketersediaan PHP/MySQL tetap ditentukan provider. |
@@ -235,7 +235,7 @@ Daftar berikut diperiksa terhadap path repository pada branch `main` untuk final
 1. Product Overview masih menyatakan framework/database/hosting/runtime belum ditetapkan, padahal TDR dan Technical Standards sudah memiliki baseline rekomendasi dan target cPanel. Bagian tersebut diperbarui agar status rekomendasi dibedakan dari keputusan pemilik.
 2. Role & Permission Matrix mencampur status role yang disetujui dengan RBAC yang masih rekomendasi. Pemisahan status diperjelas.
 3. PHPUnit 10.5.x sebelumnya salah disebut sebagai baseline yang mendapat bug-fix support. Dokumen kini menyebut PHPUnit 11.5.x hanya Life Support untuk PHP 8.2 dan mencatat jalur upgrade PHP 8.4.1+/PHPUnit 13.5.x.
-4. Decision Changelog memuat baseline lama PHP 8.4 dan Linux VPS/Nginx/PHP-FPM. Status diperjelas dengan target cPanel 138.0.46, PHP 8.2 compatibility floor lokal, dan PHP 8.3+ production recommendation.
+4. Decision Changelog memuat baseline lama PHP 8.4 dan Linux VPS/Nginx/PHP-FPM. Status diperjelas dengan target cPanel 138.0.46, PHP 8.2 compatibility floor lokal, dan PHP 8.4.1+ production recommendation.
 5. Penomoran Tahap 6 sebelumnya sempat tumpang tindih antara finalisasi dokumentasi dan implementasi. Roadmap kini menetapkan Tahap 6 untuk integrasi dokumentasi dan Tahap 7 untuk implementasi.
 6. NFR kompatibilitas dan AC responsivitas belum selaras dengan runtime/viewport baseline. Requirement dan acceptance kini merujuk PHP 8.2 serta matriks viewport Test Strategy.
 7. Security trust-boundary diagram semula menggambarkan public request melalui autentikasi. Diagram dipisah menjadi public read tanpa login CMS dan management/protected preview melalui session serta authorization.
