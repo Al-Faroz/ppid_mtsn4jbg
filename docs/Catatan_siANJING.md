@@ -2593,3 +2593,38 @@ Daftar berikut ditulis eksplisit agar setiap path binary yang ada di repository 
 - **Relasi:** `App\\Libraries\\LoginAttemptPolicy` dan filter `LoginAttemptThrottle`.
 - **Catatan:** test menguji policy berdasarkan jumlah kegagalan; tidak menguji penyimpanan counter, periode reset, alamat IP, atau respons HTTP filter.
 - **Status:** selesai dibaca; tidak dijalankan pada batch ini.
+
+
+## 65. Batch 47 — Pembacaan test SEO, bridge WordPress, rich text paste, dan sinkronisasi SAPA
+
+### `tests/unit/PublicSeoConfigurationTest.php`
+- **Kategori:** unit/contract test SEO publik.
+- **Fungsi:** memastikan layout publik memakai default SEO global, pengaturan gambar Open Graph melalui media picker, dan halaman preview/mockup diberi instruksi noindex.
+- **Isi aktual:** test pertama membaca layout publik dan memeriksa penggunaan setting `seo_judul_default`, `seo_deskripsi_default`, `seo_robots_default`, `seo_og_default`, metadata Open Graph title/description/url, Twitter card, dan nilai `noindex,nofollow`. Test kedua membaca view pengaturan master dan memastikan elemen picker/preview SEO OG tersedia, input bernama `seo_og_default`, dan integrasi ke `manager/media`. Test ketiga memastikan kondisi `$isNoIndex = ! empty($preview)` dan ekspresi robots noindex untuk preview.
+- **Relasi:** `app/Views/public/layout.php`, `app/Views/manager/master/settings.php`, pengaturan `Ppid`, dan MediaController/media picker.
+- **Catatan:** test mengunci kontrak melalui pencarian teks pada view; tidak melakukan crawl SEO atau memeriksa hasil render browser.
+- **Status:** selesai dibaca; tidak dijalankan pada batch ini.
+
+### `tests/unit/PublicWordPressNewsBridgeContractTest.php`
+- **Kategori:** contract test bridge WordPress pada Embed HTML.
+- **Fungsi:** memastikan konten Embed HTML dapat meminta berita WordPress melalui endpoint lokal publik, bukan mengakses API WordPress langsung.
+- **Isi aktual:** membaca controller berita WordPress, JavaScript bridge, Routes, layout publik, view Embed HTML, dan controller asset. Assertion memeriksa controller mengambil `wordpressNews(100)`, membatasi teks melalui `min(24,...)` dan `mb_substr`; route endpoint lokal `api/public/wordpress-news` tersedia; layout memuat `embed-html-bridge.js`; iframe memiliki class `embed-html-frame`; bridge memakai message type `ppid:wordpress-news:request`, memvalidasi `event.source`, dan melakukan fetch dengan credentials same-origin; controller asset menetapkan `connect-src 'none'`; iframe hanya mengizinkan script dan tidak mengaktifkan `allow-same-origin`.
+- **Relasi:** PublicWordPressNewsController, assets/js/embed-html-bridge.js, Routes, public layout, embed_html view, EmbedHtmlAssetController.
+- **Catatan:** assertion memeriksa source dan markup; tidak mensimulasikan komunikasi postMessage antar-frame di browser.
+- **Status:** selesai dibaca; tidak dijalankan pada batch ini.
+
+### `tests/unit/RichTextPasteContractTest.php`
+- **Kategori:** regression contract test editor teks kaya.
+- **Fungsi:** mengunci dukungan paste HTML terformat dari clipboard, terutama tabel Word/Excel, sambil memeriksa daftar elemen/atribut yang diproses dan URL paste yang diamankan.
+- **Isi aktual:** membaca `app/Views/manager/halaman/editor.php`; memastikan editor mengambil data clipboard `text/html` dan `text/plain`; allowlist mencakup TABLE/CAPTION/THEAD/TBODY/TFOOT/TR/TH/TD dan elemen format STRONG/B/EM/I/U/S/DEL; atribut tabel colspan/rowspan diproses; fungsi `safePasteUrl` tersedia; elemen SCRIPT/STYLE/IFRAME/OBJECT/EMBED disebut dalam daftar elemen yang ditangani; dan string kebijakan lama `plain-text paste policy` tidak ada.
+- **Relasi:** view Page Editor, editor native, sanitasi/paste rich text.
+- **Catatan:** test memeriksa kontrak source secara tekstual; tidak menjalankan simulasi clipboard browser atau pengujian paste lintas aplikasi.
+- **Status:** selesai dibaca; tidak dijalankan pada batch ini.
+
+### `tests/unit/SapaStatisticsSyncServiceTest.php`
+- **Kategori:** unit/contract test sinkronisasi statistik SAPA.
+- **Fungsi:** memeriksa normalisasi payload agregat dan ulasan publik, validasi konsistensi statistik, perilaku cache TTL, toleransi tabel ulasan opsional, pesan kegagalan database, dan penyimpanan snapshot SAPA.
+- **Isi aktual:** test normalisasi memanggil method privat melalui Reflection dengan payload contoh; memeriksa sembilan metrik, pembulatan rata-rata, jumlah rating bintang lima, key metrik per layanan berbasis hash, sanitasi komentar HTML, dan pembuangan field internal. Test decode memastikan `terbaru` harus berupa JSON list, bukan object JSON. Test field ulasan malformed memastikan nilai array pada nama/layanan/komentar/waktu ditolak alih-alih dipaksa menjadi string. Test lain menolak total agregat yang tidak konsisten dan payload distribusi yang tidak valid. Kontrak command/settings memeriksa TTL default 1800 detik, hanya status sinkronisasi sukses yang menjadi dasar cache, opsi force melewati TTL, serta setting TTL tersedia pada seeder/controller/view. Test berikutnya memastikan tabel `sapa_ulasan` bersifat opsional untuk snapshot agregat utama, method `assertDatabaseWrite` memberikan konteks operasi database yang gagal, dan service memakai action publik `ulasanPublik`, menulis tabel metrik/ulasan/log sinkronisasi, memvalidasi host sumber script.google.com, serta memeriksa kesesuaian total distribusi dan total layanan. File ini hanya mendeklarasikan test-test tersebut; tidak ada eksekusi test pada batch ini.
+- **Relasi:** SapaStatisticsSyncService, command SapaSync, PpidSettingsSeeder, MasterController, view pengaturan, tabel `sapa_metrik`, `sapa_ulasan`, `sapa_log_sinkron`.
+- **Catatan:** pengujian memakai Reflection untuk method privat dan pencarian substring untuk kontrak source. Tidak menghubungi endpoint SAPA nyata pada test yang dibaca.
+- **Status:** selesai dibaca; tidak dijalankan pada batch ini.
