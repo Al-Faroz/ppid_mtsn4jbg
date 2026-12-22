@@ -152,7 +152,7 @@ Semua skenario saat ini **Not Ready** karena belum ada implementasi CMS LT dan d
 ## 12. Acceptance SEO V1
 
 **AC-060 — SEO metadata otomatis (FR-080–FR-083, FR-086)**  
-Given Page memiliki judul dan Summary/konten, when Page dirender, then SEO Title mengikuti judul kecuali ada override; Meta Description memakai Summary atau excerpt teks bersih; canonical dihitung dari base URL + slug; Page Terbit menghasilkan index,follow dan Draft/Trash noindex.
+Given Page dibuat dengan judul dan Summary/konten, when Page disimpan dan dirender, then slug dibuat dari judul dan tetap editable; perubahan judul tidak mengubah slug yang sudah ada; SEO Title mengikuti judul kecuali ada override; Meta Description memakai Summary atau excerpt teks bersih; canonical dihitung dari base URL + slug; Page Terbit menghasilkan index,follow dan Draft/Trash noindex.
 
 **AC-061 — Open Graph dan X Card (FR-084, FR-085)**  
 Given Page memiliki SEO metadata dan OG image pilihan pengelola, when metadata dirender, then OG Title/Description mengikuti SEO Title/Description, OG Image memakai asset pilihan manual, dan Twitter/X Card menggunakan metadata OG. Tidak ada pemilihan gambar otomatis.
