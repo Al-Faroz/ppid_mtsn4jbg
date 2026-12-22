@@ -1,87 +1,162 @@
-# 04 — Entity Relationship Diagram (ERD)
+# 04 — Entity Relationship Diagram (ERD) — CMS LT
 
-**Versi:** 0.3.0-draft  
-**Status:** ERD konseptual/logis awal CMS LT single-site. Bukan schema SQL final dan bukan salinan ERD CMS PPID.
+**Versi:** 0.4.0-draft | **Tanggal:** 22 Desember 2026  
+**Status:** model logis dan rancangan tabel fisik V1. Bukan migration yang sudah dijalankan.
 
-## 1. Prinsip model
-- Diturunkan dari Product Overview, FR, dan Data & Content Rules.
-- Relasi inti memakai relational FK/constraint.
-- Konfigurasi per jenis Objek fleksibel tetapi divalidasi menurut Object Type.
-- Satu Page memiliki banyak Page Block; satu Object Instance dapat dipakai banyak Page Block.
+## 1. Keputusan model
+- Database baseline: MySQL 8.4 LTS, InnoDB, utf8mb4.
+- PK: BIGINT UNSIGNED auto-increment; FK dengan tipe identik.
+- Timestamp: DATETIME(3) disimpan UTC.
+- Slug dan code menggunakan unique index; gunakan collation konsisten.
+- Semua tabel transaksional InnoDB.
 - Page dan Navigation terpisah.
-- Lifecycle publikasi baseline Draft/Terbit.
-- Tabel fisik, tipe ID, engine, JSON type, index, dan migration menunggu keputusan teknologi.
+- Page Block adalah satu-satunya placement konten/Objek pada Page.
+- Object Instance reusable; Object Item hanya untuk jenis Objek berbasis koleksi.
+- JSON dipakai hanya untuk config/payload terstruktur yang divalidasi.
+- Tidak ada multi-tenant/site_id karena single-site.
 
-## 2. ERD konseptual
-
+## 2. ERD
 ~~~mermaid
 erDiagram
-  USER ||--o{ USER_ROLE : has
-  ROLE ||--o{ USER_ROLE : assigned
-  ROLE ||--o{ ROLE_PERMISSION : grants
-  PERMISSION ||--o{ ROLE_PERMISSION : included
-  PAGE ||--o{ PAGE_BLOCK : contains
-  PAGE ||--o{ NAVIGATION_SUBMENU : destination
-  NAVIGATION_MENU ||--o{ NAVIGATION_SUBMENU : groups
-  OBJECT_TYPE ||--o{ OBJECT_INSTANCE : classifies
-  OBJECT_INSTANCE ||--o{ OBJECT_ITEM : contains
-  OBJECT_INSTANCE ||--o{ PAGE_BLOCK : placed_as
-  OBJECT_INSTANCE ||--o{ EXTERNAL_SOURCE : connects
-  MEDIA_ASSET ||--o{ MEDIA_USAGE : referenced_by
-  USER ||--o{ MEDIA_ASSET : uploads
-  USER ||--o{ AUDIT_EVENT : performs
-  USER ||--o{ PAGE : creates
-  USER ||--o{ PAGE : publishes
-  USER ||--o{ OBJECT_INSTANCE : manages
-  USER ||--o{ SITE_SETTING : updates
+  USERS ||--o{ USER_ROLES : assigned
+  ROLES ||--o{ USER_ROLES : has
+  ROLES ||--o{ ROLE_PERMISSIONS : grants
+  PERMISSIONS ||--o{ ROLE_PERMISSIONS : includes
+  USERS ||--o{ PAGES : creates
+  USERS ||--o{ PAGES : publishes
+  PAGES ||--o{ PAGE_BLOCKS : contains
+  PAGE_BLOCKS ||--o{ PAGE_BLOCK_MEDIA : references
+  MEDIA_ASSETS ||--o{ PAGE_BLOCK_MEDIA : used_by
+  NAVIGATION_MENUS ||--o{ NAVIGATION_SUBMENUS : contains
+  PAGES ||--o{ NAVIGATION_SUBMENUS : target
+  OBJECT_TYPES ||--o{ OBJECT_INSTANCES : classifies
+  OBJECT_INSTANCES ||--o{ OBJECT_ITEMS : contains
+  OBJECT_INSTANCES ||--o{ PAGE_BLOCKS : placed
+  OBJECT_INSTANCES ||--o{ EXTERNAL_SOURCES : uses
+  MEDIA_ASSETS ||--o{ OBJECT_ITEM_MEDIA : used_by
+  OBJECT_ITEMS ||--o{ OBJECT_ITEM_MEDIA : references
+  USERS ||--o{ MEDIA_ASSETS : uploads
+  USERS ||--o{ AUDIT_EVENTS : performs
+  USERS ||--o{ SITE_SETTINGS : updates
 ~~~
 
-## 3. Entitas dan atribut utama
+## 3. Tabel fisik yang direkomendasikan
 
-| Entitas | Atribut konseptual | Constraint/aturan |
-|---|---|---|
-| User | id, username/email, password_hash, status, timestamps | credential tidak plaintext; unique identifier |
-| Role | id, code, name | code unik; administrator_system, content_manager |
-| Permission | id, code, resource, action | code unik |
-| User_Role | user_id, role_id | unique pair; multi-role per akun TBD |
-| Role_Permission | role_id, permission_id | unique pair |
-| Page | id, title, slug, status, metadata, created_by, updated_by, published_by, published_at, timestamps | slug unique single-site; status Draft/Terbit |
-| Navigation_Menu | id, title, position, is_active, timestamps | tidak memiliki Page |
-| Navigation_Submenu | id, menu_id, page_id, title, position, is_active, timestamps | FK ke Menu dan Page |
-| Page_Block | id, page_id, block_type, object_instance_id nullable, position, payload, timestamps | object block wajib instance; rich text payload tervalidasi |
-| Object_Type | id, code, name, renderer_key, schema_version, is_active | registry 14 jenis; code unik |
-| Object_Instance | id, object_type_id, name, status, config, config_version, created_by, updated_by, timestamps | config tervalidasi per type |
-| Object_Item | id, object_instance_id, position, item_data, is_active, timestamps | hanya untuk jenis yang memerlukan koleksi |
-| External_Source | id, object_instance_id, provider, external_ref, source_url, sync_status, last_synced_at | opsional untuk Drive/provider; credential tidak disimpan di sini |
-| Media_Asset | id, storage_key, original_name, mime_type, size_bytes, checksum, visibility, uploaded_by, timestamps | MIME/size diverifikasi |
-| Media_Usage | id, media_asset_id, owner_type, owner_id, usage_role | referensi pemakaian diperiksa sebelum delete |
-| Site_Setting | id, key, value, updated_by, updated_at | key unik; bukan konten Page |
-| Audit_Event | id, actor_user_id, action, entity_type, entity_id, before_data, after_data, request_id, created_at | append-only; retensi TBD |
+### Identity
+**users**
+- id BIGINT UNSIGNED PK; username VARCHAR(80) UNIQUE; email VARCHAR(190) UNIQUE NULL.
+- password_hash VARCHAR(255); display_name VARCHAR(160); is_active BOOLEAN.
+- last_login_at DATETIME(3) NULL; created_at; updated_at.
+- Index unique username/email dan active.
 
-## 4. Kardinalitas dan constraint
-1. User–Role dan Role–Permission many-to-many melalui tabel penghubung.
-2. Page–Page Block one-to-many; urutan block unik dalam konteks Page.
-3. Navigation Menu–Submenu one-to-many; setiap Submenu menunjuk satu Page. Apakah Page boleh muncul pada banyak Submenu masih TBD.
-4. Object Type–Object Instance one-to-many.
-5. Object Instance–Object Item one-to-many; item tidak wajib untuk jenis yang hanya memiliki config.
-6. Object Instance–External Source one-to-many/optional; menyimpan referensi provider dan status sinkronisasi, bukan secret.
-7. Object Instance–Page Block one-to-many; penghapusan instance ditolak selama direferensikan.
-8. Media Usage mencatat pemakaian file lintas modul; model polymorphic perlu dievaluasi karena tidak memiliki FK target kuat.
-9. Audit Event menyimpan referensi historis; penghapusan user tidak boleh menghilangkan jejak audit.
+**roles**
+- id PK; code VARCHAR(60) UNIQUE; name VARCHAR(120); description TEXT NULL; timestamps.
 
-## 5. Isu model terbuka
-- Engine database dan tipe ID.
-- Satu Page boleh muncul pada lebih dari satu Submenu atau tidak.
-- Multi-role per akun.
-- Object Item generik JSON atau tabel khusus berdasarkan kebutuhan query/constraint nyata.
-- Media Usage dengan FK kuat.
-- Metadata SEO dan field final.
-- Retensi Audit Event dan anonimisasi akun.
-- Revision history/rollback tidak termasuk baseline.
-- Batas config JSON, schema versioning, indexing, soft delete/restore.
+**permissions**
+- id PK; code VARCHAR(100) UNIQUE; resource VARCHAR(80); action VARCHAR(60).
 
-## 6. Batas ERD
-Ini model konseptual/logis untuk review. Jangan membuat migration/schema fisik hanya dari dokumen ini sebelum Technology Decision dan isu constraint diselesaikan.
+**user_roles**
+- user_id FK users; role_id FK roles; assigned_by FK users NULL; created_at.
+- PK komposit (user_id, role_id); V1 policy membatasi satu role aktif per akun melalui service.
 
-## 7. Sumber
-Product Overview; FR-001–075; Role & Permission Matrix; Data & Content Rules; ADR-001, ADR-004–ADR-009; Catatan_siANJING_ke-2.md §§13–15.
+**role_permissions**
+- role_id FK roles; permission_id FK permissions; PK komposit.
+
+### Pages and Navigation
+**pages**
+- id PK; title VARCHAR(200); slug VARCHAR(220) UNIQUE; summary TEXT NULL.
+- status ENUM('draft','published'); template_key VARCHAR(80) DEFAULT 'default'.
+- seo_title VARCHAR(200) NULL; seo_description VARCHAR(320) NULL; canonical_url VARCHAR(500) NULL; is_indexable BOOLEAN DEFAULT true.
+- created_by FK users; updated_by FK users NULL; published_by FK users NULL; published_at DATETIME(3) NULL; timestamps.
+- Index (status,published_at).
+
+**navigation_menus**
+- id PK; title VARCHAR(120); code VARCHAR(80) UNIQUE; position INT; is_active BOOLEAN; timestamps.
+- Index (position,is_active).
+
+**navigation_submenus**
+- id PK; menu_id FK navigation_menus ON DELETE CASCADE; page_id FK pages ON DELETE RESTRICT.
+- title VARCHAR(160); position INT; is_active BOOLEAN; timestamps.
+- Index (menu_id,position), (page_id). Satu Page boleh ditautkan dari beberapa Submenu.
+
+### Page Builder
+**page_blocks**
+- id PK; page_id FK pages ON DELETE CASCADE; block_type ENUM('rich_text','object').
+- object_instance_id FK object_instances ON DELETE RESTRICT NULL.
+- content_json JSON NULL; position INT; is_enabled BOOLEAN DEFAULT true; timestamps.
+- Index (page_id,position), (object_instance_id).
+- Constraint aplikasi: rich_text => object_instance_id NULL; object => object_instance_id NOT NULL.
+
+**page_block_media**
+- page_block_id FK page_blocks ON DELETE CASCADE; media_asset_id FK media_assets ON DELETE RESTRICT.
+- usage_role VARCHAR(40); position INT DEFAULT 0; composite PK + index media_asset_id.
+- Mencatat referensi media inline pada Rich Text.
+
+### Object Library
+**object_types**
+- id PK; code VARCHAR(80) UNIQUE; name VARCHAR(120); schema_version INT; is_active BOOLEAN; renderer_key VARCHAR(100).
+- Registry untuk 14 jenis; renderer key hanya boleh berasal dari allowlist aplikasi.
+
+**object_instances**
+- id PK; object_type_id FK object_types; name VARCHAR(180); status ENUM('active','inactive').
+- config_json JSON; config_version INT; created_by FK users; updated_by FK users NULL; timestamps.
+- Index (object_type_id,status), (name).
+
+**object_items**
+- id PK; object_instance_id FK object_instances ON DELETE CASCADE.
+- position INT; item_data JSON; is_active BOOLEAN; timestamps.
+- Index (object_instance_id,position), (object_instance_id,is_active).
+
+**external_sources**
+- id PK; object_instance_id FK object_instances ON DELETE CASCADE.
+- provider VARCHAR(40); external_ref VARCHAR(500); source_url VARCHAR(1000) NULL.
+- sync_status VARCHAR(30); last_synced_at DATETIME(3) NULL; last_error_code VARCHAR(80) NULL.
+- Index (object_instance_id,provider). OAuth token/secret tidak disimpan di tabel.
+
+### Media and settings
+**media_assets**
+- id PK; storage_disk VARCHAR(40); storage_key VARCHAR(500) UNIQUE.
+- original_name VARCHAR(255); stored_name VARCHAR(180); mime_type VARCHAR(120); extension VARCHAR(16).
+- size_bytes BIGINT UNSIGNED; checksum_sha256 CHAR(64); visibility ENUM('public','private').
+- alt_text VARCHAR(255) NULL; caption TEXT NULL; uploaded_by FK users; timestamps.
+- Index (mime_type), (uploaded_by,created_at).
+
+**object_item_media**
+- object_item_id FK object_items ON DELETE CASCADE; media_asset_id FK media_assets ON DELETE RESTRICT.
+- usage_role VARCHAR(40); position INT DEFAULT 0; composite PK + index media_asset_id.
+
+**site_settings**
+- id PK; key VARCHAR(120) UNIQUE; value_json JSON; updated_by FK users NULL; updated_at DATETIME(3).
+
+### Audit
+**audit_events**
+- id BIGINT UNSIGNED PK; actor_user_id BIGINT UNSIGNED NULL.
+- action VARCHAR(100); entity_type VARCHAR(80); entity_id VARCHAR(80).
+- before_json JSON NULL; after_json JSON NULL; request_id CHAR(36) NULL; ip_hash CHAR(64) NULL; created_at DATETIME(3).
+- Actor FK uses ON DELETE SET NULL; audit row append-only.
+- Index (entity_type,entity_id,created_at), (actor_user_id,created_at).
+
+## 4. Constraint dan aturan implementasi
+1. Semua FK memakai InnoDB dan index pendukung.
+2. page_blocks hanya memiliki object_instance_id untuk block_type object; validasi application layer dan CHECK constraint bila didukung.
+3. Object Instance yang direferensikan Page Block tidak dapat dihapus.
+4. Page yang dipakai Navigation tidak dapat dihapus sebelum submenu dipindah/dihapus; FK RESTRICT.
+5. Media tidak dapat dihapus bila masih direferensikan page_block_media atau object_item_media.
+6. Simpan layout mengunci/menyimpan versi layout secara konsisten; optimistic lock pages.lock_version disarankan untuk mencegah lost update.
+7. Object Item JSON tervalidasi berdasarkan object_type; tabel khusus baru ditambah jika kebutuhan query/constraint nyata.
+8. external_sources hanya menyimpan identifier/status; secret di environment/secret manager.
+9. site_settings bukan konten Page; key harus allowlist.
+10. Audit Event append-only dan ditulis satu transaksi dengan mutasi yang diaudit.
+
+## 5. Indeks dan performa
+Unique: users.username, users.email, roles.code, permissions.code, pages.slug, navigation_menus.code, object_types.code, media_assets.storage_key, site_settings.key.
+Composite: page_blocks(page_id,position), navigation_submenus(menu_id,position), object_items(object_instance_id,position), audit_events(entity_type,entity_id,created_at).
+Hindari index berlebihan pada JSON; gunakan generated column hanya setelah query nyata terukur. Pagination wajib pada daftar Page, Object, Media, User, Audit.
+
+## 6. Hal yang perlu diputuskan sebelum migration
+- Apakah email wajib atau username cukup.
+- Apakah menu utama mendukung level lebih dari Menu > Submenu (baseline membatasi dua tingkat).
+- Kebijakan penghapusan akun dan retensi Audit.
+- Kebijakan private media dan siapa yang boleh mengakses.
+- Batas ukuran file dan jumlah item tiap jenis Objek.
+- Kebijakan SEO metadata/canonical/robots; field di atas disediakan sebagai baseline teknis.
