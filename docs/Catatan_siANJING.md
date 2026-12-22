@@ -2119,3 +2119,119 @@ Batch ini dibaca langsung dari isi file di branch `main`. Catatan berikut bukan 
 ### `docs/Opsi B — Hero split + panel statistik-html.zip`
 - Arsip ZIP berukuran sekitar 300 KB yang ditautkan sebagai referensi desain Opsi B Hero split + panel statistik.
 - File merupakan aset arsip biner; isi internal belum diekstrak/dibaca pada batch ini. Catatan ini hanya mengidentifikasi keberadaan dan peran arsip berdasarkan nama file dan referensi Master §8.1, bukan klaim telah memeriksa seluruh isi ZIP.
+
+
+## 55. Batch 37 — Konfigurasi CodeIgniter tambahan
+
+### `app/Config/Autoload.php`
+- PSR-4 namespace aplikasi dipetakan dari APP_NAMESPACE ke APPPATH; classmap dan file autoload tambahan kosong.
+- Autoload helper auth, form, url, setting.
+
+### `app/Config/Boot/development.php`
+- Development: E_ALL, display_errors=1, SHOW_DEBUG_BACKTRACE=true, CI_DEBUG=true.
+
+### `app/Config/Boot/production.php`
+- Production: E_ALL kecuali deprecated, display_errors=0, CI_DEBUG=false. Error detail tidak ditampilkan ke publik.
+
+### `app/Config/Boot/testing.php`
+- Testing khusus PHPUnit; E_ALL, display_errors=1, backtrace aktif, CI_DEBUG=true. Komentar melarang memakai environment ini untuk development biasa.
+
+### `app/Config/CURLRequest.php`
+- cURLRequest berbagi koneksi DNS/connect, tetapi tidak berbagi seluruh request options antar-request untuk mencegah header/opsi bocor.
+
+### `app/Config/Cache.php`
+- Cache default file handler di writable/cache, backup dummy, TTL config 60 detik, prefix kosong.
+- Mendefinisikan handler APCu/Dummy/File/Memcached/Predis/Redis/Wincache; cache query string disabled; cache status codes kosong (default CI dapat menyimpan berbagai status).
+- Snapshot WordPress/SAPA/Drive memiliki kebijakan TTL sendiri di service/settings; jangan menyamakan TTL adapter dengan default cache framework.
+
+### `app/Config/Constants.php`
+- Mendefinisikan APP_NAMESPACE App, COMPOSER_PATH vendor/autoload.php, SUPPORTPATH tests/_support saat TESTPATH tersedia, unit waktu, dan exit status standar.
+
+### `app/Config/Cookie.php`
+- Cookie prefix/domain kosong, path slash, session cookie expiry 0, secure hanya pada production, HttpOnly true, SameSite Lax, raw false.
+
+### `app/Config/Cors.php`
+- CORS default deny: origins, origin patterns, headers, exposed headers, methods kosong; credentials false; maxAge 7200. Tidak ada origin eksternal yang dibuka secara default.
+
+### `app/Config/Email.php`
+- Konfigurasi email CodeIgniter default protocol mail, sender/recipient/SMTP kosong, SMTP TLS, port 25, timeout 5, mailType text, UTF-8, validation false, DSN false.
+- Belum menunjukkan integrasi email aplikasi aktif; nilai SMTP harus disediakan melalui konfigurasi aman bila fitur email dibuat.
+
+### `app/Config/Encryption.php`
+- Encryption key kosong; driver OpenSSL, AES-256-CTR, digest SHA512, rawData true, blockSize 16, previousKeys kosong.
+- Jika fitur encryption CI dipakai, encryption key harus diatur secara rahasia melalui environment; jangan commit key.
+
+### `app/Config/Exceptions.php`
+- Exception logging aktif, 404 diabaikan dari log, error view path ke app/Views/errors, sensitiveDataInTrace kosong, deprecation logging aktif pada warning.
+- Handler memakai default CodeIgniter ExceptionHandler.
+
+### `app/Config/Feature.php`
+- Mengaktifkan improved auto-routing compatibility behavior, filter order baru, limit(0) sebagai all (compatibility), strict locale negotiation false.
+
+### `app/Config/ForeignCharacters.php`
+- Turunan kosong dari konfigurasi ForeignCharacters CodeIgniter; tidak menambah mapping karakter.
+
+### `app/Config/Format.php`
+- Format response JSON/XML; JSON menggunakan JSON_UNESCAPED_UNICODE dan JSON_UNESCAPED_SLASHES; encode depth 512.
+
+### `app/Config/Generators.php`
+- Memetakan template view command generator CI4 seperti make:cell/command/config/controller/entity/filter/migration/model/seeder/validation dan session:migration ke template vendor CodeIgniter.
+
+### `app/Config/Honeypot.php`
+- Honeypot aktif tersembunyi, field bernama honeypot; template default menyisipkan inline style display:none. Belum tentu dipakai pada form PPID saat ini.
+
+### `app/Config/Hostnames.php`
+- Daftar konstanta two-part TLD lintas negara untuk deteksi subdomain/domain. Ini data referensi framework, bukan allowlist host integrasi PPID.
+
+### `app/Config/Images.php`
+- Handler gambar default GD; mendukung GD dan ImageMagick. libraryPath deprecated sejak CI4 4.7.
+
+### `app/Config/Kint.php`
+- Konfigurasi debug Kint: maxDepth 6, displayCalledFrom true, collapsed default, tema rich aante-light, CLI colors true, min width 40.
+
+### `app/Config/Logger.php`
+- Threshold log 4 pada production dan 9 selain production; format tanggal Y-m-d H:i:s; file handler di WRITEPATH/logs dengan permission 0644 dan daftar level lengkap.
+- Debug/info log dapat masuk file pada non-production; jangan mencatat secret/token/credential ke log.
+
+### `app/Config/Migrations.php`
+- Migration runner enabled, ledger table migrations, timestamp format Y-m-d-His_, migration lock disabled.
+- App/Database/Migrations saat ini hanya placeholder; schema aplikasi dikelola melalui SQL schema/patch scripts, sedangkan tabel migrations juga dipakai dependency Shield/Settings.
+
+### `app/Config/Mimes.php`
+- Peta ekstensi ke MIME type bawaan CI4 untuk upload detection (termasuk dokumen, arsip, image, audio/video, script dan lainnya).
+- Daftar MIME framework tidak sama dengan allowlist Media Library PPID; controller/service tetap membatasi gambar JPEG/PNG/GIF/WebP dan memverifikasi isi fisik.
+
+### `app/Config/Optimize.php`
+- Config cache dan locator cache keduanya disabled. Tidak dapat diganti lewat environment karena class tidak extends BaseConfig.
+
+### `app/Config/Pager.php`
+- Template pagination bawaan CI4 (default_full/simple/head), default 20 item per page.
+
+### `app/Config/Routing.php`
+- Hanya route file eksplisit Routes.php; default namespace App\Controllers, controller Home, method index.
+- Auto-routing disabled, controller attributes enabled, translate URI dashes false, route priority false, multipleSegmentsOneParam false.
+
+### `app/Config/Toolbar.php`
+- Debug Toolbar collectors: timers, database, logs, views, files, routes, events; collectVarData true, maxHistory 20, maxQueries 100.
+- Watch app directory untuk hot reload; menonaktifkan injection toolbar pada AJAX/HTMX/Unpoly header. Keberadaan toolbar dikendalikan CI_DEBUG/environment.
+
+### `app/Config/UserAgents.php`
+- Daftar referensi OS/platform, browser, mobile devices dan robots untuk UserAgent parser CodeIgniter. Tidak berisi kebijakan akses/otorisasi aplikasi.
+
+### `app/Config/View.php`
+- saveData true; Parser filters/plugins kosong; parser conditional restriction false; decorators kosong; appOverridesFolder overrides.
+
+### `app/Config/WorkerMode.php`
+- Pengaturan CI4 FrankenPHP worker mode; persistent services autoloader/locator/exceptions/commands/codeigniter/superglobals/cache, event listener reset kosong, garbage collection dipaksa tiap request.
+
+### `app/Language/en/Validation.php`
+- Override bahasa validasi English kosong; menggunakan default framework untuk pesan yang tidak dioverride.
+
+### `app/.htaccess`
+- Menolak semua akses HTTP langsung ke folder app dengan Apache 2.4 dan fallback versi lama.
+
+### `app/index.html`
+- Halaman 403 statis sebagai fallback directory protection.
+
+### Placeholder direktori
+- `app/Language/.gitkeep`, `app/Libraries/.gitkeep` menandai direktori kosong/tersedia untuk Git; tidak menambah runtime behavior.
