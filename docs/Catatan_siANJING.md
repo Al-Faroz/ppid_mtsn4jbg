@@ -1328,3 +1328,37 @@ Batch ini dibaca langsung dari isi file di branch `main`. Catatan berikut bukan 
 - Object picker memakai dialog, pencarian client-side, radio selection, dan submit attach_object ke endpoint editor.
 - Sidebar juga menampilkan slug, status publikasi, template, rezim halaman, serta tautan edit metadata.
 - File dibaca dalam rentang baris 1–760 dan 760–980; seluruh file telah tercakup pada pembacaan ini.
+
+
+## 38. Batch 20 — View bawaan dan error pages
+
+### `app/Views/welcome_message.php`
+- Halaman sambutan bawaan CodeIgniter 4, bukan halaman portal PPID.
+- Memuat logo SVG, menu dokumentasi/community/contribute, informasi versi CI4, petunjuk lokasi controller/view, statistik runtime, environment, dan JavaScript toggle menu.
+- Berisi konten dan tautan framework; bukan konten resmi MTsN/PPID. Dipakai hanya bila route/controller mengarah ke view bawaan ini.
+
+### `app/Views/errors/cli/error_404.php`
+- Template error 404 untuk CLI; menulis kode error dan pesan melalui helper CLI CodeIgniter.
+
+### `app/Views/errors/cli/error_exception.php`
+- Template exception CLI; menampilkan class exception, pesan, file/baris, rantai previous exception, dan backtrace bila SHOW_DEBUG_BACKTRACE aktif.
+- Argumen backtrace diringkas untuk object/array agar output tidak mencetak isi object secara penuh.
+
+### `app/Views/errors/cli/production.php`
+- Template produksi CLI yang menyertakan template exception CLI; komentar menyatakan error tetap ditampilkan di CLI.
+
+### `app/Views/errors/html/debug.css`
+- Stylesheet halaman exception/debug HTML CodeIgniter: tema warna, header/environment bar, source listing, tab, tabel, trace, dan panel argumen.
+
+### `app/Views/errors/html/debug.js`
+- JavaScript utilitas halaman debug CodeIgniter: inisialisasi tab, perpindahan konten tab, ekstraksi hash link, dan toggle tampilan elemen.
+
+### `app/Views/errors/html/error_400.php`
+- Template HTTP 400 mandiri. Pada non-production menampilkan pesan error yang di-escape; pada production memakai pesan generik terjemahan.
+
+### `app/Views/errors/html/error_404.php`
+- Template HTTP 404 mandiri. Pada non-production menampilkan pesan ter-escape; pada production memakai pesan generik “cannot find”.
+
+### `app/Views/errors/html/production.php`
+- Halaman error generik production, noindex, tanpa detail exception.
+- Memuat dan memadatkan CSS debug bawaan, lalu menampilkan judul “Whoops” dan pesan gangguan umum.
