@@ -1,63 +1,115 @@
-# Technology Decisions
+# Technology Decisions — CMS LT
 
-**Versi:** 0.3.0-draft — 22 Desember 2026  
-Stack backend/database belum ditetapkan. Proposed adalah rekomendasi rancangan, bukan persetujuan pemilik atau bukti package terpasang.
+**Versi:** 0.4.0-draft | **Tanggal:** 22 Desember 2026  
+**Status:** rekomendasi teknis konkret untuk baseline V1; menunggu persetujuan pemilik pada pilihan yang memang belum pernah disetujui.  
+**Batas:** CMS LT adalah proyek terpisah. Bukti repository PPID dipakai sebagai bahan evaluasi, bukan diwariskan otomatis.
+
+## Ringkasan baseline yang direkomendasikan
+
+| Area | Baseline V1 | Status |
+|---|---|---|
+| Backend | CodeIgniter 4.7.7, PHP 8.4 | Rekomendasi utama |
+| Database | MySQL 8.4 LTS, InnoDB, utf8mb4 | Rekomendasi utama |
+| Frontend build | Vite 8.x, JavaScript modular; TypeScript untuk modul kompleks | Rekomendasi utama |
+| Rendering | Server-side rendering dari CI4; enhancement JS per komponen | Rekomendasi utama |
+| Media | Local persistent storage di luar webroot melalui Storage Adapter | Rekomendasi V1 |
+| Hosting | Linux VPS, Nginx + PHP-FPM, HTTPS | Rekomendasi deployment |
+| Editor | Editor.js + CKEditor 5 | Arah produk disetujui |
+| Drag-and-drop | SortableJS untuk tree/item; Editor.js mengelola bloknya | Arah produk disetujui |
+| UI | Bootstrap 5 | Mapping dependency disetujui |
+| Dependency Objek | Mengikuti register DEP-001–DEP-018 | Mapping kandidat disetujui |
 
 ## TDR-001 — Editor blok dan Rich Text
-- Status: **Accepted as product direction**
-- Keputusan: Editor.js untuk Page Builder; CKEditor 5 untuk Rich Text di blok Teks Kaya.
-- Versi dan compatibility: TBD; belum diuji pada CMS LT.
-- Lisensi: CKEditor 5 wajib gate pemeriksaan GPL/commercial terms dan lisensi tiap plugin.
-- Sumber: Catatan_siANJING_ke-2.md §2 dan persetujuan pemilik.
+- Status: **Disetujui sebagai arah produk; versi/build menunggu implementasi.**
+- Keputusan: Editor.js sebagai Page Builder berbasis blok; CKEditor 5 sebagai editor Rich Text di dalam blok Teks Kaya.
+- Baseline pemeriksaan: Editor.js 2.31.7 (Apache-2.0); CKEditor 5 49.3.1 (dual license GPL-2.0-or-later/commercial).
+- Catatan: jangan memakai release candidate/nightly untuk produksi. CKEditor 5 hanya boleh dirilis setelah model lisensi dipilih. GPL hanya layak bila distribusi dan keseluruhan penggunaan memenuhi kewajiban GPL; selain itu gunakan lisensi komersial yang sesuai. Fitur premium seperti Import from Word, Export, dan multi-level lists tidak diasumsikan tersedia.
+- Integrasi harus dibangun sebagai modul frontend lokal, bukan runtime CDN wajib.
 
 ## TDR-002 — Drag-and-drop
-- Status: **Accepted as product direction**
-- Keputusan: SortableJS untuk tree/item ordering umum; Editor.js tetap mengelola bloknya sendiri.
-- Versi/lisensi/compatibility: TBD.
-- Sumber: Catatan_siANJING_ke-2.md §14 dan persetujuan pemilik.
+- Status: **Disetujui sebagai arah produk.**
+- Keputusan: SortableJS untuk Navigation Manager dan pengurutan item umum. Editor.js tetap menjadi satu-satunya pengendali lifecycle dan urutan blok Page Editor.
+- Alternatif tombol/keyboard wajib tersedia; backend memvalidasi struktur dan urutan sebelum menyimpan.
 
 ## TDR-003 — Mapping dependency 14 Objek
-- Status: **Accepted as candidate mapping; verification pending**
-- Keputusan: gunakan mapping pada Dependency Register sebagai baseline kandidat.
-- Batas: bukan persetujuan versi final, lisensi, instalasi, atau fitur premium.
-- Sumber: persetujuan arah dependency pada 22 Desember 2026.
+- Status: **Disetujui sebagai mapping kandidat produk; paket dan versi perlu dikunci saat implementasi.**
+- Mapping lengkap ada di Dependency Register.
+- Tidak ada dependency premium/fitur berbayar yang dianggap otomatis disetujui.
 
 ## TDR-004 — Backend framework
-- Status: **Proposed**
-- Kandidat: CodeIgniter 4, Laravel, framework PHP lain.
-- Rekomendasi: evaluasi CI4 dan Laravel dengan PoC yang sama: auth/permission dua role, Page + Page Block transaction, upload/storage adapter, Editor.js integration, dan public renderer.
-- Jangan memilih CI4 hanya karena CMS PPID menggunakannya; CMS LT proyek terpisah.
-- Versi, lisensi, support window, security advisory, dan compatibility perlu diverifikasi pada saat PoC.
-- Keputusan final: **Belum diputuskan pemilik**.
+- Status: **Rekomendasi baseline: CodeIgniter 4.7.7.**
+- Alasan:
+  1. Catatan pembacaan repository yang disediakan memang disusun untuk memahami implementasi sebelum merancang website CI4 baru.
+  2. Catatan Editor.js/CKEditor 5 menjelaskan integrasi backend CI4, controller/service, dan renderer sebagai rancangan.
+  3. CMS LT berupa CMS server-rendered dengan domain modular; tidak memerlukan framework SPA atau microservices.
+  4. CI4 memiliki jalur implementasi PHP yang relatif ringan dan sesuai dengan pola deployment PHP-FPM.
+- Runtime: PHP 8.4; ekstensi minimum mengikuti CI4, termasuk intl dan mbstring. Jangan target PHP 8.2 untuk proyek baru karena masa dukungnya berakhir 31 Desember 2026.
+- Laravel tidak dipilih sebagai baseline karena tidak ada kebutuhan spesifik CMS LT yang mengharuskan ekosistem Laravel; mempertahankan dua kandidat hanya menambah pekerjaan evaluasi.
+- Catatan: ini rekomendasi desain CMS LT, bukan klaim aplikasi LT sudah dibuat atau keputusan eksplisit pemilik yang telah tercatat.
 
-## TDR-005 — Database relasional
-- Status: **Proposed**
-- Kandidat: PostgreSQL; MySQL 8.x/MariaDB LTS.
-- Kriteria: FK, transaksi, unique constraint, JSON, indexing, backup/restore, hosting, dan kompetensi operasional.
-- Rekomendasi awal: evaluasi PostgreSQL dan MySQL/MariaDB melalui migration/transaction/JSON/backup PoC; jangan memilih berdasarkan fitur JSON saja.
-- Versi dan engine final TBD.
-- Keputusan final: **Belum diputuskan pemilik**.
+## TDR-005 — Database
+- Status: **Rekomendasi baseline: MySQL 8.4 LTS + InnoDB + utf8mb4.**
+- Alasan: model CMS dominan relasional (FK, unique constraint, transaksi) dengan kebutuhan JSON terbatas untuk konfigurasi Objek; MySQL 8.4 LTS menyediakan baseline dukungan jangka panjang. Skema tidak boleh bergantung pada JSON untuk relasi inti.
+- PostgreSQL tidak dipilih sebagai baseline karena tidak ada kebutuhan produk yang membenarkan penambahan jalur operasional database kedua.
+- MariaDB tidak dipakai sebagai target kompatibilitas paralel V1. Jika hosting hanya menyediakan MariaDB, lakukan compatibility test tersendiri sebelum deployment; jangan menyatakan kompatibel hanya karena protokol MySQL.
+- Charset/collation: utf8mb4 dengan collation Unicode yang tersedia dan konsisten pada server; engine InnoDB untuk seluruh tabel transaksional.
+- Hindari MySQL 5.7 dan MariaDB 10.4 sebagai target baru; keduanya hanya muncul pada matriks CI legacy PPID, bukan requirement CMS LT.
 
 ## TDR-006 — Frontend build
-- Status: **Proposed**
-- Rekomendasi: JavaScript/TypeScript modular dengan Vite atau bundler yang didukung framework; asset dibangun lokal. Tidak perlu SPA penuh untuk website publik.
-- Versi/lisensi/compatibility TBD.
+- Status: **Rekomendasi baseline: Vite 8.x.**
+- Bahasa: JavaScript ES modules untuk baseline; TypeScript dipakai pada adapter/editor/object module yang memiliki kontrak data kompleks.
+- Node.js: gunakan versi LTS aktif yang memenuhi persyaratan Vite (minimal Node 20.19 atau 22.12 pada dokumentasi yang diperiksa); pin versi di .nvmrc/.node-version dan CI.
+- Asset di-build lokal, disimpan sebagai output versioned, dan dilayani dari origin website. Tidak perlu SPA penuh.
+- Vite dipilih karena dapat membangun modul JS/CSS tanpa mengubah server-rendered CI4 menjadi aplikasi SPA.
 
-## TDR-007 — Public rendering
-- Status: **Proposed**
-- Rekomendasi: server-side rendering dari Page/Block/Object domain; JavaScript hanya enhancement untuk Objek interaktif. Preview memakai renderer sama dalam mode draft terproteksi.
-- Alasan: SEO, aksesibilitas, dan konten dasar tetap tersedia tanpa JS.
+## TDR-007 — Rendering publik dan preview
+- Status: **Rekomendasi baseline.**
+- Public pages dirender server-side oleh CI4 menggunakan PageRenderer dan renderer per blok/jenis Objek.
+- JavaScript hanya untuk interaksi yang memerlukannya (grafik, kalender, carousel, tabel interaktif, galeri).
+- Preview memakai renderer yang sama dalam mode draft terproteksi; tidak mengubah status terbit dan tidak menulis cache publik.
+- Alasan: SEO, aksesibilitas, first render, dan konten inti tetap tersedia tanpa JavaScript.
 
-## TDR-008 — Media storage
-- Status: **Proposed**
-- Kandidat: local persistent storage; S3-compatible object storage.
-- Rekomendasi: Storage Adapter; pilih provider berdasarkan hosting, biaya, backup, akses publik/private.
-- Provider final TBD.
+## TDR-008 — Penyimpanan media
+- Status: **Rekomendasi V1: local persistent storage + Storage Adapter.**
+- File disimpan di volume persisten di luar public webroot; akses melalui controller/route media yang memeriksa visibility dan izin.
+- Database hanya menyimpan metadata dan storage key, bukan binary.
+- Storage Adapter memisahkan domain dari filesystem agar dapat berpindah ke S3-compatible object storage tanpa mengubah modul Page/Object.
+- Wajib ada backup media dan database yang terkoordinasi, validasi MIME/ukuran, nama acak, checksum, dan pencegahan eksekusi file.
+- Jangan menyimpan upload pada folder sementara deployment yang dapat terhapus saat release.
 
 ## TDR-009 — Hosting dan web server
-- Status: **TBD**
-- Kandidat: VM, shared hosting yang memenuhi kebutuhan, container, atau platform managed.
-- Keputusan menunggu informasi hosting, domain, akses, budget, backup, dan operasional.
+- Status: **Rekomendasi deployment: Linux VPS + Nginx + PHP-FPM + MySQL 8.4.**
+- Webroot hanya direktori public CI4; source, .env, vendor, dan storage privat tidak boleh dapat diakses langsung.
+- HTTPS wajib; TLS termination dan renewal dikelola otomatis.
+- PHP-FPM pool khusus aplikasi; permission filesystem least privilege.
+- Deployment melalui release directory/symlink atau mekanisme atomik; backup sebelum migration; rollback aplikasi dan database direncanakan.
+- Shared hosting bukan baseline karena keterbatasan kontrol worker, konfigurasi webroot, backup, dan proses deployment. Dapat dipertimbangkan hanya bila seluruh persyaratan operasional terbukti terpenuhi.
 
-## Gerbang verifikasi
-Sebelum TDR berubah menjadi Verified/Accepted: sumber resmi dan tanggal dicatat; support/security/license diperiksa; PoC auth, transaction, media, editor, renderer, migration dijalankan; biaya dan risiko dicatat; keputusan framework/database/hosting dimintakan persetujuan pemilik.
+## TDR-010 — Strategi identitas dan akses
+- Status: **Rekomendasi baseline.**
+- Dua role internal tetap: Administrator Sistem dan Pengelola Konten.
+- V1 menggunakan satu role utama per akun agar matriks izin dan audit sederhana. Struktur tabel tetap dapat menggunakan user_roles agar ekspansi tidak memerlukan perubahan besar; UI tidak menyediakan multi-role sebelum ada kebutuhan yang disetujui.
+- Permission diperiksa server-side pada setiap use case; jangan mengandalkan penyembunyian tombol.
+
+## TDR-011 — Strategi konfigurasi Objek
+- Status: **Rekomendasi baseline.**
+- Object Type Registry + Object Instance + Object Item untuk data koleksi; JSON hanya untuk konfigurasi spesifik jenis.
+- Relasi Page, placement, media, user, dan audit tetap relational/FK.
+- Setiap jenis Objek memiliki schema validator, config_version, form, dan renderer sendiri.
+- Jangan membuat tabel terpisah per jenis tanpa kebutuhan query/constraint yang nyata.
+
+## Sumber verifikasi teknologi (diperiksa 22 Desember 2026)
+- CodeIgniter 4.7.7 dan PHP minimum: https://codeigniter.com/download/ dan https://codeigniter.com/user_guide/intro/requirements.html
+- Pengumuman CI4 4.7.7: https://forum.codeigniter.com/showthread.php?tid=94655
+- Vite 8 dan kebutuhan Node: https://vite.dev/guide/ dan https://vite.dev/releases
+- MySQL supported platforms/lifecycle: https://www.mysql.com/support/supportedplatforms/database.html
+- Editor.js 2.31.7 dan Apache-2.0: https://www.npmjs.com/package/@editorjs/editorjs
+- CKEditor 5 license: https://ckeditor.com/docs/ckeditor5/latest/getting-started/licensing/license-and-legal.html
+- Catatan: versi stabil dapat berubah. Saat implementasi, cek ulang package registry, lockfile, security advisories, dan license file semua dependency langsung maupun transitive.
+
+## Keputusan yang tetap membutuhkan informasi pemilik
+1. Provider hosting/VPS, domain, kapasitas, anggaran, dan siapa pengelola server.
+2. Apakah CMS akan didistribusikan ke pihak lain atau hanya dipakai satu organisasi; ini menentukan model kepatuhan lisensi CKEditor.
+3. Apakah fitur premium CKEditor (misalnya Import from Word) benar-benar dibutuhkan.
+4. Kebijakan backup/retensi dan kebutuhan pemulihan (RPO/RTO).
+Pilihan teknis di atas sudah cukup menjadi baseline desain dan tidak menghalangi penyelesaian rancangan sistem.
