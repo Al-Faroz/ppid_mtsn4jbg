@@ -31,13 +31,20 @@
 9. State Lifecycle — Page, Navigation, Object, Page Block, Media, Integration, Account, dan invariants.
 **Batas:** pedoman dan diagram adalah rancangan, bukan bukti implementasi atau usability test. Warna/typography final dan identitas brand masih memerlukan persetujuan; alur utama tidak menunggu keputusan brand.
 
-## Tahap 5 — Persiapan implementasi
-- Gunakan baseline PHP 8.2 lokal dan deployment cPanel yang dikelola user.
+## Tahap 5 — Infrastruktur, keamanan, dan pengujian
+**Status:** Empat keluaran rancangan selesai; implementasi dan eksekusi test belum dimulai.
+1. Deployment & Infrastructure — deployment cPanel, pemisahan environment, build/release, migration, backup/restore, monitoring, rollback, go-live checklist.
+2. Security & Access Control — trust boundary, role/permission, authentication/session, input/output, upload, SSRF, audit, threat register, security gates.
+3. Test Strategy — test layers, environment, fixture, severity, quality gates, regression, browser/viewport, evidence, definition of test complete.
+4. Test Case Register — skenario terhubung FR/AC/threat untuk auth, Page, Navigation, Object, Media, public renderer, security, deployment, responsive, accessibility.
+**Batas:** seluruh test case Not Ready sampai source aplikasi dan environment tersedia. Tidak ada deployment, audit runtime, backup/restore drill, atau test aplikasi yang diklaim.
+
+## Tahap 6 — Implementasi aplikasi
 - Scaffold CI4, Composer/NPM manifests, Vite, env template, CI workflow.
 - Buat migration schema fisik, seed sistem minimum, auth/permission, test database terisolasi.
 - PoC Editor.js + CKEditor 5 dengan license gate.
 - Implementasikan Storage Adapter, renderer, dan integration contracts.
-- Jalankan test, security checks, browser acceptance, dan review.
+- Jalankan automated test, security checks, browser acceptance, dan review.
 
 ## Tahap 6 — Implementasi bertahap dan acceptance
 - Implementasikan modul sesuai dependency order.
