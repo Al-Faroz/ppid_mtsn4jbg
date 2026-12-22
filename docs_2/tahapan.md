@@ -22,8 +22,10 @@ Dokumen ini menunjukkan status tahapan dokumentasi dan implementasi secara terpi
 - Technical Standards dan Dependency Register.
 - Architecture Decisions dan Technology Decisions.
 - System Context, System Architecture, Module & Component, ERD.
-- Baseline kompatibilitas PHP 8.2 untuk XAMPP 3.3.0 lokal; target deployment cPanel Apache/LiteSpeed.
+- PHP 8.2 sebagai compatibility floor untuk XAMPP 3.3.0 lokal; PHP 8.3+ production direkomendasikan karena PHP 8.2 security support berakhir 31 Desember 2026.
+- Target control panel cPanel 138.0.46; web server Apache/LiteSpeed sesuai konfigurasi hosting.
 - Rekomendasi teknis CI4 4.7.7, MySQL 8.4 LTS, Vite 8.x, SSR, modular monolith, dan Storage Adapter.
+- Keputusan tambahan pemilik: Menu/Submenu target Page/internal/external URL; Object Draft/Aktif/Nonaktif; Preview Draft tersimpan; Trash/restore/purge; SEO V1 otomatis dengan OG image manual.
 - Status rekomendasi tetap dibedakan dari persetujuan eksplisit pemilik; CKEditor 5 license gate belum diselesaikan.
 
 ## Tahap 4 — Perancangan UI/UX dan alur kerja
@@ -44,7 +46,7 @@ Dokumen ini menunjukkan status tahapan dokumentasi dan implementasi secara terpi
 1. Deployment & Infrastructure — target cPanel, environment, webroot, release, migration, backup/restore, monitoring, rollback.
 2. Security & Access Control — trust boundary, role/permission, session, CSRF, sanitasi, upload, SSRF, audit, threat register.
 3. Test Strategy — unit hingga E2E, security, accessibility, responsive, performance, operational gates, evidence.
-4. Test Case Register — 62 skenario yang terhubung ke FR/AC/threat.
+4. Test Case Register — 73 skenario yang terhubung ke FR/AC/threat.
 **Batas:** semua test case Not Ready sampai source dan environment tersedia. Tidak ada klaim deployment atau runtime test.
 
 ## Tahap 6 — Integrasi dan finalisasi dokumentasi
@@ -53,7 +55,8 @@ Dokumen ini menunjukkan status tahapan dokumentasi dan implementasi secara terpi
 - Menyelaraskan README, Catatan Progres, Tahapan, Daftar Istilah, Changelog, dan Decision Changelog.
 - Melengkapi Reference Inventory dengan batas otoritas sumber dan daftar 34 dokumen.
 - Memvalidasi keberadaan 34 file, indeks, tautan internal, ID test, status, serta konsistensi requirement–decision–diagram–test.
-- Memperbaiki konflik PHP 8.4 vs PHP 8.2, Linux VPS/Nginx vs cPanel Apache/LiteSpeed, PHPUnit 11 vs PHP 8.2, serta status teknologi yang sebelumnya ditulis seolah belum memiliki baseline.
+- Menyelaraskan runtime: PHP 8.2 compatibility floor lokal; PHP 8.3+ production direkomendasikan; PHPUnit 11.5.x sementara (Life Support), dengan jalur upgrade PHP 8.4.1+/PHPUnit 13.5.x.
+- Menyelaraskan target cPanel 138.0.46 dan menambahkan keputusan Menu target, Object lifecycle, saved preview, Trash, serta SEO V1.
 - Memisahkan keputusan produk yang disetujui dari rekomendasi teknis yang masih menunggu persetujuan.
 **Batas:** validasi ini adalah pemeriksaan dokumentasi dan konsistensi statis; bukan test runtime, license audit final, atau bukti hosting aktual.
 
