@@ -2870,3 +2870,78 @@ Pemeriksaan dilakukan terhadap Master CMS v3.7, source aktual, kontrak test, wor
 6. P2 — selaraskan keterangan lama db-upgrade-v3.1.ps1 dengan perilaku seeder saat ini.
 
 Batas pemeriksaan: tidak ada perubahan source aplikasi, database, atau konfigurasi produksi. Run CI yang dicatat di atas adalah bukti aktual kegagalan pada HEAD yang diperiksa, bukan hasil tes yang dijalankan ulang secara lokal.
+
+
+## 71. ERD sederhana berdasarkan dump struktur database `ppid` — 22 Desember 2026
+
+Sumber: dump struktur `ppid (26).sql` yang diberikan pengguna. Dump dibuat dari MariaDB 10.4.32. Analisis ini menggunakan definisi tabel, indeks, dan constraint pada dump; tidak membaca atau menyalin isi record.
+
+### Ringkasan skema
+
+- Terdapat **27 tabel**: tabel inti CMS, integrasi WordPress/SAPA, autentikasi Shield, pengaturan CI4, migration ledger, dan tabel fixture `factories`.
+- Relasi pada ERD di bawah adalah **foreign key yang benar-benar didefinisikan** di dump, bukan dugaan berdasarkan nama kolom.
+- Kolom seperti `dibuat_oleh`, `diubah_oleh`, `user_id` pada log, dan `entitas_id` pada indeks pencarian tidak semuanya memiliki foreign key. Relasi logis tersebut tidak digambar sebagai relasi FK.
+- `indeks_pencarian` bersifat polimorfik melalui pasangan `tipe` dan `entitas_id`; targetnya dapat berupa halaman, item, atau data WordPress. Database tidak menetapkan FK ke ketiga tabel tersebut.
+- `halaman_blok.jenis_blok` menentukan apakah blok berisi konten langsung atau referensi objek melalui `objek_id`. FK ke `objek` tersedia, sedangkan `objek_id` nullable.
+
+### ERD relasi foreign key
+
+```mermaid
+erDiagram
+    users ||--o{ auth_groups_users : "user_id"
+    users ||--o{ auth_identities : "user_id"
+    users ||--o{ auth_permissions_users : "user_id"
+    users ||--o{ auth_remember_tokens : "user_id"
+
+    file o|--o{ halaman : "og_file_id"
+    halaman ||--o{ halaman_blok : "halaman_id"
+    objek o|--o{ halaman_blok : "objek_id"
+    halaman_blok ||--o{ halaman_blok_media : "halaman_blok_id"
+    file ||--o{ halaman_blok_media : "file_id"
+
+    jenis_objek ||--o{ objek : "jenis_objek_id"
+    objek ||--o{ item_konten : "objek_id"
+    tahun o|--o{ item_konten : "tahun_id"
+    file o|--o{ item_konten : "file_id"
+
+    halaman o|--o{ menu : "halaman_id"
+    menu ||--o{ sub_menu : "menu_id"
+    halaman ||--o{ sub_menu : "halaman_id"
+
+    struktur_organisasi o|--o{ struktur_organisasi : "parent_id"
+    file o|--o{ struktur_organisasi : "foto_file_id"
+```
+
+### Kelompok tabel dan peran
+
+| Kelompok | Tabel | Peran utama |
+|---|---|---|
+| Struktur halaman | `halaman`, `halaman_blok`, `halaman_blok_media` | Halaman, susunan blok, dan media yang dilekatkan pada blok |
+| Registry objek | `jenis_objek`, `objek`, `item_konten`, `tahun` | Jenis objek, konfigurasi/data objek, item konten, dan tahun |
+| Media | `file` | Metadata file lokal/Drive, URL, status tautan, dimensi, dan ukuran |
+| Navigasi | `menu`, `sub_menu` | Menu dan submenu yang dapat mengarah ke halaman |
+| Profil organisasi | `struktur_organisasi` | Struktur jabatan hierarkis dan foto dari tabel file |
+| SEO/pencarian | `indeks_pencarian`, `redirect` | Indeks pencarian polimorfik dan aturan redirect |
+| Integrasi WordPress | `wp_cache_post`, `wp_log_sinkron` | Cache berita dan riwayat sinkronisasi |
+| Integrasi SAPA | `sapa_metrik`, `sapa_log_sinkron` | Snapshot metrik dan riwayat sinkronisasi |
+| Audit | `log_audit` | Catatan aksi pengguna; `user_id` tidak memiliki FK |
+| Autentikasi Shield | `users`, `auth_groups_users`, `auth_identities`, `auth_logins`, `auth_permissions_users`, `auth_remember_tokens`, `auth_token_logins` | Akun, grup, identitas, login, permission, dan token |
+| Infrastruktur | `settings`, `migrations`, `factories` | Pengaturan CI4, catatan migration, dan tabel fixture bawaan |
+
+### Relasi penting dan batasan integritas
+
+1. **Halaman sebagai pusat komposisi konten.** Satu `halaman` dapat memiliki banyak `halaman_blok`. Setiap blok dapat merujuk ke satu `objek` (opsional) dan dapat memiliki banyak relasi media melalui `halaman_blok_media`.
+2. **Objek dan item konten.** Satu `jenis_objek` dapat memiliki banyak `objek`; satu `objek` dapat memiliki banyak `item_konten`. Item dapat merujuk ke `tahun` dan `file`, keduanya opsional.
+3. **Navigasi.** `menu` dapat merujuk ke halaman secara opsional. Setiap `sub_menu` wajib merujuk ke `menu` dan `halaman`.
+4. **Media bersama.** Tabel `file` dipakai oleh metadata OG halaman, media blok, item konten, dan foto struktur organisasi.
+5. **Struktur organisasi.** `struktur_organisasi.parent_id` adalah self-reference untuk membentuk hierarki; `foto_file_id` mengarah ke `file`.
+6. **Autentikasi.** Empat tabel relasi autentikasi yang memiliki FK ke `users` adalah groups, identities, permissions, dan remember tokens. `auth_logins` dan `auth_token_logins` memiliki kolom `user_id` serta indeks, tetapi dump tidak mendefinisikan FK untuk keduanya.
+
+### Kolom relasional tanpa foreign key
+
+- `halaman.dibuat_oleh`, `halaman.diubah_oleh`; `objek.dibuat_oleh`, `objek.diubah_oleh`; `item_konten.dibuat_oleh`, `item_konten.diubah_oleh`; `file.dibuat_oleh`: berpotensi menunjuk ke `users.id`, tetapi tidak dijaga oleh FK pada skema ini.
+- `log_audit.user_id`, `sapa_log_sinkron.user_id`, `wp_log_sinkron.user_id`: menyimpan identitas pengguna pada log tanpa FK.
+- `indeks_pencarian.entitas_id`: tidak memiliki FK karena target ditentukan oleh `tipe`.
+- `auth_logins.user_id` dan `auth_token_logins.user_id`: hanya memiliki index pada dump, tanpa FK.
+
+**Catatan:** ERD ini menggambarkan struktur aktual pada dump tanggal 22 Desember 2026. Ini bukan usulan perubahan skema dan tidak menyatakan bahwa seluruh relasi logis harus ditambahkan sebagai foreign key. Tidak ada source aplikasi atau database yang diubah dalam penyusunan catatan ini.
