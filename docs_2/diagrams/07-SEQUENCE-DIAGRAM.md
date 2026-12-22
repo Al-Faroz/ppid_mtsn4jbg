@@ -14,6 +14,9 @@ sequenceDiagram
   participant V as Block/Object Validator
   participant R as Page Repository
   participant DB as MySQL
+  participant AUD as Audit Writer
+  participant OUT as Cache Invalidation Outbox
+  participant Cache as Public Cache
   U->>UI: Klik Simpan
   UI->>C: PUT page + ordered blocks
   C->>A: Execute command
@@ -53,6 +56,8 @@ sequenceDiagram
   participant A as Publish Use Case
   participant P as Permission Policy
   participant DB as MySQL
+  participant AUD as Audit Writer
+  participant OUT as Cache Invalidation Outbox
   participant Cache as Public Cache
   U->>UI: Klik Terbitkan
   UI->>C: POST publish
@@ -70,9 +75,17 @@ sequenceDiagram
       A-->>C: 422
     else Valid
       A->>DB: Update status, published_at/by
+      A->>AUD: Insert page.published/page.unpublished event
+      AUD->>DB: INSERT audit_events
+      A->>OUT: Enqueue page + navigation cache invalidation
+      OUT->>DB: INSERT cache_invalidation_jobs
       A->>DB: COMMIT
-      A->>Cache: Invalidate page/navigation cache
-      Cache-->>A: Done
+      A->>Cache: Process invalidation after commit
+      alt Cache invalidation fails
+        Cache-->>A: Keep job pending; bypass affected cache until retry
+      else Cache invalidation succeeds
+        Cache-->>A: Invalidated
+      end
       A-->>C: Published
       C-->>UI: 200
     end
@@ -90,6 +103,8 @@ sequenceDiagram
   participant P as Permission Policy
   participant R as Object Repository
   participant DB as MySQL
+  participant AUD as Audit Writer
+  participant OUT as Cache Invalidation Outbox
   participant Cache as Page Cache
   U->>UI: Buka Object detail
   UI->>C: GET object + usage
@@ -104,9 +119,17 @@ sequenceDiagram
   A->>R: Validate type schema and references
   A->>DB: BEGIN
   A->>R: Update instance
+  A->>AUD: Insert object.updated event
+  AUD->>DB: INSERT audit_events
+  A->>OUT: Enqueue invalidation for all affected Pages
+  OUT->>DB: INSERT cache_invalidation_jobs
   A->>DB: COMMIT
-  A->>Cache: Invalidate all affected Pages
-  Cache-->>A: Done
+  A->>Cache: Process invalidation after commit
+  alt Cache invalidation fails
+    Cache-->>A: Keep job pending; bypass affected cache until retry
+  else Cache invalidation succeeds
+    Cache-->>A: Invalidated
+  end
   A-->>UI: Saved / validation error
 ```
 
@@ -194,7 +217,7 @@ sequenceDiagram
   alt Denied
     C-->>UI: 403
   else Allowed
-    C->>DB: Load authorized Draft snapshot
+    C->>DB: Load authorized, already-saved Draft snapshot (never browser unsaved state)
     DB-->>C: Page + blocks + objects
     C->>R: Render in preview mode
     R-->>C: HTML + noindex/no-store headers
@@ -205,3 +228,52 @@ sequenceDiagram
 ## Catatan
 
 Sequence diagram adalah kontrak rancangan. Nama controller/use case bersifat konseptual sampai scaffold. Implementasi harus mempertahankan pemeriksaan permission, transaksi, validasi, dan kompensasi storage.
+
+## SQ-007 — Trash, restore, and permanent purge
+
+```mermaid
+sequenceDiagram
+  actor U as Pengelola Konten
+  participant UI as Manager / Trash
+  participant C as Controller
+  participant A as Trash Use Case
+  participant P as Permission Policy
+  participant R as Reference Checker
+  participant DB as MySQL
+  participant AUD as Audit Writer
+  participant OUT as Cache Invalidation Outbox
+  U->>UI: Pilih Delete
+  UI->>C: POST move-to-trash
+  C->>A: Execute entity + id
+  A->>P: Check entity.delete
+  A->>R: Check blocking references
+  alt References remain
+    R-->>A: Block with usage list
+    A-->>UI: 409; no mutation
+  else No blocking references
+    A->>DB: BEGIN + lock entity
+    A->>DB: Set deleted_at/deleted_by (Menu includes Submenu)
+    A->>AUD: Insert entity.trashed event
+    A->>OUT: Enqueue affected public cache invalidation
+    A->>DB: COMMIT
+    A-->>UI: Item appears in Trash
+  end
+  U->>UI: Restore or permanent purge
+  UI->>C: POST restore/purge
+  C->>A: Execute action
+  A->>P: Check restore/purge permission
+  A->>R: Recheck slug/code/parent/references
+  alt Restore conflict or references block
+    A-->>UI: Conflict; preserve Trash item
+  else Restore
+    A->>DB: BEGIN; clear deleted_at/deleted_by
+    A->>AUD: Insert entity.restored event
+    A->>DB: COMMIT
+    A-->>UI: Restored
+  else Permanent purge permitted
+    A->>DB: BEGIN; hard delete entity rows
+    A->>AUD: Insert entity.purged event
+    A->>DB: COMMIT; audit row retained
+    A-->>UI: Permanently deleted
+  end
+```
