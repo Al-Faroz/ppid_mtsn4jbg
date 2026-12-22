@@ -22,7 +22,7 @@ Catatan perubahan dokumentasi CMS LT. Perubahan kode aplikasi, deployment, dan t
 - Menyusun Deployment & Infrastructure untuk target cPanel Apache/LiteSpeed, PHP 8.2, pemisahan webroot/environment, build artifact, migration, rollback, backup/restore, monitoring, dan go-live.
 - Menyusun Security & Access Control dengan trust boundary, dua role, authentication/session, authorization, content security, upload, SSRF, audit, dan threat register.
 - Menyusun Test Strategy berbasis risiko, lapisan pengujian, environment isolation, fixture, quality gates, regression, browser/viewport, evidence, dan definition of test complete.
-- Memperbarui Test Case Register menjadi 73 skenario terhubung FR/AC/threat untuk alur inti, security, deployment, responsive, dan accessibility.
+- Memperbarui Test Case Register menjadi 75 skenario terhubung FR/AC/threat untuk alur inti, security, deployment, responsive, dan accessibility.
 - Seluruh test case berstatus Not Ready; tidak ada klaim implementasi, deployment, audit runtime, backup/restore, atau test aplikasi telah dijalankan.
 
 ## 2026-12-22 — Tahap 4: Perancangan UI/UX dan alur kerja
@@ -62,6 +62,6 @@ Catatan perubahan dokumentasi CMS LT. Perubahan kode aplikasi, deployment, dan t
 - Preview Page hanya menampilkan Draft tersimpan; perubahan lokal harus disimpan atau preview dibatalkan.
 - Delete menggunakan Trash, restore, dan permanent purge.
 - SEO V1 disetujui: SEO Title/Meta Description otomatis dengan override, slug auto saat create dan editable, canonical/robots otomatis, Open Graph Title/Description inherited, OG Image manual, X Card mengikuti OG.
-- Menambah FR-076/077, FR-080–086, FR-090–094; acceptance AC-060–067; test register bertambah menjadi 73 test case.
+- Menambah FR-076/077, FR-080–086, FR-090–094; acceptance AC-060–067; test register bertambah menjadi 75 test case.
 - Menyelaraskan ERD, lifecycle, workflow, sequence, security, layout, UI/UX, glossary, Master, README, roadmap, dan Reference Inventory.
 - Mengoreksi dukungan toolchain: PHPUnit 11.5.x hanya Life Support untuk PHP 8.2; PHP 8.2 berakhir security support 31 Desember 2026; PHP 8.4.1+/PHPUnit 13.5.x adalah jalur upgrade jangka lanjut.
