@@ -1,5 +1,12 @@
 # Changelog Dokumentasi CMS LT
 
+## [0.4.0-draft] — 2026-12-22
+- Menyusun delapan keluaran Tahap 3: Technical Standards, Dependency Register, Architecture Decisions, Technology Decisions, System Context, System Architecture, Module & Component, dan ERD.
+- Mencatat ADR accepted untuk keputusan produk yang telah disetujui; proposal arsitektur/teknologi lain tetap Proposed/TBD.
+- Mencatat dependency editor dan 14 jenis Objek sebagai arah/kandidat; versi, lisensi, compatibility, maintenance, dan advisories belum diverifikasi.
+- Memperbarui Master index, README, roadmap, dan Catatan Progres.
+- Tidak mengubah source aplikasi, database, dependency, atau runtime; tidak menjalankan PoC maupun test aplikasi.
+
 ## [0.3.1-draft] — 2026-12-22
 - Mencatat keputusan pemilik Tahap 2: cakupan single-site, dua role internal (Administrator Sistem dan Pengelola Konten), hak publish/delete langsung bagi Pengelola Konten, dan workflow Draft/Terbit tanpa approval berjenjang.
 - Menyelaraskan lima spesifikasi serta README, Catatan Progres, dan roadmap dengan keputusan tersebut.
