@@ -6,11 +6,11 @@
 
 ## 1. Stack baseline
 - Backend: CodeIgniter 4.7.7.
-- Runtime: PHP 8.2 sebagai minimum dan baseline pengembangan lokal (XAMPP 3.3.0); ekstensi minimum CI4 termasuk intl dan mbstring, ditambah mysqli/pdo_mysql, fileinfo, curl, dan gd sesuai fitur media. Seluruh source wajib kompatibel PHP 8.2.
+- Runtime: PHP 8.2 sebagai compatibility floor dan baseline pengembangan lokal (XAMPP 3.3.0); production direkomendasikan PHP 8.3+ jika tersedia. Ekstensi minimum CI4 termasuk intl dan mbstring, ditambah mysqli/pdo_mysql, fileinfo, curl, dan gd sesuai fitur media. Source wajib kompatibel PHP 8.2. PHP 8.2 upstream security support berakhir 31 Desember 2026.
 - Database: MySQL 8.4 LTS, InnoDB, utf8mb4.
 - Frontend: Vite 8.x; JavaScript ES modules, TypeScript pada modul kompleks.
 - Public rendering: server-side rendering CI4.
-- Deployment target: cPanel dengan Apache atau LiteSpeed dan HTTPS; tidak mensyaratkan VPS, Nginx, akses root, atau PHP-FPM khusus.
+- Deployment target: cPanel 138.0.46 dengan Apache atau LiteSpeed sesuai konfigurasi hosting dan HTTPS; tidak mensyaratkan VPS, Nginx, akses root, atau PHP-FPM khusus.
 - Media: persistent filesystem di luar webroot melalui Storage Adapter.
 - Versi adalah baseline rekomendasi yang diperiksa pada 22 Desember 2026; pin ulang berdasarkan patch/security status ketika project scaffold dibuat.
 
@@ -69,7 +69,9 @@ Struktur dapat memakai namespace/module layout CI4; jangan membuat framework mod
 - Publish/unpublish memperbarui status, published_at, published_by secara atomik.
 - JSON hanya untuk config/item payload spesifik; relasi inti tetap relational.
 - Urutan eksplisit dan deterministik; posisi disimpan integer dengan strategi reorder yang konsisten.
-- Soft delete hanya untuk entitas yang memiliki kebutuhan restore/audit; jangan soft delete semua tabel secara otomatis.
+- Trash/soft delete hanya untuk Page, Navigation Menu/Submenu, Object Instance, dan Media Asset sesuai keputusan V1; entitas lain tidak otomatis soft delete.
+- Mutasi sensitif menulis Audit Event dan cache invalidation job dalam transaksi yang sama; cache invalidation diproses setelah commit. Jika job gagal, renderer bypass cache scope terdampak sampai retry berhasil.
+- Permanent purge adalah aksi terpisah dengan permission, konfirmasi, pemeriksaan relasi, dan audit; Audit Event historis tidak dihapus.
 
 ## 7. Frontend/editor
 - Editor.js mengelola block lifecycle dan urutan Page Editor.
@@ -99,7 +101,7 @@ Struktur dapat memakai namespace/module layout CI4; jangan membuat framework mod
 - Fixture sintetis hanya di database tes terisolasi; seed produksi hanya system minimum.
 
 ## 10. Operasi
-- Dev/test/staging/production dipisah sejauh fasilitas hosting memungkinkan; local development menggunakan XAMPP 3.3.0 dengan PHP 8.2.
+- Dev/test/staging/production dipisah sejauh fasilitas hosting memungkinkan; local development menggunakan XAMPP 3.3.0 dengan PHP 8.2; production sebaiknya menggunakan PHP 8.3+ karena PHP 8.2 berakhir security support pada 31 Desember 2026.
 - Backup DB dan media dengan jadwal serta retention yang ditentukan operator; restore diuji berkala.
 - Deployment atomic/release-based; migration destructive memerlukan backup dan rollback plan.
 - Hanya folder `public` CI4 yang diekspos sebagai document root. Pada cPanel yang tidak mendukung custom document root, tempatkan source, `.env`, `vendor`, dan storage privat di luar `public_html`; expose hanya aset dan entry point dari folder `public`.
@@ -116,7 +118,7 @@ Struktur dapat memakai namespace/module layout CI4; jangan membuat framework mod
 
 ## 12. Persyaratan deployment cPanel
 - Aplikasi harus berjalan pada Apache/LiteSpeed dengan rewrite URL ke `public/index.php` dan konfigurasi `.htaccess` yang sesuai.
-- PHP CLI dan PHP web harus menggunakan versi kompatibel; target minimum keduanya PHP 8.2. Bila CLI tidak tersedia, proses build/dependency diselesaikan sebelum upload.
+- PHP CLI dan PHP web harus menggunakan versi kompatibel; compatibility floor PHP 8.2; production target PHP 8.3+ direkomendasikan. PHPUnit 11.5.x hanya tool sementara yang kompatibel PHP 8.2 dan sudah Life Support; toolchain bug-fix supported memerlukan PHP 8.4.1+ dan PHPUnit 13.5.x. Bila CLI tidak tersedia, proses build/dependency diselesaikan sebelum upload.
 - Composer dependencies dipasang dengan `--no-dev` untuk produksi. Jika Composer tidak tersedia pada akun hosting, `vendor` disiapkan di lingkungan build yang kompatibel.
 - Vite hanya diperlukan pada tahap build; server produksi cukup menyajikan hasil build statis.
 - Database harus menyediakan driver MySQLi/PDO MySQL yang didukung CI4. Charset `utf8mb4` dan InnoDB digunakan.
@@ -124,4 +126,5 @@ Struktur dapat memakai namespace/module layout CI4; jangan membuat framework mod
 - CMS LT tidak mensyaratkan SSH, cron, Node.js, root access, Nginx, atau custom PHP-FPM pool untuk fungsi inti.
 
 ## 13. Sumber
+PHP lifecycle: https://www.php.net/supported-versions.php ; PHPUnit lifecycle: https://phpunit.de/supported-versions.html ; cPanel MultiPHP Manager: https://docs.cpanel.net/cpanel/software/multiphp-manager-for-cpanel/ ; cPanel 138 changelog: https://docs.cpanel.net/changelogs/138-change-log/ .
 CodeIgniter requirements/download, MySQL lifecycle, Vite guide/releases, Editor.js package metadata, CKEditor licensing, Master CMS LT dan keputusan proyek. Rujukan resmi dan batas lisensi dicatat pada Technology Decisions dan Dependency Register.
