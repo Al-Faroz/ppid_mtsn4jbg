@@ -37,7 +37,7 @@
 | DEP-021 | MySQL Server | 8.4 LTS | GPLv2; opsi komersial Oracle | Database; InnoDB + utf8mb4. Periksa ketentuan distribusi bila membundel. |
 | DEP-022 | Vite | 8.4.x | MIT | Frontend build; Node minimal mengikuti versi resmi, pin LTS. |
 | DEP-023 | Node.js | 22 LTS atau LTS lebih baru yang kompatibel | MIT | Build-time saja; bukan runtime production aplikasi PHP. |
-| DEP-024 | PHPUnit | 11.5.x (temporary baseline; pin patch saat scaffold) | BSD-3-Clause | PHP 8.2 compatible, tetapi sejak 6 Feb 2026 berada pada Life Support (bukan Bugfix Support). Dipakai hanya bila local runtime tetap PHP 8.2; rencanakan upgrade runtime/toolchain ke PHP 8.4+ dan PHPUnit 13.5.x. |
+| DEP-024 | PHPUnit | 11.5.x (temporary baseline; pin patch saat scaffold) | BSD-3-Clause | PHP 8.2 compatible, tetapi sejak 6 Feb 2026 berada pada Life Support (bukan Bugfix Support). Dipakai hanya bila local runtime tetap PHP 8.2; rencanakan upgrade runtime/toolchain ke PHP 8.4.1+ dan PHPUnit 13.5.x. |
 | DEP-025 | PHPStan | 2.x | MIT | Static analysis PHP; baseline level ditetapkan bertahap. |
 | DEP-026 | ESLint | 9.x/10.x sesuai kompatibilitas plugin | MIT | Lint JavaScript/TypeScript. |
 | DEP-027 | Storage Adapter | Internal | Internal | Abstraksi filesystem lokal; S3-compatible adapter hanya bila diperlukan. |
