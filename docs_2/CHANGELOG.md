@@ -1,3 +1,10 @@
+## 2026-12-22 — Tahap 5: Infrastruktur, keamanan, dan pengujian
+- Menyusun deployment/infrastructure diagram dan prosedur cPanel Apache/LiteSpeed, PHP 8.2, pemisahan webroot, build artifact, migration, rollback, backup/restore, monitoring, dan go-live.
+- Menyusun security/access control model dengan trust boundaries, dua role, authentication/session, authorization, content security, upload, SSRF, audit, dan threat register.
+- Menyusun Test Strategy berbasis risiko, test layers, environment isolation, fixture, quality gates, regression, browser/viewport, evidence, dan definition of test complete.
+- Mengisi Test Case Register dengan skenario terhubung FR/AC/threat untuk alur inti, security, deployment, responsive, dan accessibility.
+- Seluruh test case berstatus Not Ready; tidak ada klaim implementasi, deployment, audit runtime, backup/restore, atau test aplikasi telah dijalankan.
+
 # Changelog CMS LT
 
 ## 2026-12-22 — Tahap 4: Perancangan UI/UX dan alur kerja
