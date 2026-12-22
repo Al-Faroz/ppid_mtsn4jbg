@@ -8,7 +8,7 @@
 
 | Area | Baseline V1 | Status |
 |---|---|---|
-| Backend | CodeIgniter 4.7.7; PHP 8.2 compatibility floor (local), PHP 8.3+ production recommended | Rekomendasi utama |
+| Backend | CodeIgniter 4.7.7; PHP 8.2 compatibility floor (local), PHP 8.4.1+ production recommended | Rekomendasi utama |
 | Database | MySQL 8.4 LTS, InnoDB, utf8mb4 | Rekomendasi utama |
 | Frontend build | Vite 8.x, JavaScript modular; TypeScript untuk modul kompleks | Rekomendasi utama |
 | Rendering | Server-side rendering dari CI4; enhancement JS per komponen | Rekomendasi utama |
@@ -109,6 +109,12 @@
 - Editor.js 2.31.7 dan Apache-2.0: https://www.npmjs.com/package/@editorjs/editorjs
 - CKEditor 5 license: https://ckeditor.com/docs/ckeditor5/latest/getting-started/licensing/license-and-legal.html
 - Catatan: versi stabil dapat berubah. Saat implementasi, cek ulang package registry, lockfile, security advisories, dan license file semua dependency langsung maupun transitive.
+
+## Sumber verifikasi runtime dan hosting (22 Desember 2026)
+- Siklus dukungan PHP: https://www.php.net/supported-versions.php
+- PHPUnit supported versions: https://phpunit.de/supported-versions.html
+- PHPUnit 13 release announcement: https://phpunit.de/announcements/phpunit-13.html
+- cPanel 138 changelog: https://docs.cpanel.net/changelogs/138-change-log/ (memuat entri versi 138.0.46 tanggal 19 Desember 2026).
 
 ## Keputusan yang tetap membutuhkan informasi pemilik
 1. Tidak ada keputusan provider/kapasitas hosting yang dibutuhkan untuk menuntaskan rancangan CMS LT; hosting dikelola user. Implementasi hanya perlu mengikuti persyaratan deployment cPanel di TDR-009.
