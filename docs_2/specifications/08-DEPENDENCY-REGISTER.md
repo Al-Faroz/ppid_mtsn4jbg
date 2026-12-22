@@ -1,44 +1,48 @@
 # 08 — Dependency Register
 
-**Versi:** 0.3.0-draft | **Tanggal:** 22 Desember 2026  
-**Status:** Register kandidat berdasarkan arah produk. Tidak menyatakan package telah dipasang. Versi, lisensi, maintenance, kompatibilitas, dan security advisory perlu diverifikasi sebelum lock produksi.
+**Versi:** 0.4.0-draft | **Tanggal pemeriksaan:** 22 Desember 2026  
+**Status:** pemetaan dependency 14 Objek disetujui sebagai arah produk; versi baseline dicatat dari registry/dokumentasi yang tersedia. Belum ada package yang diklaim terpasang di aplikasi CMS LT.
 
-## 1. Status
-- **Disetujui sebagai arah/kandidat:** nama dan fungsi dipilih pada diskusi produk; detail teknis belum final.
-- **Kandidat:** perlu evaluasi.
-- **Internal:** dibangun sebagai bagian aplikasi, bukan package pihak ketiga.
-- **TBD:** belum dipilih.
+## 1. Aturan
+- Pin versi exact saat scaffold dan simpan lockfile; jangan memakai latest/CDN runtime.
+- Versi di bawah adalah baseline hasil pemeriksaan, bukan jaminan kompatibilitas integrasi.
+- Semua license transitive dan advisories diperiksa sebelum release.
+- Fitur premium tidak boleh digunakan tanpa lisensi.
+- Load asset secara lokal dan lazy-load sesuai jenis Objek.
+- CKEditor 5 menjadi license gate sebelum distribusi/produksi.
 
-## 2. Register
-
-| ID | Dependency/layanan | Fungsi | Kategori | Versi | Lisensi/risiko | Status |
-|---|---|---|---|---|---|---|
-| DEP-001 | Editor.js | Page Builder berbasis blok | Frontend editor | TBD | Verifikasi lisensi tiap tool | Arah disetujui |
-| DEP-002 | CKEditor 5 | Rich Text dalam blok Teks Kaya | Frontend editor | TBD | Gate lisensi GPL/commercial dan plugin; risiko tinggi | Arah disetujui |
-| DEP-003 | Bootstrap 5 | UI dasar, accordion, layout komponen | Frontend UI | TBD | Verifikasi lisensi dan asset | Kandidat disetujui |
-| DEP-004 | SortableJS | Reorder Navigation dan item umum | Frontend interaction | TBD | Verifikasi lisensi/maintenance | Arah disetujui |
-| DEP-005 | Tabulator | Datatable dan daftar dokumen | Frontend data UI | TBD | Verifikasi edisi/fitur berlisensi | Kandidat disetujui |
-| DEP-006 | Chart.js | Grafik | Frontend visualization | TBD | Verifikasi lisensi/adapter data | Kandidat disetujui |
-| DEP-007 | CountUp.js | Animasi angka Statistik | Frontend visualization | TBD | Reduced-motion dan lisensi | Kandidat disetujui |
-| DEP-008 | FullCalendar | Tampilan Kalender | Frontend calendar | TBD | Verifikasi core vs plugin premium | Kandidat disetujui |
-| DEP-009 | Google API Client for PHP | Google Drive API server-side | Backend integration | TBD | API terms, quota, OAuth/service account | Kandidat disetujui |
-| DEP-010 | PhotoSwipe | Galeri foto | Frontend gallery | TBD | Verifikasi lisensi/versi | Kandidat disetujui |
-| DEP-011 | iFrame Resizer | Ukuran iframe Embed Internal | Frontend integration | TBD | Bukan kontrol SSRF; origin validation wajib | Kandidat disetujui |
-| DEP-012 | HTMLPurifier | Sanitasi HTML server-side | Backend security | TBD | Verifikasi maintenance/config allowlist | Kandidat disetujui |
-| DEP-013 | Embed HTML Bridge | Adapter internal penyajian Embed HTML | Internal | N/A | Threat model dan isolasi wajib | Internal |
-| DEP-014 | PDF.js | Preview PDF | Frontend document | TBD | Verifikasi worker/build/batas file | Kandidat disetujui |
-| DEP-015 | GLightbox | Presentasi media Video Gallery | Frontend media | TBD | Verifikasi lisensi/aksesibilitas | Kandidat disetujui |
-| DEP-016 | YouTube IFrame Player API | Pemutar YouTube | External API | API version | YouTube API Terms dan privacy policy | Kandidat disetujui |
-| DEP-017 | Swiper.js | Slider Testimoni/Card Collection | Frontend interaction | TBD | Bundle size/reduced motion | Kandidat disetujui |
-| DEP-018 | Editor.js tools | Tools blok yang dibutuhkan | Frontend editor | TBD | Verifikasi tiap tool terpisah | Kandidat |
-| DEP-019 | Backend framework | Routing, auth, validation, persistence | Runtime | TBD | Menunggu TDR | TBD |
-| DEP-020 | Relational database | Data inti dan transaksi | Database | TBD | Menunggu TDR | TBD |
-| DEP-021 | Frontend build tool | Build asset/editor | Build | TBD | Menunggu TDR | TBD |
-| DEP-022 | Test/static-analysis toolchain | Test, lint, static analysis | Quality | TBD | Menunggu stack | TBD |
-| DEP-023 | Storage provider/adapter | Penyimpanan media | Infrastructure | TBD | Menunggu hosting/biaya/backup | TBD |
+## 2. Baseline dependency
+| ID | Dependency | Versi baseline | Lisensi/ketentuan | Fungsi dan catatan |
+|---|---|---:|---|---|
+| DEP-001 | Editor.js | 2.31.7 | Apache-2.0 | Page Builder; JSON output; tools resmi seperlunya. |
+| DEP-002 | CKEditor 5 | 49.3.1 | Dual: GPL-2.0-or-later / commercial | Rich Text; pilih jalur lisensi; premium/import Word bukan asumsi. |
+| DEP-003 | Bootstrap | 5.3.x | MIT | UI dasar, accordion, grid dan komponen. Pin patch exact. |
+| DEP-004 | SortableJS | 1.15.x | MIT | Navigation tree dan item ordering; bukan pengendali blok Editor.js. |
+| DEP-005 | Tabulator | 6.x | MIT (cek edisi/komponen) | Datatable dan Document Library; uji fitur yang digunakan. |
+| DEP-006 | Chart.js | 4.x | MIT | Grafik batang/garis/pie. |
+| DEP-007 | CountUp.js | 2.x | MIT | Animasi angka statistik; hormati prefers-reduced-motion. |
+| DEP-008 | FullCalendar | 6.x | MIT untuk standard plugins; premium plugins berbayar | Kalender; jangan gunakan plugin premium tanpa persetujuan lisensi. |
+| DEP-009 | Google API Client for PHP | 2.x | Apache-2.0 | Google Drive API server-side; cek API Terms dan quota. |
+| DEP-010 | PhotoSwipe | 5.x | MIT | Presentasi galeri foto. |
+| DEP-011 | iFrame Resizer | 5.x | MIT | Ukuran iframe; bukan proteksi SSRF atau origin validation. |
+| DEP-012 | HTMLPurifier | 4.19.x | LGPL-2.1 | Sanitasi HTML server-side; allowlist eksplisit dan tes XSS. |
+| DEP-013 | Embed HTML Bridge | Internal | Internal | Isolasi/embed delivery; bukan package pihak ketiga. |
+| DEP-014 | PDF.js | 5.x | Apache-2.0 | Preview PDF; worker dibundel lokal dan file size dibatasi. |
+| DEP-015 | GLightbox | 3.x | MIT | Presentasi/lightbox media/video. |
+| DEP-016 | YouTube IFrame Player API | API eksternal | Terms of Service Google/YouTube | Pemutar video; bukan dependency npm inti. |
+| DEP-017 | Swiper.js | 12.x | MIT | Carousel Testimoni/Card Collection. |
+| DEP-018 | Editor.js tools | Versi kompatibel dengan core | Lisensi per package; umumnya Apache/MIT tetapi wajib periksa | Pilih tools minimal; setiap tool punya schema data dan test sendiri. |
+| DEP-019 | CodeIgniter 4 | 4.7.7 | MIT | Backend framework baseline; PHP 8.2+, pilih PHP 8.4. |
+| DEP-020 | PHP | 8.4.x | PHP License | Runtime; pin patch/security update pada server. |
+| DEP-021 | MySQL Server | 8.4 LTS | GPLv2; opsi komersial Oracle | Database; InnoDB + utf8mb4. Periksa ketentuan distribusi bila membundel. |
+| DEP-022 | Vite | 8.4.x | MIT | Frontend build; Node minimal mengikuti versi resmi, pin LTS. |
+| DEP-023 | Node.js | 22 LTS atau LTS lebih baru yang kompatibel | MIT | Build-time saja; bukan runtime production aplikasi PHP. |
+| DEP-024 | PHPUnit | 11.x atau versi kompatibel PHP 8.4 dan CI4 | BSD-3-Clause | Test backend; pin setelah composer compatibility check. |
+| DEP-025 | PHPStan | 2.x | MIT | Static analysis PHP; baseline level ditetapkan bertahap. |
+| DEP-026 | ESLint | 9.x/10.x sesuai kompatibilitas plugin | MIT | Lint JavaScript/TypeScript. |
+| DEP-027 | Storage Adapter | Internal | Internal | Abstraksi filesystem lokal; S3-compatible adapter hanya bila diperlukan. |
 
 ## 3. Pemetaan 14 jenis Objek
-
 | Jenis Objek | Dependency |
 |---|---|
 | CTA Button | Bootstrap 5 |
@@ -47,7 +51,7 @@
 | Statistik | CountUp.js |
 | Kalender | FullCalendar |
 | Album Foto Google Drive | Google API Client for PHP + PhotoSwipe |
-| Embed Internal | iFrame Resizer + URL allowlist internal |
+| Embed Internal | iFrame Resizer + allowlist URL/host internal |
 | Embed HTML | HTMLPurifier + Embed HTML Bridge internal |
 | FAQ / Tanya Jawab | Bootstrap 5 Accordion |
 | Document Library | Tabulator + PDF.js |
@@ -56,14 +60,28 @@
 | Testimoni / Ulasan | Swiper.js |
 | Card Collection | Bootstrap 5 + Swiper.js |
 
-## 4. Kebijakan verifikasi
-1. Catat URL sumber resmi, tanggal pemeriksaan, versi stabil, lisensi, advisories, dan status maintenance.
-2. Pin versi dan commit lockfile; jangan menggunakan versi dari ingatan.
-3. Periksa package transitive dan jalankan dependency audit.
-4. Self-host asset hasil build bila lisensi mengizinkan; CDN tidak boleh menjadi runtime wajib tanpa evaluasi.
-5. Lazy-load dependency per halaman/jenis Objek jika memungkinkan.
-6. CKEditor 5 tidak boleh dipasang/dirilis sebelum model lisensi dan plugin yang dibutuhkan dipastikan.
-7. Editor.js mengelola blok; SortableJS mengelola tree/item terpisah. Tidak ada dua library mengendalikan elemen yang sama.
+## 4. License gates
+1. **CKEditor 5:** dual license. Open-source build GPL-2.0-or-later; commercial plans memiliki syarat dan batas fitur. Tentukan apakah distribusi CMS LT memenuhi GPL atau butuh lisensi komersial. Jangan mengaktifkan premium features tanpa license.
+2. **FullCalendar:** core dan standard plugins dapat digunakan di bawah MIT; fitur premium berlisensi komersial.
+3. **YouTube API:** patuhi API Services Terms, branding, privacy, dan aturan pemutaran.
+4. **Google API Client:** patuhi Google API Services User Data Policy/Drive API terms; credential dan token disimpan server-side.
+5. **MySQL:** bedakan penggunaan server database dari redistribusi/bundling produk MySQL.
+6. **Semua package:** audit LICENSE file dan dependency transitive dari lockfile final. Tabel ini bukan nasihat hukum dan bukan pengganti pemeriksaan lisensi distribusi.
 
-## 5. Sumber dan batas
-Pemetaan DEP-001–DEP-018 berasal dari Catatan_siANJING_ke-2.md §§2, 10–15 dan persetujuan arah dependency pada 22 Desember 2026. Versi, lisensi, maintenance, kompatibilitas, pemasangan, dan pengujian belum diverifikasi. Teknologi PPID tidak otomatis diwariskan.
+## 5. Compatibility dan versi
+- Backend PHP 8.4 + CI4 4.7.7.
+- Frontend Vite 8.x + Node 22 LTS minimum sesuai requirement Vite.
+- Browser target: dua versi mayor terakhir Chrome, Edge, Firefox, Safari; finalisasi saat acceptance UI.
+- Tidak menggunakan release candidate, nightly, atau latest di production.
+- Patch/minor update dilakukan terjadwal dengan test suite; major update memerlukan compatibility review.
+- Dependency yang tidak dipakai oleh fitur aktif tidak dipasang.
+
+## 6. Sumber verifikasi utama
+- CI4: https://codeigniter.com/download/ ; https://codeigniter.com/user_guide/intro/requirements.html
+- Vite: https://vite.dev/guide/ ; https://vite.dev/releases
+- MySQL: https://www.mysql.com/support/supportedplatforms/database.html
+- Editor.js: https://www.npmjs.com/package/@editorjs/editorjs
+- CKEditor license: https://ckeditor.com/docs/ckeditor5/latest/getting-started/licensing/license-and-legal.html
+- Package registry: npmjs.com untuk package frontend; packagist.org untuk PHP packages; repository resmi masing-masing package untuk LICENSE dan security policy.
+
+**Batas verifikasi:** versi exact pada DEP-003–DEP-018 dan DEP-024–DEP-026 harus dikunci ulang dari registry saat package.json/composer.json dibuat. Jangan menyatakan vulnerability-free sebelum audit lockfile. CKEditor 5 license model wajib diselesaikan sebelum implementasi distribusi.
