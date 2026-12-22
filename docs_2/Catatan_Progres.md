@@ -1,5 +1,27 @@
 # Catatan Progres CMS LT
 
+## 2026-12-22 — Penyesuaian baseline PHP 8.2 dan cPanel
+
+### Keputusan/konteks dari pemilik
+- Pengembangan lokal memakai XAMPP 3.3.0.
+- Runtime lokal PHP 8.2; CMS LT harus kompatibel dengan PHP 8.2.
+- Hosting menggunakan cPanel dan pengelolaannya ditangani user sendiri.
+- Pemilihan provider, paket hosting, kapasitas, domain, dan pengaturan server bukan blocker rancangan CMS LT.
+
+### Perubahan dokumen
+- Technology Decisions: PHP 8.2 sebagai minimum kompatibilitas; cPanel Apache/LiteSpeed sebagai deployment target.
+- Technical Standards: aturan PHP 8.2, struktur public directory, deployment tanpa kewajiban SSH/cron/Node runtime.
+- Dependency Register: runtime PHP diperbarui menjadi 8.2 minimum.
+- System Architecture dan System Context: boundary deployment diperbarui ke cPanel.
+- Master, README, roadmap, dan Changelog diselaraskan.
+
+### Batas
+Tidak ada source aplikasi, package, database, atau runtime CMS LT yang dibuat/diubah. Tidak ada tes runtime yang dapat dijalankan karena aplikasi CMS LT belum tersedia.
+
+---
+
+# Catatan Progres CMS LT
+
 ## 2026-12-22 — Koreksi dan penyelesaian rancangan Tahap 3
 
 ### Target
