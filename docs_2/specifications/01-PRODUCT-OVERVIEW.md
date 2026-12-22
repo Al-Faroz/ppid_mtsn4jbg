@@ -7,7 +7,7 @@
 ## 1. Ringkasan produk
 CMS LT dirumuskan sebagai Content Management System untuk mengelola halaman dan konten situs web melalui area pengelola. Pengelola mengatur navigasi terpisah dari halaman, menyusun isi halaman menggunakan blok Teks Kaya dan referensi Objek, serta mengelola Objek reusable melalui Object Library/Object Manager. Halaman yang memenuhi status publikasi disajikan kepada pengunjung.
 
-Rumusan ini diturunkan dari keputusan Page Editor, Navigation Manager, Page Manager, dan Object Manager pada 22 Desember 2026. Identitas organisasi/situs, deployment, dan batas single-site atau multi-site masih terbuka.
+Rumusan ini diturunkan dari keputusan Page Editor, Navigation Manager, Page Manager, dan Object Manager pada 22 Desember 2026. CMS LT ditetapkan untuk mengelola satu website (single-site). Identitas organisasi/situs dan deployment masih terbuka.
 
 ## 2. Masalah dan tujuan
 Pengelolaan halaman, navigasi, dan komponen konten membutuhkan alur yang saling terhubung tetapi tidak saling mengunci. Halaman tidak harus selalu tampil di navigasi. Konten berulang perlu dikelola sebagai instance Objek reusable. Penyusunan halaman perlu berbasis blok dengan editor teks yang memadai.
@@ -25,12 +25,11 @@ Hasil yang diharapkan: halaman dapat dibuat tanpa navigasi; Menu/Submenu dan blo
 ## 3. Aktor
 | Aktor | Interaksi | Status |
 |---|---|---|
-| Pengunjung publik | Membaca halaman yang dipublikasikan | Tersirat dari kebutuhan situs publik |
-| Pengelola CMS | Mengelola halaman, navigasi, blok, dan Objek | Aktor utama yang tersirat dari keputusan manager/editor |
-| Administrator Sistem | Mengelola akun, role, permission, konfigurasi | Usulan role; belum disetujui |
-| Pengelola Konten | Mengelola konten tanpa hak administrasi penuh | Usulan role; belum disetujui |
+| Pengunjung publik | Membaca halaman yang dipublikasikan | Aktor publik |
+| Administrator Sistem | Mengelola akun, role/permission, konfigurasi sistem | Keputusan disetujui |
+| Pengelola Konten | Mengelola halaman, navigasi, blok, media, dan Objek; dapat menerbitkan dan menghapus konten | Keputusan disetujui |
 
-Nama jabatan, jumlah role, delegasi per unit, dan multi-tenant belum diputuskan. Role Super Admin/Operator PPID tidak otomatis menjadi role CMS LT.
+Dua role internal CMS LT adalah Administrator Sistem dan Pengelola Konten. Pengunjung publik bukan role pengelola. Tidak ada role Penulis/Editor/Reviewer terpisah pada baseline ini.
 
 ## 4. Ruang lingkup baseline
 - Area pengelola dengan autentikasi dan otorisasi.
@@ -83,11 +82,15 @@ Framework/backend, database, hosting, runtime, dan deployment CMS LT belum ditet
 ## 7. Constraint dan isu terbuka
 | Topik | Status |
 |---|---|
-| Single-site atau multi-site | Belum diputuskan |
+| Cakupan situs | Satu website (single-site), disetujui |
+| Workflow publikasi | Sederhana: Draft dan Terbit, tanpa approval berjenjang |
+| Hak Pengelola Konten | Dapat menerbitkan dan menghapus konten |
+
 | Identitas organisasi/situs | Belum diputuskan |
 | Akun dan autentikasi | Belum diputuskan |
-| Role final dan delegasi | Usulan di dokumen 07 |
-| Status halaman/publikasi | Perlu dirinci |
+| Role internal | Administrator Sistem dan Pengelola Konten, disetujui |
+| Hak publish/delete Pengelola Konten | Diizinkan langsung, disetujui |
+| Status halaman/publikasi | Draft dan Terbit; workflow sederhana disetujui |
 | SEO metadata/redirect | Belum dipastikan sebagai scope LT |
 | Hosting/runtime/database | Belum diputuskan |
 | Volume dan target performa | Belum diputuskan |
