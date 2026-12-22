@@ -25,7 +25,6 @@ erDiagram
   USERS ||--o{ PAGES : creates
   USERS ||--o{ PAGES : publishes
   USERS ||--o{ PAGES : deletes
-  USERS ||--o{ CACHE_INVALIDATION_JOBS : triggers
   USERS ||--o{ MEDIA_ASSETS : deletes
   PAGES ||--o{ PAGE_BLOCKS : contains
   PAGE_BLOCKS ||--o{ PAGE_BLOCK_MEDIA : references
@@ -84,7 +83,7 @@ erDiagram
 **navigation_menus**
 - id PK; title VARCHAR(120); code VARCHAR(80) UNIQUE; position INT; is_active BOOLEAN.
 - target_type ENUM('none','page','internal_url','external_url') DEFAULT 'none'; target_page_id FK pages NULL ON DELETE RESTRICT; target_url VARCHAR(1000) NULL.
-- deleted_at DATETIME(3) NULL; deleted_by FK users NULL; timestamps.
+- deleted_at DATETIME(3) NULL; deleted_by BIGINT UNSIGNED NULL FK users ON DELETE SET NULL; timestamps.
 - Index (position,is_active), (target_page_id), (deleted_at).
 
 **navigation_submenus**
@@ -113,8 +112,8 @@ erDiagram
 - Registry untuk 14 jenis; renderer key hanya boleh berasal dari allowlist aplikasi.
 
 **object_instances**
-- id PK; object_type_id FK object_types; name VARCHAR(180); status ENUM('draft','active','inactive').
-- deleted_at DATETIME(3) NULL; deleted_by FK users NULL; timestamps.
+- id PK; object_type_id FK object_types; name VARCHAR(180); status ENUM('draft','active','inactive') DEFAULT 'draft'.
+- deleted_at DATETIME(3) NULL; deleted_by BIGINT UNSIGNED NULL FK users ON DELETE SET NULL.
 - config_json JSON; config_version INT; created_by FK users; updated_by FK users NULL; timestamps.
 - Index (object_type_id,status), (name).
 
@@ -154,13 +153,19 @@ erDiagram
 - Index (entity_type,entity_id,created_at), (actor_user_id,created_at).
 
 **cache_invalidation_jobs**
-- id BIGINT UNSIGNED PK; entity_type VARCHAR(80); entity_id VARCHAR(80); cache_scope VARCHAR(80); created_at DATETIME(3).
+- id BIGINT UNSIGNED PK; actor_user_id BIGINT UNSIGNED NULL FK users ON DELETE SET NULL.
+- entity_type VARCHAR(80); entity_id VARCHAR(80); cache_scope VARCHAR(80); created_at DATETIME(3).
 - processed_at DATETIME(3) NULL; attempts SMALLINT UNSIGNED DEFAULT 0; last_error_code VARCHAR(80) NULL.
 - Job dibuat dalam transaksi yang sama dengan mutasi dan Audit Event. Diproses setelah commit; job gagal tetap pending, dan renderer melewati cache untuk scope terdampak sampai retry berhasil.
 
 **Trash and audit fields**
 - Page, Navigation Menu/Submenu, Object Instance, dan Media Asset memiliki deleted_at/deleted_by untuk Trash; entitas tidak dihapus fisik saat aksi Delete biasa.
 - Restore mengosongkan deleted_at/deleted_by setelah pemeriksaan konflik. Permanent purge adalah operasi terpisah dan dibatasi relasi.
+
+**Target integrity rules**
+- Untuk setiap Navigation node: target_type=none hanya untuk Menu parent dan target_page_id/target_url harus NULL; target_type=page mewajibkan target_page_id; target_type=internal_url/external_url mewajibkan target_url dan target_page_id NULL.
+- Internal URL hanya path relatif pada origin situs; external URL wajib HTTPS. Validasi dilakukan server-side.
+- Migration membuat users dan media_assets sebelum pages, atau menambahkan FK seo_og_image_media_id setelah media_assets tersedia.
 
 ## 4. Constraint dan aturan implementasi
 1. Semua FK memakai InnoDB dan index pendukung.
