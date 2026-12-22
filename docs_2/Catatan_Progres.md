@@ -17,7 +17,7 @@
 4. Memperbarui ERD: target fields Menu/Submenu, status Object Draft/Aktif/Nonaktif, SEO fields, soft-delete metadata, dan cache invalidation outbox.
 5. Memperbarui lifecycle, activity, sequence, system architecture, deployment, security, IA, workflow, UI/UX, dan layout.
 6. Menyelaraskan Role & Permission Matrix: move-to-Trash/restore untuk Pengelola Konten; permanent purge direkomendasikan hanya untuk Administrator Sistem.
-7. Memperbarui Test Case Register menjadi **73 test case**, memperbaiki referensi AC yang salah/kurang tepat, dan menambah cakupan keputusan baru.
+7. Memperbarui Test Case Register menjadi **75 test case**, memperbaiki referensi AC yang salah/kurang tepat, dan menambah cakupan keputusan baru.
 8. Memperbaiki runtime documentation: PHP 8.2 adalah compatibility floor lokal; PHP 8.3+ production direkomendasikan karena PHP 8.2 berakhir security support 31 Desember 2026. PHPUnit 11.5.x kompatibel PHP 8.2 tetapi hanya Life Support; target upgrade PHP 8.4.1+/PHPUnit 13.5.x.
 9. Menetapkan target control panel secara eksplisit sebagai cPanel 138.0.46 tanpa mengasumsikan versi PHP/MySQL yang dipasang provider.
 10. Memperbaiki Reference Inventory: snapshot tree 417 blob direkonsiliasi menjadi 400 blob di subtree terdaftar, 16 root-level blob, dan 1 blob .github; jumlah sekarang cocok.
@@ -55,7 +55,7 @@
 
 ### Validasi dan batas
 - Struktur dokumentasi tetap 34 file.
-- Test Case Register saat ini berisi 73 ID unik dan seluruhnya Not Ready.
+- Test Case Register saat ini berisi 75 ID unik dan seluruhnya Not Ready.
 - Audit static menelusuri ID FR/AC/TH, tautan internal, dan konsistensi keputusan/ERD/lifecycle/sequence.
 - Tree snapshot CMS PPID memiliki 417 blob: 400 pada subtree yang tercantum di tabel inventaris, 16 file root-level, dan 1 file .github; jumlah kini direkonsiliasi.
 - Tidak ada source aplikasi, schema live, package runtime, atau deployment yang diubah.
