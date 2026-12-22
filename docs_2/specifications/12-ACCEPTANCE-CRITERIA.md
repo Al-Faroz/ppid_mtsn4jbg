@@ -42,8 +42,8 @@ Given drag-and-drop tidak digunakan, when pengelola memakai keyboard/tombol naik
 **AC-014 — Pindah Submenu (FR-014, FR-019)**  
 Given Submenu berada di Menu A, when dipindah ke Menu B, then parent dan urutan baru tersimpan tanpa duplikasi/orphan.
 
-**AC-015 — Tujuan halaman (FR-016, FR-019)**  
-Given pengelola memilih halaman tujuan, when menyimpan navigasi, then relasi valid; target tidak valid ditolak.
+**AC-015 — Tujuan navigasi (FR-016, FR-019)**  
+Given Menu atau Submenu dikonfigurasi ke Page, internal URL, atau external URL, when disimpan, then target sesuai tipe dan lolos validasi; target invalid, skema tidak aman, atau Page Draft/Trash ditolak.
 
 **AC-016 — Review sebelum simpan (FR-018)**  
 Given tree telah diubah, when pengelola meninjau, then hasil perubahan terlihat dan belum permanen sebelum konfirmasi.
@@ -61,8 +61,11 @@ Given metadata/slug dimasukkan, when disimpan, then format dan keunikan divalida
 **AC-023 — Halaman non-publik (FR-027)**  
 Given halaman non-publik, when pengunjung umum membuka URL, then konten tidak ditampilkan; pengguna berhak dapat preview sesuai izin.
 
-**AC-024 — Publikasi langsung dan penghapusan oleh Pengelola Konten (FR-022, FR-027)**  
-Given Pengelola Konten memiliki izin dan halaman berstatus Draft, when memilih Terbit, then halaman dipublikasikan tanpa approval berjenjang. Given halaman atau konten akan dihapus, when Pengelola Konten mengonfirmasi tindakan, then sistem memeriksa relasi/pemakaian, menjalankan penghapusan yang diizinkan, dan mencatat tindakan; data yang masih direferensikan tidak dihapus diam-diam.
+**AC-024 — Publikasi langsung (FR-076)**  
+Given Pengelola Konten memiliki page.publish dan Page Draft valid, when memilih Terbitkan dan mengonfirmasi, then status berubah menjadi Terbit tanpa approval berjenjang; Audit Event tercatat atomik dan cache diperbarui setelah commit.
+
+**AC-025 — Unpublish langsung (FR-077)**  
+Given Pengelola Konten memiliki page.publish dan Page Terbit, when memilih Tarik dari publik dan mengonfirmasi, then status berubah menjadi Draft tanpa approval berjenjang; Page tidak lagi tersedia publik dan cache diperbarui setelah commit.
 
 ## 5. Page Editor
 **AC-030 — Muat susunan tersimpan (FR-030, FR-031, FR-036)**  
@@ -145,3 +148,31 @@ Given Objek belum memiliki item/data, when preview/halaman publik ditampilkan, t
 
 ## 11. Status pengujian
 Semua skenario saat ini **Not Ready** karena belum ada implementasi CMS LT dan data uji. Dokumen acceptance bukan bukti aplikasi telah dibangun atau diuji.
+
+## 12. Acceptance SEO V1
+
+**AC-060 — SEO metadata otomatis (FR-080–FR-083, FR-086)**  
+Given Page memiliki judul dan Summary/konten, when Page dirender, then SEO Title mengikuti judul kecuali ada override; Meta Description memakai Summary atau excerpt teks bersih; canonical dihitung dari base URL + slug; Page Terbit menghasilkan index,follow dan Draft/Trash noindex.
+
+**AC-061 — Open Graph dan X Card (FR-084, FR-085)**  
+Given Page memiliki SEO metadata dan OG image pilihan pengelola, when metadata dirender, then OG Title/Description mengikuti SEO Title/Description, OG Image memakai asset pilihan manual, dan Twitter/X Card menggunakan metadata OG. Tidak ada pemilihan gambar otomatis.
+
+## 13. Acceptance Trash dan lifecycle
+
+**AC-062 — Menu/Submenu target (FR-016, FR-019)**  
+Given Menu atau Submenu memiliki target Page/internal URL/external URL, when ditampilkan pada navigasi publik, then link sesuai target type; parent Menu tanpa target dapat menjadi grouping node; URL invalid ditolak.
+
+**AC-063 — Object lifecycle (FR-041, FR-044)**  
+Given Object Instance dibuat, when status berpindah Draft → Aktif → Nonaktif, then hanya Object Aktif dapat dipasang/dirender publik; Object yang dipakai Page Terbit tidak dapat dinonaktifkan sebelum placement diselesaikan.
+
+**AC-064 — Saved Draft preview (FR-024, FR-027)**  
+Given editor memiliki perubahan lokal belum disimpan, when pengguna memilih Preview, then sistem meminta Save atau Cancel; setelah Save, preview menampilkan snapshot Draft tersimpan, bukan state lokal browser.
+
+**AC-065 — Trash Page dan Navigation (FR-090–FR-094)**  
+Given item memenuhi syarat delete, when Pengelola Konten memindahkannya ke Trash, then item tidak tampil publik; Page yang masih ditargetkan Navigation diblokir; Menu memindahkan Submenu secara atomik; restore memeriksa konflik dan purge memerlukan permission/konfirmasi.
+
+**AC-066 — Trash Object dan Media (FR-090–FR-094)**  
+Given Object/Media masih direferensikan, when pengguna memilih Trash, then sistem memblokir dan menunjukkan pemakai; setelah referensi dilepas, Trash/restore/purge berjalan dengan audit tanpa menghapus Audit Event historis.
+
+**AC-067 — Upload Media (FR-059, NFR-002)**  
+Given file lolos validasi MIME, ekstensi, ukuran, checksum dan permission, when diunggah, then binary dan metadata tersimpan konsisten; kegagalan database menghapus binary sementara.
