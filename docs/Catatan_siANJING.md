@@ -2628,3 +2628,38 @@ Daftar berikut ditulis eksplisit agar setiap path binary yang ada di repository 
 - **Relasi:** SapaStatisticsSyncService, command SapaSync, PpidSettingsSeeder, MasterController, view pengaturan, tabel `sapa_metrik`, `sapa_ulasan`, `sapa_log_sinkron`.
 - **Catatan:** pengujian memakai Reflection untuk method privat dan pencarian substring untuk kontrak source. Tidak menghubungi endpoint SAPA nyata pada test yang dibaca.
 - **Status:** selesai dibaca; tidak dijalankan pada batch ini.
+
+
+## 66. Batch 48 — Pembacaan test taxonomy, trusted source, WordPress sync, dan panduan test
+
+### `tests/unit/TaxonomySeederContractTest.php`
+- **Kategori:** contract test seeder taksonomi.
+- **Fungsi:** mencegah seeder taksonomi membuat kategori data dan tahun default secara otomatis.
+- **Isi aktual:** membaca `PpidTaxonomySeeder.php` dan memastikan source tidak memuat pemanggilan tabel `kategori_data` maupun `tahun`, serta tidak mendefinisikan variabel `$categories`.
+- **Relasi:** `app/Database/Seeds/PpidTaxonomySeeder.php`.
+- **Catatan:** test ini mengunci tidak adanya seed kategori/tahun melalui pemeriksaan string; tidak menguji isi database setelah seeding.
+- **Status:** selesai dibaca; tidak dijalankan pada batch ini.
+
+### `tests/unit/TrustedSourceRegistryTest.php`
+- **Kategori:** unit test registri sumber tepercaya.
+- **Fungsi:** memeriksa parsing konfigurasi folder Google Drive, perlindungan sumber yang sudah direferensikan, serta pembatasan URL Embed pada origin HTTPS dan prefix path yang disetujui.
+- **Isi aktual:** Drive sources hanya menerima entri well-formed dan unik; entri duplikat atau tanpa ID tidak dimasukkan. Perubahan label sumber Drive tidak dianggap perubahan identitas bila field pembanding hanya `folder_id`, sedangkan perubahan origin embed yang direferensikan terdeteksi. Penghapusan sumber Drive yang masih direferensikan juga terdeteksi. Resolusi embed menerima path di dalam prefix yang dikonfigurasi dan menolak path di luar prefix, URL absolut ke host lain, traversal `..` yang di-encode satu atau dua kali, query, dan key sumber yang tidak dikenal. Registry juga menolak origin HTTP dan prefix path yang mengandung traversal.
+- **Relasi:** `App\Libraries\TrustedSourceRegistry`; registrasi Drive Album dan Embed Internal.
+- **Catatan:** test memakai input konfigurasi dan referensi buatan dalam unit test; tidak mengakses Google Drive atau host embed eksternal.
+- **Status:** selesai dibaca; tidak dijalankan pada batch ini.
+
+### `tests/unit/WordPressNewsSyncServiceTest.php`
+- **Kategori:** unit/contract test sinkronisasi berita WordPress.
+- **Fungsi:** menguji normalisasi konten, validitas snapshot JSON, pembatasan sumber dan redirect, validasi gambar, preservasi override media lokal, dan kontrak penyimpanan cache berita.
+- **Isi aktual:** method `plainText` mengubah HTML menjadi teks biasa. Jumlah post homepage dibatasi antara 1 dan 24. Snapshot harus berupa JSON list; object JSON ditolak. Bentuk post divalidasi untuk tipe field title/excerpt/date, dan ID post harus unik. Base URL dibatasi ke host HTTPS `matsafour.mtsn4jombang.sch.id` tanpa port/path/query/fragment tambahan; redirect juga harus tetap pada host HTTPS tepercaya. Featured image diterima dari media WordPress atau inline content hanya bila URL berada pada host media tepercaya. Saat post disegarkan, `gambar_path_lokal` yang dikelola lokal dipertahankan; post baru mendapat nilai null. Pemeriksaan source service memastikan REST endpoint read-only, field request terbatas, tabel cache/log digunakan, post yang tidak lagi ada dibersihkan, snapshot kosong hasil normalisasi dari input nonkosong ditolak, snapshot sukses sebelumnya dipertahankan sebagai fallback, row cache dikunci dengan `FOR UPDATE`, jumlah hasil normalisasi harus sesuai, dan redirect divalidasi.
+- **Relasi:** `App\Services\WordPressNewsSyncService`, endpoint REST WordPress matsafour, tabel `wp_cache_post` dan `wp_log_sinkron`.
+- **Catatan:** test memanggil beberapa method privat melalui Reflection dan memeriksa source secara tekstual. Tidak ada bukti dari file ini bahwa sinkronisasi ke WordPress nyata dijalankan saat test.
+- **Status:** selesai dibaca; tidak dijalankan pada batch ini.
+
+### `tests/README.md`
+- **Kategori:** panduan bawaan CodeIgniter 4 untuk menjalankan test.
+- **Fungsi:** menjelaskan kebutuhan PHPUnit, konfigurasi database test, perintah menjalankan test, coverage, konfigurasi PHPUnit, dan pola penulisan test.
+- **Isi aktual:** menyarankan instalasi dependency dengan Composer; menjelaskan Xdebug untuk coverage; meminta konfigurasi grup database `tests` pada `app/Config/Database.php` atau `.env`; memberi perintah PHPUnit untuk seluruh suite maupun direktori tertentu; menjelaskan output coverage text/HTML; menyebut `phpunit.dist.xml`; dan menggunakan `CIUnitTestCase` sebagai basis test.
+- **Relasi:** CodeIgniter 4 testing, PHPUnit, `phpunit.dist.xml`, konfigurasi database group `tests`.
+- **Catatan penting:** dokumentasi ini merupakan quick-start generik bawaan dan menyebut PHPUnit 9.x sebagai versi saat penulisan. Informasi versi tersebut tidak boleh dianggap sebagai versi runtime repository saat ini; versi aktual perlu dilihat dari dependency/lingkungan, bukan disimpulkan dari README. Petunjuk konfigurasi database juga bersifat umum dan harus dibaca bersama konfigurasi test aktif proyek serta aturan pemisahan database test.
+- **Status:** selesai dibaca; tidak menjalankan perintah test atau coverage pada batch ini.
