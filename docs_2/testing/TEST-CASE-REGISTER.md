@@ -60,7 +60,7 @@ P0 = blocker release; P1 = high; P2 = medium. Hasil aktual dan bukti hanya diisi
 | TC-SEC-006 | TH-14 | Deployment | Request ke .env, app, vendor, writable, backup, source file ditolak | Security/Deployment | P0 | Not Ready |
 | TC-SEC-007 | TH-12 | Backup | Backup DB+media dipulihkan di environment terisolasi dan smoke test lulus | Operational | P0 | Not Ready |
 | TC-SEC-008 | TH-10 | Data Integrity | Concurrent delete/update Object/Media tidak meninggalkan orphan/race corruption | Integration | P1 | Not Ready |
-| TC-OPS-001 | NFR-007 | Build | Production build dari lockfile menghasilkan manifest; hosting tidak perlu Node | Build/CI | P1 | Not Ready |
+| TC-OPS-001 | NFR-013, AC-NFR-010 | Build | Production build dari lockfile menghasilkan manifest; hosting tidak perlu Node | Build/CI | P1 | Not Ready |
 | TC-OPS-002 | NFR-003, AC-NFR-002 | Migration | Fresh install dan upgrade berjalan pada database target yang didukung tanpa data parsial | Migration | P0 | Not Ready |
 | TC-OPS-003 | NFR-008, TH-14 | Release | Deploy cPanel 138.0.46 mengikuti checklist; source/private storage tidak terekspos | Manual/Operational | P0 | Not Ready |
 | TC-OPS-004 | NFR-010, AC-NFR-007, TH-12 | Rollback | Rollback kode dan pemulihan data diuji; tidak mengasumsikan migration reversible | Operational | P1 | Not Ready |
@@ -82,6 +82,9 @@ P0 = blocker release; P1 = high; P2 = medium. Hasil aktual dan bukti hanya diisi
 | TC-SEO-003 | FR-083–FR-086, AC-060, AC-061 | SEO/Public Renderer | Canonical, robots, OG Title/Description, X Card dirender sesuai status dan metadata Page | Integration/E2E | P1 | Not Ready |
 | TC-SEO-004 | FR-085, AC-061 | SEO/Media | OG Image hanya berasal dari pilihan manual Media Library; tidak memilih gambar otomatis | Integration/E2E | P1 | Not Ready |
 | TC-TRASH-001 | FR-091–FR-093, AC-065, AC-066 | Trash | Restore menolak konflik slug/code/parent; permanent purge memerlukan permission/konfirmasi dan tidak menghapus audit history | Integration/Security | P0 | Not Ready |
+
+| TC-OPS-006 | NFR-011, AC-NFR-008 | Audit/Transactions | Kegagalan Audit Event menyebabkan mutasi sensitif rollback; tidak ada perubahan data parsial | Integration | P0 | Not Ready |
+| TC-OPS-007 | NFR-012, AC-NFR-009 | Cache/Operations | Kegagalan cache invalidation meninggalkan job pending; renderer bypass cache scope terdampak dan retry berhasil | Integration/Operational | P0 | Not Ready |
 
 ## 2. Template detail eksekusi
 
