@@ -239,7 +239,7 @@ Draft rancangan Tahap 3 tersedia pada dokumen berikut:
 - Module & Component: [diagrams/03-MODULE-COMPONENT.md](diagrams/03-MODULE-COMPONENT.md)
 - ERD: [diagrams/04-ENTITY-RELATIONSHIP.md](diagrams/04-ENTITY-RELATIONSHIP.md)
 
-**Status koreksi 22 Desember 2026:** delapan keluaran Tahap 3 telah direvisi dengan baseline teknis konkret. Rekomendasi stack V1 adalah CodeIgniter 4.7.7/PHP 8.4, MySQL 8.4 LTS, Vite 8.x, server-side rendering, local persistent storage melalui Storage Adapter, serta Linux VPS + Nginx/PHP-FPM. Rancangan arsitektur menggunakan modular monolith dan satu backend untuk management/public site. Rekomendasi tersebut belum berstatus persetujuan eksplisit pemilik. Versi patch dependency, audit transitive/security, license CKEditor 5, provider hosting, domain, budget, backup/RPO/RTO, dan beberapa aturan data operasional masih perlu dipastikan. Tidak ada implementasi atau package yang diklaim telah dibuat/diuji.
+**Status koreksi 22 Desember 2026:** delapan keluaran Tahap 3 telah direvisi dengan baseline teknis konkret. Rekomendasi stack V1 adalah CodeIgniter 4.7.7 dengan kompatibilitas PHP 8.2 (XAMPP lokal), MySQL-compatible database, Vite 8.x, server-side rendering, local persistent storage melalui Storage Adapter, serta deployment cPanel (Apache/LiteSpeed) yang dikelola user. Rancangan arsitektur menggunakan modular monolith dan satu backend untuk management/public site. Rekomendasi tersebut belum berstatus persetujuan eksplisit pemilik. Versi patch dependency, audit transitive/security, license CKEditor 5, provider hosting, domain, budget, backup/RPO/RTO, dan beberapa aturan data operasional masih perlu dipastikan. Tidak ada implementasi atau package yang diklaim telah dibuat/diuji.
 
 ## 16. Riwayat persetujuan Master
 
@@ -250,3 +250,12 @@ Draft rancangan Tahap 3 tersedia pada dokumen berikut:
 
 ## 17. Baseline teknis Tahap 3
 Lihat Technology Decisions TDR-004–TDR-011, Architecture Decisions ADR-002–ADR-016, Technical Standards, Dependency Register, dan diagram 01–04. Dokumen-dokumen tersebut memuat rekomendasi stack, alasan, kontrak modul, transaksi, dependency, serta rancangan tabel fisik V1. Jangan mengembalikan pilihan tersebut menjadi daftar kandidat kosong; bila pemilik menolak rekomendasi, catat keputusan pengganti dan dampaknya.
+
+
+## 18. Ketentuan runtime dan hosting (pembaruan pemilik)
+- Lingkungan pengembangan lokal: XAMPP 3.3.0 dengan PHP 8.2.
+- Kompatibilitas aplikasi: PHP 8.2 sebagai minimum; jangan menggunakan fitur bahasa/API yang lebih baru tanpa fallback.
+- Target deployment: cPanel dengan Apache atau LiteSpeed.
+- Hosting, provider, domain, paket, kapasitas, dan pengaturan server ditangani sendiri oleh user; bukan blocker desain CMS LT.
+- Build frontend dilakukan sebelum deployment. Node.js tidak menjadi kebutuhan runtime hosting.
+- Jangan mewajibkan Nginx, akses root/VPS, SSH, cron, atau custom PHP-FPM pool.
