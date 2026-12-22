@@ -62,6 +62,6 @@ Catatan perubahan dokumentasi CMS LT. Perubahan kode aplikasi, deployment, dan t
 - Preview Page hanya menampilkan Draft tersimpan; perubahan lokal harus disimpan atau preview dibatalkan.
 - Delete menggunakan Trash, restore, dan permanent purge.
 - SEO V1 disetujui: SEO Title/Meta Description otomatis dengan override, slug auto saat create dan editable, canonical/robots otomatis, Open Graph Title/Description inherited, OG Image manual, X Card mengikuti OG.
-- Menambah FR-076/077, FR-080–086, FR-090–094; acceptance AC-060–067; test register bertambah menjadi 75 test case.
+- Menambah FR-076/077, FR-080–086, FR-090–095, NFR-011–013; acceptance AC-060–067 dan AC-NFR-008–010; test register bertambah menjadi 75 test case.
 - Menyelaraskan ERD, lifecycle, workflow, sequence, security, layout, UI/UX, glossary, Master, README, roadmap, dan Reference Inventory.
 - Mengoreksi dukungan toolchain: PHPUnit 11.5.x hanya Life Support untuk PHP 8.2; PHP 8.2 berakhir security support 31 Desember 2026; PHP 8.4.1+/PHPUnit 13.5.x adalah jalur upgrade jangka lanjut.
