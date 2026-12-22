@@ -637,3 +637,61 @@ Batch ini dibaca langsung dari isi file di branch `main`. Catatan berikut bukan 
 | Tests / Scripts / CI | Belum dibaca |
 
 **Batch berikutnya:** Controller Objek dan Embed. Setelah itu Item Konten dan Master.
+
+
+## 20. Log pembacaan aktual — Batch 8 (Manager: Objek dan Embed HTML)
+
+### `app/Controllers/Manager/ObjekController.php`
+- **Kategori:** controller manager domain Objek.
+- **Fungsi:** mengelola instance objek reusable, konfigurasi data/tampilan per jenis objek, referensi ke halaman dan item konten, sinkronisasi album Drive, serta lifecycle objek.
+- **Isi aktual per kelompok method:**
+  - Konstanta `ACTIVE_TYPES` membatasi editor ke CTA, Datatable, Grafik, Statistik, Kalender, Album Foto Drive, Embed Internal, dan Embed HTML. Palet warna yang diterima: forest, emerald, teal, mint, gold, white.
+  - `index()`: daftar objek aktif/terhapus dengan join jenis_objek, filter jenis dan pencarian nama, serta hitungan penggunaan halaman dan item konten.
+  - `create()`: menyiapkan form berdasarkan jenis terpilih, opsi pemasangan langsung ke halaman dinamis aktif, tahun aktif, gambar lokal, daftar sumber Drive/Embed tepercaya, dan definisi field per tipe.
+  - `store()`: validasi jenis; bila dibuat dari editor, mengunci halaman dinamis target lebih dulu, lalu mengunci jenis objek. Validasi data, memastikan jenis dan instance aktif bila langsung dipasang, membuat instance dan audit. Jika ada halaman tujuan, sekaligus membuat row `halaman_blok` urutan terakhir dan audit pemasangan. Seluruh proses satu transaksi.
+  - `edit()`: mengambil objek aktif, menentukan status sinkronisasi album jika tipe Drive, dan mengirim data penggunaan/reference halaman, tahun, gambar, sumber tepercaya, dan definisi tipe ke form.
+  - `update()`: mengunci row jenis dan objek. Validasi mempertahankan jenis instance (tidak boleh berganti tipe). Untuk Embed HTML, metadata file_html yang dibuat endpoint upload dipertahankan dari row terkunci agar penyimpanan form biasa tidak menimpa upload yang berjalan bersamaan. Instance tidak bisa aktif bila registry jenis nonaktif. Menyimpan data/config, mockup flag, user pengubah, timestamp, dan audit dalam transaksi.
+  - `syncAlbum()`: hanya menerima objek aktif tipe album_foto_drive; mengambil source key dari data objek, mencocokkan allowlist Drive, lalu menjalankan GoogleDriveAlbumSyncService secara manual dan memberi status/count.
+  - `albumStatus()`: membaca log sinkronisasi terakhir dan jumlah foto tersedia serta public-readable untuk source/folder yang dipilih.
+  - `delete()`: mengunci objek, menghitung semua referensi halaman (termasuk blok nonaktif/terhapus) dan item konten; menolak soft delete jika masih direferensikan. Jika tidak ada referensi, menonaktifkan dan soft delete serta mencatat audit dalam transaksi.
+  - `restore()`: mengunci jenis objek sebagai mutex sebelum mengunci instance. Memastikan tipe masih didukung, JSON data valid, source Drive/Embed masih ada dan masih diizinkan. Status aktif hanya dapat dipulihkan jika jenis registry aktif. Mencatat audit dan transaksi.
+  - `validatedObject()`: validasi jenis dan nama, melarang perubahan jenis setelah instance dibuat, memastikan jenis registry aktif (atau jenis saat ini untuk edit), lalu memvalidasi konten dan konfigurasi berdasarkan definisi tipe. Menggabungkan konfigurasi default jenis dengan konfigurasi instance.
+  - `lockObjectTypeRow()`: mengambil row jenis dengan `FOR UPDATE` untuk menyerialisasi update instance dengan perubahan registry/allowlist.
+  - `typeDefinitions()`: mendefinisikan struktur field konten dan config untuk CTA, Datatable, Grafik, Statistik, Kalender, Album Drive, Embed Internal, Embed HTML.
+  - `validatedTypedContent()`: memvalidasi konten per tipe. Drive/Embed hanya memakai source key allowlist; path Embed Internal di-resolve melalui TrustedSourceRegistry; gambar harus berasal dari Media Library; angka harus finite; CTA destination dibatasi ke URL HTTP(S) atau root-relative aman; grafik maksimal 30 pasangan label/nilai, label dibatasi panjang, angka finite, pie tidak menerima nilai negatif dan total harus positif.
+  - `isAllowedCtaDestination()`: menolak whitespace/control chars/backslash; root-relative tidak boleh protocol-relative, traversal, encoded separator/control char; absolute URL harus valid HTTP/HTTPS tanpa user/password.
+  - `validatedTypedConfig()`: memvalidasi kolom Datatable maksimal 8 field allowlist tanpa duplikat; palet warna dan select allowlist; angka positif dengan batas kolom 2–6 dan tinggi 200–2000; tahun harus taxonomy aktif; checkbox dikonversi boolean.
+  - Helper data `taxonomyValueExists()`, `activeYears()`, `availableImages()`, `imageFileExists()`, `objectTypes()` mengambil taxonomy/tahun/gambar/jenis yang aktif.
+  - Helper penggunaan `pageUsageCount()` menghitung halaman dengan blok aktif; `pageReferenceCount()` menghitung semua halaman yang pernah mereferensikan objek termasuk blok nonaktif/terhapus; `itemUsageCount()` menghitung item konten; `pageUsageDetails()` mengelompokkan referensi per halaman menjadi aktif/nonaktif/terhapus.
+- **Relasi:** Routes manager/objek; TrustedSourceRegistry; AuditLogger; GoogleDriveAlbumSyncService; tabel objek, jenis_objek, halaman, halaman_blok, item_konten, tahun, file, drive_album_sync_log, drive_album_file; view manager/objek/index dan form.
+- **Catatan:** penggunaan row locks konsisten dengan aturan agar perubahan jenis/allowlist, attach, update, delete, dan restore tidak saling menyalip. Objek reusable tidak boleh dihapus selama masih punya referensi yang dipertahankan untuk kemungkinan restore. Konten dan konfigurasi tipe didefinisikan di controller ini, jadi perubahan jenis objek perlu sinkron dengan renderer, view form, migration/seed, dan tests.
+- **Status:** selesai dibaca lengkap; file dibaca dalam beberapa rentang karena panjang.
+
+### `app/Controllers/Manager/EmbedHtmlController.php`
+- **Kategori:** controller manager upload Embed HTML.
+- **Fungsi:** menerima file HTML untuk objek Embed HTML, memasangnya sebagai versi immutable, dan menyimpan metadata.
+- **Isi aktual:** mencari objek aktif yang jenisnya embed_html; menolak bila tidak ada. File harus valid, belum dipindahkan, dan ekstensi .html. EmbedHtmlFile memasang file dari temporary upload. Metadata file_html dimasukkan ke JSON data objek. Dalam transaksi, update data objek dan AuditLogger dicatat; bila gagal, rollback dan file versi baru dihapus. Log server menyimpan exception; redirect menampilkan pesan kegagalan/sukses.
+- **Relasi:** Routes manager objek embed upload, EmbedHtmlFile, AuditLogger, tabel objek/jenis_objek, EmbedHtmlAssetController untuk penyajian, view form objek.
+- **Catatan:** upload file dan update metadata dipisah dari penyimpanan form objek biasa; update ObjekController mempertahankan metadata file dari row terkunci. File versi baru dibersihkan jika transaksi metadata gagal.
+- **Status:** selesai dibaca lengkap.
+
+## 21. Rekap kemajuan setelah Batch 8
+
+| Area | Status |
+|---|---|
+| Peta repository | Selesai |
+| Konfigurasi inti terpilih | Selesai untuk file tercatat |
+| Filters / BaseController | Selesai |
+| Libraries / Contracts | Selesai |
+| Controller publik | Selesai |
+| Manager Dashboard / Media | Selesai |
+| Manager Halaman / Editor / Preview | Selesai |
+| Manager Objek / Embed HTML | Selesai |
+| Manager Item Konten | Belum dibaca |
+| Manager Master | Belum dibaca |
+| Services / Commands | Belum dibaca |
+| Database / Models / Seeds | Belum dibaca |
+| Views / CSS / JS | Belum dibaca |
+| Tests / Scripts / CI | Belum dibaca |
+
+**Batch berikutnya:** Manager Item Konten dan Master.
