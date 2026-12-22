@@ -1,7 +1,7 @@
 # 01 — Product Overview
 
 **Versi:** 0.2.0-draft | **Tanggal:** 22 Desember 2026  
-**Status:** Baseline Tahap 2; menunggu persetujuan pemilik.  
+**Status:** Baseline produk V1; keputusan pemilik Tahap 2 dan keputusan tambahan 22-12-2026 telah direkonsiliasi.  
 **Batas:** CMS LT (LematTeles), bukan CMS PPID.
 
 ## 1. Ringkasan produk
@@ -33,11 +33,11 @@ Dua role internal CMS LT adalah Administrator Sistem dan Pengelola Konten. Pengu
 
 ## 4. Ruang lingkup baseline
 - Area pengelola dengan autentikasi dan otorisasi.
-- Navigation Manager: tree Menu/Submenu, CRUD, status aktif, reorder, pemindahan Submenu antar-Menu, pemilihan tujuan halaman.
-- Page Manager: daftar dan pengelolaan halaman terpisah dari navigasi, metadata dasar, status, preview, akses ke editor.
+- Navigation Manager: tree Menu/Submenu, CRUD, status aktif, reorder, pemindahan Submenu antar-Menu; Menu dan Submenu dapat mengarah ke Page, internal URL, atau external URL.
+- Page Manager: daftar dan pengelolaan halaman terpisah dari navigasi, metadata dasar, status, SEO V1 otomatis, Trash/restore, preview Draft tersimpan, akses ke editor.
 - Page Editor: Editor.js sebagai builder blok; CKEditor 5 untuk blok Teks Kaya; tambah, edit, urut, nonaktifkan, dan lepas/hapus blok sesuai aturan.
-- Object Library/Object Manager untuk 14 jenis Objek.
-- Preview dan rendering halaman publik.
+- Object Library/Object Manager untuk 14 jenis Objek dengan lifecycle Draft → Aktif → Nonaktif.
+- Preview hanya dari Draft yang sudah tersimpan dan rendering halaman publik.
 - Pengelolaan data/item/sumber sesuai karakteristik tiap Objek.
 - Validasi server-side, otorisasi, sanitasi konten, validasi URL/sumber eksternal, dan konsistensi relasi.
 
@@ -83,11 +83,11 @@ Baseline teknis yang direkomendasikan pada Tahap 3 dan dipakai sebagai dasar ran
 - Frontend build: Vite 8.x; JavaScript ES modules, TypeScript untuk modul kompleks.
 - Public rendering: server-side rendering.
 - Media: persistent local filesystem di luar webroot melalui Storage Adapter.
-- Deployment: cPanel Apache/LiteSpeed; HTTPS; Node.js hanya pada build.
+- Deployment: cPanel 138.0.46, Apache/LiteSpeed sesuai konfigurasi hosting; HTTPS; Node.js hanya pada build.
 
 Status CodeIgniter, MySQL, Vite, dan pola media adalah rekomendasi baseline teknis, bukan persetujuan eksplisit pemilik. Versi, lisensi, compatibility, dan security advisory dikunci ulang saat scaffold. CKEditor 5 memerlukan keputusan jalur lisensi sebelum distribusi/produksi. Google Drive, YouTube, dan embed hanya digunakan pada jenis terkait dengan provider allowlist dan validasi sumber aman.
 
-CMS LT tidak mewarisi stack, schema, atau requirement PPID secara otomatis; baseline di atas dipilih dari kebutuhan CMS LT dan batas operasional PHP 8.2/cPanel.
+CMS LT tidak mewarisi stack, schema, atau requirement PPID secara otomatis. PHP 8.2 adalah kompatibilitas lokal XAMPP; PHP 8.2 mencapai akhir security support 31 Desember 2026 sehingga production sebaiknya memakai PHP 8.3+ jika tersedia. cPanel 138.0.46 adalah versi panel; ketersediaan PHP/MySQL ditentukan provider/administrator hosting.
 
 ## 7. Constraint dan isu terbuka
 | Topik | Status |
@@ -100,14 +100,24 @@ CMS LT tidak mewarisi stack, schema, atau requirement PPID secara otomatis; base
 | Role internal | Administrator Sistem dan Pengelola Konten, disetujui |
 | Hak publish/delete Pengelola Konten | Diizinkan langsung, disetujui |
 | Status halaman/publikasi | Draft dan Terbit; workflow sederhana disetujui |
-| SEO metadata/redirect | Belum dipastikan sebagai scope LT |
+| SEO V1 | Disetujui: Title/Description otomatis dengan override; canonical dan robots otomatis; OG image manual |
 | Backend/runtime | Rekomendasi CI4 4.7.7 / PHP 8.2; persetujuan teknologi masih diperlukan |
 | Database | Rekomendasi MySQL 8.4 LTS; kompatibilitas hosting diverifikasi sebelum deployment |
-| Hosting/deployment | Batas operasional cPanel Apache/LiteSpeed dikelola pemilik; kapasitas/provider spesifik bukan blocker desain |
+| Hosting/deployment | cPanel 138.0.46; Apache/LiteSpeed sesuai konfigurasi provider. Paket, PHP/MySQL tersedia, kapasitas dan konfigurasi dikelola pemilik |
 | Volume dan target performa | Belum diputuskan |
 
-## 8. Ukuran keberhasilan
+## 8. SEO V1
+SEO V1 dibuat sederhana agar tidak membebani pengelola:
+- SEO Title default mengikuti judul Page; tersedia override manual.
+- Meta Description default memakai Summary; bila kosong, sistem mengambil teks awal konten yang dibersihkan dari HTML; tersedia override manual.
+- Slug dibuat dari judul saat Page dibuat, dapat diedit, dan tidak berubah otomatis saat judul berikutnya berubah.
+- Canonical URL dihitung otomatis dari base URL situs dan slug; tidak ada field override pada V1.
+- Page Terbit default index,follow; Draft/Trash/preview noindex. Preview juga no-store.
+- Open Graph Title/Description mengikuti SEO Title/Description; Open Graph Image dipilih manual dari Media Library.
+- Twitter/X Card mengikuti metadata Open Graph.
+
+## 9. Ukuran keberhasilan
 Alur utama dapat dilakukan aktor berhak; data tetap konsisten; halaman publik sesuai status dan susunan tersimpan; tidak ada konten rekaan; hasil dibuktikan dengan pengujian dan acceptance terpisah.
 
-## 9. Sumber
+## 10. Sumber
 Catatan_siANJING_ke-2.md §§2, 10–15 (Editor.js + CKEditor 5, 14 Objek, Navigation/Page Manager, drag-and-drop, Object Manager); Master_Dokumen_Utama.md §§4–13; snapshot kode CMS lama sebagai referensi historis, bukan requirement otomatis.
