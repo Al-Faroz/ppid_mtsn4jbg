@@ -2461,3 +2461,30 @@ Daftar berikut ditulis eksplisit agar setiap path binary yang ada di repository 
 - **Isi aktual:** memeriksa delapan kode jenis Objek pada controller dan Page Editor; sumber tepercaya Drive/Embed; konfigurasi Datatable, Album, Grafik, Embed Internal; penggunaan konfigurasi oleh renderer publik; larangan inline style pada view objek; sandbox/referrer policy Embed HTML; serta batas CSP media picker.
 - **Status:** selesai dibaca.
 
+
+
+## 61. Batch 43 — Pembacaan test database
+
+### `tests/database/AuditLoggerIntegrationTest.php`
+- **Kategori:** integration test database.
+- **Fungsi:** memverifikasi bahwa `AuditLogger` benar-benar menyimpan record audit dan record tersebut dapat dibaca kembali dari database tes.
+- **Isi aktual:** membuka koneksi eksplisit ke group `tests`; membuat nilai ringkasan unik memakai `random_bytes(8)`; memanggil `AuditLogger::record('buat', 'kategori', 987654, $summary)`; mengambil baris `log_audit` berdasarkan ringkasan; memeriksa bahwa hasil berupa array, username adalah `system`, aksi `buat`, entitas `kategori`, ID entitas `987654`, dan `created_at` tidak kosong. Blok `finally` menghapus record berdasarkan ringkasan unik agar data tes dibersihkan meskipun assertion gagal.
+- **Relasi:** `App\\Libraries\\AuditLogger`, konfigurasi koneksi `tests`, tabel `log_audit`.
+- **Catatan:** test menggunakan database group `tests` secara langsung dan tidak bergantung pada default group. Test ini tidak membuktikan seluruh variasi aksi/entitas atau perilaku audit saat transaksi induk gagal.
+- **Status:** selesai dibaca; test tidak dijalankan pada batch ini.
+
+### `tests/database/ExampleDatabaseTest.php`
+- **Kategori:** test database contoh bawaan CI4/test support.
+- **Fungsi:** menguji integrasi sederhana antara `DatabaseTestTrait`, fixture migration/seeder, dan model contoh.
+- **Isi aktual:** memakai `DatabaseTestTrait`; menonaktifkan refresh database, mengaktifkan migrateOnce dan seedOnce, serta menetapkan `ExampleSeeder` sebagai seeder. `testModelFindAll()` memeriksa model contoh mengembalikan tiga record. `testSoftDeleteLeavesRow()` mengaktifkan properti soft-delete model melalui helper test, mengambil record pertama, menghapusnya, memastikan pencarian model tidak lagi menemukannya, lalu memastikan row fisiknya masih ada di tabel.
+- **Relasi:** `tests/_support/Database/Migrations/2020-02-22-222222_example_migration.php`, `tests/_support/Database/Seeds/ExampleSeeder.php`, dan `tests/_support/Models/ExampleModel.php`.
+- **Catatan:** komentar file menegaskan skema aplikasi diimpor dari SQL dan tidak boleh diregresikan oleh fixture contoh ini. Test ini menguji perilaku fixture/model contoh, bukan modul CMS PPID.
+- **Status:** selesai dibaca; test tidak dijalankan pada batch ini.
+
+### `tests/database/FoundationSchemaTest.php`
+- **Kategori:** integration test skema database.
+- **Fungsi:** memeriksa keberadaan tabel fondasi CMS v3 pada database tes serta ketiadaan tabel/kolom legacy tertentu.
+- **Isi aktual:** menghubungkan ke group `tests`, mengambil daftar tabel, lalu memastikan tabel `jenis_objek`, `tahun`, `file`, `halaman`, `objek`, `halaman_blok`, `halaman_blok_media`, `item_konten`, `menu`, `sub_menu`, `struktur_organisasi`, `redirect`, `indeks_pencarian`, `log_audit`, tabel cache/log WordPress, tabel SAPA, dan tabel sinkronisasi Drive tersedia. Test juga memastikan tabel legacy `jenis_konten`, `kategori_data`, dan `halaman_objek` tidak ada; kolom `jenis_konten_id` pada `halaman` dan `kategori_id` pada `item_konten` tidak ada; serta kolom `folder_id` tersedia pada `drive_album_sync_log`.
+- **Relasi:** konfigurasi `Config\\Database`, skema SQL aplikasi, tabel CMS, integrasi WordPress/SAPA/Google Drive.
+- **Catatan:** test hanya memeriksa daftar tabel dan keberadaan/ketiadaan kolom yang disebut; tidak memvalidasi seluruh tipe kolom, foreign key, index, atau isi data.
+- **Status:** selesai dibaca; test tidak dijalankan pada batch ini.
