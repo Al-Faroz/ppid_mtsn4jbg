@@ -911,3 +911,46 @@ Batch ini dibaca langsung dari isi file di branch `main`. Catatan berikut bukan 
 | Tests / Scripts / CI | Belum dibaca |
 
 **Batch berikutnya:** Commands (DriveAlbumSync, SapaSync, WordPressSync), lalu file Database migration/seeder.
+
+
+## 28. Log pembacaan aktual — Batch 12 (Commands)
+
+### `app/Commands/DriveAlbumSync.php`
+- **Kategori:** Spark command aplikasi.
+- **Fungsi:** sinkronisasi terjadwal seluruh folder Album Drive yang terdaftar tepercaya.
+- **Isi aktual:** nama command `drive:sync-albums`; mengambil daftar TrustedSourceRegistry driveSources. Jika kosong, memberi pesan dan exit success. Untuk setiap source memanggil GoogleDriveAlbumSyncService dengan trigger otomatis, menampilkan jumlah foto atau error. Jika satu atau lebih gagal, exit error dan menyatakan snapshot sumber gagal dipertahankan; jika semua berhasil, total metadata foto ditampilkan.
+- **Relasi:** TrustedSourceRegistry, GoogleDriveAlbumSyncService, settings allowlist, Drive sync logs.
+- **Status:** selesai dibaca lengkap.
+
+### `app/Commands/SapaSync.php`
+- **Kategori:** Spark command aplikasi.
+- **Fungsi:** menjalankan sinkronisasi SAPA sesuai jadwal/TTL atau secara paksa.
+- **Isi aktual:** nama command `sapa:sync`; opsi --force. Tanpa force, berhenti sukses bila jadwal otomatis nonaktif. TTL dibatasi 0–86400; jika TTL positif dan sukses terakhir masih fresh, sinkronisasi dilewati. Jika perlu, memanggil SapaStatisticsSyncService dengan trigger manual saat force, otomatis selain itu; gagal menghasilkan EXIT_ERROR, sukses menampilkan jumlah metrik dan waktu sinkronisasi.
+- **Relasi:** Settings Ppid.sapa_jadwal_aktif/sapa_ttl, sapa_log_sinkron, SapaStatisticsSyncService.
+- **Status:** selesai dibaca lengkap.
+
+### `app/Commands/WordPressSync.php`
+- **Kategori:** Spark command aplikasi.
+- **Fungsi:** sinkronisasi cache berita WordPress berdasarkan TTL atau force.
+- **Isi aktual:** nama command `wordpress:sync`; opsi --force. Membaca wp_ttl dan nilai maksimum diambil_pada dari wp_cache_post; bila belum force dan cache masih fresh, proses dilewati. Jika perlu memanggil WordPressNewsSyncService dengan trigger manual/otomatis; gagal EXIT_ERROR, sukses menampilkan jumlah artikel dan waktu sinkronisasi.
+- **Relasi:** Settings Ppid.wp_ttl, wp_cache_post, WordPressNewsSyncService.
+- **Catatan:** pengecekan TTL WordPress berbasis waktu data cache terakhir, sedangkan SAPA memakai log sukses sinkronisasi.
+- **Status:** selesai dibaca lengkap.
+
+## 29. Rekap kemajuan setelah Batch 12
+
+| Area | Status |
+|---|---|
+| Peta repository | Selesai |
+| Konfigurasi inti terpilih | Selesai untuk file tercatat |
+| Filters / BaseController | Selesai |
+| Libraries / Contracts | Selesai |
+| Semua Controller | Selesai |
+| Semua Services | Selesai |
+| Commands | Selesai |
+| Database migration / seeds | Belum dibaca |
+| Models / Helpers / ThirdParty | Belum dibaca |
+| Views / CSS / JS | Belum dibaca |
+| Tests / Scripts / CI | Belum dibaca |
+
+**Batch berikutnya:** database migration dan seeder, lalu Models/Helpers. 
