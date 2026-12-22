@@ -5,8 +5,8 @@
 ## Status terakhir
 
 - **Tanggal:** 22 Desember 2026
-- **Tahap:** Tahap 1 — Pemulihan struktur dan pengumpulan sumber
-- **Status:** **Selesai untuk keluaran inventaris sumber.**
+- **Tahap:** Tahap 2 — Rekonsiliasi keputusan pemilik
+- **Status:** **Empat keputusan utama Tahap 2 telah diterapkan pada spesifikasi terkait; rincian lain tidak diubah.**
 - **Repository sementara:** `Al-Faroz/ppid_mtsn4jbg`, folder `docs_2/`.
 - **Commit pemulihan struktur:** `d9b1c4cbfae6f38ddf14bbbdfc7e9d890f1d646b`.
 - **Hasil:** 34 file asli dipulihkan; inventaris sumber, batas pemakaian, snapshot repository, komponen kode inti, skema SQL, dependency, serta batas verifikasi dicatat di [REFERENCE-INVENTORY.md](references/REFERENCE-INVENTORY.md).
@@ -55,6 +55,25 @@ Sumber utama dan batas penggunaannya telah dicatat dalam Reference Inventory. St
 
 ### Sisa pekerjaan / langkah berikutnya
 Mulai Tahap 2 — Perumusan Produk dan Kebutuhan, dengan mengolah sumber percakapan dan catatan keputusan, lalu memisahkan kebutuhan yang sudah disepakati dari analisis/proposal dan isu terbuka. Jangan meminta repository CMS LT sebagai prasyarat.
+
+## 2026-12-22 — Rekonsiliasi keputusan pemilik Tahap 2
+
+### Keputusan yang diterima
+1. Cakupan website: single-site (satu website).
+2. Pembagian role internal: Administrator Sistem dan Pengelola Konten.
+3. Pengelola Konten dapat menerbitkan dan menghapus konten secara langsung.
+4. Workflow publikasi sederhana: Draft dan Terbit, tanpa approval berjenjang.
+
+### Dokumen yang diperbarui
+- specifications/01-PRODUCT-OVERVIEW.md
+- specifications/02-FUNCTIONAL-REQUIREMENTS.md
+- specifications/07-ROLE-PERMISSION-MATRIX.md
+- specifications/10-DATA-AND-CONTENT-RULES.md
+- specifications/12-ACCEPTANCE-CRITERIA.md
+- README.md, tahapan.md, CHANGELOG.md, dan Catatan_Progres.md
+
+### Batas perubahan
+Tidak mengubah keputusan lain yang belum disepakati. Detail seperti model teknis RBAC, multi-role per akun, hak audit/integrasi, jadwal publikasi, revisi/rollback, SEO, stack, database, hosting, dan storage tetap TBD. Tidak ada source aplikasi, database, dependency, atau data runtime yang diubah. Tidak ada test aplikasi yang dijalankan.
 
 ## Aturan pencatatan
 
