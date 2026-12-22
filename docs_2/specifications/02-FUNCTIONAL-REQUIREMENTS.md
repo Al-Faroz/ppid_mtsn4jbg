@@ -23,7 +23,7 @@ MUST = kebutuhan baseline dari keputusan/tujuan tercatat; SHOULD = kebutuhan pen
 | FR-013 | Menu dan Submenu dapat diurutkan dengan drag-and-drop. | P0 |
 | FR-014 | Submenu dapat dipindahkan ke Menu induk lain dengan drag-and-drop. | P0 |
 | FR-015 | Operasi reorder/move memiliki alternatif non-drag-and-drop, misalnya aksi naik/turun dan pemilih parent. | P0 |
-| FR-016 | Menu dan Submenu dapat memiliki target none (Menu parent), Page, internal URL, atau external URL; Page target dipilih dari Page Manager, internal URL berupa path relatif origin situs, dan external URL wajib HTTPS. | P0 |
+| FR-016 | Menu dan Submenu dapat memiliki target Page, internal URL, atau external URL; hanya Menu parent yang boleh tanpa target. Page target dipilih dari Page Manager, internal URL berupa path relatif origin situs, dan external URL wajib HTTPS. | P0 |
 | FR-017 | Pengelola dapat memulai pembuatan halaman dari konteks Navigation Manager bila tujuan belum tersedia. | P1 |
 | FR-018 | Struktur navigasi dapat ditinjau sebelum disimpan. | P0 |
 | FR-019 | Backend memvalidasi parent-child, tujuan halaman, urutan, dan permission sebelum menyimpan. | P0 |
@@ -111,6 +111,9 @@ MUST = kebutuhan baseline dari keputusan/tujuan tercatat; SHOULD = kebutuhan pen
 | NFR-008 | Kompatibilitas | Runtime baseline PHP 8.2; browser dan viewport mengikuti matriks pada Responsive Specification dan Test Strategy. Kompatibilitas database target diverifikasi sebelum deployment. | Baseline rancangan; uji implementasi belum dilakukan |
 | NFR-009 | Performa | Target respons dan volume data ditetapkan setelah profil penggunaan tersedia. | TBD |
 | NFR-010 | Operasional | SLA, backup, RPO/RTO, restore ditetapkan pada tahap operasional. | TBD |
+| NFR-011 | Audit Integrity | Audit Event untuk mutasi sensitif ditulis dalam transaksi yang sama; kegagalan audit membatalkan mutasi. | Draft |
+| NFR-012 | Cache Consistency | Cache invalidation job dibuat dalam transaksi mutasi dan diproses setelah commit; kegagalan membuat cache scope terdampak dilewati sampai retry. | Draft |
+| NFR-013 | Build Reproducibility | Dependency dan frontend build dapat direproduksi dari lockfile dan versi toolchain yang dipin. | Draft |
 
 
 ## 10. SEO V1
