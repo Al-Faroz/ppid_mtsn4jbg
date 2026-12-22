@@ -90,7 +90,7 @@ erDiagram
 - id PK; menu_id FK navigation_menus ON DELETE RESTRICT.
 - title VARCHAR(160); position INT; is_active BOOLEAN.
 - target_type ENUM('page','internal_url','external_url'); target_page_id FK pages NULL ON DELETE RESTRICT; target_url VARCHAR(1000) NULL.
-- deleted_at DATETIME(3) NULL; deleted_by FK users NULL; timestamps.
+- deleted_at DATETIME(3) NULL; deleted_by BIGINT UNSIGNED NULL FK users ON DELETE SET NULL.
 - Index (menu_id,position), (target_page_id), (deleted_at). Satu Page boleh ditautkan dari beberapa Menu/Submenu.
 
 ### Page Builder
@@ -131,7 +131,7 @@ erDiagram
 ### Media and settings
 **media_assets**
 - id PK; storage_disk VARCHAR(40); storage_key VARCHAR(500) UNIQUE.
-- deleted_at DATETIME(3) NULL; deleted_by FK users NULL; timestamps.
+- deleted_at DATETIME(3) NULL; deleted_by BIGINT UNSIGNED NULL FK users ON DELETE SET NULL.
 - original_name VARCHAR(255); stored_name VARCHAR(180); mime_type VARCHAR(120); extension VARCHAR(16).
 - size_bytes BIGINT UNSIGNED; checksum_sha256 CHAR(64); visibility ENUM('public','private').
 - alt_text VARCHAR(255) NULL; caption TEXT NULL; uploaded_by FK users; timestamps.
