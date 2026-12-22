@@ -2663,3 +2663,38 @@ Daftar berikut ditulis eksplisit agar setiap path binary yang ada di repository 
 - **Relasi:** CodeIgniter 4 testing, PHPUnit, `phpunit.dist.xml`, konfigurasi database group `tests`.
 - **Catatan penting:** dokumentasi ini merupakan quick-start generik bawaan dan menyebut PHPUnit 9.x sebagai versi saat penulisan. Informasi versi tersebut tidak boleh dianggap sebagai versi runtime repository saat ini; versi aktual perlu dilihat dari dependency/lingkungan, bukan disimpulkan dari README. Petunjuk konfigurasi database juga bersifat umum dan harus dibaca bersama konfigurasi test aktif proyek serta aturan pemisahan database test.
 - **Status:** selesai dibaca; tidak menjalankan perintah test atau coverage pada batch ini.
+
+
+## 67. Batch 49 — Pembacaan pemeriksaan editor dan script database
+
+### `scripts/check-inline-editor-js.mjs`
+- **Kategori:** pemeriksaan sintaks JavaScript inline editor.
+- **Fungsi:** memvalidasi blok JavaScript inline pada view editor halaman tanpa menjalankan browser.
+- **Isi aktual:** membaca `app/Views/manager/halaman/editor.php`, mengambil seluruh elemen `script` tanpa atribut `src`, gagal bila tidak ada blok inline, lalu mengompilasi tiap blok menggunakan `node:vm` `Script`. Script juga menggagalkan pemeriksaan bila masih ada `document.execCommand` atau ekspresi shortcut undo/redo `restoreEditorHistory(event.shiftKey?'redo':'undo')` tidak ditemukan.
+- **Relasi:** view editor halaman dan runtime Node.js.
+- **Batas pemeriksaan:** kompilasi sintaks bukan pengujian perilaku DOM, interaksi editor, atau kompatibilitas browser. File ini hanya memeriksa satu view yang ditentukan secara hard-coded.
+- **Status:** selesai dibaca; script tidak dijalankan pada batch ini.
+
+### `scripts/db-patch-006-item-konten-tautan.ps1`
+- **Kategori:** script PowerShell patch skema database aplikasi.
+- **Fungsi:** menambahkan kolom `item_konten.tautan` dengan menjalankan SQL patch nomor 006 secara terkendali.
+- **Isi aktual:** wajib menerima parameter database yang dibatasi ke `ppid`; membaca konfigurasi database dari `.env`; memastikan target sama dengan database yang dikonfigurasi; menolak lingkungan testing atau grup `tests`; mencari executable MySQL dan mysqldump; memeriksa apakah kolom sudah ada; membuat dump database sebelum perubahan; menjalankan `database/patches/006_item_konten_tautan.sql`; lalu memverifikasi keberadaan kolom. Password diteruskan melalui environment variable `MYSQL_PWD` dan nilai sebelumnya dipulihkan dalam blok `finally`.
+- **Relasi:** `.env`, tabel `item_konten`, SQL patch 006, MySQL/MariaDB, folder `backups`.
+- **Catatan operasional:** script dapat mengubah database aplikasi `ppid`. Jangan menjalankannya hanya untuk keperluan pembacaan dokumentasi. Backup diwajibkan oleh alur script sebelum patch diterapkan.
+- **Status:** selesai dibaca; tidak dijalankan.
+
+### `scripts/db-populate-informasi-berkala.ps1`
+- **Kategori:** script PowerShell pembersihan placeholder dan pengisian konten database aplikasi.
+- **Fungsi:** menjalankan patch SQL untuk membersihkan objek placeholder tertentu dan mengisi objek Informasi Berkala.
+- **Isi aktual:** parameter target dibatasi ke `ppid`; memvalidasi nama database terhadap `.env`; menolak konfigurasi testing/grup `tests`; mencari MySQL dan mysqldump; memastikan objek ID 81 memiliki nama dengan awalan `SEED:5_A:Informasi Berkala` dan `is_mockup=0`; membuat dump penuh sebelum menjalankan `database/patches/009_cleanup_mockups_and_seed_informasi_berkala.sql`; kemudian memverifikasi terdapat tepat 38 item aktif pada objek 81 dan tidak ada objek aktif pada rentang ID 75–84 selain ID 81. Pesan akhirnya menyatakan CTA dan integrasi nyata dipertahankan.
+- **Relasi:** objek ID 81, tabel `objek` dan `item_konten`, SQL patch 009, database `ppid`, folder `backups`.
+- **Catatan operasional:** script ini melakukan perubahan data yang bersifat destruktif terhadap placeholder pada database aplikasi. Validasi ID/nama objek dan backup adalah prasyarat penting. Jangan menjalankannya sebagai bagian dari pembacaan file.
+- **Status:** selesai dibaca; tidak dijalankan.
+
+### `scripts/db-reset.ps1`
+- **Kategori:** script reset skema database PHPUnit.
+- **Fungsi:** mengosongkan dan membangun ulang skema database uji `ppid_test`, bukan database aplikasi.
+- **Isi aktual:** hanya berjalan jika switch `-Test` diberikan; target database ditetapkan konstan ke `ppid_test`. Script mencari MySQL, membaca kredensial dari environment atau `.env`, memastikan `database/schema.sql` dan `database/vendor-shield.sql` tersedia, membuat database uji bila belum ada, menghapus semua tabel yang ditemukan setelah mematikan pemeriksaan foreign key, mengimpor `vendor-shield.sql` dan `schema.sql`, lalu menampilkan hasil verifikasi tabel. Script secara eksplisit menyatakan tidak menjalankan seeder aplikasi dan tidak menyentuh database `ppid`.
+- **Relasi:** `database/schema.sql`, `database/vendor-shield.sql`, database `ppid_test`, MySQL.
+- **Catatan operasional:** meskipun targetnya database uji, script menghapus seluruh tabel di `ppid_test`. Pastikan target dan isi database uji benar sebelum menjalankannya. Tidak ada backup otomatis pada script ini.
+- **Status:** selesai dibaca; tidak dijalankan pada batch ini.
