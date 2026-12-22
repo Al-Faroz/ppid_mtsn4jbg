@@ -226,7 +226,22 @@ Status implementasi, status tes, dan status acceptance adalah tiga hal berbeda.
 - [Test Case Register](testing/TEST-CASE-REGISTER.md)
 - [Reference Inventory](references/REFERENCE-INVENTORY.md)
 
-## 15. Riwayat persetujuan Master
+## 15. Status keluaran Tahap 3
+
+Draft rancangan Tahap 3 tersedia pada dokumen berikut:
+
+- Technical Standards: [specifications/09-TECHNICAL-STANDARDS.md](specifications/09-TECHNICAL-STANDARDS.md)
+- Dependency Register: [specifications/08-DEPENDENCY-REGISTER.md](specifications/08-DEPENDENCY-REGISTER.md)
+- Architecture Decisions: [decisions/ARCHITECTURE-DECISIONS.md](decisions/ARCHITECTURE-DECISIONS.md)
+- Technology Decisions: [decisions/TECHNOLOGY-DECISIONS.md](decisions/TECHNOLOGY-DECISIONS.md)
+- System Context: [diagrams/01-SYSTEM-CONTEXT.md](diagrams/01-SYSTEM-CONTEXT.md)
+- System Architecture: [diagrams/02-SYSTEM-ARCHITECTURE.md](diagrams/02-SYSTEM-ARCHITECTURE.md)
+- Module & Component: [diagrams/03-MODULE-COMPONENT.md](diagrams/03-MODULE-COMPONENT.md)
+- ERD: [diagrams/04-ENTITY-RELATIONSHIP.md](diagrams/04-ENTITY-RELATIONSHIP.md)
+
+**Batas status:** rancangan modular monolith, public rendering, registry/config Object, adapter, transaksi, dan storage adalah proposal sampai disetujui pemilik. Framework, database, build tool, hosting, storage provider, versi/lisensi dependency, serta sejumlah constraint ERD tetap TBD/perlu verifikasi. Tidak ada implementasi atau package yang diklaim telah dibuat/diuji.
+
+## 16. Riwayat persetujuan Master
 
 | Versi | Tanggal | Status | Keterangan |
 |---|---|---|---|
