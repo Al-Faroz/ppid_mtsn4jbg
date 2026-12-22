@@ -91,7 +91,7 @@ Keputusan tersebut tidak boleh diubah tanpa persetujuan baru dan pencatatan pada
 | Build | Node.js hanya di workstation/CI | Rekomendasi operasional; tidak diperlukan pada runtime hosting |
 
 ### 5.1 Aturan penggunaan baseline
-- Kode aplikasi wajib kompatibel PHP 8.2 untuk XAMPP lokal. PHP 8.2 upstream security support berakhir 31 Desember 2026; production disarankan PHP 8.3+ setelah verifikasi provider.
+- Kode aplikasi wajib kompatibel PHP 8.2 untuk XAMPP lokal. PHP 8.2 upstream security support berakhir 31 Desember 2026; production disarankan PHP 8.4.1+ setelah verifikasi provider.
 - PHPUnit 11.5.x adalah tool sementara yang kompatibel PHP 8.2 tetapi hanya Life Support sejak 6 Februari 2026. Target toolchain bug-fix supported: PHP 8.4.1+ dan PHPUnit 13.5.x.
 - MySQL 8.4 LTS adalah baseline desain, bukan bukti hosting telah menyediakan versi tersebut. Jika hosting hanya menyediakan MariaDB atau versi lain, lakukan compatibility test dan catat keputusan sebelum deployment.
 - Vite dan Node hanya untuk build. Hosting PHP tidak memerlukan Node runtime.
