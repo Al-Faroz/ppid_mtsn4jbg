@@ -29,7 +29,7 @@ Menyelesaikan delapan keluaran Tahap 3 dengan keputusan baseline konkret, bukan 
 
 ### Pekerjaan aktual
 1. Membuka ulang Master Dokumen Utama CMS LT, Product Overview, Reference Inventory, Catatan_siANJING.md, dan Catatan_siANJING_ke-2.md. Memastikan CMS LT tetap proyek terpisah; catatan PPID digunakan sebagai bukti dan bahan evaluasi, bukan menyalin schema PPID.
-2. Menetapkan rekomendasi baseline teknis untuk CMS LT: CodeIgniter 4.7.7 + PHP 8.4; MySQL 8.4 LTS/InnoDB/utf8mb4; Vite 8.x; server-side rendering; local persistent media storage melalui adapter; Linux VPS + Nginx/PHP-FPM.
+2. Menetapkan rekomendasi baseline awal untuk CMS LT: CodeIgniter 4.7.7, MySQL 8.4 LTS/InnoDB/utf8mb4, Vite 8.x, server-side rendering, local persistent media storage melalui adapter. Catatan baseline tersebut kemudian disesuaikan dengan keputusan pemilik: PHP 8.2 lokal dan deployment cPanel.
 3. Memperbarui Technology Decisions dengan alasan pemilihan, alternatif yang tidak dijadikan baseline, sumber resmi, dan batas keputusan yang tetap membutuhkan informasi pemilik.
 4. Memperbarui Architecture Decisions dengan 16 ADR, termasuk modular monolith, satu backend, Object Registry, adapter, transaksi/audit atomik, preview terproteksi, SSR, storage abstraction, lifecycle, dan single-role V1.
 5. Memperbarui Dependency Register dengan versi baseline yang berhasil diperiksa, lisensi/ketentuan, 14 mapping Objek, dan license gate CKEditor 5.
@@ -66,6 +66,8 @@ Delapan keluaran rancangan Tahap 3 telah direvisi menjadi baseline teknis yang k
 > Jurnal faktual pekerjaan. Catatan ini bukan daftar rencana dan bukan pengganti keputusan resmi.
 
 ## Status terakhir
+
+- **Pembaruan terbaru:** PHP 8.2 untuk lokal dan cPanel untuk deployment; hosting dikelola user sendiri.
 
 - **Tanggal:** 22 Desember 2026
 - **Tahap:** Tahap 3 — Perancangan sistem dan arsitektur
