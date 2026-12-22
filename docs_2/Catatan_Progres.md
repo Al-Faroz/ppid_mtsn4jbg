@@ -15,7 +15,10 @@ Mengintegrasikan hasil Tahap 1–5 menjadi paket dokumentasi yang konsisten dan 
 7. Memperbarui Changelog dan Decision Changelog.
 8. Merevisi Product Overview agar baseline CI4/PHP 8.2, MySQL 8.4 LTS, Vite 8.x, SSR, Storage Adapter, dan cPanel ditulis dengan status rekomendasi/batas operasional yang tepat.
 9. Merevisi Role & Permission Matrix agar keputusan dua role tidak tercampur dengan rekomendasi RBAC.
-10. Mengoreksi PHPUnit baseline menjadi 10.5.x agar tidak bertentangan dengan PHP 8.2; menghapus catatan usang PHP 8.4 dan Linux VPS/Nginx/PHP-FPM dari Decision Changelog.
+10. Mengoreksi PHPUnit baseline menjadi 10.5.x agar tidak bertentangan dengan PHP 8.2; merekonsiliasi catatan baseline usang PHP 8.4 dan Linux VPS/Nginx/PHP-FPM pada Decision Changelog.
+11. Menyelaraskan NFR kompatibilitas dan AC responsivitas dengan baseline PHP 8.2 serta viewport test matrix.
+12. Memperbaiki Security trust-boundary diagram agar public read tidak melewati autentikasi CMS, sedangkan protected preview tetap melewati session dan authorization.
+13. Merapikan Decision Changelog agar seluruh baris tetap berada dalam tabel dan status rekomendasi tidak berubah menjadi keputusan pemilik.
 
 ### File yang diperbarui
 - Master_Dokumen_Utama.md
