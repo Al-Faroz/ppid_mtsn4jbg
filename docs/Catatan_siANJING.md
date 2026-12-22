@@ -1362,3 +1362,13 @@ Batch ini dibaca langsung dari isi file di branch `main`. Catatan berikut bukan 
 ### `app/Views/errors/html/production.php`
 - Halaman error generik production, noindex, tanpa detail exception.
 - Memuat dan memadatkan CSS debug bawaan, lalu menampilkan judul “Whoops” dan pesan gangguan umum.
+
+
+### `app/Views/errors/html/error_exception.php`
+- Template exception/debug HTML CodeIgniter; menampilkan environment, waktu, PHP/CI version, title/code, pesan, file/baris, potongan source, dan rantai previous exception.
+- Jika SHOW_DEBUG_BACKTRACE aktif, menyediakan tab Backtrace, Server, Request, Response, Files, Memory.
+- Backtrace dapat membuka argumen fungsi dan source line; panel Server menampilkan `_SERVER`, `_SESSION`, dan user constants.
+- Panel Request menampilkan URI, method, IP, AJAX/CLI/secure flags, user agent, GET/POST/COOKIE, dan request headers.
+- Panel Response menampilkan status dan response headers; panel Files daftar file ter-include; panel Memory menampilkan penggunaan, peak, dan limit.
+- Memuat debug.css/debug.js dan memberi noindex. Ini template framework untuk mode debug, bukan tampilan publik PPID.
+- Catatan keamanan operasional: halaman debug memuat informasi sensitif request/session/server; harus tetap dibatasi ke environment non-production sesuai konfigurasi framework.
