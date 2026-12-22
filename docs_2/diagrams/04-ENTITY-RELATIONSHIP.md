@@ -25,6 +25,7 @@ erDiagram
   USERS ||--o{ PAGES : creates
   USERS ||--o{ PAGES : publishes
   USERS ||--o{ PAGES : deletes
+  USERS ||--o{ CACHE_INVALIDATION_JOBS : triggers
   USERS ||--o{ MEDIA_ASSETS : deletes
   PAGES ||--o{ PAGE_BLOCKS : contains
   PAGE_BLOCKS ||--o{ PAGE_BLOCK_MEDIA : references
@@ -44,6 +45,7 @@ erDiagram
   OBJECT_ITEMS ||--o{ OBJECT_ITEM_MEDIA : references
   USERS ||--o{ MEDIA_ASSETS : uploads
   USERS ||--o{ AUDIT_EVENTS : performs
+  USERS ||--o{ CACHE_INVALIDATION_JOBS : triggers
   USERS ||--o{ SITE_SETTINGS : updates
 ~~~
 
@@ -151,6 +153,11 @@ erDiagram
 - Actor FK uses ON DELETE SET NULL; audit row append-only.
 - Index (entity_type,entity_id,created_at), (actor_user_id,created_at).
 
+**cache_invalidation_jobs**
+- id BIGINT UNSIGNED PK; entity_type VARCHAR(80); entity_id VARCHAR(80); cache_scope VARCHAR(80); created_at DATETIME(3).
+- processed_at DATETIME(3) NULL; attempts SMALLINT UNSIGNED DEFAULT 0; last_error_code VARCHAR(80) NULL.
+- Job dibuat dalam transaksi yang sama dengan mutasi dan Audit Event. Diproses setelah commit; job gagal tetap pending, dan renderer melewati cache untuk scope terdampak sampai retry berhasil.
+
 **Trash and audit fields**
 - Page, Navigation Menu/Submenu, Object Instance, dan Media Asset memiliki deleted_at/deleted_by untuk Trash; entitas tidak dihapus fisik saat aksi Delete biasa.
 - Restore mengosongkan deleted_at/deleted_by setelah pemeriksaan konflik. Permanent purge adalah operasi terpisah dan dibatasi relasi.
@@ -168,6 +175,7 @@ erDiagram
 10. external_sources hanya menyimpan identifier/status; secret di environment/secret manager.
 11. site_settings bukan konten Page; key harus allowlist.
 12. Audit Event append-only dan ditulis satu transaksi dengan mutasi yang diaudit.
+13. Cache invalidation job ditulis dalam transaksi mutasi; pemrosesan cache dilakukan setelah commit. Jika gagal, cache scope terkait harus dilewati sampai job berhasil diproses.
 
 ## 5. Indeks dan performa
 Unique: users.username, users.email, roles.code, permissions.code, pages.slug, navigation_menus.code, object_types.code, media_assets.storage_key, site_settings.key.
@@ -182,4 +190,4 @@ Hindari index berlebihan pada JSON; gunakan generated column hanya setelah query
 - Detail indeks/collation yang mengikuti versi MySQL yang tersedia pada hosting.
 - Nama dan tipe internal URL allowlist; validasi URL wajib dipastikan saat implementasi.
 
-Keputusan pemilik yang sudah diterapkan: Menu/Submenu dapat menargetkan Page/internal URL/external URL; Object lifecycle Draft/Aktif/Nonaktif; Trash/restore/purge; SEO V1 otomatis dengan OG image manual.
+Keputusan pemilik yang sudah diterapkan: Menu/Submenu dapat menargetkan Page/internal URL/external URL; Object lifecycle Draft/Aktif/Nonaktif; Trash/restore/purge; SEO V1 otomatis dengan OG image manual; preview hanya Draft tersimpan.
