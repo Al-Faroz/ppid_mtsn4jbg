@@ -1716,3 +1716,63 @@ Batch ini dibaca langsung dari isi file di branch `main`. Catatan berikut bukan 
 - Menerima request type `ppid:wordpress-news:request`, membatasi requestId, page (1–100), per_page (1–24), dan search (100 karakter).
 - Mengambil endpoint `api/public/wordpress-news` dengan same-origin credentials, Accept JSON, dan no-store; membungkus error menjadi payload failure.
 - Mengirim response type `ppid:wordpress-news:response` ke source iframe. Ini bridge data read-only; tidak memberi akses arbitrary fetch atau endpoint bebas ke iframe.
+
+
+## 47. Batch 29 — Skema SQL, paket autentikasi, dan patch database
+
+### `database/schema.sql`
+- Skema inti PPID untuk MySQL 5.7+/MariaDB 10.4+, charset utf8mb4; payload JSON disimpan LONGTEXT.
+- Membuat tabel registry `jenis_objek`, master `tahun`, Media Library `file`, `halaman`, reusable `objek`, dan `item_konten`.
+- Navigasi: `menu`, `sub_menu` (termasuk `deleted_with_menu` untuk ownership soft-delete).
+- Organisasi: `struktur_organisasi`; SEO routing: `redirect`; pencarian: `indeks_pencarian`; audit: `log_audit`.
+- Integrasi WordPress: `wp_cache_post`, `wp_log_sinkron`. Integrasi SAPA: `sapa_metrik`, `sapa_ulasan`, `sapa_log_sinkron`.
+- Model placement tunggal: `halaman_blok`; junction inline media: `halaman_blok_media`.
+- Google Drive Album: `drive_album_file` dan `drive_album_sync_log` (termasuk folder_id dan index sumber/folder/tanggal).
+- FK penting memakai ON DELETE RESTRICT untuk menjaga referensi halaman/objek/media; junction blok-media memakai cascade untuk row blok dan restrict untuk file.
+- Script menonaktifkan FK checks selama deklarasi lalu mengaktifkannya kembali. Tidak berisi INSERT data aplikasi.
+
+### `database/vendor-shield.sql`
+- Dump skema tabel dependency CodeIgniter Shield dan Settings, bukan tabel domain PPID.
+- Tabel Shield: users, auth_groups_users, auth_identities, auth_logins, auth_permissions_users, auth_remember_tokens, auth_token_logins.
+- Tabel Settings: settings. Tabel framework: migrations.
+- Berisi migration ledger paket Shield/Settings dengan version, class, namespace, time, dan batch.
+- Digunakan bersama `database/schema.sql` oleh script reset test/ekspor vendor schema; bukan pengganti migrasi dependency aktif pada runtime.
+
+### `database/patches/001_cms_v3_page_blocks.sql`
+- Patch fondasi CMS v3.0 untuk schema lama: mengubah `halaman.jenis_konten_id` menjadi nullable, membuat `halaman_blok` dan `halaman_blok_media`.
+- DDL CREATE TABLE IF NOT EXISTS bersifat dapat diulang, tetapi ALTER TABLE awal bukan patch universal; komentar mewajibkan backup dan uji clone/test lebih dahulu.
+
+### `database/patches/002_item_konten_calendar_times.sql`
+- Menambahkan `waktu_mulai` dan `waktu_selesai` TIME nullable ke `item_konten`; tidak mengubah data lama.
+
+### `database/patches/003_retire_legacy_page_and_category_schema.sql`
+- Patch migrasi satu kali dari model lama ke `halaman_blok`.
+- Memindahkan placement `halaman_objek` ke blok objek jika belum ada; menyimpan label kategori lama ke ringkasan item; menghapus FK/kolom taxonomy lama dan tabel `halaman_objek`, `jenis_konten`, `kategori_data`.
+- Dibungkus transaksi; komentar menyebut users/auth/settings tidak disentuh. Operasi destruktif untuk schema legacy dan memerlukan backup terverifikasi.
+
+### `database/patches/004_google_drive_album_snapshot.sql`
+- Membuat snapshot tabel `drive_album_file` dan log `drive_album_sync_log` bila belum ada.
+- Log patch awal tidak memiliki `folder_id`; identitas folder ditambahkan oleh patch 008.
+- Tidak mengubah user, auth, settings, atau konten existing.
+
+### `database/patches/005_sapa_public_reviews_snapshot.sql`
+- Membuat tabel cache ulasan publik `sapa_ulasan` dengan unique source order dan index urutan.
+
+### `database/patches/006_item_konten_tautan.sql`
+- Menambahkan kolom `item_konten.tautan VARCHAR(2048)` hanya jika belum tersedia melalui pemeriksaan information_schema dan prepared DDL.
+
+### `database/patches/007_submenu_restore_ownership.sql`
+- Menambahkan `sub_menu.deleted_with_menu` jika belum tersedia. Flag membedakan submenu yang ikut terhapus bersama parent menu dari submenu yang dihapus mandiri.
+
+### `database/patches/008_drive_sync_log_folder_identity.sql`
+- Menambahkan `drive_album_sync_log.folder_id` nullable jika belum ada dan index `(source_key, folder_id, created_at)`.
+- Row historis tetap NULL karena identitas folder asal tidak dapat direkonstruksi secara andal.
+
+### `database/patches/009_cleanup_mockups_and_seed_informasi_berkala.sql`
+- Patch data konten idempotent untuk DB aplikasi `ppid`; bukan schema reset.
+- Dalam transaksi, menghapus placement rich-text yang ID-nya ditentukan hanya jika teksnya menyebut simulasi/contoh; menghapus placement dan item pada placeholder objek 75–84 selain objek 81; menghapus objek placeholder yang ditandai mockup.
+- Mempertahankan CTA instance 50–73 dan 85–98, mengoreksi flag mockup menjadi false tanpa menghapus placement/tombol.
+- Membersihkan item simulasi objek 81; mengganti disclaimer simulasi pada blok halaman 60 dengan pengantar faktual; mengatur objek 81 sebagai tabel dokumen dengan kolom judul/tautan dan profil tanpa attachment.
+- Menambahkan item dokumen 3–38 hanya bila slug atau judul belum ada; 38 baris diharapkan. Item 1–2 yang sudah ada dipertahankan.
+- Post-condition SQL menghitung jumlah item aktif, memeriksa objek 81, dan menghitung placeholder tersisa.
+- Operasi delete/update bersifat spesifik ID/rentang; jangan dijalankan ulang pada database berbeda tanpa memeriksa ID dan identitas objek yang menjadi target. File berisi tautan Drive dan nama dokumen resmi yang ditentukan sebagai data sumber.
