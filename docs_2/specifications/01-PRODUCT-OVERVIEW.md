@@ -75,9 +75,19 @@ Multi-site/multi-tenant; workflow editorial berjenjang; kolaborasi real-time; ko
 - Status simpan, preview, publikasi, integrasi, dan error harus jelas.
 
 ## 6. Teknologi dan integrasi
-Editor.js dan CKEditor 5 disetujui sebagai arah rancangan, bukan bukti dependency telah dipasang. Pemetaan dependency per jenis Objek tercatat di Catatan_siANJING_ke-2.md sebagai baseline kandidat; versi, lisensi, kompatibilitas, dan konfigurasi final harus diverifikasi. Google Drive, YouTube, dan embed digunakan hanya pada jenis terkait dengan validasi sumber aman.
+Arah produk yang telah disetujui: Editor.js sebagai block builder, CKEditor 5 untuk Rich Text, SortableJS untuk Navigation/item ordering, Bootstrap 5 sebagai UI baseline, serta katalog 14 jenis Objek. Ini bukan bukti dependency sudah dipasang.
 
-Framework/backend, database, hosting, runtime, dan deployment CMS LT belum ditetapkan. Stack PPID tidak otomatis diwariskan.
+Baseline teknis yang direkomendasikan pada Tahap 3 dan dipakai sebagai dasar rancangan Tahap 4–5:
+- Backend: CodeIgniter 4.7.7; runtime minimum PHP 8.2.
+- Database: MySQL 8.4 LTS, InnoDB, utf8mb4.
+- Frontend build: Vite 8.x; JavaScript ES modules, TypeScript untuk modul kompleks.
+- Public rendering: server-side rendering.
+- Media: persistent local filesystem di luar webroot melalui Storage Adapter.
+- Deployment: cPanel Apache/LiteSpeed; HTTPS; Node.js hanya pada build.
+
+Status CodeIgniter, MySQL, Vite, dan pola media adalah rekomendasi baseline teknis, bukan persetujuan eksplisit pemilik. Versi, lisensi, compatibility, dan security advisory dikunci ulang saat scaffold. CKEditor 5 memerlukan keputusan jalur lisensi sebelum distribusi/produksi. Google Drive, YouTube, dan embed hanya digunakan pada jenis terkait dengan provider allowlist dan validasi sumber aman.
+
+CMS LT tidak mewarisi stack, schema, atau requirement PPID secara otomatis; baseline di atas dipilih dari kebutuhan CMS LT dan batas operasional PHP 8.2/cPanel.
 
 ## 7. Constraint dan isu terbuka
 | Topik | Status |
@@ -91,7 +101,9 @@ Framework/backend, database, hosting, runtime, dan deployment CMS LT belum ditet
 | Hak publish/delete Pengelola Konten | Diizinkan langsung, disetujui |
 | Status halaman/publikasi | Draft dan Terbit; workflow sederhana disetujui |
 | SEO metadata/redirect | Belum dipastikan sebagai scope LT |
-| Hosting/runtime/database | Belum diputuskan |
+| Backend/runtime | Rekomendasi CI4 4.7.7 / PHP 8.2; persetujuan teknologi masih diperlukan |
+| Database | Rekomendasi MySQL 8.4 LTS; kompatibilitas hosting diverifikasi sebelum deployment |
+| Hosting/deployment | Batas operasional cPanel Apache/LiteSpeed dikelola pemilik; kapasitas/provider spesifik bukan blocker desain |
 | Volume dan target performa | Belum diputuskan |
 
 ## 8. Ukuran keberhasilan
