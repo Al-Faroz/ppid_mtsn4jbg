@@ -32,7 +32,7 @@
 | DEP-016 | YouTube IFrame Player API | API eksternal | Terms of Service Google/YouTube | Pemutar video; bukan dependency npm inti. |
 | DEP-017 | Swiper.js | 12.x | MIT | Carousel Testimoni/Card Collection. |
 | DEP-018 | Editor.js tools | Versi kompatibel dengan core | Lisensi per package; umumnya Apache/MIT tetapi wajib periksa | Pilih tools minimal; setiap tool punya schema data dan test sendiri. |
-| DEP-019 | CodeIgniter 4 | 4.7.7 | MIT | Backend framework baseline; PHP 8.2+, pilih PHP 8.4. |
+| DEP-019 | CodeIgniter 4 | 4.7.7 | MIT | Backend framework baseline; PHP 8.2+. |
 | DEP-020 | PHP | 8.2.x minimum | PHP License | Runtime baseline untuk XAMPP lokal; source harus kompatibel PHP 8.2. Hosting cPanel dapat memakai versi lebih baru yang didukung CI4. |
 | DEP-021 | MySQL Server | 8.4 LTS | GPLv2; opsi komersial Oracle | Database; InnoDB + utf8mb4. Periksa ketentuan distribusi bila membundel. |
 | DEP-022 | Vite | 8.4.x | MIT | Frontend build; Node minimal mengikuti versi resmi, pin LTS. |
