@@ -1922,3 +1922,66 @@ Batch ini dibaca langsung dari isi file di branch `main`. Catatan berikut bukan 
 - Status berulang kali membedakan code committed dari acceptance browser; banyak entri menyatakan screenshot desktop/tablet/mobile, CI terbaru, deploy, atau WhatsApp debugger masih perlu diverifikasi.
 - Ada catatan historis berlapis tanggal 19–21 Desember dan beberapa blok status lama; saat menentukan status terkini gunakan bagian paling atas/terbaru, jangan menyimpulkan dari heading lama di bagian bawah.
 - Master §19.4 menegaskan commit implementasi bukan acceptance otomatis dan Teks Kaya V2 belum selesai.
+
+
+## 51. Batch 33 — Dokumen turunan awal dan status historisnya
+
+### `docs/01-identitas-lingkup.md`
+- Dokumen identitas awal proyek, identitas madrasah, visi, struktur organisasi, sejarah, ruang lingkup, dan peran.
+- Masih memuat seed awal dan referensi 2021/2026. Konten institusi di dalamnya tidak otomatis menjadi seed aktif; harus mengikuti DATA-MENU-HALAMAN-SEED dan Master v3.7.
+
+### `docs/02-aturan-dasar-cms.md`
+- Prinsip awal CMS: content-as-data, pemisahan konten/struktur/presentasi, reusable object, konfigurasi, single source of truth, role-based governance, audit, rezim halaman, dan relasi entitas.
+- Dokumen awal ini menjadi bahan sejarah; model aktual sekarang mengikuti Master v3.7 dan schema kanonik.
+
+### `docs/03-model-konten.md`
+- Rancangan model konten generasi awal: Halaman, Objek, relasi halaman_objek, Item Konten, Kategori Data, Tahun, registry jenis objek.
+- Mengandung model taxonomy/placement legacy yang sudah diganti oleh `halaman_blok` tunggal dan keputusan penghapusan kategori. Jangan jadikan relasi legacy sebagai implementasi aktif.
+
+### `docs/04-aturan-per-area.md`
+- Aturan awal per area: landing, halaman dinamis, navigasi, Drive, media, WordPress, SAPA, external links, soft delete, kategori/tahun, pencarian, SEO/redirect, responsive, security, detail item, halaman sistem.
+- Beberapa ketentuan integrasi dan kategori berasal dari arsitektur awal; rekonsiliasi ke Master v3.7 sebelum implementasi.
+
+### `docs/05-hak-akses-role.md`
+- Matriks awal Super Admin dan Operator. Super Admin punya akses sistem/pengguna/menu/settings; Operator mengelola konten.
+- Beberapa kewenangan lama menyebut kategori/tahun/organisasi; hak aktif saat ini mengikuti Master dan controller/route yang benar-benar diimplementasikan.
+
+### `docs/06-aturan-teknis.md`
+- Spesifikasi awal PHP 8.2, ekstensi, MariaDB/MySQL, Apache, Composer, struktur shared hosting, cache, timeout, backup, dan web-cron.
+- Mencatat asumsi environment lokal dan hosting historis; versi runtime deployment harus diverifikasi aktual.
+
+### `docs/07-konten-awal-mockup.md`
+- Dokumen awal mengusulkan instalasi berisi mockup, menu/halaman/objek/organisasi/visi.
+- Ini bertentangan dengan Master v3.7 yang melarang konten dummy publik dan seed editorial. Jangan gunakan daftar mockup lama sebagai data default aktif; fixture hanya di DB test.
+
+### `docs/08-daftar-keputusan-final.md`
+- Rekap keputusan proyek awal (CMS CMA+CDA, Excel sebagai acuan awal, landing tetap, halaman dinamis, reusable object, dan lainnya).
+- Bersifat historis/rekap; bila berbeda dengan Master v3.7, Master yang berlaku.
+
+### `docs/09-yang-tidak-boleh-dilakukan-ai.md`
+- Larangan AI awal: jangan hardcode taxonomy/tahun/SAPA/menu/jenis konten; jangan duplikasi objek; jangan membuat form permohonan/pengaduan; dokumen Drive tidak diupload ke server.
+- Prinsip keamanan dan no-fabrication masih relevan, tetapi rincian aktif ditentukan Master v3.7.
+
+### `docs/10-panduan-kerja-ai.md`
+- Siklus kerja: baca AGENTS/ringkasan/Master/STATUS, periksa HEAD dan perubahan, telusuri data→controller/service→renderer/view→CSS→test, perbaiki akar masalah, tambah regression test, gunakan ppid_test, periksa diff/secret, commit main, update STATUS/CHANGELOG.
+- Menetapkan acceptance Page Editor, Album Foto, Embed Internal, Landing Page, dan verifikasi. Panduan ini harus diterapkan bersama instruksi AGENTS.
+
+### `docs/11-struktur-menu-halaman.md`
+- Struktur menu/halaman hasil Excel versi arsip v2.4: 8 grup menu, 35 halaman, 33 submenu, 2 menu langsung; memetakan nama/kode/slug dan arahan isi.
+- Dokumen ini diberi label arsip v2.4. Master v3.7 menunjuk DATA-MENU-HALAMAN-SEED.md sebagai acuan aktif; jangan menganggap seluruh seed lama masih valid tanpa rekonsiliasi.
+
+### `docs/12-skema-database.md`
+- Desain database generasi awal: konvensi, diagram relasi, registry, konten, taxonomy/file, navigasi, organisasi, sistem, integrasi, auth/settings, aturan data, uploads, patch/seeder tanpa migrasi CI4, akses, kompatibilitas MySQL/MariaDB.
+- Diagram awal masih menampilkan `halaman_objek` dan `kategori_data`; schema aktual saat ini memakai `halaman_blok` dan tidak mengaktifkan taxonomy kategori. Gunakan database/schema.sql dan Master v3.7 sebagai rujukan aktif.
+
+### `docs/13-kontrak-integrasi.md`
+- Kontrak integrasi generasi awal untuk Drive (parse link tanpa OAuth), WordPress API, SAPA, external links dan web-cron.
+- Desain Google Drive Album saat ini telah berevolusi menjadi Drive API/service account, trusted folders, public-reader permissions, snapshot, dan sync log; WordPress/SAPA kini adapter+cache sesuai Master.
+
+### `docs/14-desain-ui.md`
+- Design system awal: warna, kerangka Opsi B, komponen, struktur menu admin Sneat, editor/library, accessibility, aset dan kedalaman visual.
+- Bagian awal dapat berbeda dari revisi Green Glass normatif pada Master §18. Ikuti Master untuk implementasi visual terbaru.
+
+### `docs/15-alur-kerja-repo.md`
+- Workflow main-only: periksa main, jangan menimpa perubahan, unit perubahan terukur, jalankan lint/test, commit/push, laporkan SHA dan bukti, pemilik proyek pull/test.
+- Menetapkan perlindungan database, rahasia, dan lingkungan lokal. Selaras dengan AGENTS pada prinsip main-only dan tidak mengarang hasil verifikasi.
