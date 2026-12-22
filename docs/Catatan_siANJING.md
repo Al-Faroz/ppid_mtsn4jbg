@@ -1,7 +1,7 @@
 # Catatan Pembacaan Kode PPID — Peta dan Log
 
 > Dokumen kerja untuk memahami implementasi repository sebelum merancang website CI4 baru.
-> Basis pemetaan: branch `main`, tree SHA `9097016cb06c34bc63843b2d4f2b26910b9f0a78`.
+> Basis pemetaan: branch `main`, tree SHA `1a82ecb4a6dd3f66c7ab3b260c1046580196eb15`.
 > Status dokumen ini: **peta awal selesai; pembacaan file per file belum selesai**.
 
 ## 1. Batas pembacaan
@@ -15,23 +15,23 @@
 
 ## 2. Peta repository
 
-Hasil tree recursive branch `main`: **376 file**. Angka ini mencakup source, dokumentasi, aset, file runtime, dan file pendukung; bukan berarti 376 file harus dibaca sebagai kode aplikasi.
+Hasil tree recursive branch `main`: **377 file**. Angka ini mencakup source, dokumentasi, aset, file runtime, dan file pendukung; bukan berarti 376 file harus dibaca sebagai kode aplikasi.
 
 | Area | Jumlah file | Perlakuan |
 |---|---:|---|
 | Root repository | 16 | Baca file kendali proyek, dependency, konfigurasi, dan entry point yang relevan |
 | `.github/workflows` | 1 | Baca workflow CI |
-| `app/` seluruh subfolder | 115 | Area utama; pisahkan konfigurasi skeleton dari kode PPID |
-| `assets/` | 88 | Baca CSS/JS aplikasi; inventaris aset statis dan library UI tanpa membedah file biner |
-| `database/` | 3 | Baca fixture dan konfigurasi/berkas database yang ada |
+| `app/` seluruh subfolder | 150 | Area utama; pisahkan konfigurasi skeleton dari kode PPID |
+| `assets/` | 83 | Baca CSS/JS aplikasi; inventaris aset statis dan library UI tanpa membedah file biner |
+| `database/` | 12 | Baca fixture dan konfigurasi/berkas database yang ada |
 | `database/patches/` | 9 | Baca patch SQL satu per satu dan catat dampaknya |
-| `docs/` | 48 | Dokumen normatif dan petunjuk kerja; bukan pengganti pembacaan kode |
+| `docs/` | 49 | Dokumen normatif dan petunjuk kerja; bukan pengganti pembacaan kode |
 | `public/` | 1 | Baca entry/aturan publik yang ada |
 | `scripts/` | 8 | Baca script operasional satu per satu |
-| `tests/` seluruh subfolder | 46 | Baca test dan test support; hubungkan dengan fitur yang diuji |
+| `tests/` seluruh subfolder | 47 | Baca test dan test support; hubungkan dengan fitur yang diuji |
 | `uploads/` | 2 | Inventaris file; tidak menganggap data upload sebagai source code |
 | `vendor/` | 1 | Dependency eksternal; tidak dibedah sebagai kode proyek |
-| `writable/` | 4 | Runtime/generated; tidak dibaca sebagai source aplikasi |
+| `writable/` | 7 | Runtime/generated; tidak dibaca sebagai source aplikasi |
 
 ### 2.1 Peta rinci folder aplikasi
 
