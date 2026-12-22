@@ -38,7 +38,17 @@ sequenceDiagram
       A->>R: Replace/update placements
       R->>DB: Persist rows + relations
       DB-->>R: OK
+      A->>AUD: Insert page.layout.updated event
+      AUD->>DB: INSERT audit_events
+      A->>OUT: Enqueue affected page cache invalidation
+      OUT->>DB: INSERT cache_invalidation_jobs
       A->>DB: COMMIT
+      A->>Cache: Process invalidation after commit
+      alt Cache invalidation fails
+        Cache-->>A: Keep job pending; bypass affected cache until retry
+      else Cache invalidation succeeds
+        Cache-->>A: Invalidated
+      end
       A-->>C: Saved version
       C-->>UI: 200 + saved timestamp/version
       UI-->>U: Status tersimpan
@@ -144,6 +154,8 @@ sequenceDiagram
   participant P as Permission Policy
   participant S as Storage Adapter
   participant DB as MySQL
+  participant AUD as Audit Writer
+  participant OUT as Cache Invalidation Outbox
   U->>UI: Pilih dan upload file
   UI->>C: Multipart upload
   C->>A: Execute upload
@@ -156,9 +168,11 @@ sequenceDiagram
   else Valid
     A->>S: Store binary (temporary key)
     S-->>A: Storage key
-    A->>DB: BEGIN + insert metadata
-    alt DB commit success
-      A->>DB: COMMIT
+    A->>DB: BEGIN
+    A->>DB: Insert media_assets metadata
+    A->>AUD: Insert media.uploaded event
+    AUD->>DB: INSERT audit_events
+    A->>DB: COMMIT
       A-->>C: Asset metadata
       C-->>UI: 201 Created
     else DB failure
@@ -255,6 +269,7 @@ sequenceDiagram
     A->>DB: Set deleted_at/deleted_by (Menu includes Submenu)
     A->>AUD: Insert entity.trashed event
     A->>OUT: Enqueue affected public cache invalidation
+    OUT->>DB: INSERT cache_invalidation_jobs
     A->>DB: COMMIT
     A-->>UI: Item appears in Trash
   end
@@ -268,12 +283,18 @@ sequenceDiagram
   else Restore
     A->>DB: BEGIN; clear deleted_at/deleted_by
     A->>AUD: Insert entity.restored event
+    A->>OUT: Enqueue affected cache invalidation
+    OUT->>DB: INSERT cache_invalidation_jobs
     A->>DB: COMMIT
+    A->>OUT: Process invalidation after commit
     A-->>UI: Restored
   else Permanent purge permitted
     A->>DB: BEGIN; hard delete entity rows
     A->>AUD: Insert entity.purged event
+    A->>OUT: Enqueue affected cache invalidation
+    OUT->>DB: INSERT cache_invalidation_jobs
     A->>DB: COMMIT; audit row retained
+    A->>OUT: Process invalidation after commit
     A-->>UI: Permanently deleted
   end
 ```
