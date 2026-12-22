@@ -1,55 +1,43 @@
-# 01 — System Context Diagram
+# 01 — System Context — CMS LT
 
-**Versi:** 0.3.0-draft | **Status:** Rancangan berdasarkan keputusan Tahap 2; bukan integrasi yang sudah berjalan.
+**Versi:** 0.4.0-draft | **Status:** baseline arsitektur Tahap 3.
 
-## 1. Aktor dan sistem eksternal
-- Administrator Sistem: akun, role/permission, konfigurasi sistem.
-- Pengelola Konten: Page, Navigation, Page Block, Object Instance, Media; publish/delete langsung.
-- Pengunjung Publik: membaca Page berstatus Terbit.
-- Google Drive API: sumber eksternal Album Foto Google Drive; credential dikelola server.
-- YouTube IFrame Player API: pemutar eksternal Video/Video Gallery di browser.
-
-Email, analytics, payment, newsletter, dan identity provider eksternal tidak termasuk baseline.
-
-## 2. Context diagram
+## Tujuan
+Menunjukkan batas CMS LT, aktor, dan sistem eksternal. CMS LT mengelola satu website.
 
 ~~~mermaid
 flowchart LR
-  SA["Administrator Sistem"]
-  KC["Pengelola Konten"]
-  PUB["Pengunjung Publik"]
-  subgraph TRUST["Trust boundary — CMS LT"]
-    CMS["CMS LT — single website"]
-    AUTH["Management Area: Auth + Permission"]
-    DOMAIN["Page / Navigation / Object Manager"]
-    RENDER["Public Page Renderer"]
-    DRIVEAD["Google Drive Adapter"]
-    AUTH --> DOMAIN
-    DOMAIN --> RENDER
-    DOMAIN --> DRIVEAD
-  end
-  DRIVE["Google Drive API"]
-  YT["YouTube IFrame Player API"]
-  SA -->|"akun, role, konfigurasi"| AUTH
-  KC -->|"konten, susunan, publikasi"| AUTH
-  PUB -->|"HTTP(S) request"| RENDER
-  RENDER -->|"HTML halaman Terbit"| PUB
-  DRIVEAD <-->|"metadata dan foto sesuai izin"| DRIVE
-  RENDER -->|"embed player"| YT
+  Admin["Administrator Sistem"]
+  Content["Pengelola Konten"]
+  Visitor["Pengunjung Publik"]
+  CMS["CMS LT<br/>CI4 Modular Monolith"]
+  DB[("MySQL 8.4")]
+  FS[("Persistent Media Storage")]
+  Drive["Google Drive API"]
+  YouTube["YouTube IFrame Player API"]
+  SMTP["Email / SMTP<br/>opsional untuk reset akun"]
+  Admin -->|"Kelola akun, role, konfigurasi"| CMS
+  Content -->|"Kelola Page, Navigation, Object, Media; publish/delete"| CMS
+  Visitor -->|"Baca halaman Terbit"| CMS
+  CMS <-->|"Query dan transaksi"| DB
+  CMS <-->|"Simpan/ambil media melalui adapter"| FS
+  CMS <-->|"Ambil metadata/foto album sesuai izin"| Drive
+  Visitor -->|"Putar video embed"| YouTube
+  CMS -.->|"Email transaksional bila diaktifkan"| SMTP
 ~~~
 
-## 3. Data flow dan kontrol
+## Aktor
+- **Administrator Sistem:** mengelola akun, role/permission, konfigurasi sistem.
+- **Pengelola Konten:** mengelola Page, Navigation, Page Block, Object, media, preview, publish/unpublish, dan delete sesuai permission.
+- **Pengunjung Publik:** hanya membaca Page berstatus Terbit yang boleh diakses publik.
 
-| Alur | Data | Kontrol |
-|---|---|---|
-| Administrator → Management | akun, role, konfigurasi | session, CSRF, permission server-side |
-| Pengelola → Management | metadata, blok, object config, media, publish/delete | validasi, permission, audit, transaksi |
-| Pengunjung → Renderer | request path/slug | hanya Page Terbit; output encoding |
-| CMS ↔ Drive | folder/file metadata dan foto | server-side API, secret aman, quota/error state |
-| Browser → YouTube | video ID/embed | provider allowlist, privacy/embed policy |
+## Sistem eksternal
+- **Google Drive API:** sumber foto untuk Objek Album Foto; credential dan pemanggilan API berada di server.
+- **YouTube IFrame Player API:** pemutaran video pada halaman publik; URL/video ID divalidasi.
+- **SMTP:** opsional untuk reset password/notifikasi sistem; tidak menjadi dependensi fitur konten inti.
 
-## 4. Belum ditentukan
-Hosting, domain, CDN, storage provider, SMTP, analytics, monitoring, dan identity provider. Jangan digambarkan seolah telah tersedia.
-
-## 5. Sumber
-Product Overview; FR-001–075; DEP-009 dan DEP-016; keputusan single-site dan role Tahap 2.
+## Batas
+- Satu deployment CMS LT melayani management dan public site.
+- Browser tidak terhubung langsung ke database atau filesystem privat.
+- Sistem eksternal tidak menjadi sumber kebenaran konten Page; kegagalan provider ditampilkan sebagai status integrasi.
+- Google Drive dan YouTube hanya digunakan oleh jenis Objek yang memerlukannya.
