@@ -1488,3 +1488,33 @@ Batch ini dibaca langsung dari isi file di branch `main`. Catatan berikut bukan 
 
 ### tests/unit/LoginAttemptPolicyTest.php
 - Menguji empat kegagalan tidak lockout, kegagalan kelima memicu lockout, dan jumlah lebih tinggi tetap terkunci.
+
+
+## 41. Batch 23 — Kontrak SEO, bridge, trusted source, dan Google auth
+
+### tests/unit/PublicSeoConfigurationTest.php
+- Menguji layout publik memakai setting SEO global dan metadata sosial, picker gambar OG dari Media Library, serta noindex untuk preview/mockup.
+
+### tests/unit/PublicSeoInfrastructureTest.php
+- Menguji route sitemap, deklarasi sitemap di robots.txt, hanya halaman publish/non-mockup masuk sitemap, MIME XML, prioritas SEO homepage, dan MIME gambar OG lokal dinamis.
+- Test ini secara eksplisit mengharapkan og:image:width/height tidak ada pada layout.
+
+### tests/unit/PublicSocialImageContractTest.php
+- Menguji metadata gambar sosial raster, OG secure_url/type/width/height, Twitter image, route seo/og-image.png, dan output imagepng controller.
+- Temuan kontrak: test ini mengharapkan og:image:width dan og:image:height ada, berlawanan dengan PublicSeoInfrastructureTest yang mengharapkan keduanya tidak ada. Ini konflik assertion antar-test; belum diverifikasi dengan menjalankan PHPUnit.
+
+### tests/unit/PublicWordPressNewsBridgeContractTest.php
+- Menguji bridge Embed HTML ke endpoint cache lokal WordPress: limit dataset 100, batas jumlah 24, sanitasi substring, route API, script bridge, request/response message source validation, same-origin credentials, CSP connect-src none, iframe sandbox scripts-only tanpa allow-same-origin.
+
+### tests/unit/RichTextPasteContractTest.php
+- Regression contract paste HTML dari clipboard; memastikan format Word/Excel dan tabel dipertahankan melalui allowlist, atribut colspan/rowspan, URL aman, serta script/style/iframe/object/embed dibuang.
+
+### tests/unit/TaxonomySeederContractTest.php
+- Memastikan PpidTaxonomySeeder tidak membuat kategori atau tahun default.
+
+### tests/unit/TrustedSourceRegistryTest.php
+- Menguji parsing folder Drive unik dan valid, mencegah penghapusan/perubahan identitas sumber yang sedang direferensikan, validasi origin HTTPS/path prefix Embed Internal, dan penolakan path traversal/URL eksternal/unknown source.
+
+### tests/unit/GoogleServiceAccountTokenProviderTest.php
+- Membuat credential RSA temporer untuk menguji JWT OAuth service account, token bearer yang di-cache singkat, endpoint Google token tanpa redirect, issuer/scope/audience claims.
+- Menguji penolakan credential file di dalam repository, response OAuth malformed, dan kegagalan tertutup saat credential kosong sebelum request jaringan.
