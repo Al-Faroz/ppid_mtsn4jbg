@@ -10,12 +10,9 @@ Status publikasi hanya Draft dan Terbit. Tidak ada Review/Approved/Scheduled pad
 stateDiagram-v2
   [*] --> Draft: create
   Draft --> Terbit: publish / permission + validation
-  Terbit --> Draft: unpublish / permission
-  Terbit --> Draft: unpublish before Trash
+  Terbit --> Draft: unpublish / permission (required before Trash)
   Draft --> Trash: move to Trash / permission + no blocking reference
-  Trash --> Draft: restore if prior status was Draft
-  Trash --> Aktif: restore if prior status was Aktif
-  Trash --> Nonaktif: restore if prior status was Nonaktif
+  Trash --> Draft: restore / conflict checks
   Trash --> [*]: permanent purge / permission + no references
 ```
 
