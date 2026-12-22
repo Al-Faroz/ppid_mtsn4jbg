@@ -1,77 +1,102 @@
-# Architecture Decisions
+# Architecture Decisions — CMS LT
 
-**Versi:** 0.3.0-draft — 22 Desember 2026  
-Status Accepted hanya untuk keputusan produk/arah domain yang disetujui pemilik. Rancangan teknis lain tetap Proposed.
+**Versi:** 0.4.0-draft | **Tanggal:** 22 Desember 2026  
+**Status:** keputusan domain yang telah disetujui dipisahkan dari baseline arsitektur yang direkomendasikan. Proposal teknis di bawah menjadi rancangan kerja Tahap 3; tidak diklaim sebagai persetujuan eksplisit pemilik.
 
 ## ADR-001 — Single-site boundary
-- Status: **Accepted**
-- Konteks: CMS LT mengelola satu website.
-- Keputusan: satu instalasi untuk satu website; tidak ada tenant selector atau tenant_id lintas tabel.
-- Konsekuensi: slug unik dalam satu situs; ekspansi multi-site butuh keputusan dan migrasi baru.
-- Sumber: keputusan pemilik Tahap 2.
+- Status: **Disetujui pemilik**
+- Satu instalasi CMS mengelola satu website. Tidak ada tenant selector atau tenant_id lintas tabel.
+- Slug Page unik dalam website.
 
 ## ADR-002 — Modular monolith
-- Status: **Proposed**
-- Konteks: Page, Navigation, Page Block, Object, Media, Auth, dan Audit saling terkait; volume dan tim belum diketahui.
+- Status: **Rekomendasi baseline**
 - Pilihan: modular monolith, microservices, serverless composition.
-- Usulan: satu aplikasi deployable dengan layer presentation, application, domain, infrastructure dan batas modul eksplisit.
-- Alasan: transaksi lintas Page/Block/Object lebih sederhana; microservices menambah biaya distribusi dan observability tanpa dasar kebutuhan.
-- Risiko: disiplin dependency dan scaling bersama; mitigasi kontrak modul dan ownership data.
-- Persetujuan: Menunggu pemilik.
+- Keputusan rancangan: satu aplikasi CI4 yang dapat di-deploy sebagai satu unit, dibagi ke modul domain dengan kontrak dan kepemilikan data yang jelas.
+- Alasan: Page, Navigation, Block, Object, Media, Auth, dan Audit memerlukan transaksi dan konsistensi lintas domain; skala/tim belum memberi alasan untuk microservices.
+- Konsekuensi: batas modul harus dijaga; komunikasi antarmodul melalui application service/contract, bukan akses tabel silang sembarang.
+- Microservices ditolak sebagai baseline V1 karena menambah deployment, observability, jaringan, dan distributed transaction tanpa kebutuhan terukur.
 
-## ADR-003 — Management dan public rendering
-- Status: **Proposed**
-- Pilihan: aplikasi terpisah, satu aplikasi dengan route/layout boundary, headless API + frontend terpisah.
-- Usulan: satu backend melayani management dan public rendering; route, auth, layout, cache, dan policy dipisah. Headless bukan baseline V1.
-- Alasan: satu domain model dan preview/public rendering konsisten.
-- Persetujuan: Menunggu pemilik.
+## ADR-003 — Satu backend untuk management dan public site
+- Status: **Rekomendasi baseline**
+- CI4 melayani area management dan public site pada satu deployment.
+- Route group, layout, autentikasi, permission, cache, dan error boundary dipisahkan.
+- Public renderer tidak memuat session manager jika tidak diperlukan; halaman publik dapat di-cache terpisah.
+- Headless API + frontend terpisah bukan baseline V1 karena tidak ada kebutuhan multi-client yang disetujui.
 
 ## ADR-004 — Page dan Navigation terpisah
-- Status: **Accepted**
-- Keputusan: Page menyimpan metadata/konten; Menu/Submenu menyimpan struktur dan referensi tujuan Page. Menghapus/menonaktifkan node navigasi tidak menghapus Page.
-- Sumber: Catatan_siANJING_ke-2.md §13 dan keputusan produk.
-- Konsekuensi: Page Manager dan Navigation Manager berbeda.
+- Status: **Disetujui pemilik**
+- Page Manager mengelola seluruh halaman. Navigation Manager mengelola Menu/Submenu dalam tree.
+- Menghapus/menonaktifkan node navigasi tidak menghapus Page.
 
 ## ADR-005 — Object Instance reusable dan placement terpisah
-- Status: **Accepted**
-- Keputusan: Object Type Registry mendefinisikan katalog; Object Instance menyimpan konfigurasi; Page Block adalah placement/referensi pada Page. Melepas placement tidak menghapus instance.
-- Sumber: Catatan_siANJING_ke-2.md §15 dan Data & Content Rules.
+- Status: **Disetujui pemilik**
+- Object Type adalah katalog/registry; Object Instance adalah data/config yang reusable; Page Block adalah placement pada halaman.
+- Melepas placement tidak menghapus instance. Perubahan instance reusable harus menunjukkan seluruh halaman pemakai sebelum disimpan.
 
-## ADR-006 — Draft dan Terbit tanpa approval berjenjang
-- Status: **Accepted**
-- Keputusan: lifecycle publikasi baseline Draft/Terbit; Pengelola Konten yang berhak dapat publish/unpublish langsung; tidak ada Reviewer/Publisher/approval queue.
-- Sumber: keputusan pemilik Tahap 2.
+## ADR-006 — Draft/Terbit tanpa approval berjenjang
+- Status: **Disetujui pemilik**
+- Lifecycle publikasi V1: Draft dan Terbit. Pengelola Konten yang memiliki izin dapat publish/unpublish dan menghapus langsung. Tidak ada approval queue.
 
-## ADR-007 — Registry Objek dan payload fleksibel terkontrol
-- Status: **Proposed**
-- Pilihan: tabel khusus per jenis, satu JSON blob tanpa validasi, registry + config/item terstruktur.
-- Usulan: registry Object Type; Object Instance dengan konfigurasi JSON tervalidasi per jenis; Object Item untuk koleksi; relasi inti tetap relational/FK.
-- Alasan: menghindari schema explosion tanpa menghilangkan constraint inti.
-- Risiko: schema versioning dan query JSON; mitigasi validator per jenis, config_version, indeks sesuai kebutuhan nyata.
-- Persetujuan: Menunggu pemilik.
+## ADR-007 — Object registry + konfigurasi tervalidasi
+- Status: **Rekomendasi baseline**
+- Gunakan Object Type Registry, Object Instance, Object Item, dan JSON config tervalidasi per jenis.
+- Relasi inti tetap relational/FK; JSON tidak menggantikan Page, placement, media, user, atau audit relation.
+- Setiap jenis memiliki schema_version/config_version, validator, form, dan renderer.
+- Tabel khusus per jenis hanya ditambahkan bila query, constraint, atau volume nyata menuntutnya.
 
-## ADR-008 — Provider adapter
-- Status: **Proposed**
-- Keputusan usulan: Drive, YouTube, dan Storage diakses melalui adapter infrastructure; domain memakai kontrak internal dan error mapping.
-- Risiko: perlu kontrak dan pengujian provider; secret/quota dikelola adapter.
-- Persetujuan: Menunggu pemilik.
+## ADR-008 — Adapter untuk provider eksternal dan storage
+- Status: **Rekomendasi baseline**
+- Domain berkomunikasi dengan kontrak internal; adapter menangani Google Drive, YouTube, filesystem, dan kelak S3-compatible storage.
+- Adapter mengelola kredensial, quota, timeout, retry terbatas, validasi URL/host, dan pemetaan error provider.
+- Provider outage tidak boleh disamarkan sebagai data kosong.
 
-## ADR-009 — Transaksi operasi kritis
-- Status: **Proposed**
-- Usulan: save layout, create-from-page, reorder, publish, delete/reuse dan audit terkait memakai transaksi konsisten; audit ditulis dalam transaksi yang sama bila diwajibkan.
-- Risiko: lock contention; transaksi pendek dan lock order konsisten.
-- Persetujuan: Menunggu pemilik.
+## ADR-009 — Transaksi dan audit atomik
+- Status: **Rekomendasi baseline**
+- Setiap operasi multi-entitas memiliki application use case dan transaksi DB yang eksplisit.
+- Mutasi yang wajib diaudit menulis Audit Event dalam transaksi yang sama; jika audit gagal, mutasi dibatalkan.
+- Reorder Navigation, simpan Page layout, create-from-page, publish/unpublish, dan delete Object menggunakan transaksi.
+- Gunakan lock pada baris induk saat memeriksa referensi Object/Media untuk mencegah race condition.
 
-## ADR-010 — Preview tidak memublikasikan
-- Status: **Proposed**
-- Usulan: preview draft memakai renderer yang sama dalam mode terproteksi; tidak mengubah status Page atau cache publik.
-- Token preview, expiry, revocation, dan session model TBD.
-- Persetujuan: Menunggu pemilik.
+## ADR-010 — Preview draft terproteksi
+- Status: **Rekomendasi baseline**
+- Preview memakai PageRenderer yang sama dengan public site, tetapi mengambil draft dan melewati cache publik.
+- Akses memakai session terautentikasi + permission preview; token bertanda tangan/expiry hanya jika preview lintas sesi diperlukan.
+- Preview tidak mengubah status publikasi.
 
 ## ADR-011 — Media storage abstraction
-- Status: **Proposed**
-- Usulan: Media Asset menyimpan metadata/storage key; Storage Adapter dapat memakai local atau object storage. Public/private delivery dipisah.
-- Persetujuan: Menunggu pemilik.
+- Status: **Rekomendasi baseline**
+- Storage Adapter dengan provider V1 filesystem lokal persisten di luar webroot.
+- Database menyimpan metadata dan storage key. Akses file melewati Media Delivery yang memeriksa visibility.
+- Adapter dapat ditambah S3-compatible tanpa mengubah domain.
+
+## ADR-012 — Page Block sebagai sumber tunggal susunan halaman
+- Status: **Rekomendasi baseline**
+- Satu Page memiliki urutan Page Block. Blok Teks Kaya menyimpan konten native; blok Object hanya menyimpan FK Object Instance.
+- Tidak ada tabel placement kedua atau duplikasi urutan pada Object Instance.
+- Penyimpanan seluruh susunan halaman atomik.
+
+## ADR-013 — Rendering server-side
+- Status: **Rekomendasi baseline**
+- HTML dasar halaman dan metadata dihasilkan server-side.
+- JS hanya mengaktifkan interaksi komponen yang memerlukannya.
+- Semua jenis Objek memiliki renderer terdaftar dan fallback error yang tidak membocorkan detail internal.
+
+## ADR-014 — Penghapusan dan lifecycle data
+- Status: **Rekomendasi baseline**
+- Page yang terbit tidak dihapus diam-diam; aksi delete meminta konfirmasi dan memeriksa referensi Navigation.
+- Object Instance yang direferensikan Page Block tidak dapat dihapus.
+- Media yang masih digunakan tidak dapat dihapus.
+- Audit Event append-only; akun yang dihapus dinonaktifkan/anonymized sesuai kebijakan, bukan menghapus jejak historis.
+
+## ADR-015 — Single-role V1 dengan skema extensible
+- Status: **Rekomendasi baseline**
+- Setiap akun memiliki satu role utama pada V1 (Administrator Sistem atau Pengelola Konten).
+- Skema user_roles tetap disiapkan agar evolusi multi-role tidak memerlukan redesign, tetapi unique constraint satu user aktif satu role diterapkan pada service sampai kebutuhan berubah.
+
+## ADR-016 — Tidak ada konten dummy produksi
+- Status: **Aturan proyek**
+- Seed produksi hanya membuat data sistem minimum yang diperlukan (role, permission, settings default kosong).
+- Fixture sintetis hanya pada database test terisolasi. Website baru menampilkan empty state sampai konten resmi dimasukkan.
 
 ## Aturan perubahan
-ADR Accepted tidak diubah diam-diam. Revisi membuat ADR pengganti dan menandai keputusan lama Superseded. ADR Proposed bukan instruksi implementasi final.
+Keputusan yang telah disetujui pemilik tidak diubah diam-diam. Rekomendasi baseline yang belum disetujui tetap diberi status rekomendasi; persetujuan dapat dicatat kemudian tanpa menulis ulang riwayat. CMS LT tidak mewarisi schema atau requirement PPID secara otomatis.
