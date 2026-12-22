@@ -1,6 +1,6 @@
 # 10 — Data & Content Rules
 
-**Versi:** 0.2.0-draft | **Status:** Baseline konseptual Tahap 2; menunggu review.  
+**Versi:** 0.2.1-draft | **Status:** Baseline konseptual; keputusan cakupan situs dan workflow Tahap 2 telah disetujui.  
 Dokumen ini bukan ERD atau schema fisik final.
 
 ## 1. Prinsip data
@@ -33,13 +33,14 @@ Nama tabel, kolom, tipe data, relasi fisik, dan teknologi database belum diputus
 
 ## 3. Page dan slug
 - Setiap Page memiliki identifier stabil yang tidak bergantung pada judul.
-- Slug menjadi bagian alamat publik dan unik dalam scope situs.
-- Scope keunikan menunggu keputusan single-site/multi-site.
+- Slug menjadi bagian alamat publik dan unik dalam satu website (single-site).
 - Perubahan judul tidak otomatis mengubah slug tanpa aturan yang disetujui.
 - Slug divalidasi dan dinormalisasi di server; karakter, panjang, reserved route, dan transliterasi TBD.
 - Page dapat ada tanpa Menu/Submenu.
 - Page non-publik tidak dapat diakses pengunjung umum; preview memerlukan hak.
-- Status draft/published/archive, jadwal, revisi, rollback, dan restore belum memiliki lifecycle final.
+- Status publikasi baseline adalah Draft dan Terbit.
+- Perubahan ke status Terbit dilakukan langsung oleh Pengelola Konten yang berhak; tidak ada tahap persetujuan berjenjang.
+- Jadwal publikasi, revisi, rollback, archive, dan restore belum ditetapkan.
 
 ## 4. Navigation
 - Menu/Submenu adalah struktur navigasi, bukan pemilik konten Page.
@@ -126,7 +127,7 @@ Field di atas panduan konseptual, bukan schema final.
 - Sebelum Page/Objek/media dihapus, periksa relasi dan tampilkan dampak.
 
 ## 13. Isu terbuka
-Model fisik database; scope slug; lifecycle publikasi; revision/rollback/soft delete; payload Editor.js dan mapping CKEditor 5; konfigurasi per jenis Objek; batas file/item/dataset; storage dan retensi media; klasifikasi data pribadi; retensi audit; concurrency; provider dan freshness integrasi.
+Model fisik database; revision/rollback/soft delete; payload Editor.js dan mapping CKEditor 5; konfigurasi per jenis Objek; batas file/item/dataset; storage dan retensi media; klasifikasi data pribadi; retensi audit; concurrency; provider dan freshness integrasi.
 
 ## 14. Sumber
 Catatan_siANJING_ke-2.md §§2–5, 10–15; Master_Dokumen_Utama.md §§8, 10–13; Product Overview 01 dan Functional Requirements 02. Kode CMS lama hanya referensi historis.
