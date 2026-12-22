@@ -11,9 +11,8 @@ stateDiagram-v2
   [*] --> Draft: create
   Draft --> Terbit: publish / permission + validation
   Terbit --> Draft: unpublish / permission
+  Terbit --> Draft: unpublish before Trash
   Draft --> Trash: move to Trash / permission + no blocking reference
-  Terbit --> Draft: unpublish before delete
-  Draft --> Trash: move to Trash / permission
   Trash --> Draft: restore / conflict checks
   Trash --> [*]: permanent purge / permission + no references
 ```
@@ -23,10 +22,10 @@ stateDiagram-v2
 | Baru | Draft | Create Page | page.create; metadata valid | Simpan Page |
 | Draft | Terbit | Publish | page.publish; konten valid | published_at/by; invalidate cache |
 | Terbit | Draft | Unpublish | page.publish; konfirmasi | Hilangkan dari publik; invalidate cache |
-| Draft | Deleted | Delete | page.delete; relasi aman | Audit; hapus sesuai aturan |
+| Draft | Trash | Move to Trash | page.delete; tidak menjadi target Navigation | deleted_at/deleted_by; audit |
 | Terbit | Draft | Sebelum delete | Unpublish dahulu | Tidak menghapus konten yang masih publik |
 
-Trash adalah lifecycle penghapusan terpisah dari status publikasi. Page Terbit harus di-unpublish sebelum masuk Trash. Page yang masih menjadi target Menu/Submenu harus dilepas atau dialihkan dahulu. Restore memeriksa slug/relasi; permanent purge adalah operasi terpisah dan tidak menghapus Audit Event.
+Trash adalah lifecycle penghapusan terpisah dari status publikasi. Page Terbit harus di-unpublish sebelum masuk Trash. Page yang masih menjadi target Menu/Submenu harus dilepas atau dialihkan dahulu. Restore memeriksa slug/relasi; permanent purge adalah operasi terpisah dan tidak menghapus Audit Event. Cache invalidation job dibuat dalam transaksi yang sama dan diproses setelah commit.
 
 ## 2. Navigation node lifecycle
 
