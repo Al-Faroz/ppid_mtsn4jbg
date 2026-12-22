@@ -1,6 +1,6 @@
 # 08 — State Lifecycle
 
-**Versi:** 0.3.0-draft | **Status:** State bisnis V1 dan transisi utama dirumuskan; revision/rollback tidak termasuk baseline.
+**Versi:** 0.3.0-draft | **Status:** State bisnis V1 diselaraskan dengan keputusan pemilik 22-12-2026; revision history dan rollback konten tidak termasuk baseline.
 
 ## 1. Page publication lifecycle
 
@@ -11,8 +11,11 @@ stateDiagram-v2
   [*] --> Draft: create
   Draft --> Terbit: publish / permission + validation
   Terbit --> Draft: unpublish / permission
-  Draft --> [*]: delete / permission + no blocking reference
+  Draft --> Trash: move to Trash / permission + no blocking reference
   Terbit --> Draft: unpublish before delete
+  Draft --> Trash: move to Trash / permission
+  Trash --> Draft: restore / conflict checks
+  Trash --> [*]: permanent purge / permission + no references
 ```
 
 | Dari | Ke | Trigger | Guard | Efek |
@@ -23,7 +26,7 @@ stateDiagram-v2
 | Draft | Deleted | Delete | page.delete; relasi aman | Audit; hapus sesuai aturan |
 | Terbit | Draft | Sebelum delete | Unpublish dahulu | Tidak menghapus konten yang masih publik |
 
-Deleted adalah kondisi penghapusan data, bukan status publikasi. Strategi soft delete/restore final mengikuti keputusan data dan audit; tidak boleh diasumsikan.
+Trash adalah lifecycle penghapusan terpisah dari status publikasi. Page Terbit harus di-unpublish sebelum masuk Trash. Page yang masih menjadi target Menu/Submenu harus dilepas atau dialihkan dahulu. Restore memeriksa slug/relasi; permanent purge adalah operasi terpisah dan tidak menghapus Audit Event.
 
 ## 2. Navigation node lifecycle
 
@@ -32,8 +35,10 @@ stateDiagram-v2
   [*] --> Nonaktif: create default
   Nonaktif --> Aktif: activate
   Aktif --> Nonaktif: deactivate
-  Aktif --> Deleted: delete / no blocking relation
-  Nonaktif --> Deleted: delete / no blocking relation
+  Aktif --> Trash: move to Trash / no blocking relation
+  Nonaktif --> Trash: move to Trash / no blocking relation
+  Trash --> Aktif: restore / conflict checks
+  Trash --> [*]: permanent purge / no references
 ```
 
 Aktif/nonaktif tidak sama dengan Draft/Terbit. Node aktif hanya tampil jika tujuan valid dan Page tujuan dapat diakses publik. Deactivate tidak menghapus Page.
@@ -42,16 +47,18 @@ Aktif/nonaktif tidak sama dengan Draft/Terbit. Node aktif hanya tampil jika tuju
 
 ```mermaid
 stateDiagram-v2
-  [*] --> DraftObject: create
-  DraftObject --> Aktif: activate after validation
-  Aktif --> Nonaktif: deactivate
-  Nonaktif --> Aktif: activate
-  DraftObject --> Deleted: delete if unused
-  Aktif --> Deleted: delete if unused
-  Nonaktif --> Deleted: delete if unused
+  [*] --> Draft: create
+  Draft --> Aktif: activate after validation
+  Aktif --> Nonaktif: deactivate if no published placement
+  Nonaktif --> Aktif: activate after validation
+  Draft --> Trash: move to Trash if unused
+  Aktif --> Trash: move to Trash if unused
+  Nonaktif --> Trash: move to Trash if unused
+  Trash --> Draft: restore / conflict checks
+  Trash --> [*]: permanent purge / no references
 ```
 
-Status Object Instance (aktif/nonaktif) adalah usulan model operasional untuk mencegah placement memakai konfigurasi yang tidak siap. Jika status ini tidak dibutuhkan pada implementasi, transisi dapat disederhanakan tanpa mengubah status Page. Object yang masih direferensikan tidak dapat dihapus.
+Status Object Instance Draft/Aktif/Nonaktif telah disetujui. Hanya Aktif yang dapat dipasang dan dirender publik. Object yang masih dipakai Page Terbit tidak dapat dinonaktifkan atau dipindah ke Trash sampai placement diselesaikan. Trash dapat dipulihkan; permanent purge hanya bila tidak ada referensi.
 
 ## 4. Page Block / placement lifecycle
 
@@ -81,10 +88,12 @@ stateDiagram-v2
   Registered --> InUse: referenced
   Registered --> Unused: no references
   InUse --> Unused: all references detached
-  Unused --> Deleted: delete + permission
+  Unused --> Trash: move to Trash + permission
+  Trash --> Registered: restore / conflict checks
+  Trash --> [*]: permanent purge + permission
 ```
 
-Status Selected/Validating/Uploading adalah proses UI, bukan status database. Registered/InUse/Unused diturunkan dari metadata dan relasi. File yang masih digunakan tidak boleh dihapus.
+Status Selected/Validating/Uploading adalah proses UI, bukan status database. Registered/InUse/Unused diturunkan dari metadata dan relasi. File yang masih digunakan tidak dapat dipindah ke Trash. Trash dapat dipulihkan; permanent purge hanya setelah seluruh referensi hilang.
 
 ## 6. Integration lifecycle
 
@@ -130,4 +139,4 @@ Mekanisme lockout, reset password, invitation, dan MFA belum ditetapkan. Jangan 
 
 ## 9. Isu yang tidak dimasukkan ke lifecycle V1
 
-Scheduled publishing, revision history, rollback, archive/restore, soft-delete retention, approval workflow, collaborative editing, dan automatic recurring event rules tetap di luar baseline sampai diputuskan.
+Scheduled publishing, revision history, rollback konten, soft-delete retention duration, approval workflow, collaborative editing, dan automatic recurring event rules tetap di luar baseline. Trash/restore/purge dasar termasuk V1.
