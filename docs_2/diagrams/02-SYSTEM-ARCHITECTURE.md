@@ -1,73 +1,83 @@
-# 02 — System Architecture Diagram
+# 02 — System Architecture — CMS LT
 
-**Versi:** 0.3.0-draft  
-**Status:** Target architecture proposal; framework, database, dan deployment belum dipilih. Bukan diagram implementasi aktual.
+**Versi:** 0.4.0-draft | **Status:** baseline rancangan modular monolith CI4.
 
-## 1. Arsitektur target
-Usulan modular monolith: satu aplikasi deployable, batas modul domain jelas, relational persistence, public server-side rendering, dan adapter integrasi.
-
+## 1. Arsitektur logis
 ~~~mermaid
 flowchart TB
-  subgraph CLIENT["Client / Browser"]
-    ADMINUI["Management UI"]
-    EDITOR["Editor.js + CKEditor 5"]
-    PUBLICUI["Public Website"]
-    WIDGETS["Object renderers"]
+  Browser["Browser Admin / Pengunjung"]
+  subgraph Web["Nginx + PHP-FPM"]
+    subgraph CI["CodeIgniter 4 Application"]
+      Routes["Routes / Middleware / Filters"]
+      Controllers["Controllers<br/>Admin + Public"]
+      Application["Application Use Cases"]
+      Domain["Domain Modules"]
+      Persistence["Repositories / Query Services"]
+      Render["PageRenderer + Object Renderer Registry"]
+      Adapters["Infrastructure Adapters"]
+    end
   end
-  subgraph APP["CMS LT Application Boundary"]
-    WEB["HTTP Router / Middleware"]
-    AUTH["Authentication + Authorization"]
-    USECASE["Application Use Cases"]
-    DOMAIN["Domain Modules: Page, Navigation, Object, Media"]
-    RENDER["Page & Object Renderer"]
-    ADAPTER["Integration Adapters: Drive, YouTube, Storage"]
-    AUDIT["Audit / Logging"]
-  end
-  DB[("Relational Database")]
-  FILES[("Media Storage")]
-  DRIVE["Google Drive API"]
-  YT["YouTube IFrame Player API"]
-  ADMINUI --> WEB
-  EDITOR --> WEB
-  PUBLICUI --> WEB
-  WEB --> AUTH
-  AUTH --> USECASE
-  USECASE --> DOMAIN
-  DOMAIN --> DB
-  DOMAIN --> RENDER
-  RENDER --> WIDGETS
-  DOMAIN --> ADAPTER
-  ADAPTER <--> DRIVE
-  ADAPTER <--> FILES
-  PUBLICUI --> YT
-  USECASE --> AUDIT
-  DOMAIN --> AUDIT
+  DB[("MySQL 8.4 / InnoDB")]
+  Media[("Persistent Media Storage")]
+  Drive["Google Drive API"]
+  YT["YouTube IFrame API"]
+  Vite["Vite-built JS/CSS assets"]
+  Browser --> Routes
+  Routes --> Controllers
+  Controllers --> Application
+  Application --> Domain
+  Domain --> Persistence
+  Persistence <--> DB
+  Application --> Render
+  Render --> Adapters
+  Adapters <--> Media
+  Adapters <--> Drive
+  Browser --> YT
+  Browser --> Vite
 ~~~
 
-## 2. Layer responsibility
-1. Presentation: management UI, public templates, editor integration, object client renderers.
-2. HTTP/interface: routing, middleware, request parsing, CSRF, response.
-3. Application: Create Page, Save Page Layout, Attach Object, Publish Page, Reorder Navigation, Delete Object, Preview.
-4. Domain: Page, Navigation, Page Block, Object Type/Instance/Item, Media Asset, Publication rules.
-5. Infrastructure: repositories, relational DB, file storage, Google Drive/YouTube adapters.
-6. Cross-cutting: auth/permission, validation, audit, logging, cache, error mapping.
+## 2. Layer dan tanggung jawab
+1. **Presentation:** server-rendered views, admin UI, public templates, Editor.js/CKEditor adapters, object UI.
+2. **HTTP:** routes, filters, request parsing, CSRF, session, rate limit, response.
+3. **Application:** use case dan transaksi; contoh SavePageLayout, ReorderNavigation, CreateObjectFromPage, PublishPage, DeleteObject.
+4. **Domain:** aturan Page, Navigation, PageBlock, Object, Media, Identity, SiteSettings, Audit.
+5. **Infrastructure:** MySQL repositories, filesystem storage, Google Drive client, YouTube embed metadata, cache, mail.
+6. **Rendering:** PageRenderer dan ObjectRendererRegistry; HTML dasar dirender di server.
 
-Dependency direction: Presentation → Application → Domain. Infrastructure implements ports required by Application/Domain; Domain tidak mengimpor framework atau provider SDK.
+## 3. Modul domain
+- Identity & Access
+- Page Management
+- Navigation Management
+- Page Builder
+- Object Library & Manager
+- Media Library
+- External Integrations
+- Site Settings
+- Audit
+- Public Site & Rendering
 
-## 3. Principal flows
-- Management write: Browser → Auth/Permission → validation → use case → domain rules → transaction/repository → audit → response.
-- Public read: request → Page by slug → require Terbit → resolve blocks/objects → HTML response.
-- Preview: authenticated/authorized request → draft data → same renderer in protected mode; no publication/cache mutation.
-- Drive album: application → Drive adapter server-side → API → normalized result; provider error bukan empty dataset.
-- YouTube: page emits safe embed config; browser loads official player API.
+## 4. Aturan dependency
+- Presentation memanggil Application; tidak menulis DB langsung.
+- Application mengorkestrasi domain dan transaksi.
+- Domain tidak bergantung pada CI4 controller/view atau vendor frontend.
+- Infrastructure mengimplementasikan kontrak repository/provider.
+- Object renderer menerima PageContext dan ObjectInstance; tidak mengakses request global.
+- Modul lain tidak mengubah tabel modul lain secara langsung; gunakan use case/contract.
 
-## 4. Transaction boundaries
-- Save Page metadata and block layout atomically.
-- Create Object from Page Editor and attach placement atomically.
-- Reorder Navigation: validate full target tree, then one transaction.
-- Publish/unpublish: status + publication metadata + audit event in one transaction.
-- Delete Object: reference check and deletion under consistent lock/transaction; reject while referenced.
-- Upload file: stage/validate/store, persist metadata, compensate orphan file if DB write fails.
+## 5. Alur kritis
+- **Save page:** validate page + blocks → authorize → transaction → replace/reorder blocks → persist media references → audit → commit.
+- **Create object from page:** validate type/config → transaction → create ObjectInstance + PageBlock → audit → commit.
+- **Reorder navigation:** validate full tree/no cycle/parent constraints → transaction → update positions/parent → audit → commit.
+- **Publish:** authorize → validate publishability → transaction → set status/actor/time → invalidate cache → audit → commit.
+- **Delete object:** lock instance → check PageBlock references → reject if referenced → transaction delete/deactivate → audit.
+- **Preview:** authorize preview → same renderer, draft context, no public cache/write.
 
-## 5. Constraints
-Framework, database engine, cache, queue, storage provider, web server, hosting, and topology TBD. Microservices, headless API, multi-site, real-time collaboration, and editorial approval workflow are not V1 baseline.
+## 6. Rendering
+- Public HTML, page title, canonical metadata, and object markup are server-rendered.
+- JS assets are loaded only for interactive object types on that page.
+- Empty collection/object displays truthful empty state or is omitted according to object visibility setting; never fabricate sample data.
+- Provider error is distinct from no records.
+- Preview uses identical renderer with draft access guard.
+
+## 7. Deployment target
+Linux VPS, Nginx, PHP-FPM, PHP 8.4, MySQL 8.4 LTS. Webroot is CI4 public directory; source and media storage are outside webroot. Vite assets are built in CI and deployed with versioned release assets.
