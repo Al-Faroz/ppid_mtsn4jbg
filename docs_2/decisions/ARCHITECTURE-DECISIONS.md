@@ -104,7 +104,7 @@ Keputusan yang telah disetujui pemilik tidak diubah diam-diam. Rekomendasi basel
 
 ## ADR-017 — Navigation target types
 - Status: **Disetujui pemilik (22-12-2026)**
-- Menu maupun Submenu dapat menjadi tujuan ke Page, internal URL, atau external URL. Menu tanpa target diperbolehkan sebagai parent/grouping node.
+- Menu maupun Submenu dapat menjadi tujuan ke Page, internal URL, atau external URL. Hanya Menu parent yang boleh tanpa target sebagai grouping node.
 - Model target eksplisit: `none`, `page`, `internal_url`, `external_url`; hanya field yang sesuai dengan target_type boleh terisi.
 - Page target memakai FK; internal URL harus berupa path relatif pada origin situs; external URL wajib HTTPS dan melewati validasi URL.
 - Target Page yang Draft/di Trash tidak ditampilkan sebagai tautan publik aktif.
@@ -138,4 +138,4 @@ Keputusan yang telah disetujui pemilik tidak diubah diam-diam. Rekomendasi basel
 - Canonical URL dihitung dari URL kanonis situs + slug; tidak ada editor canonical manual pada V1.
 - Page Terbit default `index,follow`; Draft/Trash/preview selalu `noindex` dan preview memakai `no-store`.
 - Open Graph Title/Description mengikuti SEO Title/Description; Open Graph Image dipilih manual dari Media Library.
-- Twitter/X Card menggunakan metadata Open Graph. Sitemap otomatis termasuk perilaku teknis public renderer bila diimplementasikan; bukan panel konfigurasi SEO terpisah.
+- Twitter/X Card menggunakan metadata Open Graph. Sitemap bukan bagian dari scope keputusan SEO V1 ini.
