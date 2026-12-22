@@ -22,7 +22,7 @@ Dokumen ini menunjukkan status tahapan dokumentasi dan implementasi secara terpi
 - Technical Standards dan Dependency Register.
 - Architecture Decisions dan Technology Decisions.
 - System Context, System Architecture, Module & Component, ERD.
-- PHP 8.2 sebagai compatibility floor untuk XAMPP 3.3.0 lokal; PHP 8.3+ production direkomendasikan karena PHP 8.2 security support berakhir 31 Desember 2026.
+- PHP 8.2 sebagai compatibility floor untuk XAMPP 3.3.0 lokal; PHP 8.4.1+ production direkomendasikan karena PHP 8.2 security support berakhir 31 Desember 2026.
 - Target control panel cPanel 138.0.46; web server Apache/LiteSpeed sesuai konfigurasi hosting.
 - Rekomendasi teknis CI4 4.7.7, MySQL 8.4 LTS, Vite 8.x, SSR, modular monolith, dan Storage Adapter.
 - Keputusan tambahan pemilik: Menu/Submenu target Page/internal/external URL; Object Draft/Aktif/Nonaktif; Preview Draft tersimpan; Trash/restore/purge; SEO V1 otomatis dengan OG image manual.
@@ -55,7 +55,7 @@ Dokumen ini menunjukkan status tahapan dokumentasi dan implementasi secara terpi
 - Menyelaraskan README, Catatan Progres, Tahapan, Daftar Istilah, Changelog, dan Decision Changelog.
 - Melengkapi Reference Inventory dengan batas otoritas sumber dan daftar 34 dokumen.
 - Memvalidasi keberadaan 34 file, indeks, tautan internal, ID test, status, serta konsistensi requirement–decision–diagram–test.
-- Menyelaraskan runtime: PHP 8.2 compatibility floor lokal; PHP 8.3+ production direkomendasikan; PHPUnit 11.5.x sementara (Life Support), dengan jalur upgrade PHP 8.4.1+/PHPUnit 13.5.x.
+- Menyelaraskan runtime: PHP 8.2 compatibility floor lokal; PHP 8.4.1+ production direkomendasikan; PHPUnit 11.5.x sementara (Life Support), dengan jalur upgrade PHP 8.4.1+/PHPUnit 13.5.x.
 - Menyelaraskan target cPanel 138.0.46 dan menambahkan keputusan Menu target, Object lifecycle, saved preview, Trash, serta SEO V1.
 - Memisahkan keputusan produk yang disetujui dari rekomendasi teknis yang masih menunggu persetujuan.
 **Batas:** validasi ini adalah pemeriksaan dokumentasi dan konsistensi statis; bukan test runtime, license audit final, atau bukti hosting aktual.
