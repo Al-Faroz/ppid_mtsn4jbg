@@ -1,7 +1,7 @@
 # 04 — Entity Relationship Diagram (ERD) — CMS LT
 
 **Versi:** 0.4.0-draft | **Tanggal:** 22 Desember 2026  
-**Status:** model logis dan rancangan tabel fisik V1. Bukan migration yang sudah dijalankan.
+**Status:** model logis dan rancangan tabel fisik V1 setelah keputusan pemilik 22-12-2026. Bukan migration yang sudah dijalankan.
 
 ## 1. Keputusan model
 - Database baseline: MySQL 8.4 LTS, InnoDB, utf8mb4.
@@ -24,11 +24,18 @@ erDiagram
   PERMISSIONS ||--o{ ROLE_PERMISSIONS : includes
   USERS ||--o{ PAGES : creates
   USERS ||--o{ PAGES : publishes
+  USERS ||--o{ PAGES : deletes
+  USERS ||--o{ MEDIA_ASSETS : deletes
   PAGES ||--o{ PAGE_BLOCKS : contains
   PAGE_BLOCKS ||--o{ PAGE_BLOCK_MEDIA : references
   MEDIA_ASSETS ||--o{ PAGE_BLOCK_MEDIA : used_by
   NAVIGATION_MENUS ||--o{ NAVIGATION_SUBMENUS : contains
-  PAGES ||--o{ NAVIGATION_SUBMENUS : target
+  USERS ||--o{ NAVIGATION_MENUS : deletes
+  USERS ||--o{ NAVIGATION_SUBMENUS : deletes
+  PAGES ||--o{ NAVIGATION_MENUS : target_page
+  PAGES ||--o{ NAVIGATION_SUBMENUS : target_page
+  MEDIA_ASSETS ||--o{ PAGES : seo_og_image
+  USERS ||--o{ OBJECT_INSTANCES : deletes
   OBJECT_TYPES ||--o{ OBJECT_INSTANCES : classifies
   OBJECT_INSTANCES ||--o{ OBJECT_ITEMS : contains
   OBJECT_INSTANCES ||--o{ PAGE_BLOCKS : placed
@@ -66,18 +73,24 @@ erDiagram
 **pages**
 - id PK; title VARCHAR(200); slug VARCHAR(220) UNIQUE; summary TEXT NULL.
 - status ENUM('draft','published'); template_key VARCHAR(80) DEFAULT 'default'; lock_version INT UNSIGNED DEFAULT 1.
-- SEO columns tidak dimasukkan ke schema baseline karena scope SEO CMS LT belum dikonfirmasi pada Product Overview.
+- seo_title VARCHAR(200) NULL; seo_description VARCHAR(320) NULL; seo_og_image_media_id BIGINT UNSIGNED NULL FK media_assets ON DELETE SET NULL.
+- deleted_at DATETIME(3) NULL; deleted_by BIGINT UNSIGNED NULL FK users ON DELETE SET NULL. Trash tidak mengubah status publikasi; slug tetap reserved selama berada di Trash.
+- SEO Title fallback ke title; Description fallback ke summary lalu excerpt teks bersih; canonical dan robots dihitung oleh renderer.
 - created_by FK users; updated_by FK users NULL; published_by FK users NULL; published_at DATETIME(3) NULL; timestamps.
 - Index (status,published_at).
 
 **navigation_menus**
-- id PK; title VARCHAR(120); code VARCHAR(80) UNIQUE; position INT; is_active BOOLEAN; timestamps.
-- Index (position,is_active).
+- id PK; title VARCHAR(120); code VARCHAR(80) UNIQUE; position INT; is_active BOOLEAN.
+- target_type ENUM('none','page','internal_url','external_url') DEFAULT 'none'; target_page_id FK pages NULL ON DELETE RESTRICT; target_url VARCHAR(1000) NULL.
+- deleted_at DATETIME(3) NULL; deleted_by FK users NULL; timestamps.
+- Index (position,is_active), (target_page_id), (deleted_at).
 
 **navigation_submenus**
-- id PK; menu_id FK navigation_menus ON DELETE CASCADE; page_id FK pages ON DELETE RESTRICT.
-- title VARCHAR(160); position INT; is_active BOOLEAN; timestamps.
-- Index (menu_id,position), (page_id). Satu Page boleh ditautkan dari beberapa Submenu.
+- id PK; menu_id FK navigation_menus ON DELETE RESTRICT.
+- title VARCHAR(160); position INT; is_active BOOLEAN.
+- target_type ENUM('page','internal_url','external_url'); target_page_id FK pages NULL ON DELETE RESTRICT; target_url VARCHAR(1000) NULL.
+- deleted_at DATETIME(3) NULL; deleted_by FK users NULL; timestamps.
+- Index (menu_id,position), (target_page_id), (deleted_at). Satu Page boleh ditautkan dari beberapa Menu/Submenu.
 
 ### Page Builder
 **page_blocks**
@@ -98,7 +111,8 @@ erDiagram
 - Registry untuk 14 jenis; renderer key hanya boleh berasal dari allowlist aplikasi.
 
 **object_instances**
-- id PK; object_type_id FK object_types; name VARCHAR(180); status ENUM('active','inactive').
+- id PK; object_type_id FK object_types; name VARCHAR(180); status ENUM('draft','active','inactive').
+- deleted_at DATETIME(3) NULL; deleted_by FK users NULL; timestamps.
 - config_json JSON; config_version INT; created_by FK users; updated_by FK users NULL; timestamps.
 - Index (object_type_id,status), (name).
 
@@ -116,6 +130,7 @@ erDiagram
 ### Media and settings
 **media_assets**
 - id PK; storage_disk VARCHAR(40); storage_key VARCHAR(500) UNIQUE.
+- deleted_at DATETIME(3) NULL; deleted_by FK users NULL; timestamps.
 - original_name VARCHAR(255); stored_name VARCHAR(180); mime_type VARCHAR(120); extension VARCHAR(16).
 - size_bytes BIGINT UNSIGNED; checksum_sha256 CHAR(64); visibility ENUM('public','private').
 - alt_text VARCHAR(255) NULL; caption TEXT NULL; uploaded_by FK users; timestamps.
@@ -136,17 +151,23 @@ erDiagram
 - Actor FK uses ON DELETE SET NULL; audit row append-only.
 - Index (entity_type,entity_id,created_at), (actor_user_id,created_at).
 
+**Trash and audit fields**
+- Page, Navigation Menu/Submenu, Object Instance, dan Media Asset memiliki deleted_at/deleted_by untuk Trash; entitas tidak dihapus fisik saat aksi Delete biasa.
+- Restore mengosongkan deleted_at/deleted_by setelah pemeriksaan konflik. Permanent purge adalah operasi terpisah dan dibatasi relasi.
+
 ## 4. Constraint dan aturan implementasi
 1. Semua FK memakai InnoDB dan index pendukung.
 2. page_blocks hanya memiliki object_instance_id untuk block_type object; validasi application layer dan CHECK constraint bila didukung.
 3. Object Instance yang direferensikan Page Block tidak dapat dihapus.
-4. Page yang dipakai Navigation tidak dapat dihapus sebelum submenu dipindah/dihapus; FK RESTRICT.
-5. Media tidak dapat dihapus bila masih direferensikan page_block_media atau object_item_media.
-6. Simpan layout mengunci/menyimpan versi layout secara konsisten; optimistic lock pages.lock_version digunakan untuk mencegah lost update.
-7. Object Item JSON tervalidasi berdasarkan object_type; tabel khusus baru ditambah jika kebutuhan query/constraint nyata.
-8. external_sources hanya menyimpan identifier/status; secret di environment/secret manager.
-9. site_settings bukan konten Page; key harus allowlist.
-10. Audit Event append-only dan ditulis satu transaksi dengan mutasi yang diaudit.
+4. Page yang dipakai Menu/Submenu tidak dapat dipindah ke Trash sampai target Navigation diubah/dilepas; FK RESTRICT.
+5. Menu yang dipindah ke Trash membawa seluruh Submenu aktif di bawahnya ke Trash dalam satu transaksi; restore memulihkan parent-child setelah validasi.
+6. Object Draft tidak dapat dipasang pada Page; hanya Object Aktif yang dapat dipilih. Object yang dipakai Page Terbit tidak dapat dinonaktifkan sebelum placement diselesaikan.
+7. Media tidak dapat dipindah ke Trash bila masih direferensikan page_block_media, object_item_media, atau pages.seo_og_image_media_id.
+8. Simpan layout mengunci/menyimpan versi layout secara konsisten; optimistic lock pages.lock_version digunakan untuk mencegah lost update.
+9. Object Item JSON tervalidasi berdasarkan object_type; tabel khusus baru ditambah jika kebutuhan query/constraint nyata.
+10. external_sources hanya menyimpan identifier/status; secret di environment/secret manager.
+11. site_settings bukan konten Page; key harus allowlist.
+12. Audit Event append-only dan ditulis satu transaksi dengan mutasi yang diaudit.
 
 ## 5. Indeks dan performa
 Unique: users.username, users.email, roles.code, permissions.code, pages.slug, navigation_menus.code, object_types.code, media_assets.storage_key, site_settings.key.
@@ -155,8 +176,10 @@ Hindari index berlebihan pada JSON; gunakan generated column hanya setelah query
 
 ## 6. Hal yang perlu diputuskan sebelum migration
 - Apakah email wajib atau username cukup.
-- Apakah menu utama mendukung level lebih dari Menu > Submenu (baseline membatasi dua tingkat).
 - Kebijakan penghapusan akun dan retensi Audit.
 - Kebijakan private media dan siapa yang boleh mengakses.
 - Batas ukuran file dan jumlah item tiap jenis Objek.
-- Kebijakan SEO metadata/canonical/robots; tidak ada kolom SEO pada schema baseline sampai scope disetujui.
+- Detail indeks/collation yang mengikuti versi MySQL yang tersedia pada hosting.
+- Nama dan tipe internal URL allowlist; validasi URL wajib dipastikan saat implementasi.
+
+Keputusan pemilik yang sudah diterapkan: Menu/Submenu dapat menargetkan Page/internal URL/external URL; Object lifecycle Draft/Aktif/Nonaktif; Trash/restore/purge; SEO V1 otomatis dengan OG image manual.
