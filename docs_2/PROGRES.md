@@ -21,5 +21,13 @@
 - **Sisa penting:** Konfirmasi situs/organisasi, pengguna nyata, tipe konten wajib, workflow, hosting, dan batas frontend publik.
 - **Berikutnya:** Review baseline PRODUK; setelah target repo ditentukan, pindahkan dengan metode yang mempertahankan riwayat dan verifikasi sebelum menghapus salinan sementara.
 
+## Roadmap ringkas
+1. **Definisi:** validasi tujuan, situs/pengguna, konten, MVP, dan constraint hosting.
+2. **Desain:** tetapkan workflow, role, model data, layar inti, dan pilihan teknis berbasis constraint.
+3. **Bangun per modul:** implementasikan irisan MVP; setiap modul menyertakan tes dan acceptance.
+4. **Rilis:** integrasi, hardening keamanan, backup/restore, deployment, dan acceptance pemilik.
+
+Tidak ada fase dokumentasi 0–5 yang wajib diselesaikan sebelum coding. Setelah irisan MVP dan constraint yang memengaruhinya disetujui, implementasi modul fondasi dapat dimulai sementara detail non-MVP dilanjutkan secara iteratif.
+
 ## Catatan faktual
 Jangan menandai acceptance Passed tanpa menjalankan tes. Jangan mengklaim implementasi, CI, deployment, atau penerimaan tanpa bukti. Usulan tidak otomatis menjadi keputusan.
