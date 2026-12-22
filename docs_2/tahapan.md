@@ -18,7 +18,7 @@
 | Tahap | Fokus | Keluaran utama | Status |
 |---|---|---|---|
 | 1 | Pemulihan struktur dan pengumpulan sumber | Struktur 34 file pulih; sumber dan batas pemakaian terinventarisasi serta dapat ditelusuri | **Selesai** |
-| 2 | Perumusan produk dan kebutuhan | Product Overview, Functional Requirements, Data & Content Rules, Role & Permission Matrix, Acceptance Criteria | Draft baseline selesai; menunggu review/persetujuan |
+| 2 | Perumusan produk dan kebutuhan | Product Overview, Functional Requirements, Data & Content Rules, Role & Permission Matrix, Acceptance Criteria | Keputusan utama pemilik direkonsiliasi; rincian lain TBD |
 | 3 | Perancangan sistem dan arsitektur | Modul, komponen, model data, ERD konseptual, arsitektur, keputusan teknis awal | Belum dimulai |
 | 4 | Perancangan UI/UX dan alur kerja | IA, layar, layout, design system, workflow, state lifecycle, sequence/activity diagram | Belum dimulai |
 | 5 | Infrastruktur, keamanan, dan pengujian | Deployment, security/access control, strategi tes, test case, acceptance | Belum dimulai |
@@ -130,7 +130,7 @@ Dokumentasi saat ini berada sementara di `Al-Faroz/ppid_mtsn4jbg/docs_2/`. Pemin
 
 ## Tahap 2 — Perumusan produk dan kebutuhan
 
-**Status: Draft baseline selesai; menunggu review/persetujuan pemilik.**
+**Status: Keputusan utama pemilik diterima dan direkonsiliasi; rincian teknis yang belum disepakati tetap TBD.**
 
 - [x] Product Overview: tujuan, aktor, kapabilitas inti, scope dan di luar scope.
 - [x] Functional Requirements: ID stabil, prioritas, requirement fungsional dan nonfungsional awal.
@@ -138,7 +138,8 @@ Dokumentasi saat ini berada sementara di `Al-Faroz/ppid_mtsn4jbg/docs_2/`. Pemin
 - [x] Role & Permission Matrix: role usulan, permission, scope, skenario keamanan, keputusan yang memerlukan pemilik.
 - [x] Acceptance Criteria: skenario Given/When/Then yang tertaut ke FR dan kriteria nonfungsional.
 - [x] Traceability sumber dan status keputusan.
-- [ ] Review/persetujuan pemilik atas definisi produk, role, dan batas requirement.
-- [ ] Rekonsiliasi perubahan setelah review dan penetapan baseline normatif.
+- [x] Catat keputusan pemilik: single-site, dua role internal, publish/delete langsung oleh Pengelola Konten, workflow Draft/Terbit.
+- [x] Rekonsiliasi keputusan tersebut ke lima spesifikasi dan catatan pendukung.
+- [ ] Tetapkan rincian teknis yang memang masih TBD pada tahap desain berikutnya.
 
 **Gerbang selesai:** lima dokumen diterima pemilik; keputusan terbuka ditutup atau secara eksplisit disetujui sebagai TBD; Master dan catatan progres diperbarui.
