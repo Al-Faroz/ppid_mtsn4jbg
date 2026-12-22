@@ -206,3 +206,64 @@ Selain dependency per Objek di atas, kesepakatan editor yang dicatat pada Bagian
 | 22 Desember 2026 | Menetapkan arah 14 jenis Objek: 8 jenis yang sudah ada dan 6 jenis tambahan (FAQ, Document Library, Video Gallery, Pengumuman, Testimoni, Card Collection). | Disetujui pengguna |
 | 22 Desember 2026 | Menyetujui pemetaan dependency untuk seluruh 14 jenis Objek sebagaimana Bagian 11. | Disetujui pengguna |
 
+## 13. Rancangan alur UI/UX Menu, Submenu, dan Halaman
+
+Pada 22 Desember 2026, pengguna menyetujui arah UI/UX yang memisahkan pengelolaan navigasi dari pengelolaan halaman:
+
+1. **Navigation Manager** untuk mengelola Menu dan Submenu dalam satu tampilan pohon/tree.
+2. **Page Manager** untuk mengelola seluruh Halaman secara terpisah.
+3. **Page Editor** untuk menyusun isi halaman menggunakan Editor.js dan CKEditor 5 sesuai keputusan sebelumnya.
+
+Rancangan ini merupakan keputusan UI/UX. Implementasi antarmuka dan perubahan source belum dilakukan.
+
+### 13.1 Navigation Manager
+
+Navigation Manager menggunakan satu tampilan tree yang memperlihatkan hubungan Menu dan Submenu.
+
+Interaksi utama:
+- Menu dapat ditambah, diubah, dihapus, diaktifkan, dan dinonaktifkan.
+- Submenu dapat ditambah di bawah Menu, diubah, dihapus, diaktifkan, dan dinonaktifkan.
+- Menu dan Submenu dapat dipindahkan urutannya dengan drag-and-drop.
+- Submenu dapat dipindahkan ke Menu induk lain melalui drag-and-drop.
+- Menu dapat diurutkan ulang melalui drag-and-drop.
+- Tujuan Menu/Submenu dapat dipilih dari Halaman yang sudah tersedia.
+- Pengguna dapat membuat Halaman baru dari alur pengelolaan navigasi apabila halaman tujuan belum tersedia.
+- Perubahan struktur navigasi dapat ditinjau sebelum disimpan.
+
+Drag-and-drop harus memiliki kontrol alternatif (misalnya tombol pindah ke atas/bawah atau pilihan Menu induk) agar seluruh operasi tetap dapat dilakukan tanpa drag-and-drop.
+
+### 13.2 Page Manager
+
+Page Manager tetap terpisah dari Navigation Manager karena halaman tidak harus selalu ditampilkan pada navigasi.
+
+Daftar halaman setidaknya menampilkan judul, slug, status publikasi, dan informasi apakah halaman digunakan pada navigasi. Aksi utama meliputi membuat halaman, mengubah metadata, membuka Page Editor, preview, serta mengelola status halaman.
+
+Page Manager dapat menyediakan pengurutan daftar, tetapi drag-and-drop pada daftar halaman tidak otomatis mengubah struktur navigasi. Penempatan halaman ke Menu/Submenu dilakukan melalui Navigation Manager atau aksi kontekstual yang mengarah ke pengelolaan navigasi.
+
+### 13.3 Page Editor
+
+Page Editor menggunakan pola builder berbasis blok:
+- Blok Teks Kaya dan Objek dapat ditambahkan dari panel/toolbox ke area kerja dengan drag-and-drop.
+- Blok yang sudah berada di halaman dapat diurutkan ulang dengan drag-and-drop.
+- Blok dapat dipilih untuk diedit, dikonfigurasi, dinonaktifkan, atau dihapus.
+- Objek dipilih dari Object Library PPID yang berisi 14 jenis Objek yang telah disepakati.
+- Pengeditan isi Teks Kaya dilakukan menggunakan CKEditor 5 di dalam blok terkait.
+
+Operasi penting seperti tambah, pindah, ubah urutan, dan hapus tetap harus memiliki kontrol alternatif yang dapat diakses melalui keyboard/tombol, bukan bergantung pada drag-and-drop saja.
+
+### 13.4 Batas penerapan drag-and-drop
+
+Drag-and-drop menjadi pola interaksi utama untuk operasi yang secara alami menyangkut **susunan, urutan, dan pemindahan posisi**:
+- Menu dan Submenu pada Navigation Manager.
+- Blok konten pada Page Editor.
+- Penempatan blok dari panel ke area kerja.
+
+Drag-and-drop bukan kewajiban untuk setiap aksi CRUD atau setiap field. Pengisian teks, pengaturan properti, pemilihan halaman tujuan, pengaturan SEO, status publikasi, dan konfirmasi penghapusan tetap menggunakan kontrol form yang sesuai.
+
+### 13.5 Riwayat keputusan
+
+| Tanggal | Kesepakatan / pembaruan | Status |
+|---|---|---|
+| 22 Desember 2026 | Memisahkan Navigation Manager (Menu/Submenu dalam satu tree) dan Page Manager (daftar halaman terpisah), dengan Page Editor sebagai alur penyusunan konten. | Disetujui pengguna |
+| 22 Desember 2026 | Menggunakan drag-and-drop sebagai interaksi utama untuk menyusun/memindahkan Menu dan Submenu serta menambah/mengurutkan blok pada Page Editor; aksi penting wajib memiliki alternatif non-drag-and-drop. | Disetujui pengguna |
+
