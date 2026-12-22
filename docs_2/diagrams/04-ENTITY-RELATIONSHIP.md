@@ -26,6 +26,7 @@ erDiagram
   OBJECT_TYPE ||--o{ OBJECT_INSTANCE : classifies
   OBJECT_INSTANCE ||--o{ OBJECT_ITEM : contains
   OBJECT_INSTANCE ||--o{ PAGE_BLOCK : placed_as
+  OBJECT_INSTANCE ||--o{ EXTERNAL_SOURCE : connects
   MEDIA_ASSET ||--o{ MEDIA_USAGE : referenced_by
   USER ||--o{ MEDIA_ASSET : uploads
   USER ||--o{ AUDIT_EVENT : performs
@@ -51,6 +52,7 @@ erDiagram
 | Object_Type | id, code, name, renderer_key, schema_version, is_active | registry 14 jenis; code unik |
 | Object_Instance | id, object_type_id, name, status, config, config_version, created_by, updated_by, timestamps | config tervalidasi per type |
 | Object_Item | id, object_instance_id, position, item_data, is_active, timestamps | hanya untuk jenis yang memerlukan koleksi |
+| External_Source | id, object_instance_id, provider, external_ref, source_url, sync_status, last_synced_at | opsional untuk Drive/provider; credential tidak disimpan di sini |
 | Media_Asset | id, storage_key, original_name, mime_type, size_bytes, checksum, visibility, uploaded_by, timestamps | MIME/size diverifikasi |
 | Media_Usage | id, media_asset_id, owner_type, owner_id, usage_role | referensi pemakaian diperiksa sebelum delete |
 | Site_Setting | id, key, value, updated_by, updated_at | key unik; bukan konten Page |
@@ -62,9 +64,10 @@ erDiagram
 3. Navigation Menu–Submenu one-to-many; setiap Submenu menunjuk satu Page. Apakah Page boleh muncul pada banyak Submenu masih TBD.
 4. Object Type–Object Instance one-to-many.
 5. Object Instance–Object Item one-to-many; item tidak wajib untuk jenis yang hanya memiliki config.
-6. Object Instance–Page Block one-to-many; penghapusan instance ditolak selama direferensikan.
-7. Media Usage mencatat pemakaian file lintas modul; model polymorphic perlu dievaluasi karena tidak memiliki FK target kuat.
-8. Audit Event menyimpan referensi historis; penghapusan user tidak boleh menghilangkan jejak audit.
+6. Object Instance–External Source one-to-many/optional; menyimpan referensi provider dan status sinkronisasi, bukan secret.
+7. Object Instance–Page Block one-to-many; penghapusan instance ditolak selama direferensikan.
+8. Media Usage mencatat pemakaian file lintas modul; model polymorphic perlu dievaluasi karena tidak memiliki FK target kuat.
+9. Audit Event menyimpan referensi historis; penghapusan user tidak boleh menghilangkan jejak audit.
 
 ## 5. Isu model terbuka
 - Engine database dan tipe ID.
