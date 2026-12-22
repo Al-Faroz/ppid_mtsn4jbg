@@ -64,3 +64,35 @@ Mulai Tahap 2 — Perumusan Produk dan Kebutuhan, dengan mengolah sumber percaka
 4. Pisahkan hasil pemeriksaan dari dugaan.
 5. Jangan menandai pekerjaan selesai jika masih menunggu verifikasi atau acceptance.
 6. Jangan menghapus riwayat; koreksi dilakukan melalui entri baru.
+
+
+## 2026-12-22 — Tahap 2 — Perumusan Produk dan Kebutuhan
+
+### Target
+Menyusun baseline definisi produk dan kebutuhan CMS LT berdasarkan keputusan eksplisit dalam catatan diskusi, konteks proyek, dan aturan Master Dokumen Utama. Seluruh usulan yang belum disetujui tetap diberi status draft/usulan.
+
+### Pekerjaan aktual
+1. Membaca ulang dokumen Master dan lima spesifikasi sasaran sebelum perubahan.
+2. Menelusuri Catatan_siANJING_ke-2.md, khususnya keputusan Editor.js + CKEditor 5, 14 jenis Objek, pemisahan Navigation Manager dan Page Manager, pola drag-and-drop, serta Object Library/Object Manager.
+3. Menyusun Product Overview dengan batas produk, aktor, kapabilitas, katalog Objek, prinsip, dan isu terbuka.
+4. Menyusun Functional Requirements dengan ID stabil, prioritas, dan pemisahan requirement inti dari hal yang belum diputuskan.
+5. Menyusun Data & Content Rules pada tingkat konseptual tanpa mengklaim ERD/schema fisik final.
+6. Menyusun Role & Permission Matrix sebagai usulan, karena sumber keputusan belum menetapkan role CMS LT.
+7. Menyusun Acceptance Criteria yang tertaut ke FR dan menyatakan semua skenario Not Ready sampai implementasi tersedia.
+
+### Dokumen yang diperbarui
+- specifications/01-PRODUCT-OVERVIEW.md
+- specifications/02-FUNCTIONAL-REQUIREMENTS.md
+- specifications/07-ROLE-PERMISSION-MATRIX.md
+- specifications/10-DATA-AND-CONTENT-RULES.md
+- specifications/12-ACCEPTANCE-CRITERIA.md
+- README.md, tahapan.md, CHANGELOG.md, dan catatan progres.
+
+### Batas dan keputusan terbuka
+- Lima spesifikasi adalah baseline draft, bukan persetujuan final pemilik.
+- Role Administrator Sistem/Pengelola Konten dan hak publish/delete masih usulan.
+- Single-site/multi-site, workflow approval, lifecycle publikasi, SEO CMS LT, stack, hosting, database, volume, target performa, serta granularitas scope akses belum diputuskan.
+- Tidak ada source aplikasi, database, atau dependency yang diubah; tidak ada test aplikasi yang dijalankan.
+
+### Status
+Keluaran dokumenter Tahap 2 telah disusun dan perlu review/persetujuan pemilik sebelum menjadi baseline normatif.
