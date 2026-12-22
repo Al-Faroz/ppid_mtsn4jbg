@@ -2558,3 +2558,38 @@ Daftar berikut ditulis eksplisit agar setiap path binary yang ada di repository 
 - **Relasi:** EmbedHtmlFile, EmbedHtmlController, EmbedHtmlAssetController, PageRendererService, form Objek, view publik Embed HTML, Routes, Master CMS.
 - **Catatan:** test ini mengunci kontrak satu file HTML dan pembatasan sandbox melalui pemeriksaan source; tidak menguji upload file berbahaya atau rendering browser aktual.
 - **Status:** selesai dibaca; tidak dijalankan pada batch ini.
+
+
+## 64. Batch 46 — Pembacaan test Google Drive dan layanan dataset integrasi
+
+### `tests/unit/GoogleDriveApiClientTest.php`
+- **Kategori:** unit test klien Google Drive API.
+- **Fungsi:** menguji validasi folder/file ID, pemfilteran metadata gambar, pagination, otorisasi akses publik, dan penolakan respons API yang tidak valid.
+- **Isi aktual:** menyediakan token provider palsu melalui implementasi anonim `DriveAccessTokenProviderInterface`. Test daftar file menyuntikkan callback HTTP dan payload berisi JPEG, PDF, serta SVG; hanya JPEG yang diterima sebagai metadata gambar, ukuran dikonversi menjadi integer, waktu modifikasi dinormalisasi, token halaman diteruskan, page size dibatasi menjadi 1000, header Bearer dipasang, dan redirect dinonaktifkan. Test lain memastikan satu metadata file rusak membatalkan seluruh snapshot; folder ID tidak valid ditolak sebelum callback HTTP dipanggil; akses publik hanya diterima untuk permission `anyone/reader`; permission dapat ditemukan pada halaman pagination berikutnya; token halaman berulang ditolak; HTTP 403 dan JSON rusak ditolak; serta identifier permission/file yang malformed ditolak.
+- **Relasi:** `GoogleDriveApiClient`, `DriveAccessTokenProviderInterface`, Google Drive Files API dan Permissions API.
+- **Catatan:** request jaringan disimulasikan lewat callback; test tidak mengakses Google Drive sungguhan.
+- **Status:** selesai dibaca; tidak dijalankan pada batch ini.
+
+### `tests/unit/GoogleServiceAccountTokenProviderTest.php`
+- **Kategori:** unit test penyedia OAuth service-account Google.
+- **Fungsi:** memeriksa pembuatan dan cache access token, validasi lokasi/isi kredensial, dan penolakan respons OAuth yang tidak sesuai.
+- **Isi aktual:** helper membuat pasangan RSA sementara dan file JSON kredensial service account di direktori temporary OS. Test token membuat provider dengan callback HTTP palsu, memanggil `accessToken()` dua kali, memastikan hanya satu request, endpoint token Google benar, redirect dinonaktifkan, JWT assertion terdiri dari tiga bagian, serta claim `iss`, scope Drive readonly, dan `aud` sesuai. File temporary dihapus dalam finally. Test berikutnya menulis file kredensial sementara di root repository dan mengharapkan provider menolaknya. Test respons OAuth menolak token bertipe `MAC`, bukan Bearer. Test kredensial kosong memastikan exception terjadi sebelum callback jaringan dipanggil.
+- **Relasi:** `GoogleServiceAccountTokenProvider`, konfigurasi lokasi kredensial service account, endpoint OAuth Google, dan `GoogleDriveApiClient`.
+- **Catatan:** private key dibangkitkan saat test, bukan berasal dari kredensial proyek. Test memakai callback HTTP palsu dan tidak meminta token Google sungguhan.
+- **Status:** selesai dibaca; tidak dijalankan pada batch ini.
+
+### `tests/unit/IntegrationDatasetServiceTest.php`
+- **Kategori:** unit dan integration test dataset sinkronisasi WordPress/SAPA.
+- **Fungsi:** mengunci whitelist metrik agregat SAPA, batas lima layanan teratas, penggunaan snapshot lokal, sanitasi URL gambar WordPress, struktur presentasi landing page, dan ranking layanan aktual pada database tes.
+- **Isi aktual:** memeriksa daftar kode metrik SAPA berisi tujuh kode agregat serta tidak memasukkan ulasan individual. Pemeriksaan source memastikan layanan SAPA mengurutkan layanan dan membatasi hasil lima item, menyertakan lima ulasan terbaru, dan membatasi parameter limit 1–20. Test facade memastikan dataset membaca tabel snapshot WordPress dan SAPA beserta metadata TTL, memuat domain WordPress Matsafour, dan tidak memanggil curlrequest. Test renderer memeriksa binding dataset WordPress/SAPA pada PageRendererService. Test gambar WordPress memeriksa penggunaan URL gambar asli dan override lokal yang divalidasi. Test landing memeriksa seed SAPA overview sebagai blok kedua, mode kartu, class news-card-grid, lazy loading, dan selector CSS layout. Test view memastikan beberapa teks/metadata internal tidak ditampilkan pada statistik SAPA serta status snapshot WordPress ditampilkan. Test `safeLocalImagePath` menolak path relatif, traversal, ID media tidak valid, URL eksternal, dan path media dengan ekstensi; source harus memeriksa jenis file lokal dan soft-delete serta membentuk URL media dari ID. Test database terakhir memakai koneksi `tests`, membuka transaksi, menghapus metrik terkait di dalam transaksi, menambahkan metrik overview dan tujuh layanan dengan nilai berbeda, lalu memastikan service menghasilkan total tujuh layanan tetapi hanya lima teratas dengan urutan layanan 7 sampai 3. Transaksi selalu di-rollback.
+- **Relasi:** IntegrationDatasetService, PageRendererService, PpidPagesSeeder, view statistik/datatable, landing-page.css, tabel `sapa_metrik`, tabel cache/log WordPress dan SAPA.
+- **Catatan:** test database menggunakan transaksi dan rollback pada koneksi group `tests`; test tidak menjalankan sinkronisasi remote. Assertion source berbasis substring mengunci beberapa detail implementasi/markup secara tekstual.
+- **Status:** selesai dibaca; tidak dijalankan pada batch ini.
+
+### `tests/unit/LoginAttemptPolicyTest.php`
+- **Kategori:** unit test kebijakan pembatasan percobaan login.
+- **Fungsi:** memverifikasi ambang jumlah kegagalan yang menyebabkan lockout.
+- **Isi aktual:** memastikan empat kegagalan belum mengunci akses, kegagalan kelima memicu lockout, dan jumlah kegagalan sembilan tetap berada dalam kondisi terkunci.
+- **Relasi:** `App\\Libraries\\LoginAttemptPolicy` dan filter `LoginAttemptThrottle`.
+- **Catatan:** test menguji policy berdasarkan jumlah kegagalan; tidak menguji penyimpanan counter, periode reset, alamat IP, atau respons HTTP filter.
+- **Status:** selesai dibaca; tidak dijalankan pada batch ini.
