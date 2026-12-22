@@ -19,12 +19,14 @@ flowchart TD
   J --> K{"Permission dan payload valid?"}
   K -- Tidak --> L["Tampilkan error; state editor dipertahankan"]
   L --> I
-  K -- Ya --> M["Simpan perubahan atomik"]
-  M --> N{"Transaksi berhasil?"}
+  K -- Ya --> M["BEGIN: simpan Page Block + relasi media"]
+  M --> M2["Tulis Audit Event + enqueue cache invalidation job"]
+  M2 --> N{"COMMIT berhasil?"}
   N -- Tidak --> O["Tampilkan kegagalan dan opsi retry"]
   O --> I
-  N -- Ya --> P["Tampilkan status tersimpan"]
-  P --> Q([Selesai])
+  N -- Ya --> P["Proses cache invalidation setelah commit; jika gagal, bypass cache terdampak dan retry"]
+  P --> P2["Tampilkan status tersimpan"]
+  P2 --> Q([Selesai])
 ```
 
 ## WF-005 — Publish / Unpublish
@@ -41,10 +43,11 @@ flowchart TD
   F --> G
   G --> H{"Konfirmasi dan validasi lolos?"}
   H -- Tidak --> I["Batalkan; status tetap"]
-  H -- Ya --> J["Transaksi update status + actor + timestamp"]
-  J --> K{"Commit berhasil?"}
+  H -- Ya --> J["BEGIN: update status + actor + timestamp"]
+  J --> J2["Tulis Audit Event + enqueue cache invalidation job"]
+  J2 --> K{"Commit berhasil?"}
   K -- Tidak --> X
-  K -- Ya --> L["Invalidasi cache publik"]
+  K -- Ya --> L["Proses invalidasi setelah commit; bila gagal, bypass cache terdampak dan retry"]
   L --> M["Tampilkan hasil"]
   M --> N([Selesai])
 ```
@@ -80,29 +83,31 @@ flowchart TD
   F --> G{"Schema, referensi, permission valid?"}
   G -- Tidak --> H["Tampilkan error; pertahankan input"]
   H --> E
-  G -- Ya --> I["Commit perubahan Object atomik"]
-  I --> J{"Berhasil?"}
+  G -- Ya --> I["BEGIN: update Object + Audit Event + cache invalidation jobs"]
+  I --> J{"Commit berhasil?"}
   J -- Tidak --> H
-  J -- Ya --> K["Invalidasi cache semua Page terdampak"]
+  J -- Ya --> K["Proses invalidasi setelah commit; bila gagal, bypass cache Page terdampak dan retry"]
   K --> L["Tampilkan hasil"]
   L --> M([Selesai])
 ```
 
-## WF-011 — Delete Page/Object/Media
+## WF-011 — Move Page/Object/Media to Trash, Restore, Permanent Purge
 
 ```mermaid
 flowchart TD
   A([Mulai]) --> B["Pilih item Hapus"]
-  B --> C["Periksa permission dan relasi/pemakaian"]
+  B --> C["Periksa permission, target Navigation, dan relasi/pemakaian"]
   C --> D{"Masih direferensikan?"}
   D -- Ya --> E["Tampilkan daftar referensi dan blokir delete"]
   D -- Tidak --> F["Tampilkan konfirmasi destruktif"]
   F --> G{"Pengguna konfirmasi?"}
   G -- Tidak --> H["Batalkan"]
-  G -- Ya --> I["Hapus dalam transaksi / kompensasi storage"]
-  I --> J{"Berhasil?"}
+  G -- Ya --> I["BEGIN: set deleted_at/deleted_by; Menu mencakup Submenu; tulis Audit Event + cache job"]
+  I --> J{"Commit berhasil?"}
   J -- Tidak --> K["Tampilkan error; data tetap konsisten"]
-  J -- Ya --> L["Audit dan feedback sukses"]
+  J -- Ya --> L["Tampilkan item pada Trash; proses cache invalidation setelah commit"]
+  L --> M["Restore: cek konflik dan pulihkan metadata; atau Purge: cek relasi + permission + konfirmasi lalu hard delete"]
+  M --> N["Audit Event purge/restore dipertahankan; invalidasi cache pasca-commit"]
 ```
 
 ## WF-012 — Upload media
@@ -122,6 +127,21 @@ flowchart TD
   K --> L{"Metadata commit?"}
   L -- Tidak --> M["Kompensasi hapus binary"]
   L -- Ya --> N["Tampilkan asset di Library"]
+```
+
+## WF-013 — Preview saved Draft
+
+```mermaid
+flowchart TD
+  A([Mulai]) --> B["Klik Preview pada Page Editor"]
+  B --> C{"Ada perubahan lokal belum tersimpan?"}
+  C -- Ya --> D{"Simpan atau batalkan preview?"}
+  D -- Batal --> E([Kembali ke Editor])
+  D -- Simpan --> F["Simpan Draft + Audit Event + cache job dalam transaksi"]
+  C -- Tidak --> G["Muat Draft tersimpan"]
+  F --> G
+  G --> H["Render preview terproteksi; noindex/no-store"]
+  H --> I([Selesai])
 ```
 
 ## Catatan
