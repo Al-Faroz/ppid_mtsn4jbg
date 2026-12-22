@@ -1276,3 +1276,24 @@ Batch ini dibaca langsung dari isi file di branch `main`. Catatan berikut bukan 
 - Menu: nama, halaman langsung opsional, urutan, status.
 - Submenu: menu induk, halaman wajib, nama, urutan, status.
 - Data pilihan halaman/menu diberikan oleh controller; submit memakai CSRF.
+
+
+## 36. Batch 18 — Pengaturan Manager dan daftar Objek
+
+### `app/Views/manager/master/settings.php`
+- View pengaturan dinamis per grup dengan kontrol hak edit melalui `canEdit`, `canEditDriveSources`, dan `canEditEmbedSources`.
+- Grup landing: memilih background dari Media Library, interval autoplay 0–20 detik, mengelola slide (maksimum delapan melalui JS), judul/deskripsi, dan dua tombol Portal/Manajemen beserta URL. Menjelaskan bahwa background tetap sama pada seluruh slide dan empty state digunakan jika belum ada konten.
+- Grup WordPress/SAPA: menampilkan waktu sukses terakhir dan percobaan terbaru, pesan error, serta tombol sinkronisasi manual. View menegaskan data publik dibaca dari snapshot lokal.
+- Grup WordPress juga menyediakan override gambar lokal per artikel, tetap tersimpan lintas sinkronisasi, atau kembali ke gambar asli WordPress.
+- Form konfigurasi umum dibentuk dari array `$keys`; jenis input ditentukan berdasarkan nama key.
+- Logo/favicon dipilih dari Media Library; favicon dibatasi ke PNG. SEO OG mendukung media lokal atau URL eksternal, pratinjau gambar, dan sinkronisasi pilihan melalui JS.
+- Allowlist Drive dan Embed Internal diedit sebagai baris teks format tertentu, dengan kontrol akses terpisah. SAPA source URL, WP base URL, TTL, timeout, jumlah berita, flag boolean, deskripsi, teks, dan URL lain memakai kontrol sesuai jenis.
+- Tombol simpan pengaturan hanya ditampilkan jika `canEdit`; operator tetap dapat menjalankan sinkronisasi jika diizinkan controller.
+- View mengandung JavaScript untuk slide hero dan preview OG; validasi input dan otorisasi final berada pada controller/service.
+
+### `app/Views/manager/objek/index.php`
+- Daftar objek dengan tab filter tipe: CTA, Datatable, Grafik, Statistik, Kalender, Album Foto Drive, Embed Internal, Embed HTML.
+- Mendukung pencarian, daftar aktif/terhapus, status tipe aktif, status instance, jumlah halaman pemakai, jumlah item konten, dan penanda mockup.
+- Datatable menampilkan sumber WordPress snapshot baca-saja atau data lokal, mode tabel/kartu, dan daftar label kolom.
+- Aksi restore meminta status aktif/nonaktif; objek aktif Datatable/Kalender menyediakan shortcut kelola data/agenda; seluruh objek menyediakan edit dan soft-delete.
+- Daftar tipe berasal dari controller/registry, label tipe dipetakan di view.
