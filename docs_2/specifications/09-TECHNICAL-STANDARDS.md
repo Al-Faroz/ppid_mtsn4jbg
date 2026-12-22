@@ -105,7 +105,7 @@ Struktur dapat memakai namespace/module layout CI4; jangan membuat framework mod
 - Hanya folder `public` CI4 yang diekspos sebagai document root. Pada cPanel yang tidak mendukung custom document root, tempatkan source, `.env`, `vendor`, dan storage privat di luar `public_html`; expose hanya aset dan entry point dari folder `public`.
 - Log aplikasi, security/audit, dan web access dipisah; redaksi token/secret.
 - Monitoring disk, database, HTTP error, backup, dan provider quota menggunakan fasilitas yang tersedia pada cPanel/hosting.
-- RPO/RTO dan kapasitas VPS ditetapkan setelah ukuran konten/traffic diketahui.
+- Target RPO/RTO dan kapasitas paket hosting merupakan parameter operasional yang dikelola user; CMS LT tidak mensyaratkan provider atau paket tertentu.
 
 ## 11. Konvensi kualitas
 - PSR-12 untuk PHP; strict typing untuk class baru; namespace per modul.
