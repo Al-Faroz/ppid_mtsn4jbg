@@ -19,7 +19,7 @@
 |---|---|---|---|
 | 1 | Pemulihan struktur dan pengumpulan sumber | Struktur 34 file pulih; sumber dan batas pemakaian terinventarisasi serta dapat ditelusuri | **Selesai** |
 | 2 | Perumusan produk dan kebutuhan | Product Overview, Functional Requirements, Data & Content Rules, Role & Permission Matrix, Acceptance Criteria | Keputusan utama pemilik direkonsiliasi; rincian lain TBD |
-| 3 | Perancangan sistem dan arsitektur | Modul, komponen, model data, ERD konseptual, arsitektur, keputusan teknis awal | Belum dimulai |
+| 3 | Perancangan sistem dan arsitektur | Technical Standards, Dependency Register, Architecture Decisions, Technology Decisions, System Context, System Architecture, Module & Component, ERD | Draft rancangan tersedia; menunggu review dan keputusan teknologi final |
 | 4 | Perancangan UI/UX dan alur kerja | IA, layar, layout, design system, workflow, state lifecycle, sequence/activity diagram | Belum dimulai |
 | 5 | Infrastruktur, keamanan, dan pengujian | Deployment, security/access control, strategi tes, test case, acceptance | Belum dimulai |
 | 6 | Integrasi dan finalisasi dokumentasi | Rekonsiliasi seluruh 34 file, traceability, konsistensi diagram, keputusan, dan kesiapan pedoman implementasi | Belum dimulai |
@@ -43,7 +43,7 @@
 
 ## Tahap 2 — Perumusan produk dan kebutuhan
 
-**Status: Belum dimulai.**
+**Status: Keputusan utama pemilik diterima dan direkonsiliasi; rincian teknis lain tetap TBD.**
 
 - [ ] Rumuskan tujuan, masalah yang diselesaikan, nilai produk, dan batas CMS LT.
 - [ ] Identifikasi aktor/pengguna dari percakapan dan sumber yang benar-benar relevan.
@@ -61,19 +61,22 @@
 
 ## Tahap 3 — Perancangan sistem dan arsitektur
 
-**Status: Belum dimulai.**
+**Status: Draft rancangan tersedia; menunggu review pemilik dan penyelesaian keputusan teknologi.**
 
-- [ ] Kelompokkan requirement menjadi domain, modul, dan komponen.
-- [ ] Tentukan tanggung jawab dan batas antarmodul.
-- [ ] Rancang model data konseptual berdasarkan kebutuhan CMS LT, bukan menyalin ERD PPID.
-- [ ] Tentukan relasi, kepemilikan data, lifecycle, integritas, dan aturan retensi.
-- [ ] Rancang arsitektur konseptual dan aliran data.
-- [ ] Catat pilihan arsitektur, alternatif, risiko, dan konsekuensi sebagai proposal/ADR.
-- [ ] Verifikasi kebutuhan teknologi yang muncul dari rancangan; jangan memilih dependency tanpa evaluasi.
+- [x] Technical Standards: prinsip domain, API, keamanan, transaksi, frontend, testing, dan operasi.
+- [x] Dependency Register: kandidat dependency 14 jenis Objek, editor, dan tool pendukung; versi/lisensi/compatibility belum diverifikasi.
+- [x] Architecture Decisions: ADR accepted untuk keputusan produk yang sudah disetujui; ADR teknis lain berstatus Proposed.
+- [x] Technology Decisions: arah editor/dependency dicatat; framework, database, frontend build, storage, hosting masih Proposed/TBD.
+- [x] System Context: aktor, Google Drive, YouTube, trust boundary, dan aliran data.
+- [x] System Architecture: modular monolith sebagai proposal, layer, aliran data, transaksi, preview, rendering.
+- [x] Module & Component: ownership, tanggung jawab, dependency, use case, dan transaction owner.
+- [x] ERD: model konseptual/logis awal, entitas, cardinality, constraint, dan isu terbuka.
+- [ ] Review pemilik atas proposal modular monolith, batas public/management, dan model registry/config/item Objek.
+- [ ] Putuskan framework, database, build tool, storage, hosting setelah verifikasi dan PoC.
 
-**Dokumen utama:** spesifikasi teknis/data, keputusan arsitektur, Diagram 01–04.
+**Dokumen utama:** specifications/08-DEPENDENCY-REGISTER.md, specifications/09-TECHNICAL-STANDARDS.md, decisions/ARCHITECTURE-DECISIONS.md, decisions/TECHNOLOGY-DECISIONS.md, diagrams/01–04.
 
-**Gerbang selesai:** rancangan modul, arsitektur, dan model data konsisten dengan requirement serta status persetujuannya jelas.
+**Gerbang selesai:** rancangan konsisten dengan requirement; proposal dan keputusan disetujui dibedakan; teknologi final memiliki bukti lisensi, dukungan, compatibility, dan PoC.
 
 ## Tahap 4 — Perancangan UI/UX dan alur kerja
 
