@@ -12,10 +12,10 @@
 - Perubahan role dan tindakan administratif dicatat sesuai kebijakan audit.
 - Pengunjung publik tidak dapat membuka area pengelola atau konten non-publik.
 
-## 2. Model permission usulan
-RBAC diusulkan sebagai baseline: akun memperoleh role; role memuat permission; permission memetakan aksi dan resource. Jika diperlukan pembatasan per unit/halaman, tambahkan scope/condition.
+## 2. Model permission
+**Keputusan produk:** dua role internal adalah Administrator Sistem dan Pengelola Konten.
 
-**Model role internal yang disetujui: dua role pengelola, Administrator Sistem dan Pengelola Konten.** RBAC tetap merupakan pilihan model implementasi yang perlu dikonfirmasi pada desain arsitektur; keputusan dua role tidak otomatis menetapkan seluruh detail teknis RBAC.
+**Rekomendasi implementasi:** RBAC server-side; akun memiliki role, role memuat permission, dan permission memetakan aksi-resource. Detail scope/condition per resource masih perlu ditentukan. Pilihan RBAC adalah rekomendasi teknis, bukan keputusan eksplisit pemilik.
 
 | Aksi | Makna |
 |---|---|
@@ -29,7 +29,7 @@ RBAC diusulkan sebagai baseline: akun memperoleh role; role memuat permission; p
 | manage | Mengelola konfigurasi/akses administratif |
 | assign | Menetapkan role/permission atau relasi terbatas |
 
-## 3. Role usulan
+## 3. Role yang disetujui
 | Role | Tanggung jawab | Status |
 |---|---|---|
 | Administrator Sistem | Mengelola akun, role/permission, konfigurasi sistem, dan fungsi administratif CMS | Disetujui |
@@ -38,8 +38,8 @@ RBAC diusulkan sebagai baseline: akun memperoleh role; role memuat permission; p
 
 Tidak ada role Penulis, Editor/Reviewer, atau Administrator Unit terpisah pada baseline Tahap 2.
 
-## 4. Matriks permission usulan
-A = diizinkan; — = tidak diizinkan; TBD = menunggu keputusan teknis. Cakupan data adalah satu website.
+## 4. Matriks permission baseline
+A = diizinkan pada baseline kewenangan yang disetujui; — = tidak diizinkan. Granularitas scope dan enforcement detail ditetapkan pada implementasi. Cakupan data adalah satu website.
 
 | Resource/aksi | Administrator Sistem | Pengelola Konten | Pengunjung Publik |
 |---|:---:|:---:|:---:|
