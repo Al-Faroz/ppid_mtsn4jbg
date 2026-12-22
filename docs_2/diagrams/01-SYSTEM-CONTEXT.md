@@ -10,7 +10,7 @@ flowchart LR
   Admin["Administrator Sistem"]
   Content["Pengelola Konten"]
   Visitor["Pengunjung Publik"]
-  CMS["CMS LT<br/>CI4 Modular Monolith"]
+  CMS["CMS LT<br/>CI4 Modular Monolith<br/>PHP 8.2+"]
   DB[("MySQL 8.4")]
   FS[("Persistent Media Storage")]
   Drive["Google Drive API"]
@@ -37,7 +37,7 @@ flowchart LR
 - **SMTP:** opsional untuk reset password/notifikasi sistem; tidak menjadi dependensi fitur konten inti.
 
 ## Batas
-- Satu deployment CMS LT melayani management dan public site.
+- Satu deployment CMS LT melayani management dan public site melalui hosting cPanel (Apache/LiteSpeed); hosting dan akun server dikelola user.
 - Browser tidak terhubung langsung ke database atau filesystem privat.
 - Sistem eksternal tidak menjadi sumber kebenaran konten Page; kegagalan provider ditampilkan sebagai status integrasi.
 - Google Drive dan YouTube hanya digunakan oleh jenis Objek yang memerlukannya.
