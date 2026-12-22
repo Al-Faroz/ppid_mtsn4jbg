@@ -1985,3 +1985,59 @@ Batch ini dibaca langsung dari isi file di branch `main`. Catatan berikut bukan 
 ### `docs/15-alur-kerja-repo.md`
 - Workflow main-only: periksa main, jangan menimpa perubahan, unit perubahan terukur, jalankan lint/test, commit/push, laporkan SHA dan bukti, pemilik proyek pull/test.
 - Menetapkan perlindungan database, rahasia, dan lingkungan lokal. Selaras dengan AGENTS pada prinsip main-only dan tidak mengarang hasil verifikasi.
+
+
+## 52. Batch 34 — Analisis repository, model data, integrasi, dan editor
+
+### `docs/ANALISA-LENGKAP-REPO-KODING-2026-12-20.md`
+- Audit statis repository per 20 Desember 2026: peta source, alur publik/Manager, tujuh tipe Objek yang dikenal saat audit, schema, security, integrations, risiko, dan rencana penutupan.
+- Mencatat batas audit secara eksplisit: bukan pengganti PHPUnit/CI/browser. Baseline commit audit historis, perlu diperbarui bila dipakai untuk keputusan kondisi HEAD saat ini.
+
+### `docs/AUDIT-REPO-MENYELURUH-2026-12-20.md`
+- Laporan audit historis yang merekam CI failure pada baseline lama, masalah CSP Embed Internal, kedalaman slug, patch SQL, konsistensi migrasi, coverage integration tests, dan ketidaksinkronan dokumen.
+- Berisi adendum tindak lanjut CI #1361, akses Operator, WordPress origin, dan perbaikan selanjutnya. Temuan di dalamnya bukan otomatis bug aktif saat ini; cocokkan dengan source/tes terbaru.
+
+### `docs/CATATAN-INVENTARIS-OBJEK-CMS-2026-12-21.md`
+- Inventaris tipe Objek aktual per 21 Desember: delapan kode terdaftar termasuk Embed HTML, fungsi field/pengelolaan, ketidaksinkronan dokumentasi, mapping file, dan tindak lanjut.
+- Penting sebagai bukti bahwa test kontrak lama yang hanya menyebut tujuh jenis tidak mencerminkan registry delapan jenis saat ini.
+
+### `docs/DATA-MENU-HALAMAN-SEED.md`
+- Dokumen aktif turunan Master untuk struktur menu, submenu, halaman, slug, urutan, komposisi blok, kebutuhan Objek/sumber data, dan aturan seed.
+- Menetapkan bahwa seed menyediakan kerangka kosong serta integrasi live, tidak membuat naskah/angka/berita/agenda/prestasi/CTA/dokumen simulasi. Data resmi yang belum ada diminta pada fase pengisian.
+- Berisi inventaris menu/halaman dan acceptance checklist. Sumber data ini lebih mutakhir daripada struktur menu arsip v2.4.
+
+### `docs/DESAIN-MODEL-DATA-v3.0.md`
+- Rancangan model data/migrasi v3.0 berisi `halaman_blok`, `halaman_blok_media`, DDL, registry/payload, mapping legacy, backup/rollback, tahapan dan fixture.
+- Secara eksplisit arsip desain lama yang perlu direkonsiliasi; baseline dan acuan v3.1 historis tidak mengalahkan Master v3.7.
+
+### `docs/DESAIN-MODEL-DATA.md`
+- Desain turunan model data v3.1 yang lebih baru: pemisahan halaman/konten/media/objek/navigasi/integrasi, `halaman_blok` sebagai placement tunggal, Teks Kaya native, dan tabel legacy yang dipensiunkan.
+- Menyatakan schema fisik kanonis berada pada `database/schema.sql`; bila narasi berbeda, Master dan schema kanonis yang berlaku. Masih memuat daftar tujuh jenis Objek lama.
+
+### `docs/EDITOR-RICH-TEXT-AUDIT-v3.7.md`
+- Audit statis 21 Desember atas editor native contenteditable/DOM Range, PageBlockService, dependency/build, gap terhadap Master §5.6, keamanan, evaluasi native/Quill/Tiptap, urutan implementasi, acceptance gate, dan batas audit.
+- Kesimpulan: baseline ada tetapi belum memenuhi Teks Kaya V2. Merekomendasikan POC editor terisolasi dan mempertahankan HTML legacy; belum ada browser acceptance.
+
+### `docs/EDITOR-RICH-TEXT-EVALUATION-v3.0.md`
+- Arsip evaluasi kandidat native contenteditable, Quill 2, Tiptap, lisensi, konsekuensi teknis, dan acceptance browser.
+- Konteks awal sebelum Master v3.7; gunakan hanya sebagai sejarah, bukan keputusan aktif.
+
+### `docs/GUIDELINE-LANDING-PAGE-DAN-TEMPLATING.md`
+- Pedoman turunan desain Landing Page dan halaman dinamis: Opsi B, identitas visual, token, Hero, CTA/berita/program/SAPA/statistik/kontak, pengaturan dashboard, template dinamis, responsive/accessibility, media, data yang harus diminta, dan acceptance.
+- Memuat baseline/tahapan historis dan beberapa revisi versi; Master §18 yang paling baru menjadi otoritas visual.
+
+### `docs/INTEGRASI-GOOGLE-DRIVE.md`
+- Panduan operasi Album Foto Drive: command `php spark drive:sync-albums`, jadwal Task Scheduler/cron, working directory, Service Account read-only dan penyimpanan credential di luar repo.
+- Jadwal pada panduan harus dibaca bersama TTL/lock di Master dan command; command dapat dipanggil periodik tetapi tidak selalu melakukan remote sync bila cache masih fresh.
+
+### `docs/INTEGRASI-SAPA.md`
+- Panduan sumber data SAPA agregat dari action publik `ulasanPublik`, tanpa token/admin credential; ulasan individual/array terbaru tidak digunakan pada kontrak agregat awal.
+- Menjelaskan pengaturan URL HTTPS Google Apps Script, manual/otomatis sync, privasi, TTL, dan ketahanan snapshot.
+
+### `docs/INTEGRASI-WORDPRESS.md`
+- Panduan konektor berita WordPress Matsafour melalui REST API posts publik; field dibatasi, HTML artikel tidak disisipkan, judul/ringkasan jadi teks biasa, tautan HTTPS harus tetap di host Matsafour.
+- Menjelaskan cache/scheduler, batas verifikasi dan override gambar lokal per artikel. Endpoint publik PPID membaca snapshot lokal, bukan fetch WordPress langsung.
+
+### `docs/OPEN-QUESTIONS.md`
+- Daftar data eksternal dan konten Landing Page yang harus diminta dari pemilik proyek, serta arsip pertanyaan versi lama.
+- Header menyebut Master v3.1 sehingga metadata acuannya stale; pertanyaan arsitektur yang sudah diputuskan implementer tidak perlu ditanyakan ulang. Hanya data/credential/izin eksternal yang memang tidak tersedia yang boleh diminta.
