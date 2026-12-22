@@ -55,7 +55,7 @@ Menampilkan pintasan tugas dan ringkasan operasional yang berasal dari data nyat
 
 ### 5.2 Page Manager
 - Tabel/list: judul, slug, Draft/Terbit, terakhir diubah, indikator penempatan Navigation.
-- Aksi: buat, edit, preview, publish/unpublish, delete.
+- Aksi: buat, edit, preview Draft tersimpan, publish/unpublish langsung, move to Trash, restore; permanent purge hanya Administrator Sistem.
 - Search dan filter status; sorting/pagination bila volume memerlukan.
 - Page tanpa Navigation tetap terlihat dan dapat dikelola.
 
@@ -66,18 +66,18 @@ Menampilkan pintasan tugas dan ringkasan operasional yang berasal dari data nyat
 - Inspector mengedit pengaturan blok terpilih.
 - CKEditor 5 berada di dalam blok Teks Kaya; jangan tampilkan dua editor bersamaan untuk satu konten.
 - Editor.js mengelola lifecycle/urutan blok. SortableJS tidak mengendalikan canvas Editor.js.
-- Perubahan lokal ditandai belum tersimpan. Navigasi keluar memunculkan peringatan jika ada perubahan.
+- Perubahan lokal ditandai belum tersimpan. Preview hanya membaca Draft tersimpan; jika ada perubahan lokal, pengguna diminta Simpan atau Batal. Navigasi keluar memunculkan peringatan jika ada perubahan.
 - Save gagal mempertahankan state editor dan memberi cara mencoba lagi.
 
 ### 5.4 Navigation Manager
-- Tree Menu/Submenu dengan status aktif, tujuan, dan urutan.
+- Tree Menu/Submenu dengan status aktif, tipe tujuan (Page/internal URL/external URL/none untuk Menu parent), dan urutan.
 - Drag handle jelas; tombol naik/turun dan pemilih parent tersedia.
 - Perubahan tree dapat ditinjau sebelum simpan.
 - Move/reorder yang gagal mengembalikan tampilan ke urutan server terakhir atau menyediakan retry tanpa kehilangan perubahan lokal.
 
 ### 5.5 Object Library / Manager
 - Katalog 14 jenis Objek dengan nama dan deskripsi, bukan kartu dummy.
-- Daftar instance menampilkan jenis, nama, status, dan jumlah/daftar penggunaan bila tersedia.
+- Daftar instance menampilkan jenis, nama, status Draft/Aktif/Nonaktif, dan jumlah/daftar penggunaan bila tersedia.
 - Form mengikuti jenis Objek; jangan memaksakan satu form generik.
 - Preview menggunakan data instance aktual.
 - Sebelum mengubah instance reusable, tampilkan halaman terdampak dan jelaskan bahwa perubahan memengaruhi semua placement.
@@ -86,16 +86,21 @@ Menampilkan pintasan tugas dan ringkasan operasional yang berasal dari data nyat
 ### 5.6 Media Library
 - Daftar/grid aset dengan preview, nama, tipe, ukuran, tanggal, dan status akses.
 - Filter tipe dan pencarian; upload menampilkan progress dan error per file.
-- Sebelum hapus, tampilkan referensi penggunaan.
+- Aksi Hapus memindahkan aset ke Trash setelah pemeriksaan referensi. Restore tersedia; permanent purge hanya Administrator Sistem.
 - File privat tidak memperoleh URL publik hanya karena terlihat di Library.
 
-### 5.7 Settings dan akses
+### 5.7 Trash
+- Trash menampilkan item Page, Navigation, Object, dan Media yang dihapus, dengan tipe, judul, penghapus, dan waktu.
+- Aksi Restore memeriksa konflik sebelum memulihkan; aksi permanent purge hanya tersedia bagi Administrator Sistem dan meminta konfirmasi eksplisit.
+- Item yang masih memiliki referensi ditampilkan dengan alasan pemblokiran dan daftar pemakai.
+
+### 5.8 Settings dan akses
 - Hanya Administrator Sistem.
 - Kelompokkan akun/role, integrasi, dan konfigurasi situs.
 - Perubahan sensitif meminta konfirmasi dan menampilkan konsekuensi.
 - Jangan tampilkan secret utuh setelah disimpan.
 
-### 5.8 Public website
+### 5.9 Public website
 - Navigasi hanya memuat Menu/Submenu aktif dengan tujuan valid.
 - Halaman non-publik tidak dapat ditemukan melalui URL publik.
 - Konten responsif, semantik heading benar, tautan jelas, media memiliki alternatif teks.
@@ -169,6 +174,12 @@ Setiap layar dan komponen data wajib mendefinisikan: initial/loading, populated,
 - Semua aksi sensitif ditolak backend bila permission tidak ada.
 - Alur utama dapat digunakan dengan keyboard dan pada viewport mobile.
 
-## 11. Status keputusan visual
+## 11. SEO panel pada Page Editor
+- SEO Title dan Meta Description menampilkan nilai otomatis dengan penanda “Otomatis”; pengelola dapat mengaktifkan override manual.
+- Canonical URL dan robots ditampilkan sebagai informasi otomatis/read-only pada V1.
+- Open Graph Title/Description mengikuti SEO metadata; OG Image wajib dipilih manual dari Media Library bila ingin gambar sosial.
+- X Card mengikuti Open Graph; tidak ada form metadata sosial terpisah.
+
+## 12. Status keputusan visual
 
 Struktur tugas, pemisahan modul, dan aturan interaksi diturunkan dari requirement Tahap 2. Palet brand, logo, font brand, ilustrasi, dan gaya visual final belum diberikan; token pada Design System adalah baseline netral usulan, bukan identitas brand yang telah disetujui.
