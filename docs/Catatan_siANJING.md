@@ -1678,3 +1678,41 @@ Batch ini dibaca langsung dari isi file di branch `main`. Catatan berikut bukan 
 
 ### `tests/unit/OfficialChannelsSeederContractTest.php`
 - Satu test memastikan seeder kanal resmi hanya mengisi setting yang null/kosong dan mempertahankan setiap nilai non-empty yang sudah dikelola CMA.
+
+
+## 46. Batch 28 — Stylesheet aplikasi dan bridge frontend
+
+### `assets/css/admin.css`
+- Stylesheet custom untuk shell admin generik dan halaman autentikasi. Menetapkan palet hijau/emas, typography, card, button, alert, auth form, sidebar, topbar, dashboard metric, panel sinkronisasi, dan footer.
+- Menyediakan responsive breakpoints 1100, 760, dan 480 px; sidebar menjadi header ringkas pada mobile, dashboard grid berubah satu kolom, kartu statistik menjadi dua kolom lalu menyesuaikan ukuran.
+- File ini bukan stylesheet utama Manager Sneat yang sekarang dipakai layout Manager; tetap menjadi asset admin generik/legacy dan perlu dicatat terpisah dari `ppid-admin.css`.
+
+### `assets/css/landing-page.css`
+- Stylesheet komposisi khusus landing yang melengkapi `public-site.css`; tidak menggantikan shared component styling.
+- Mengatur section grid 12 kolom, section layanan CTA, kartu berita, CTA program, statistik madrasah, dan kontak.
+- Memakai permukaan glassmorphism: translucent background, blur/saturate, highlight tepi, shadow/glow, fallback tanpa backdrop-filter, dan focus state.
+- Responsive: layanan/statistik berubah dari grid desktop ke 2/1 kolom; berita 3 kolom ke 2 lalu 1; CTA program dan teks statistik menyesuaikan lebar layar.
+- Memiliki aturan khusus placeholder berita tanpa gambar, empat CTA layanan terpusat, panel statistik yang lebih pekat, dan penataan layanan rata tengah sesuai revisi desain.
+- Menggunakan class hasil klasifikasi section dari renderer; tidak menentukan isi atau urutan data.
+
+### `assets/css/ppid-admin.css`
+- Override tema Sneat untuk branding PPID: logo/brand mark, avatar, catatan menu, status dot, disabled menu, dan ukuran brand.
+- Mengatur sidebar/navbar dan perilaku responsive; pada viewport lebih kecil menu disembunyikan/diubah mengikuti pola Sneat.
+- Refinement dashboard melalui selector kontekstual: heading, card hover, card header/body, tabel, dan outline button.
+- Tidak menggantikan vendor CSS Sneat; dimuat sebagai layer override aplikasi.
+
+### `assets/css/public-site.css`
+- Shared design system publik untuk header, brand, CTA header, navigasi desktop/mobile, submenu, skip-link, hero, slider, SAPA dashboard, main/page heading, rich text, object cards, tabel, datatable search/pagination, kartu berita, grafik, agenda/kalender, album/lightbox, mockup note, preview banner, kontak, footer, dan empty/404 state.
+- Menyediakan typography, spacing, palette, focus-visible, responsive breakpoints 900/760/520 px, reduced-motion, dan fallback bila backdrop-filter tidak tersedia.
+- Mengatur kalender: grid bulanan disembunyikan pada mobile dan agenda kronologis menjadi fallback.
+- Mengatur SAPA: KPI, distribusi bintang, layanan, ulasan, panel glass, ukuran teks minimum, ulasan horizontal di mobile, serta revisi layout desktop KPI di atas dan detail panel 1/3 + 2/3.
+- Mengatur tabel rich text responsif, overflow horizontal aman, breadcrumb, tinggi empty state 404, reveal transition, dan glass tokens.
+- Tidak menyimpan data; seluruh class/selector menerima markup dari view.
+- Catatan pemeliharaan: terdapat beberapa blok revisi bertanggal/berlabel R01–R12 dan versi Master CMS v3.5 yang menimpa aturan sebelumnya. Saat mengubah CSS, urutan cascade akhir penting; jangan menghapus blok lama hanya karena ada deklarasi serupa tanpa memastikan efek akhir.
+
+### `assets/js/embed-html-bridge.js`
+- Bridge parent-page untuk komunikasi antara iframe Embed HTML internal dan endpoint cache berita WordPress lokal.
+- Mengizinkan source message hanya dari iframe dengan origin sama dan path `/embed-html/{id}`; menyimpan `contentWindow` yang lolos pemeriksaan.
+- Menerima request type `ppid:wordpress-news:request`, membatasi requestId, page (1–100), per_page (1–24), dan search (100 karakter).
+- Mengambil endpoint `api/public/wordpress-news` dengan same-origin credentials, Accept JSON, dan no-store; membungkus error menjadi payload failure.
+- Mengirim response type `ppid:wordpress-news:response` ke source iframe. Ini bridge data read-only; tidak memberi akses arbitrary fetch atau endpoint bebas ke iframe.
