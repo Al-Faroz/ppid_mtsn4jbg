@@ -2272,3 +2272,39 @@ Batch ini dibaca langsung dari isi file di branch `main`. Catatan berikut bukan 
 - `assets/sneat/vendor/libs/masonry/masonry.js`: masonry grid layout.
 - `assets/sneat/vendor/css/core.css`: stylesheet core Sneat/Bootstrap; `page-auth.css`, `page-icons.css`, `page-misc.css`: page-specific styling; `iconify-icons.css`: icon font mapping.
 - Bundle vendor tersebut adalah source distribusi pihak ketiga yang dipakai template Sneat; dokumentasi ini mengidentifikasi nama, jenis, dan fungsi library. Tidak mengklaim melakukan code review baris demi baris terhadap bundle minified/vendor besar.
+
+
+## 57. Batch 39 — Environment, hardening folder, lock file, dan placeholder
+
+### `env`
+- Template environment bawaan CodeIgniter yang seluruh setting-nya dikomentari: environment, baseURL, DB, encryption, session, logger.
+- Berbeda dari `.env.example` yang sudah disesuaikan dengan nama database PPID dan variabel Super Admin/Drive.
+
+### `composer.lock`
+- Lock dependency Composer; menjaga versi instalasi aktual. Paket utama: CodeIgniter Framework v4.7.7, Settings v2.4.0, Shield v1.5.0, HTMLPurifier v4.19.1, PHPUnit v10.5.67, Faker v1.24.1, vfsstream v1.6.12, dan dependency transitif.
+- Versi lock adalah bukti dependency repository; bukan klaim bahwa Composer install/test dijalankan pada sesi ini.
+
+### `LICENSE`
+- Lisensi MIT dari CodeIgniter Foundation/British Columbia Institute of Technology. Berisi izin penggunaan/distribusi dan disclaimer standar.
+
+### `uploads/.htaccess`
+- Menonaktifkan directory listing dan menolak eksekusi/akses file PHP/PHTML/PHAR/PHT/PHPS melalui Apache 2.4 maupun fallback lama.
+- Upload publik dimaksudkan untuk aset gambar; bukan lokasi dokumen Embed HTML yang disimpan di writable.
+
+### `vendor/.htaccess`
+- Menolak seluruh akses HTTP langsung ke dependency Composer melalui Apache 2.4 dan versi lama.
+
+### `writable/.htaccess`
+- Menolak seluruh akses HTTP langsung ke area runtime writable.
+
+### `writable/index.html`, `writable/cache/index.html`, `writable/debugbar/index.html`, `writable/logs/index.html`, `writable/session/index.html`, `writable/uploads/index.html`
+- Placeholder HTML 403 sederhana untuk mencegah directory listing/akses langsung saat konfigurasi server tidak memblokir direktori melalui aturan lain.
+
+### `public/.gitkeep`
+- Placeholder agar folder public tetap tercatat Git. File entrypoint aktual repository saat ini berada di root `index.php`; konfigurasi Paths/hosting menentukan document root dan pemisahan public directory.
+
+### `uploads/.gitkeep`
+- Placeholder direktori upload publik. File upload aktual tidak disimpan di Git; .gitignore mengizinkan hanya placeholder dan .htaccess.
+
+### `favicon.ico`
+- Binary favicon root; GitHub text fetch tidak dapat mendekode sebagai UTF-8. Dicatat sebagai binary asset berdasarkan path dan ekstensi; isi visualnya belum dianalisis pada batch ini.
