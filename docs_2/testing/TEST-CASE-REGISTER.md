@@ -72,7 +72,7 @@ P0 = blocker release; P1 = high; P2 = medium. Hasil aktual dan bukti hanya diisi
 
 
 | TC-PAGE-011 | FR-076, FR-077, AC-024, AC-025 | Publication | Pengelola Konten berizin dapat publish/unpublish langsung tanpa approval; audit atomik | Integration/E2E | P0 | Not Ready |
-| TC-PAGE-012 | FR-090, FR-094, AC-065 | Pages/Trash | Page yang menjadi target Navigation diblokir dari Trash; setelah relasi dilepas, Page dapat dipulihkan atau dipurge sesuai izin | Integration | P0 | Not Ready |
+| TC-PAGE-012 | FR-090, FR-094, FR-095, AC-065 | Pages/Trash | Page Terbit wajib di-unpublish; Page yang menjadi target Navigation diblokir dari Trash; setelah prasyarat terpenuhi, Page dapat dipulihkan atau dipurge sesuai izin | Integration | P0 | Not Ready |
 | TC-NAV-006 | FR-016, FR-019, AC-062 | Navigation | Menu/Submenu mendukung target Page, internal URL, external HTTPS; Menu parent boleh tanpa target | Integration/E2E | P0 | Not Ready |
 | TC-OBJ-010 | FR-041, FR-044, AC-063 | Objects | Lifecycle Draft→Aktif→Nonaktif; hanya Aktif dapat dipasang; nonaktif diblokir bila masih dipakai Page Terbit | Integration | P0 | Not Ready |
 | TC-OBJ-011 | FR-090, FR-094, AC-066 | Objects/Trash | Object dengan placement aktif tidak dapat masuk Trash; setelah dilepas dapat Trash/restore/purge | Integration | P0 | Not Ready |
