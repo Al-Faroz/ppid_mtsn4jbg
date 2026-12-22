@@ -22,12 +22,14 @@
 | view | Melihat resource |
 | create | Membuat resource |
 | update | Mengubah resource |
-| delete | Menghapus resource |
+| delete | Memindahkan resource ke Trash setelah pemeriksaan relasi |
 | reorder | Mengubah urutan/parent |
 | preview | Melihat pratinjau |
 | publish | Membuat konten tersedia untuk publik |
 | manage | Mengelola konfigurasi/akses administratif |
 | assign | Menetapkan role/permission atau relasi terbatas |
+| restore | Memulihkan resource dari Trash |
+| purge | Menghapus permanen resource dari Trash setelah pemeriksaan relasi |
 
 ## 3. Role yang disetujui
 | Role | Tanggung jawab | Status |
@@ -48,20 +50,24 @@ A = diizinkan pada baseline kewenangan yang disetujui; — = tidak diizinkan. Gr
 | Role/permission: view/assign/manage | A | — | — |
 | Konfigurasi sistem/integrasi | A | — | — |
 | Page: view/create/update | A | A | — |
-| Page: delete | A | A | — |
+| Page: move to Trash | A | A | — |
+| Page: restore | A | A | — |
+| Page: permanent purge | A | — | — |
 | Page: preview | A | A | — |
 | Page: publish/unpublish | A | A | — |
 | Navigation Menu/Submenu: CRUD | A | A | — |
 | Navigation: reorder/move | A | A | — |
 | Page Block: CRUD/reorder | A | A | — |
-| Object Library/Manager: CRUD/configure | A | A | — |
+| Object Library/Manager: CRUD/configure/move to Trash/restore | A | A | — |
+| Object: permanent purge | A | — | — |
 | Lihat dampak penggunaan Objek | A | A | — |
-| Media/dokumen: upload/update/delete | A | A | — |
+| Media/dokumen: upload/update/move to Trash/restore | A | A | — |
+| Media/dokumen: permanent purge | A | — | — |
 | Audit log: view | A | — | — |
 | Halaman published | A | A | A |
 | Preview halaman non-publik | A | A | — |
 
-Pengelola Konten dapat menjalankan publish/unpublish dan delete secara langsung. Operasi tetap harus melalui validasi, pemeriksaan permission server-side, konfirmasi tindakan destruktif, pemeriksaan relasi/pemakaian, serta pencatatan audit sesuai kebijakan audit yang akan dirinci.
+Pengelola Konten dapat menjalankan publish/unpublish dan memindahkan konten ke Trash secara langsung tanpa approval. Restore diizinkan untuk Pengelola Konten. Permanent purge dibatasi ke Administrator Sistem sebagai kontrol irreversibel. Semua operasi tetap melalui validasi, permission server-side, konfirmasi, pemeriksaan relasi, dan Audit Event.
 
 ## 5. Detail yang wajib ditentukan
 Setiap permission final mencatat ID, resource, aksi, role, scope (global/site/unit/page/object), kondisi status resource, enforcement backend, dampak UI, dan test case.
@@ -81,7 +87,7 @@ Workflow editorial berjenjang dan role Penulis/Reviewer/Publisher tidak termasuk
 4. Manipulasi identifier tidak membuka resource di luar scope.
 5. Pengelola Konten tidak dapat mengubah akun, role, atau konfigurasi keamanan.
 6. Perubahan role tidak memberikan akses lebih luas tanpa pemeriksaan server.
-7. Endpoint reorder, bulk, upload, preview, dan publish memeriksa permission.
+7. Endpoint reorder, bulk, upload, preview, publish, Trash, restore, dan purge memeriksa permission.
 8. Preview non-publik tidak bocor ke pengunjung umum.
 
 ## 7. Keputusan pemilik yang telah dicatat
@@ -90,7 +96,7 @@ Workflow editorial berjenjang dan role Penulis/Reviewer/Publisher tidak termasuk
 3. Workflow sederhana tanpa approval berjenjang.
 4. Cakupan produk satu website.
 
-Hak audit log, pengelolaan integrasi, multi-role per akun, dan granularitas permission internal masih TBD.
+Hak audit log, pengelolaan integrasi, multi-role per akun, dan granularitas permission internal masih TBD. Pembatasan permanent purge ke Administrator Sistem adalah rekomendasi kontrol keamanan V1.
 
 ## 8. Sumber dan batas
 Catatan_siANJING_ke-2.md §§13–15 tidak menetapkan role CMS LT. AGENTS.md dan app/Config/AuthGroups.php pada snapshot PPID hanya menjelaskan role PPID lama. Prinsip otorisasi mengacu Master_Dokumen_Utama.md §§4–5, 10–13.
