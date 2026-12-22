@@ -37,7 +37,7 @@ MUST = kebutuhan baseline dari keputusan/tujuan tercatat; SHOULD = kebutuhan pen
 | FR-023 | Page Manager menyediakan akses ke Page Editor. | P0 |
 | FR-024 | Sistem menyediakan preview sebelum perubahan dipublikasikan. | P0 |
 | FR-025 | Halaman dapat dikelola meskipun tidak ditempatkan pada Menu/Submenu. | P0 |
-| FR-026 | Format dan keunikan slug divalidasi di server; scope situs TBD sampai keputusan single/multi-site. | P0 |
+| FR-026 | Format dan keunikan slug divalidasi di server dalam satu website (single-site). | P0 |
 | FR-027 | Halaman non-publik tidak dapat dibaca pengunjung umum; preview memerlukan izin. | P0 |
 
 ## 5. Page Editor dan blok
@@ -110,13 +110,19 @@ MUST = kebutuhan baseline dari keputusan/tujuan tercatat; SHOULD = kebutuhan pen
 | NFR-009 | Performa | Target respons dan volume data ditetapkan setelah profil penggunaan tersedia. | TBD |
 | NFR-010 | Operasional | SLA, backup, RPO/RTO, restore ditetapkan pada tahap operasional. | TBD |
 
-## 10. Belum ditetapkan
-Workflow approval; jadwal publikasi; revision/rollback; SEO metadata/redirect/sitemap; impor/ekspor; notifikasi; dashboard/analitik; multi-site; API/headless; granularitas akses per unit/halaman; kuota file/item; target performa numerik.
+## 10. Keputusan Tahap 2 yang telah disetujui
+- Cakupan CMS LT: satu website (single-site).
+- Role internal: Administrator Sistem dan Pengelola Konten; Pengunjung Publik adalah aktor tanpa akun pengelola.
+- Pengelola Konten dapat menerbitkan dan menghapus konten secara langsung, sesuai permission backend.
+- Workflow publikasi sederhana: Draft dan Terbit; tidak ada approval berjenjang pada baseline ini.
 
-## 11. Sumber
+## 11. Belum ditetapkan
+Jadwal publikasi; revision/rollback; SEO metadata/redirect/sitemap; impor/ekspor; notifikasi; dashboard/analitik; API/headless; granularitas akses per unit/halaman; kuota file/item; target performa numerik.
+
+## 12. Sumber
 Catatan_siANJING_ke-2.md §§2, 10–15; Master_Dokumen_Utama.md §§4–13; Product Overview 01. Kode PPID lama hanya referensi historis, bukan requirement otomatis.
 
 ## 12. Riwayat
 | Versi | Tanggal | Status |
 |---|---|---|
-| 0.2.0-draft | 22-12-2026 | Baseline Tahap 2; menunggu review |
+| 0.2.1-draft | 22-12-2026 | Keputusan pemilik untuk cakupan situs, role, hak publish/delete, dan workflow telah direkonsiliasi |
