@@ -5,11 +5,11 @@
 ## Status terakhir
 
 - **Tanggal:** 22 Desember 2026
-- **Tahap:** Persiapan dokumentasi
-- **Status:** Kerangka dokumentasi awal sedang disusun.
+- **Tahap:** DOC-00 — Paket dokumentasi awal
+- **Status:** Struktur dan 34 file awal telah dibuat dan dapat dibaca di branch `main`.
 - **Repository sementara:** `Al-Faroz/ppid_mtsn4jbg`, folder `docs_2/`.
-- **Status persetujuan:** Struktur dokumentasi telah disetujui pengguna; isi dokumen yang baru disusun masih perlu ditinjau.
-- **Status aplikasi:** Tidak ada implementasi aplikasi CMS LT yang diklaim melalui catatan ini.
+- **Persetujuan:** Struktur dokumentasi disetujui pengguna. Isi merupakan draft awal dan belum seluruhnya menjadi baseline requirement final.
+- **Status aplikasi:** Tidak ada implementasi aplikasi CMS LT yang diklaim.
 
 ## Aturan pencatatan
 
@@ -35,14 +35,21 @@
 
 ---
 
-## 2026-12-22 — DOC-00 — Penyusunan kerangka dokumentasi awal
+## 2026-12-22 — DOC-00 — Paket dokumentasi awal dibuat
 
 - **Target:** Menyiapkan struktur dokumentasi CMS LT di folder sementara `docs_2/` pada repository PPID sesuai instruksi pengguna.
-- **Pekerjaan aktual:** Memeriksa metadata repository dan membaca README, AGENTS, Master CMS PPID v3.7, catatan pembacaan, lima diagram lama, serta aturan alur kerja repository sebagai konteks pembatas.
-- **File dibuat/diubah:** Entri ini disiapkan sebagai catatan awal; daftar final file yang benar-benar berhasil dibuat harus diperbarui setelah commit.
-- **Keputusan:** Pengguna mengizinkan penempatan sementara di `Al-Faroz/ppid_mtsn4jbg`; setelah pull, dokumentasi akan dipindahkan ke repository CMS LT dan folder sementara dihapus dari repository PPID. CMS LT diperlakukan sebagai proyek terpisah.
-- **Pemeriksaan/pengujian:** Pemeriksaan isi dokumen sumber dilakukan melalui GitHub. Belum ada pengujian aplikasi karena pekerjaan ini dokumentasi.
-- **Hasil:** Batas antara dokumen PPID dan rancangan CMS LT ditetapkan; tidak ada klaim implementasi aplikasi.
-- **Blocker/risiko:** Repository tujuan CMS LT belum dicantumkan dalam catatan ini. Dokumen spesifikasi produk, stack, role, data, dan dependency masih perlu disepakati.
-- **Sisa pekerjaan:** Verifikasi seluruh file docs_2 yang dibuat; lengkapi daftar path dan commit SHA setelah penulisan; review isi; pindahkan ke repository CMS LT setelah tujuan tersedia.
-- **Langkah berikutnya:** Selesaikan dan verifikasi paket dokumentasi awal, lalu mulai Tahap 0 inventarisasi kebutuhan dan sumber referensi CMS LT.
+- **Pekerjaan aktual:** Memeriksa metadata repository dan membaca README, AGENTS, Master CMS PPID v3.7, catatan pembacaan, lima diagram lama, serta aturan alur kerja repository sebagai konteks pembatas. Membuat dokumen kontrak kerja AI, jurnal progres, tahapan rinci, 12 spesifikasi, 10 dokumen diagram, 3 dokumen keputusan, 2 dokumen pengujian, inventaris referensi, glosarium, README, dan changelog.
+- **File dibuat:** 34 file dalam `docs_2/`:
+  - Root: `README.md`, `Master_Dokumen_Utama.md`, `Catatan_Progres.md`, `tahapan.md`, `DAFTAR_ISTILAH.md`, `CHANGELOG.md`.
+  - `specifications/`: 12 dokumen bernomor 01–12.
+  - `diagrams/`: 10 dokumen bernomor 01–10.
+  - `decisions/`: `ARCHITECTURE-DECISIONS.md`, `TECHNOLOGY-DECISIONS.md`, `CHANGELOG-DECISIONS.md`.
+  - `testing/`: `TEST-STRATEGY.md`, `TEST-CASE-REGISTER.md`.
+  - `references/`: `REFERENCE-INVENTORY.md`.
+- **Keputusan:** Pengguna mengizinkan penempatan sementara di `Al-Faroz/ppid_mtsn4jbg`; setelah pull, dokumentasi akan dipindahkan ke repository CMS LT dan folder sementara dihapus dari repository PPID. CMS LT diperlakukan sebagai proyek terpisah; dokumen PPID bukan requirement CMS LT.
+- **Pemeriksaan/pengujian:** File utama, spesifikasi, dan diagram diperiksa dengan mengambil ulang isi dari branch `main`. Ini adalah verifikasi keberadaan/keterbacaan dokumentasi, bukan pengujian aplikasi. Tidak ada test suite aplikasi yang dijalankan.
+- **Hasil:** Paket awal tersedia di commit terakhir `42dd41eda7083b988a97a4ce103a71149ad67da5`. File-file merupakan kerangka/draft. Tujuan produk, requirement final, layout, role, model data, stack, dan dependency belum diputuskan.
+- **Blocker/risiko:** Repository tujuan CMS LT belum dicantumkan. Sebagian dokumen masih berupa kerangka dan memerlukan pengisian berdasarkan kebutuhan nyata. Tautan direktori GitHub mungkin tidak tampil sebagai halaman folder langsung pada semua klien.
+- **Sisa pekerjaan:** Review isi bersama pemilik; inventarisasi referensi CMS LT; tetapkan tujuan/ruang lingkup; lengkapi dokumen secara berurutan; setelah repository tujuan tersedia, pindahkan dan verifikasi paket lalu hapus salinan sementara sesuai instruksi.
+- **Langkah berikutnya:** Mulai Fase 0 pada `tahapan.md` dengan menginventarisasi sumber dan kebutuhan CMS LT, bukan langsung memilih stack atau menulis kode.
+
