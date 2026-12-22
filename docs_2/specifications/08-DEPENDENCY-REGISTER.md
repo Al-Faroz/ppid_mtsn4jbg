@@ -1,7 +1,7 @@
 # 08 — Dependency Register
 
 **Versi:** 0.4.0-draft | **Tanggal pemeriksaan:** 22 Desember 2026  
-**Status:** pemetaan dependency 14 Objek disetujui sebagai arah produk; versi baseline dicatat dari registry/dokumentasi yang tersedia. Belum ada package yang diklaim terpasang di aplikasi CMS LT.
+**Status:** pemetaan dependency 14 Objek disetujui sebagai arah produk; versi baseline dicatat dari registry/dokumentasi yang tersedia. Belum ada package yang diklaim terpasang di aplikasi CMS LT. Pengembangan lokal menggunakan XAMPP 3.3.0/PHP 8.2; deployment target cPanel.
 
 ## 1. Aturan
 - Pin versi exact saat scaffold dan simpan lockfile; jangan memakai latest/CDN runtime.
@@ -33,7 +33,7 @@
 | DEP-017 | Swiper.js | 12.x | MIT | Carousel Testimoni/Card Collection. |
 | DEP-018 | Editor.js tools | Versi kompatibel dengan core | Lisensi per package; umumnya Apache/MIT tetapi wajib periksa | Pilih tools minimal; setiap tool punya schema data dan test sendiri. |
 | DEP-019 | CodeIgniter 4 | 4.7.7 | MIT | Backend framework baseline; PHP 8.2+, pilih PHP 8.4. |
-| DEP-020 | PHP | 8.4.x | PHP License | Runtime; pin patch/security update pada server. |
+| DEP-020 | PHP | 8.2.x minimum | PHP License | Runtime baseline untuk XAMPP lokal; source harus kompatibel PHP 8.2. Hosting cPanel dapat memakai versi lebih baru yang didukung CI4. |
 | DEP-021 | MySQL Server | 8.4 LTS | GPLv2; opsi komersial Oracle | Database; InnoDB + utf8mb4. Periksa ketentuan distribusi bila membundel. |
 | DEP-022 | Vite | 8.4.x | MIT | Frontend build; Node minimal mengikuti versi resmi, pin LTS. |
 | DEP-023 | Node.js | 22 LTS atau LTS lebih baru yang kompatibel | MIT | Build-time saja; bukan runtime production aplikasi PHP. |
@@ -69,8 +69,8 @@
 6. **Semua package:** audit LICENSE file dan dependency transitive dari lockfile final. Tabel ini bukan nasihat hukum dan bukan pengganti pemeriksaan lisensi distribusi.
 
 ## 5. Compatibility dan versi
-- Backend PHP 8.4 + CI4 4.7.7.
-- Frontend Vite 8.x + Node 22 LTS minimum sesuai requirement Vite.
+- Backend PHP 8.2 + CI4 4.7.7; seluruh kode harus lolos pemeriksaan kompatibilitas PHP 8.2.
+- Frontend Vite 8.x + Node LTS sesuai requirement Vite pada mesin build; Node tidak dibutuhkan pada hosting runtime.
 - Browser target: dua versi mayor terakhir Chrome, Edge, Firefox, Safari; finalisasi saat acceptance UI.
 - Tidak menggunakan release candidate, nightly, atau latest di production.
 - Patch/minor update dilakukan terjadwal dengan test suite; major update memerlukan compatibility review.
