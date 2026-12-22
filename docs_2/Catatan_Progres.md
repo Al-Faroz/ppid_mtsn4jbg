@@ -1,3 +1,48 @@
+# Catatan Progres CMS LT
+
+## 2026-12-22 — Tahap 6: Integrasi dan finalisasi dokumentasi
+
+### Target
+Mengintegrasikan hasil Tahap 1–5 menjadi paket dokumentasi yang konsisten dan siap dipakai sebagai pedoman implementasi; memeriksa struktur 34 file, indeks, istilah, keputusan, diagram, spesifikasi, dan test traceability.
+
+### Pekerjaan aktual
+1. Membaca Master Dokumen Utama dan meninjau kembali seluruh 34 path dokumentasi: 6 root, 12 specifications, 3 decisions, 10 diagrams, 2 testing, dan 1 references.
+2. Melengkapi Master Dokumen Utama menjadi versi 1.0.0-draft dengan hierarki otoritas, status keputusan, baseline produk/teknis, model arsitektur, security/testing baseline, indeks 34 file, roadmap, dan Definition of Done.
+3. Memperbarui README sebagai pintu masuk; memisahkan tahap dokumentasi yang selesai dari implementasi yang belum dimulai.
+4. Menyelaraskan Tahapan: Tahap 6 adalah integrasi dokumentasi; implementasi dipindahkan ke Tahap 7 agar penomoran tidak tumpang tindih.
+5. Memperbarui Daftar Istilah agar terminologi domain, editor, Object, security, deployment, dan testing konsisten.
+6. Memperbarui Reference Inventory dengan daftar 34 file, batas otoritas, dan aturan traceability sumber.
+7. Memperbarui Changelog dan Decision Changelog.
+8. Merevisi Product Overview agar baseline CI4/PHP 8.2, MySQL 8.4 LTS, Vite 8.x, SSR, Storage Adapter, dan cPanel ditulis dengan status rekomendasi/batas operasional yang tepat.
+9. Merevisi Role & Permission Matrix agar keputusan dua role tidak tercampur dengan rekomendasi RBAC.
+10. Mengoreksi PHPUnit baseline menjadi 10.5.x agar tidak bertentangan dengan PHP 8.2; menghapus catatan usang PHP 8.4 dan Linux VPS/Nginx/PHP-FPM dari Decision Changelog.
+
+### File yang diperbarui
+- Master_Dokumen_Utama.md
+- README.md
+- tahapan.md
+- DAFTAR_ISTILAH.md
+- references/REFERENCE-INVENTORY.md
+- CHANGELOG.md
+- decisions/CHANGELOG-DECISIONS.md
+- specifications/01-PRODUCT-OVERVIEW.md
+- specifications/07-ROLE-PERMISSION-MATRIX.md
+- specifications/08-DEPENDENCY-REGISTER.md
+
+### Validasi dan batas
+- Memeriksa 34 path yang tercantum pada Master; pemeriksaan final dilakukan setelah semua perubahan disimpan.
+- Memeriksa konsistensi: PHP 8.2 ↔ CI4 4.7.7 ↔ PHPUnit 10.5.x; cPanel Apache/LiteSpeed; MySQL 8.4 LTS; Vite build-time; Editor.js/CKEditor 5; SortableJS hanya untuk tree/item; 14 jenis Object; dua role internal; Page/Navigation terpisah; Draft/Terbit; Object Instance/placement; no dummy production.
+- Memeriksa rujukan test case ke FR/AC/threat register dan status Not Ready.
+- Tidak mengubah source aplikasi, database, dependency terpasang, runtime, atau hosting.
+- Tidak menjalankan test aplikasi, browser, security audit runtime, license audit final, deployment, atau backup/restore drill.
+- Rekomendasi CI4/database/Vite/storage/RBAC belum menjadi persetujuan eksplisit pemilik; jalur lisensi CKEditor 5 dan kompatibilitas versi hosting tetap harus dituntaskan sebelum release.
+- Validasi dokumen bukan klaim seluruh keputusan teknis telah disetujui atau aplikasi telah siap deploy.
+
+### Status
+Tahap 6 dokumentasi diselesaikan sebagai baseline terpadu untuk pedoman implementasi. Implementasi aplikasi berada pada Tahap 7.
+
+---
+
 ## 2026-12-22 — Tahap 5: Infrastruktur, keamanan, dan pengujian
 
 ### Target
