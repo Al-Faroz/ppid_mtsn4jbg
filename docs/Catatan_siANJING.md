@@ -1518,3 +1518,32 @@ Batch ini dibaca langsung dari isi file di branch `main`. Catatan berikut bukan 
 ### tests/unit/GoogleServiceAccountTokenProviderTest.php
 - Membuat credential RSA temporer untuk menguji JWT OAuth service account, token bearer yang di-cache singkat, endpoint Google token tanpa redirect, issuer/scope/audience claims.
 - Menguji penolakan credential file di dalam repository, response OAuth malformed, dan kegagalan tertutup saat credential kosong sebelum request jaringan.
+
+
+## 42. Batch 24 — Pengujian integrasi Google Drive, SAPA, WordPress
+
+### tests/unit/GoogleDriveApiClientTest.php
+- Menguji query Drive hanya mengambil metadata gambar dari folder target, pagination token, page size maksimum 1000, bearer token, dan redirect nonaktif.
+- Metadata file rusak membatalkan seluruh snapshot; folder ID invalid ditolak sebelum request.
+- Permission publik harus anyone:reader; pencarian permission mengikuti pagination, token berulang ditolak, HTTP error/JSON malformed/ID file invalid ditolak.
+
+### tests/unit/IntegrationDatasetServiceTest.php
+- Memastikan hanya tujuh metrik agregat SAPA yang dapat diikat dan metrik individual tidak tersedia.
+- Memastikan layanan SAPA diurutkan lalu dibatasi lima teratas, ulasan terbaru dibatasi, dan facade hanya membaca snapshot lokal WP/SAPA tanpa request remote.
+- Menguji featured image URL tepercaya, override gambar lokal hanya dari media aktif lokal, rendering binding pada PageRendererService, dan integrasi landing WordPress cards/SAPA.
+- Integration DB test menulis tujuh layanan dengan ranking berbeda dan memastikan overview mengembalikan total tujuh, tampil lima, urutan peringkat benar; transaksi di-rollback.
+- Menguji state freshness snapshot WordPress dan tidak ada label keterangan jumlah layanan yang tak diperlukan.
+
+### tests/unit/SapaStatisticsSyncServiceTest.php
+- Menguji normalisasi metrik agregat, distribusi bintang, rating per layanan, review publik terbaru, pembersihan HTML komentar, dan tidak menyimpan field internal.
+- Snapshot ulasan harus JSON list; object JSON ditolak. Field teks review non-string ditolak, bukan dipaksa menjadi string.
+- Total agregat distribusi dan per layanan harus konsisten; payload invalid ditolak.
+- Menguji command menghormati TTL dan force bypass, snapshot review opsional tidak memblokir agregat utama bila tabel tidak ada, pesan kegagalan DB spesifik, endpoint action ulasanPublik, dan penyimpanan snapshot yang tervalidasi.
+
+### tests/unit/WordPressNewsSyncServiceTest.php
+- Menguji HTML artikel dinormalisasi menjadi teks biasa, jumlah berita homepage 1–24, dan respons artikel harus JSON list.
+- Bentuk field post wajib valid; judul/excerpt/date malformed dan ID duplikat membatalkan snapshot.
+- Base URL dan redirect dibatasi ke host Matsafour HTTPS; port/path/query/fragment/host asing ditolak.
+- Featured image hanya menerima media HTTPS dari host Matsafour; gambar dari host tidak tepercaya ditolak.
+- Refresh cache mempertahankan override gambar lokal Media Library; post baru mulai tanpa override.
+- Menguji endpoint REST read-only, field yang diminta, tabel cache/log, penghapusan post yang tidak ada pada snapshot, dan proteksi agar snapshot invalid tidak menggantikan cache sukses terakhir.
