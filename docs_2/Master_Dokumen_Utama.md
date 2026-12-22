@@ -259,3 +259,21 @@ Lihat Technology Decisions TDR-004–TDR-011, Architecture Decisions ADR-002–A
 - Hosting, provider, domain, paket, kapasitas, dan pengaturan server ditangani sendiri oleh user; bukan blocker desain CMS LT.
 - Build frontend dilakukan sebelum deployment. Node.js tidak menjadi kebutuhan runtime hosting.
 - Jangan mewajibkan Nginx, akses root/VPS, SSH, cron, atau custom PHP-FPM pool.
+
+
+## 19. Keluaran Tahap 4 — Pedoman UI/UX dan alur kerja
+
+Sembilan keluaran Tahap 4 menjadi baseline desain antarmuka dan interaksi V1:
+- UI/UX Guidelines: `specifications/03-UI-UX-GUIDELINES.md`
+- Layout Specification: `specifications/04-LAYOUT-SPECIFICATION.md`
+- Design System: `specifications/05-DESIGN-SYSTEM.md`
+- Workflow Specification: `specifications/06-WORKFLOW-SPECIFICATION.md`
+- Responsive Specification: `specifications/11-RESPONSIVE-SPECIFICATION.md`
+- Information Architecture: `diagrams/05-INFORMATION-ARCHITECTURE.md`
+- Activity / Workflow Diagram: `diagrams/06-ACTIVITY-WORKFLOW.md`
+- Sequence Diagram: `diagrams/07-SEQUENCE-DIAGRAM.md`
+- State Lifecycle: `diagrams/08-STATE-LIFECYCLE.md`
+
+Baseline interaksi mengikuti dua role internal, pemisahan Page/Navigation/Object, 14 jenis Objek, dan publikasi Draft/Terbit tanpa approval. Drag-and-drop selalu memiliki alternatif keyboard/tombol. UI harus mempertahankan input saat gagal, menampilkan dampak Object reusable, serta memakai empty state jujur tanpa data dummy.
+
+Token warna dan tipografi dalam Design System adalah baseline netral yang diusulkan untuk prototyping, bukan keputusan identitas brand final. Status dokumen desain tidak berarti telah dilakukan usability test atau implementasi UI.
