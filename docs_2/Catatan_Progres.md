@@ -71,7 +71,7 @@ Rekonsiliasi keputusan pemilik dan koreksi audit dokumentasi telah diterapkan. T
 ## 2026-12-22 — Tahap 5: Infrastruktur, keamanan, dan pengujian
 
 ### Target
-Menyelesaikan empat keluaran rancangan operasional, keamanan, dan pengujian berdasarkan baseline PHP 8.2, CI4, MySQL, cPanel Apache/LiteSpeed, dua role internal, dan requirement Tahap 2–4.
+Menyelesaikan empat keluaran rancangan operasional, keamanan, dan pengujian berdasarkan baseline PHP 8.2, CI4, MySQL, cPanel 138.0.46 Apache/LiteSpeed, dua role internal, dan requirement Tahap 2–4.
 
 ### Pekerjaan aktual
 1. Membaca Master Dokumen Utama, Technical Standards, Technology Decisions, Architecture Decisions, Role & Permission Matrix, Acceptance Criteria, Workflow Specification, dan dokumen pengujian yang sudah ada.
