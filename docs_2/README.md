@@ -81,6 +81,6 @@ CodeIgniter 4.7.7, PHP 8.2 compatibility floor (XAMPP lokal), PHP 8.3+ productio
 
 ## Batas status
 
-Seluruh 73 test case berstatus Not Ready sampai source aplikasi dan environment tersedia. Dokumen ini adalah pedoman implementasi, bukan bukti implementasi, deployment, audit keamanan runtime, backup/restore drill, atau test aplikasi telah dilakukan.
+Seluruh 75 test case berstatus Not Ready sampai source aplikasi dan environment tersedia. Dokumen ini adalah pedoman implementasi, bukan bukti implementasi, deployment, audit keamanan runtime, backup/restore drill, atau test aplikasi telah dilakukan.
 
 Repository PPID adalah tempat sementara dokumentasi dan sumber referensi. Jangan menganggap kode/schema/role PPID sebagai CMS LT. Struktur saat ini terdiri dari 34 file; perubahan jumlah/struktur harus memperbarui Master dan Reference Inventory.
