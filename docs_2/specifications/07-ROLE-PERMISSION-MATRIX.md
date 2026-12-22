@@ -55,7 +55,8 @@ A = diizinkan pada baseline kewenangan yang disetujui; — = tidak diizinkan. Gr
 | Page: permanent purge | A | — | — |
 | Page: preview | A | A | — |
 | Page: publish/unpublish | A | A | — |
-| Navigation Menu/Submenu: CRUD | A | A | — |
+| Navigation Menu/Submenu: CRUD/move to Trash/restore | A | A | — |
+| Navigation: permanent purge | A | — | — |
 | Navigation: reorder/move | A | A | — |
 | Page Block: CRUD/reorder | A | A | — |
 | Object Library/Manager: CRUD/configure/move to Trash/restore | A | A | — |
