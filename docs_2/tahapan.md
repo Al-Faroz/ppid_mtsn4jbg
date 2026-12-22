@@ -16,7 +16,7 @@
 1. Technical Standards — stack dan standar implementasi.
 2. Dependency Register — 14 jenis Objek, dependency lintas fitur, versi baseline, license gates.
 3. Architecture Decisions — modular monolith, backend/public rendering, registry, transaction, preview, storage.
-4. Technology Decisions — CI4/PHP 8.4, MySQL 8.4 LTS, Vite 8, filesystem adapter, Nginx/PHP-FPM.
+4. Technology Decisions — CI4/PHP 8.2 compatibility, MySQL-compatible database, Vite 8, filesystem adapter, cPanel/Apache-LiteSpeed.
 5. System Context — aktor dan integrasi.
 6. System Architecture — layer, domain modules, adapters, renderer.
 7. Module & Component — ownership, kontrak, use case, transaksi.
@@ -30,8 +30,8 @@
 - Gunakan keputusan Tahap 2 dan rancangan modul Tahap 3; jangan mengubah requirement tanpa persetujuan.
 
 ## Tahap 5 — Persiapan implementasi
-- Terima baseline stack dan desain.
-- Scaffold CI4, Composer/NPM manifests, Vite, env template, CI workflow.
+- Gunakan baseline PHP 8.2 lokal dan deployment cPanel yang dikelola user; tidak ada pekerjaan pemilihan provider hosting.
+- Scaffold CI4 untuk PHP 8.2, Composer/NPM manifests, Vite, env template, CI workflow. Pastikan PHP web/CLI kompatibel.
 - Buat migration schema fisik, seed sistem minimum, auth/permission, test database terisolasi.
 - Buat PoC Editor.js + CKEditor 5 dengan license gate; jangan lanjut produksi sebelum legal/license diputuskan.
 - Buat storage adapter, renderer, dan integration contracts.
