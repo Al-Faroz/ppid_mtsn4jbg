@@ -124,9 +124,9 @@ flowchart TD
   F -- Ya --> H["Simpan binary ke Storage Adapter"]
   H --> I{"Binary tersimpan?"}
   I -- Tidak --> J["Bersihkan file sementara; laporkan gagal"]
-  I -- Ya --> K["Simpan metadata"]
-  K --> L{"Metadata commit?"}
-  L -- Tidak --> M["Kompensasi hapus binary"]
+  I -- Ya --> K["BEGIN: simpan metadata + Audit Event"]
+  K --> L{"Commit berhasil?"}
+  L -- Tidak --> M["ROLLBACK dan kompensasi hapus binary"]
   L -- Ya --> N["Tampilkan asset di Library"]
 ```
 
