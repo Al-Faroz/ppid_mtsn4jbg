@@ -56,7 +56,9 @@ stateDiagram-v2
   Draft --> Trash: move to Trash if unused
   Aktif --> Trash: move to Trash if unused
   Nonaktif --> Trash: move to Trash if unused
-  Trash --> Draft: restore / conflict checks
+  Trash --> Draft: restore if prior status was Draft
+  Trash --> Aktif: restore if prior status was Aktif
+  Trash --> Nonaktif: restore if prior status was Nonaktif
   Trash --> [*]: permanent purge / no references
 ```
 
