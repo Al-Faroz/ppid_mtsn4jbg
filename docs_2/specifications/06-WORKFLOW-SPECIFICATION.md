@@ -127,3 +127,31 @@ Audit minimal untuk login/security, perubahan role, publish/unpublish, delete, p
 ## 15. Acceptance workflow
 
 Setiap WF memiliki test untuk jalur sukses, permission denied, validasi gagal, kegagalan persistence, dan concurrency bila relevan. Status implementasi tetap Not Ready sebelum kode dan tes tersedia.
+
+
+## Keputusan workflow tambahan (22 Desember 2026)
+
+### Navigation target
+- Menu dan Submenu dapat ditautkan ke Page, internal URL, atau external URL.
+- Menu parent boleh tidak memiliki target.
+- Internal URL berupa path relatif origin situs; external URL wajib HTTPS; Page target harus Terbit untuk tampil publik.
+
+### Object lifecycle
+- Object dibuat sebagai Draft.
+- Setelah konfigurasi tervalidasi, Object dapat diaktifkan.
+- Object Aktif dapat dipasang pada Page; Object Nonaktif tidak dapat dipasang atau dirender publik.
+- Object yang digunakan pada Page Terbit tidak dapat dinonaktifkan sebelum placement diselesaikan.
+
+### Trash
+- Delete biasa memindahkan item ke Trash, bukan menghapus fisik.
+- Menu dipindahkan bersama Submenu dalam satu transaksi.
+- Page yang masih menjadi target navigasi, Object yang masih dipakai, dan Media yang masih direferensikan diblokir dari Trash.
+- Restore memeriksa konflik; permanent purge adalah aksi terpisah yang memerlukan permission, konfirmasi, pemeriksaan relasi, dan audit.
+- Audit Event tidak dihapus saat permanent purge.
+
+### SEO V1
+- SEO Title otomatis dari judul Page, dapat di-override.
+- Meta Description otomatis dari Summary, lalu excerpt teks bersih bila Summary kosong; dapat di-override.
+- Slug otomatis saat Page dibuat, editable, tidak berubah otomatis saat title berubah.
+- Canonical otomatis dari base URL + slug; robots otomatis berdasarkan status.
+- Open Graph Title/Description mengikuti SEO metadata; OG Image dipilih manual; X Card mengikuti Open Graph.
