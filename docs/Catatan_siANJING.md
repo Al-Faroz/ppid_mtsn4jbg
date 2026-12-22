@@ -2308,3 +2308,30 @@ Batch ini dibaca langsung dari isi file di branch `main`. Catatan berikut bukan 
 
 ### `favicon.ico`
 - Binary favicon root; GitHub text fetch tidak dapat mendekode sebagai UTF-8. Dicatat sebagai binary asset berdasarkan path dan ekstensi; isi visualnya belum dianalisis pada batch ini.
+
+
+## 58. Batch 40 — Inventaris nama seluruh aset gambar dan CSS vendor
+
+### `assets/sneat/LICENSE`
+- Lisensi distribusi template Sneat yang disertakan di repository. File lisensi ini terpisah dari LICENSE root CodeIgniter.
+
+### Binary assets — gambar template Sneat
+- `assets/sneat/img/avatars/1.png`, `2.png`, `3.png`, `4.png`: empat avatar contoh template.
+- `assets/sneat/img/backgrounds/1.jpg`: background demo template.
+- `assets/sneat/img/elements/1.png` sampai `19.png`: ilustrasi/gambar elemen demo Sneat.
+- `assets/sneat/img/favicon/favicon.ico`: favicon template Sneat.
+- `assets/sneat/img/icons/brands/asana.png`, `behance.png`, `dribbble.png`, `facebook.png`, `github.png`, `google.png`, `instagram.png`, `mailchimp.png`, `slack.png`, `twitter.png`: ikon brand demo.
+- `assets/sneat/img/icons/unicons/cc-primary.png`, `cc-warning.png`, `chart-success.png`, `chart.png`, `paypal.png`, `wallet-info.png`, `wallet.png`: ikon UI demo.
+- `assets/sneat/img/illustrations/girl-doing-yoga-light.png`, `man-with-laptop.png`, `page-misc-error-light.png`: ilustrasi halaman template.
+- `assets/sneat/img/layouts/layout-container-light.png`, `layout-fluid-light.png`, `layout-without-menu-light.png`, `layout-without-navbar-light.png`: preview layout demo.
+- Semua file pada daftar ini adalah binary image asset. Nama/path mengindikasikan penggunaan template; isi visual belum diperiksa satu per satu dan bukan konten resmi madrasah.
+
+### CSS vendor tambahan
+- `assets/sneat/vendor/css/pages/page-icons.css`: styling halaman demo ikon.
+- `assets/sneat/vendor/css/pages/page-misc.css`: styling halaman miscellaneous/error demo.
+- `assets/sneat/vendor/libs/apex-charts/apex-charts.css`: styling ApexCharts.
+- `assets/sneat/vendor/libs/highlight/highlight.css` dan `highlight-github.css`: styling syntax highlight.
+- `assets/sneat/vendor/libs/perfect-scrollbar/perfect-scrollbar.css`: styling scrollbar custom.
+
+### File catatan ini
+- `docs/Catatan_siANJING.md`: dokumen inventaris dan catatan pembacaan repository yang sedang diperbarui bertahap. Batch 1–40 memetakan source aplikasi, konfigurasi, view, service, seeders, tests, schema/patch, docs, scripts, assets, dan file root.
