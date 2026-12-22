@@ -6,7 +6,7 @@
 ~~~mermaid
 flowchart TB
   Browser["Browser Admin / Pengunjung"]
-  subgraph Web["Nginx + PHP-FPM"]
+  subgraph Web["cPanel hosting — Apache / LiteSpeed"]
     subgraph CI["CodeIgniter 4 Application"]
       Routes["Routes / Middleware / Filters"]
       Controllers["Controllers<br/>Admin + Public"]
@@ -80,4 +80,4 @@ flowchart TB
 - Preview uses identical renderer with draft access guard.
 
 ## 7. Deployment target
-Linux VPS, Nginx, PHP-FPM, PHP 8.4, MySQL 8.4 LTS. Webroot is CI4 public directory; source and media storage are outside webroot. Vite assets are built in CI and deployed with versioned release assets.
+cPanel hosting dengan Apache/LiteSpeed, PHP 8.2 minimum, dan database MySQL-compatible yang disediakan hosting. Hosting dikelola user; CMS LT tidak mensyaratkan akses root atau konfigurasi VPS. Webroot is CI4 public directory; source and media storage are outside webroot. Vite assets are built in CI and deployed with versioned release assets.
