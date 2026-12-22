@@ -95,6 +95,8 @@ MUST = kebutuhan baseline dari keputusan/tujuan tercatat; SHOULD = kebutuhan pen
 | FR-073 | Navigasi publik hanya menampilkan Menu/Submenu aktif dengan tujuan valid. | P0 |
 | FR-074 | Jika data belum tersedia, sistem menampilkan empty state jujur; konten simulasi tidak tampil sebagai data produksi. | P0 |
 | FR-075 | Kegagalan integrasi/sinkronisasi dicatat dan statusnya dapat dipahami pengelola. | P1 |
+| FR-076 | Pengelola Konten berizin dapat menerbitkan Page Draft secara langsung setelah validasi; tidak ada approval berjenjang. | P0 |
+| FR-077 | Pengelola Konten berizin dapat menarik Page Terbit kembali menjadi Draft secara langsung; tidak ada approval berjenjang. | P0 |
 
 ## 9. Kebutuhan nonfungsional awal
 | ID | Area | Requirement | Status |
