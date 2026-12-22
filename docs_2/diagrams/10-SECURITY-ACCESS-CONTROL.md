@@ -21,10 +21,12 @@ flowchart TB
     ATT["Untrusted input: form, URL, HTML, upload"]
   end
   subgraph APP["Application trust boundary — HTTPS"]
-    ROUTE["Public / Management routes"]
+    PUBROUTE["Public routes"]
+    ADMINROUTE["Management routes"]
     AUTH["Authentication + Session"]
     AUTHZ["Authorization / Permission Policy"]
-    USE["Application Use Cases"]
+    USE["Management Application Use Cases"]
+    PUBLICUSE["Public read use case"]
     VAL["Validation + Sanitization"]
     RENDER["Public / Preview Renderer"]
     MEDIA["Media Delivery Controller"]
@@ -37,10 +39,13 @@ flowchart TB
     LOG["Protected logs"]
   end
   EXT["External providers: Google Drive / YouTube"]
-  PUB --> ROUTE
-  ADM --> ROUTE
-  ATT --> ROUTE
-  ROUTE --> AUTH
+  PUB --> PUBROUTE
+  ADM --> ADMINROUTE
+  ATT --> ADMINROUTE
+  PUBROUTE --> PUBLICUSE
+  PUBLICUSE --> RENDER
+  PUBLICUSE --> DB
+  ADMINROUTE --> AUTH
   AUTH --> AUTHZ
   AUTHZ --> USE
   USE --> VAL
