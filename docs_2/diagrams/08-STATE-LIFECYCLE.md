@@ -13,7 +13,9 @@ stateDiagram-v2
   Terbit --> Draft: unpublish / permission
   Terbit --> Draft: unpublish before Trash
   Draft --> Trash: move to Trash / permission + no blocking reference
-  Trash --> Draft: restore / conflict checks
+  Trash --> Draft: restore if prior status was Draft
+  Trash --> Aktif: restore if prior status was Aktif
+  Trash --> Nonaktif: restore if prior status was Nonaktif
   Trash --> [*]: permanent purge / permission + no references
 ```
 
@@ -36,7 +38,8 @@ stateDiagram-v2
   Aktif --> Nonaktif: deactivate
   Aktif --> Trash: move to Trash / no blocking relation
   Nonaktif --> Trash: move to Trash / no blocking relation
-  Trash --> Aktif: restore / conflict checks
+  Trash --> Aktif: restore if prior status was Aktif
+  Trash --> Nonaktif: restore if prior status was Nonaktif
   Trash --> [*]: permanent purge / no references
 ```
 
@@ -57,7 +60,7 @@ stateDiagram-v2
   Trash --> [*]: permanent purge / no references
 ```
 
-Status Object Instance Draft/Aktif/Nonaktif telah disetujui. Hanya Aktif yang dapat dipasang dan dirender publik. Object yang masih dipakai Page Terbit tidak dapat dinonaktifkan atau dipindah ke Trash sampai placement diselesaikan. Trash dapat dipulihkan; permanent purge hanya bila tidak ada referensi.
+Status Object Instance Draft/Aktif/Nonaktif telah disetujui. Hanya Aktif yang dapat dipasang dan dirender publik. Object yang masih dipakai Page Terbit tidak dapat dinonaktifkan atau dipindah ke Trash sampai placement diselesaikan. Restore mengembalikan status sebelum Trash (status tetap tersimpan saat deleted_at diisi); permanent purge hanya bila tidak ada referensi.
 
 ## 4. Page Block / placement lifecycle
 
