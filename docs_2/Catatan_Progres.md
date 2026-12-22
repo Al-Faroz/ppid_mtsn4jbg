@@ -1,52 +1,70 @@
 # Catatan Progres CMS LT
 
-## 2026-12-22 — Tahap 6: Integrasi dan finalisasi dokumentasi
+## 2026-12-22 — Audit ulang dan rekonsiliasi keputusan pemilik
 
-### Target
-Mengintegrasikan hasil Tahap 1–5 menjadi paket dokumentasi yang konsisten dan siap dipakai sebagai pedoman implementasi; memeriksa struktur 34 file, indeks, istilah, keputusan, diagram, spesifikasi, dan test traceability.
+### Keputusan pemilik yang baru dicatat
+1. Target hosting: cPanel 138.0.46; Apache/LiteSpeed sesuai konfigurasi hosting yang dikelola pemilik.
+2. Menu dan Submenu dapat menargetkan Page, internal URL, dan external URL; Menu parent boleh tanpa target.
+3. Object lifecycle: Draft → Aktif → Nonaktif.
+4. Preview Page hanya menampilkan Draft yang sudah tersimpan; perubahan lokal harus disimpan atau preview dibatalkan.
+5. SEO V1 disetujui: SEO Title otomatis dari judul Page dengan override; Meta Description otomatis dari Summary lalu excerpt teks bersih dengan override; slug otomatis saat create dan editable; canonical/robots otomatis; OG Title/Description mengikuti SEO metadata; OG Image dipilih manual; X Card mengikuti Open Graph.
+6. Delete menggunakan Trash, restore, dan permanent purge.
 
-### Pekerjaan aktual
-1. Membaca Master Dokumen Utama dan meninjau kembali seluruh 34 path dokumentasi: 6 root, 12 specifications, 3 decisions, 10 diagrams, 2 testing, dan 1 references.
-2. Melengkapi Master Dokumen Utama menjadi versi 1.0.0-draft dengan hierarki otoritas, status keputusan, baseline produk/teknis, model arsitektur, security/testing baseline, indeks 34 file, roadmap, dan Definition of Done.
-3. Memperbarui README sebagai pintu masuk; memisahkan tahap dokumentasi yang selesai dari implementasi yang belum dimulai.
-4. Menyelaraskan Tahapan: Tahap 6 adalah integrasi dokumentasi; implementasi dipindahkan ke Tahap 7 agar penomoran tidak tumpang tindih.
-5. Memperbarui Daftar Istilah agar terminologi domain, editor, Object, security, deployment, dan testing konsisten.
-6. Memperbarui Reference Inventory dengan daftar 34 file, batas otoritas, dan aturan traceability sumber.
-7. Memperbarui Changelog dan Decision Changelog.
-8. Merevisi Product Overview agar baseline CI4/PHP 8.2, MySQL 8.4 LTS, Vite 8.x, SSR, Storage Adapter, dan cPanel ditulis dengan status rekomendasi/batas operasional yang tepat.
-9. Merevisi Role & Permission Matrix agar keputusan dua role tidak tercampur dengan rekomendasi RBAC.
-10. Mengoreksi PHPUnit baseline menjadi 10.5.x agar tidak bertentangan dengan PHP 8.2; merekonsiliasi catatan baseline usang PHP 8.4 dan Linux VPS/Nginx/PHP-FPM pada Decision Changelog.
-11. Menyelaraskan NFR kompatibilitas dan AC responsivitas dengan baseline PHP 8.2 serta viewport test matrix.
-12. Memperbaiki Security trust-boundary diagram agar public read tidak melewati autentikasi CMS, sedangkan protected preview tetap melewati session dan authorization.
-13. Merapikan Decision Changelog agar seluruh baris tetap berada dalam tabel dan status rekomendasi tidak berubah menjadi keputusan pemilik.
+### Pekerjaan koreksi
+1. Menambahkan ADR-017 sampai ADR-021 untuk keputusan Navigation target, Object lifecycle, saved preview, Trash, dan SEO V1.
+2. Menambahkan FR-076/077 untuk publish/unpublish langsung; FR-080–086 untuk SEO; FR-090–094 untuk Trash dan restore/purge.
+3. Menambahkan acceptance AC-060–067 untuk SEO, navigation target, Object lifecycle, saved preview, Trash, dan media.
+4. Memperbarui ERD: target fields Menu/Submenu, status Object Draft/Aktif/Nonaktif, SEO fields, soft-delete metadata, dan cache invalidation outbox.
+5. Memperbarui lifecycle, activity, sequence, system architecture, deployment, security, IA, workflow, UI/UX, dan layout.
+6. Menyelaraskan Role & Permission Matrix: move-to-Trash/restore untuk Pengelola Konten; permanent purge direkomendasikan hanya untuk Administrator Sistem.
+7. Memperbarui Test Case Register menjadi **73 test case**, memperbaiki referensi AC yang salah/kurang tepat, dan menambah cakupan keputusan baru.
+8. Memperbaiki runtime documentation: PHP 8.2 adalah compatibility floor lokal; PHP 8.3+ production direkomendasikan karena PHP 8.2 berakhir security support 31 Desember 2026. PHPUnit 11.5.x kompatibel PHP 8.2 tetapi hanya Life Support; target upgrade PHP 8.4.1+/PHPUnit 13.5.x.
+9. Menetapkan target control panel secara eksplisit sebagai cPanel 138.0.46 tanpa mengasumsikan versi PHP/MySQL yang dipasang provider.
+10. Memperbaiki Reference Inventory: snapshot tree 417 blob direkonsiliasi menjadi 400 blob di subtree terdaftar, 16 root-level blob, dan 1 blob .github; jumlah sekarang cocok.
+11. Memperbarui Master, README, Tahapan, Daftar Istilah, Changelog, Decision Changelog, dan catatan progres ini.
 
-### File yang diperbarui
+### File yang diperbarui pada unit ini
 - Master_Dokumen_Utama.md
 - README.md
+- Catatan_Progres.md
 - tahapan.md
 - DAFTAR_ISTILAH.md
-- references/REFERENCE-INVENTORY.md
 - CHANGELOG.md
-- decisions/CHANGELOG-DECISIONS.md
+- references/REFERENCE-INVENTORY.md
 - specifications/01-PRODUCT-OVERVIEW.md
 - specifications/02-FUNCTIONAL-REQUIREMENTS.md
+- specifications/03-UI-UX-GUIDELINES.md
+- specifications/04-LAYOUT-SPECIFICATION.md
+- specifications/06-WORKFLOW-SPECIFICATION.md
 - specifications/07-ROLE-PERMISSION-MATRIX.md
 - specifications/08-DEPENDENCY-REGISTER.md
+- specifications/09-TECHNICAL-STANDARDS.md
+- specifications/10-DATA-AND-CONTENT-RULES.md
 - specifications/12-ACCEPTANCE-CRITERIA.md
+- decisions/ARCHITECTURE-DECISIONS.md
+- decisions/TECHNOLOGY-DECISIONS.md
 - decisions/CHANGELOG-DECISIONS.md
-- diagrams/10-SECURITY-ACCESS-CONTROL.md
+- diagrams/02-SYSTEM-ARCHITECTURE.md
+- diagrams/04-ENTITY-RELATIONSHIP.md
+- diagrams/05-INFORMATION-ARCHITECTURE.md
+- diagrams/06-ACTIVITY-WORKFLOW.md
+- diagrams/07-SEQUENCE-DIAGRAM.md
+- diagrams/08-STATE-LIFECYCLE.md
+- diagrams/09-DEPLOYMENT-INFRASTRUCTURE.md
+- testing/TEST-CASE-REGISTER.md
 
 ### Validasi dan batas
-- Memeriksa 34 path yang tercantum pada Master; pemeriksaan final dilakukan setelah semua perubahan disimpan.
-- Memeriksa konsistensi: PHP 8.2 ↔ CI4 4.7.7 ↔ PHPUnit 10.5.x; cPanel Apache/LiteSpeed; MySQL 8.4 LTS; Vite build-time; Editor.js/CKEditor 5; SortableJS hanya untuk tree/item; 14 jenis Object; dua role internal; Page/Navigation terpisah; Draft/Terbit; Object Instance/placement; no dummy production.
-- Memeriksa rujukan test case ke FR/AC/threat register dan status Not Ready.
-- Tidak mengubah source aplikasi, database, dependency terpasang, runtime, atau hosting.
-- Tidak menjalankan test aplikasi, browser, security audit runtime, license audit final, deployment, atau backup/restore drill.
-- Rekomendasi CI4/database/Vite/storage/RBAC belum menjadi persetujuan eksplisit pemilik; jalur lisensi CKEditor 5 dan kompatibilitas versi hosting tetap harus dituntaskan sebelum release.
-- Validasi dokumen bukan klaim seluruh keputusan teknis telah disetujui atau aplikasi telah siap deploy.
+- Struktur dokumentasi tetap 34 file.
+- Test Case Register saat ini berisi 73 ID unik dan seluruhnya Not Ready.
+- Audit static menelusuri ID FR/AC/TH, tautan internal, dan konsistensi keputusan/ERD/lifecycle/sequence.
+- Tree snapshot CMS PPID memiliki 417 blob: 400 pada subtree yang tercantum di tabel inventaris, 16 file root-level, dan 1 file .github; jumlah kini direkonsiliasi.
+- Tidak ada source aplikasi, schema live, package runtime, atau deployment yang diubah.
+- Tidak menjalankan PHPUnit, CI, parser Mermaid formal, browser/E2E, security scan runtime, license audit final, deployment, atau backup/restore drill.
+- PHPUnit 11.5.x adalah pilihan sementara untuk PHP 8.2, bukan toolchain dengan bug-fix support. Upgrade PHP dan test runner tetap menjadi rekomendasi sebelum produksi.
+- CKEditor 5 tetap memiliki license gate sebelum distribusi/produksi.
 
 ### Status
-Tahap 6 dokumentasi diselesaikan sebagai baseline terpadu untuk pedoman implementasi. Implementasi aplikasi berada pada Tahap 7.
+Rekonsiliasi keputusan pemilik dan koreksi audit dokumentasi telah diterapkan. Tahap 6 tetap dokumentasi; implementasi aplikasi berada pada Tahap 7.
 
 ---
 
