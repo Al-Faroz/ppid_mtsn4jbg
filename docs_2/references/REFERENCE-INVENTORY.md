@@ -153,3 +153,92 @@ File lain yang terinventarisasi tetapi belum dibaca penuh harus dibuka langsung 
 | Tanggal | Perubahan | Status |
 |---|---|---|
 | 22-12-2026 | Pemulihan 34 file dan inventaris percakapan, dua catatan, repository CMS lama, schema, dependency, test, dan CI. | Tahap 1 selesai untuk keluaran inventaris sumber |
+
+
+## 11. Inventaris final paket dokumentasi CMS LT — 34 file
+
+Daftar berikut diperiksa terhadap path repository pada branch `main` untuk finalisasi Tahap 6. Daftar ini adalah inventaris dokumentasi LT, bukan inventaris seluruh file repository PPID.
+
+### Root — 6 file
+1. `docs_2/README.md`
+2. `docs_2/Master_Dokumen_Utama.md`
+3. `docs_2/Catatan_Progres.md`
+4. `docs_2/tahapan.md`
+5. `docs_2/DAFTAR_ISTILAH.md`
+6. `docs_2/CHANGELOG.md`
+
+### Specifications — 12 file
+7. `docs_2/specifications/01-PRODUCT-OVERVIEW.md`
+8. `docs_2/specifications/02-FUNCTIONAL-REQUIREMENTS.md`
+9. `docs_2/specifications/03-UI-UX-GUIDELINES.md`
+10. `docs_2/specifications/04-LAYOUT-SPECIFICATION.md`
+11. `docs_2/specifications/05-DESIGN-SYSTEM.md`
+12. `docs_2/specifications/06-WORKFLOW-SPECIFICATION.md`
+13. `docs_2/specifications/07-ROLE-PERMISSION-MATRIX.md`
+14. `docs_2/specifications/08-DEPENDENCY-REGISTER.md`
+15. `docs_2/specifications/09-TECHNICAL-STANDARDS.md`
+16. `docs_2/specifications/10-DATA-AND-CONTENT-RULES.md`
+17. `docs_2/specifications/11-RESPONSIVE-SPECIFICATION.md`
+18. `docs_2/specifications/12-ACCEPTANCE-CRITERIA.md`
+
+### Decisions — 3 file
+19. `docs_2/decisions/ARCHITECTURE-DECISIONS.md`
+20. `docs_2/decisions/TECHNOLOGY-DECISIONS.md`
+21. `docs_2/decisions/CHANGELOG-DECISIONS.md`
+
+### Diagrams — 10 file
+22. `docs_2/diagrams/01-SYSTEM-CONTEXT.md`
+23. `docs_2/diagrams/02-SYSTEM-ARCHITECTURE.md`
+24. `docs_2/diagrams/03-MODULE-COMPONENT.md`
+25. `docs_2/diagrams/04-ENTITY-RELATIONSHIP.md`
+26. `docs_2/diagrams/05-INFORMATION-ARCHITECTURE.md`
+27. `docs_2/diagrams/06-ACTIVITY-WORKFLOW.md`
+28. `docs_2/diagrams/07-SEQUENCE-DIAGRAM.md`
+29. `docs_2/diagrams/08-STATE-LIFECYCLE.md`
+30. `docs_2/diagrams/09-DEPLOYMENT-INFRASTRUCTURE.md`
+31. `docs_2/diagrams/10-SECURITY-ACCESS-CONTROL.md`
+
+### Testing — 2 file
+32. `docs_2/testing/TEST-STRATEGY.md`
+33. `docs_2/testing/TEST-CASE-REGISTER.md`
+
+### References — 1 file
+34. `docs_2/references/REFERENCE-INVENTORY.md`
+
+**Rekonsiliasi jumlah:** 6 + 12 + 3 + 10 + 2 + 1 = 34 file. Daftar yang sama tercantum pada Master Dokumen Utama. Glosarium `DAFTAR_ISTILAH.md` sudah ada di repository dan diperbarui; bukan file baru yang mengubah jumlah paket.
+
+## 12. Hasil validasi silang Tahap 6
+
+| Area | Pemeriksaan | Hasil / perlakuan |
+|---|---|---|
+| Struktur | Seluruh 34 path indeks | Diperiksa terhadap path branch main; jumlah sesuai 34. |
+| Produk | Single-site, dua role, direct publish/delete, Draft/Terbit | Dipertahankan sebagai keputusan pemilik. |
+| Page & Navigation | Page tidak bergantung pada Navigation | Konsisten pada FR, ADR, workflow, IA, activity, sequence, dan ERD. |
+| Object | 14 jenis; instance reusable terpisah dari placement | Konsisten pada Product Overview, FR, ADR, ERD, module/component, IA, workflow, acceptance, test. |
+| Editor | Editor.js mengendalikan block; CKEditor 5 untuk Rich Text | Diperjelas pada Technology Decisions, Technical Standards, Product Overview, dan glossary. |
+| Drag-and-drop | SortableJS untuk tree/item, bukan lifecycle block Editor.js | Dipertahankan pada TDR, UI/UX, workflow, dan glossary. |
+| Role | Dua role internal; Pengunjung Publik bukan role | Diselaraskan pada Product Overview, Role Matrix, Security, Acceptance, glossary. |
+| Runtime | PHP 8.2 + CI4 4.7.7 | PHP 8.2 sebagai compatibility baseline; CI4 4.7.7 rekomendasi teknis. |
+| Database | MySQL 8.4 LTS, InnoDB, utf8mb4 | Rekomendasi desain; versi hosting belum diperiksa. |
+| Frontend | Vite 8.x, Node build-time | Tidak menjadi runtime requirement hosting. |
+| Deployment | cPanel Apache/LiteSpeed | Tidak mensyaratkan VPS/Nginx/root/PHP-FPM khusus. |
+| Test runner | PHPUnit 10.5.x | Diselaraskan dengan PHP 8.2; exact patch dikunci saat scaffold. |
+| Test traceability | Test Case Register ↔ FR/AC/TH | ID threat diselaraskan dengan TH-01–TH-14; 62 test case tetap Not Ready. |
+| Data production | Tidak ada dummy content | Seed produksi hanya sistem minimum; fixture hanya di database test. |
+| ERD/schema | ERD adalah rancangan, bukan migration/live schema | Tidak mengklaim schema fisik sudah dibuat atau dijalankan. |
+
+### Konflik yang ditemukan dan dikoreksi
+
+1. Product Overview masih menyatakan framework/database/hosting/runtime belum ditetapkan, padahal TDR dan Technical Standards sudah memiliki baseline rekomendasi dan target cPanel. Bagian tersebut diperbarui agar status rekomendasi dibedakan dari keputusan pemilik.
+2. Role & Permission Matrix mencampur status role yang disetujui dengan RBAC yang masih rekomendasi. Pemisahan status diperjelas.
+3. Dependency Register menyebut PHPUnit 11.x/PHP 8.4, bertentangan dengan baseline kompatibilitas PHP 8.2. Diubah menjadi PHPUnit 10.5.x, patch tetap diverifikasi saat scaffold.
+4. Decision Changelog memuat PHP 8.4 dan Linux VPS/Nginx/PHP-FPM, bertentangan dengan PHP 8.2 dan target cPanel. Catatan lama direkonsiliasi dan jejak koreksi ditambahkan.
+5. Penomoran Tahap 6 sebelumnya sempat tumpang tindih antara finalisasi dokumentasi dan implementasi. Roadmap kini menetapkan Tahap 6 untuk integrasi dokumentasi dan Tahap 7 untuk implementasi.
+
+### Batas validasi
+
+- Pemeriksaan ini adalah validasi dokumentasi, struktur path, status, dan konsistensi silang; bukan compiler/parser formal untuk seluruh Mermaid diagram.
+- Tidak menjalankan source aplikasi, database, package installation, CI, PHPUnit, browser/E2E, load test, vulnerability scan, penetration test, deployment, atau restore drill.
+- Tidak memverifikasi versi PHP/MySQL yang tersedia pada hosting aktual.
+- Lisensi CKEditor 5, lisensi transitive, dan security advisory dependency harus diperiksa kembali pada saat package lock dibuat.
+- Rekomendasi CI4/database/Vite/storage/RBAC tidak diubah menjadi keputusan pemilik secara sepihak.
