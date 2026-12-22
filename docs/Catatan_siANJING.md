@@ -2411,3 +2411,53 @@ Daftar berikut ditulis eksplisit agar setiap path binary yang ada di repository 
 
 - **Hasil pemeriksaan:** 49 path gambar ditemukan pada Git tree branch `main` saat batch ini dikerjakan.
 - **Batasan:** isi biner tidak dapat dibaca sebagai source UTF-8 melalui pembaca file teks. Untuk analisis visual diperlukan pengambilan/preview gambar; belum dilakukan dalam batch ini.
+
+
+
+## 60. Batch 42 — Rekonsiliasi kontrak Master, registry Objek, dan test SEO
+
+### `AGENTS.md`
+- **Temuan aktual:** butir 5 masih menyebut tujuh jenis Objek dan tidak mencantumkan Embed HTML.
+- **Bukti silang:** `docs/MASTER-CMS.md` §5.1 dan §6.8 secara eksplisit mengatur Embed HTML sebagai jenis Objek tersendiri. `app/Controllers/Manager/ObjekController.php` mendefinisikan delapan kode pada `ACTIVE_TYPES`, termasuk `embed_html`. `tests/unit/ObjekV3RegistryContractTest.php` memeriksa delapan jenis tersebut.
+- **Kesimpulan:** instruksi agent pada `AGENTS.md` tertinggal dari Master aktif dan implementasi. Ini inkonsistensi dokumentasi, bukan bukti bahwa Embed HTML tidak aktif.
+- **Tindakan:** dicatat saja pada tahap inventaris; tidak mengubah `AGENTS.md` atau aturan produk tanpa instruksi perubahan terpisah.
+
+### `app/Controllers/Manager/ObjekController.php`
+- **Kategori:** controller manajemen Objek.
+- **Isi aktual yang diverifikasi ulang:** `ACTIVE_TYPES` berisi `tombol_cta`, `datatable`, `grafik`, `statistik`, `kalender`, `album_foto_drive`, `embed_internal`, dan `embed_html`. Alur create/store dapat memasang instance baru langsung ke `halaman_blok` dalam transaksi; update mempertahankan metadata file Embed HTML dari row yang dikunci; restore memvalidasi jenis registry dan sumber tepercaya.
+- **Relasi:** Page Editor/HalamanController, `halaman_blok`, TrustedSourceRegistry, AuditLogger, dan view form Objek.
+- **Status:** isi file dibaca ulang pada batch ini; rincian method lengkap telah dicatat pada batch controller sebelumnya.
+
+### `app/Database/Seeds/PpidEmbedHtmlObjectsSeeder.php`
+- **Kategori:** seeder migrasi/penyesuaian instance Embed HTML.
+- **Fungsi:** memindahkan tiga instance Embed Internal yang secara eksplisit disetujui ke jenis `embed_html`.
+- **Isi aktual:** memastikan jenis `embed_html` sudah ada di registry; jika belum, melempar RuntimeException. Hanya ID objek 74, 75, dan 76 yang diperiksa. Jika objek ada dan jenis saat ini tepat `embed_internal`, `jenis_objek_id` diperbarui ke ID jenis Embed HTML serta `updated_at` diubah. ID, nama, JSON data, flag aktif/mockup, dan referensi `halaman_blok` dipertahankan. Seeder tidak menyentuh instance lain.
+- **Relasi:** `PpidRegistrySeeder`, tabel `jenis_objek`, tabel `objek`, dan referensi `halaman_blok`.
+- **Catatan:** komentar file menyebut tiga instance legacy yang disetujui; Master §6.8 menyebut pemetaan tiga seed yang sama. Seeder tidak dijalankan pada batch ini.
+- **Status:** selesai dibaca.
+
+### Konflik kontrak metadata Open Graph pada test
+
+**File yang dibandingkan:**
+- `tests/unit/PublicSeoInfrastructureTest.php` — mengharuskan `app/Views/public/layout.php` tidak mengandung `og:image:width` dan `og:image:height`.
+- `tests/unit/PublicSocialImageContractTest.php` — mengharuskan layout yang sama mengandung kedua metadata tersebut.
+- `app/Views/public/layout.php` — hasil pembacaan aktual hanya mengeluarkan `og:image`, `og:image:secure_url`, `og:image:type` bila MIME tersedia, dan `twitter:image`. Tidak ada deklarasi `og:image:width` maupun `og:image:height` pada isi file saat ini.
+- **Kesimpulan:** kedua test saling bertentangan; test Infrastructure cocok dengan implementasi aktual untuk dua metadata dimensi tersebut, sedangkan test Social Image menuntut metadata yang tidak ada. Tidak bisa menyatakan keduanya benar secara bersamaan.
+- **Batas keputusan:** ini belum menentukan apakah implementasi harus ditambah dimensi atau assertion test Social Image harus diselaraskan. Perlu keputusan kontrak SEO yang konsisten dan/atau verifikasi spesifikasi metadata sebelum mengubah kode/test.
+- **Status:** konflik didokumentasikan; PHPUnit tidak dijalankan.
+
+### `tests/unit/PublicSeoInfrastructureTest.php`
+- **Fungsi:** kontrak infrastruktur SEO publik.
+- **Isi aktual:** memeriksa route dan deklarasi sitemap pada robots.txt; controller sitemap memfilter status publish dan `is_mockup = 0` serta menghasilkan XML UTF-8. Test homepage memeriksa default SEO global, metadata halaman, lookup media berdasarkan ID, dan secara eksplisit melarang meta dimensi OG image.
+- **Status:** selesai dibaca.
+
+### `tests/unit/PublicSocialImageContractTest.php`
+- **Fungsi:** kontrak social image publik.
+- **Isi aktual:** memeriksa URL `seo/og-image.png`, metadata `og:image:secure_url`, `og:image:type`, dimensi width/height, Twitter image, route image, serta pemanggilan `imagepng($image)` pada controller.
+- **Status:** selesai dibaca.
+
+### `tests/unit/ObjekV3RegistryContractTest.php`
+- **Fungsi:** kontrak registry Objek v3, renderer, dan dukungan editor.
+- **Isi aktual:** memeriksa delapan kode jenis Objek pada controller dan Page Editor; sumber tepercaya Drive/Embed; konfigurasi Datatable, Album, Grafik, Embed Internal; penggunaan konfigurasi oleh renderer publik; larangan inline style pada view objek; sandbox/referrer policy Embed HTML; serta batas CSP media picker.
+- **Status:** selesai dibaca.
+
