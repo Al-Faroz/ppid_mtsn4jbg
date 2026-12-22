@@ -84,8 +84,7 @@ Framework/backend, database, hosting, runtime, dan deployment CMS LT belum ditet
 |---|---|
 | Cakupan situs | Satu website (single-site), disetujui |
 | Workflow publikasi | Sederhana: Draft dan Terbit, tanpa approval berjenjang |
-| Topik | Status |
-|---|---|
+| Hak Pengelola Konten | Dapat menerbitkan dan menghapus konten secara langsung, disetujui |
 | Identitas organisasi/situs | Belum diputuskan |
 | Akun dan autentikasi | Belum diputuskan |
 | Role internal | Administrator Sistem dan Pengelola Konten, disetujui |
