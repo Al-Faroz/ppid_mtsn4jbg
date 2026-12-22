@@ -6,7 +6,7 @@
 
 ## 1. Stack baseline
 - Backend: CodeIgniter 4.7.7.
-- Runtime: PHP 8.2 sebagai compatibility floor dan baseline pengembangan lokal (XAMPP 3.3.0); production direkomendasikan PHP 8.3+ jika tersedia. Ekstensi minimum CI4 termasuk intl dan mbstring, ditambah mysqli/pdo_mysql, fileinfo, curl, dan gd sesuai fitur media. Source wajib kompatibel PHP 8.2. PHP 8.2 upstream security support berakhir 31 Desember 2026.
+- Runtime: PHP 8.2 sebagai compatibility floor dan baseline pengembangan lokal (XAMPP 3.3.0); production direkomendasikan PHP 8.4.1+ jika tersedia. Ekstensi minimum CI4 termasuk intl dan mbstring, ditambah mysqli/pdo_mysql, fileinfo, curl, dan gd sesuai fitur media. Source wajib kompatibel PHP 8.2. PHP 8.2 upstream security support berakhir 31 Desember 2026.
 - Database: MySQL 8.4 LTS, InnoDB, utf8mb4.
 - Frontend: Vite 8.x; JavaScript ES modules, TypeScript pada modul kompleks.
 - Public rendering: server-side rendering CI4.
@@ -101,7 +101,7 @@ Struktur dapat memakai namespace/module layout CI4; jangan membuat framework mod
 - Fixture sintetis hanya di database tes terisolasi; seed produksi hanya system minimum.
 
 ## 10. Operasi
-- Dev/test/staging/production dipisah sejauh fasilitas hosting memungkinkan; local development menggunakan XAMPP 3.3.0 dengan PHP 8.2; production sebaiknya menggunakan PHP 8.3+ karena PHP 8.2 berakhir security support pada 31 Desember 2026.
+- Dev/test/staging/production dipisah sejauh fasilitas hosting memungkinkan; local development menggunakan XAMPP 3.3.0 dengan PHP 8.2; production sebaiknya menggunakan PHP 8.4.1+ karena PHP 8.2 berakhir security support pada 31 Desember 2026.
 - Backup DB dan media dengan jadwal serta retention yang ditentukan operator; restore diuji berkala.
 - Deployment atomic/release-based; migration destructive memerlukan backup dan rollback plan.
 - Hanya folder `public` CI4 yang diekspos sebagai document root. Pada cPanel yang tidak mendukung custom document root, tempatkan source, `.env`, `vendor`, dan storage privat di luar `public_html`; expose hanya aset dan entry point dari folder `public`.
