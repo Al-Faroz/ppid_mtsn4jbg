@@ -267,3 +267,22 @@ Drag-and-drop bukan kewajiban untuk setiap aksi CRUD atau setiap field. Pengisia
 | 22 Desember 2026 | Memisahkan Navigation Manager (Menu/Submenu dalam satu tree) dan Page Manager (daftar halaman terpisah), dengan Page Editor sebagai alur penyusunan konten. | Disetujui pengguna |
 | 22 Desember 2026 | Menggunakan drag-and-drop sebagai interaksi utama untuk menyusun/memindahkan Menu dan Submenu serta menambah/mengurutkan blok pada Page Editor; aksi penting wajib memiliki alternatif non-drag-and-drop. | Disetujui pengguna |
 
+## 14. Dependency standar drag-and-drop CMS
+
+Pada 22 Desember 2026, pengguna menyetujui **SortableJS** sebagai dependency standar untuk kebutuhan drag-and-drop umum pada CMS.
+
+Penerapan yang direncanakan:
+- Navigation Manager: mengurutkan Menu, mengurutkan Submenu, dan memindahkan Submenu antar-Menu.
+- Komponen UI lain yang membutuhkan pengurutan atau pemindahan item, termasuk daftar item objek bila sesuai.
+- Page Editor tetap menggunakan mekanisme blok Editor.js untuk menambah dan mengurutkan blok. SortableJS tidak dipasang sebagai pengganti mekanisme internal Editor.js.
+
+Ketentuan:
+1. Jangan membuat dua mekanisme drag-and-drop yang saling mengendalikan elemen yang sama.
+2. Operasi penting harus menyediakan alternatif non-drag-and-drop, termasuk kontrol keyboard/tombol.
+3. Hasil drag-and-drop hanya mengubah state antarmuka sampai pengguna menyimpan; backend tetap memvalidasi otorisasi, relasi, urutan, dan konsistensi data.
+4. Versi dan konfigurasi SortableJS ditetapkan saat persiapan implementasi dan diuji terhadap struktur UI aktual.
+
+| Tanggal | Kesepakatan / pembaruan | Status |
+|---|---|---|
+| 22 Desember 2026 | Menetapkan SortableJS sebagai dependency standar drag-and-drop umum CMS; Editor.js tetap menangani mekanisme blok Page Editor. | Disetujui pengguna |
+
