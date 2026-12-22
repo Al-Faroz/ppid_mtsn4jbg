@@ -176,3 +176,12 @@ Given Object/Media masih direferensikan, when pengguna memilih Trash, then siste
 
 **AC-067 — Upload Media (FR-059, NFR-002)**  
 Given file lolos validasi MIME, ekstensi, ukuran, checksum dan permission, when diunggah, then binary dan metadata tersimpan konsisten; kegagalan database menghapus binary sementara.
+
+**AC-NFR-008 — Atomic audit (NFR-011)**  
+Given mutasi sensitif sedang berjalan, when Audit Event gagal ditulis, then seluruh transaksi mutasi rollback dan data tidak berubah.
+
+**AC-NFR-009 — Cache invalidation recovery (NFR-012)**  
+Given mutasi berhasil commit tetapi cache invalidation gagal, when public request berikutnya terjadi, then cache scope terdampak dilewati, job tetap pending, retry dapat dilakukan, dan konten stale tidak disajikan.
+
+**AC-NFR-010 — Reproducible build (NFR-013)**  
+Given dependency lockfile dan versi build tool dipin, when CI menjalankan build, then dependency/build dapat direproduksi tanpa update spontan.
