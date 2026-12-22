@@ -54,6 +54,7 @@ Keduanya dapat berbagi backend dan domain, tetapi shell, route, navigasi, sessio
 | LYT-14 | Audit Log | App shell + filterable table | Administrator | Peristiwa, aktor, waktu, target |
 | LYT-15 | Public page | Public header/nav + content + footer | Publik | Halaman Terbit |
 | LYT-16 | Public 404/403/500 | Public error layout | Publik | Pesan aman dan jalur kembali |
+| LYT-17 | Trash | App shell + filterable table/list | Admin, Pengelola | Item terhapus, restore, purge sesuai permission |
 
 ## 4. Detail layout utama
 
@@ -61,7 +62,7 @@ Keduanya dapat berbagi backend dan domain, tetapi shell, route, navigasi, sessio
 - Header: judul “Halaman”, tombol primer “Buat Halaman”.
 - Filter status Draft/Terbit, pencarian judul/slug.
 - Daftar: judul, slug, status, terakhir diubah, indikator menu.
-- Aksi per baris: Edit, Preview, Terbitkan/Tarik dari publik, Hapus.
+- Aksi per baris: Edit, Preview Draft tersimpan, Terbitkan/Tarik dari publik, Pindahkan ke Trash. Restore tersedia pada Trash; permanent purge hanya Administrator Sistem.
 - Bulk action tidak menjadi baseline sampai kebutuhan dan konfirmasi ditetapkan.
 
 ### LYT-05 Page Editor
@@ -70,12 +71,12 @@ Keduanya dapat berbagi backend dan domain, tetapi shell, route, navigasi, sessio
 - **Canvas:** urutan blok; tiap blok memiliki handle, menu aksi, dan state terpilih.
 - **Inspector:** konfigurasi blok terpilih; tertutup bila tidak relevan.
 - **Responsive:** desktop tiga area; tablet inspector drawer; mobile canvas fokus dengan panel toolbox/inspector terpisah.
-- Konfirmasi sebelum meninggalkan editor jika perubahan belum disimpan.
+- Konfirmasi sebelum meninggalkan editor jika perubahan belum disimpan. Preview selalu membaca Draft tersimpan; perubahan lokal harus disimpan atau dibatalkan.
 
 ### LYT-06 Navigation Manager
 - Header dengan tombol Simpan Perubahan.
 - Tree area menampilkan Menu dan anak Submenu.
-- Panel properti untuk label, status aktif, tujuan, dan parent.
+- Panel properti untuk label, status aktif, tipe tujuan (Page/internal URL/external URL/none untuk Menu parent), URL/halaman target, dan parent.
 - Tombol Add Menu/Add Submenu; kontrol reorder non-drag.
 - Perubahan belum tersimpan ditandai; validasi tree ditampilkan sebelum commit.
 
@@ -83,14 +84,24 @@ Keduanya dapat berbagi backend dan domain, tetapi shell, route, navigasi, sessio
 - Katalog jenis sebagai filter/entry point.
 - Daftar instance terpisah dari katalog jenis.
 - Detail instance menampilkan konfigurasi, preview, status, dan daftar halaman pemakai.
-- Form per jenis dibagi menjadi section: konten/data, tampilan, sumber/integrasi, status.
+- Form per jenis dibagi menjadi section: konten/data, tampilan, sumber/integrasi, status Draft/Aktif/Nonaktif.
 - Perubahan reusable memperlihatkan peringatan dampak pada semua placement.
 
 ### LYT-09 Media Library
 - Toolbar upload, pencarian, filter tipe.
 - Grid untuk visual image; list/table untuk dokumen dan metadata.
 - Drawer detail aset berisi metadata, preview, dan referensi penggunaan.
-- Hapus dinonaktifkan/ditolak bila relasi masih aktif, kecuali relasi diselesaikan secara eksplisit.
+- Pindahkan ke Trash ditolak bila relasi masih aktif, kecuali relasi diselesaikan. Restore dan permanent purge tersedia dari Trash sesuai permission.
+
+### LYT-04A SEO panel pada metadata Page
+- SEO Title dan Meta Description tampil dengan nilai otomatis dan opsi override manual.
+- Canonical URL dan robots ditampilkan read-only sebagai metadata otomatis.
+- OG Image dipilih manual dari Media Library; OG Title/Description dan X Card mengikuti SEO metadata.
+
+### LYT-17 Trash
+- Filter berdasarkan tipe entitas dan tanggal/penghapus.
+- Setiap baris menunjukkan alasan restore/purge diblokir bila ada relasi.
+- Restore dan permanent purge adalah aksi terpisah; purge hanya Administrator Sistem dan memerlukan konfirmasi.
 
 ## 5. Public layout
 
