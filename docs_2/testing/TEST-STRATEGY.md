@@ -22,7 +22,7 @@ Membuktikan requirement fungsional, permission, integritas data, keamanan, deplo
 
 | Environment | Tujuan | Aturan |
 |---|---|---|
-| Local development | Coding/manual check | XAMPP 3.3.0/PHP 8.2 compatibility floor; production target PHP 8.3+ |
+| Local development | Coding/manual check | XAMPP 3.3.0/PHP 8.2 compatibility floor; production target PHP 8.4.1+ |
 | Automated test | Unit/integration/DB | DB/schema/storage khusus test |
 | Staging | Release rehearsal/E2E/acceptance | Build mendekati production; data sintetis/tersanitasi |
 | Production | Operasional | Tidak menjalankan test destruktif/fixture |
@@ -151,6 +151,6 @@ CMS LT belum memiliki source aplikasi dan test environment yang dibangun. Dokume
 
 
 ## Runtime dan test runner
-- Source aplikasi harus tetap kompatibel PHP 8.2 untuk lingkungan lokal pemilik. Production direkomendasikan PHP 8.3+ karena security support PHP 8.2 berakhir 31 Desember 2026.
+- Source aplikasi harus tetap kompatibel PHP 8.2 untuk lingkungan lokal pemilik. Production direkomendasikan PHP 8.4.1+ karena security support PHP 8.2 berakhir 31 Desember 2026.
 - PHPUnit 11.5.x dapat berjalan pada PHP 8.2 tetapi hanya Life Support sejak 6 Februari 2026; ini baseline sementara, bukan versi dengan bug-fix support.
 - Target toolchain yang menerima bug fixes: PHP 8.4.1+ dan PHPUnit 13.5.x. Sebelum beralih, jalankan compatibility matrix pada PHP 8.2 dan versi production hosting.
