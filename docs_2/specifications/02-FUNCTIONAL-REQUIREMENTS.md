@@ -122,7 +122,7 @@ Jadwal publikasi; revision/rollback; SEO metadata/redirect/sitemap; impor/ekspor
 ## 12. Sumber
 Catatan_siANJING_ke-2.md §§2, 10–15; Master_Dokumen_Utama.md §§4–13; Product Overview 01. Kode PPID lama hanya referensi historis, bukan requirement otomatis.
 
-## 12. Riwayat
+## 13. Riwayat
 | Versi | Tanggal | Status |
 |---|---|---|
 | 0.2.1-draft | 22-12-2026 | Keputusan pemilik untuk cakupan situs, role, hak publish/delete, dan workflow telah direkonsiliasi |
