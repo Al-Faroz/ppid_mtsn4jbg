@@ -1421,3 +1421,70 @@ Batch ini dibaca langsung dari isi file di branch `main`. Catatan berikut bukan 
 ### scripts/update-dependencies.ps1
 - Menjalankan composer update terarah untuk Shield, Settings, HTMLPurifier beserta dependency terkait.
 - Menjalankan composer validate --strict; menghentikan proses bila Composer tidak tersedia atau salah satu perintah gagal.
+
+
+## 40. Batch 22 — Infrastruktur dan pengujian dasar
+
+### tests/README.md
+- Panduan bawaan CodeIgniter untuk instalasi PHPUnit, konfigurasi database group tests, menjalankan suite, coverage, dan struktur test case.
+- Beberapa petunjuk versi PHPUnit di README bersifat template lama; versi aktual ditentukan composer.lock/composer.json.
+
+### tests/.htaccess
+- Menolak akses HTTP ke direktori tests untuk Apache 2.4 dan fallback Apache lama.
+
+### tests/index.html
+- Halaman 403 statis untuk mencegah directory listing/akses langsung.
+
+### tests/_support/Database/Migrations/2020-02-22-222222_example_migration.php
+- Fixture migrasi contoh CodeIgniter untuk membuat tabel factories pada DB group tests; down menghapus tabel.
+
+### tests/_support/Database/Seeds/ExampleSeeder.php
+- Seeder fixture contoh yang mengosongkan factories dan memasukkan tiga record factory contoh untuk pengujian model.
+
+### tests/_support/Libraries/ConfigReader.php
+- Turunan Config App dengan constructor kosong agar test dapat membaca nilai config tanpa memuat override eksternal.
+
+### tests/_support/Models/ExampleModel.php
+- Model fixture factories dengan return object, allowed fields, timestamp, dan tanpa soft delete secara default.
+
+### tests/database/AuditLoggerIntegrationTest.php
+- Integration test memastikan AuditLogger memasukkan record ke log_audit dan record dapat dibaca kembali dengan username system, aksi, entitas, ID, dan timestamp; record test dibersihkan di finally.
+
+### tests/database/ExampleDatabaseTest.php
+- Contoh DatabaseTestTrait dengan migration/seed fixture; menguji findAll berisi tiga record dan perilaku soft delete menyembunyikan record dari model tetapi tetap menyisakan row fisik.
+- Refresh dimatikan agar schema aplikasi SQL tidak diregresikan oleh fixture starter.
+
+### tests/database/FoundationSchemaTest.php
+- Memastikan tabel fondasi PPID dan tabel snapshot integrasi ada di database tests.
+- Memastikan tabel/kolom legacy jenis_konten, kategori_data, halaman_objek, jenis_konten_id, kategori_id tidak ada; memastikan folder_id pada drive_album_sync_log ada.
+
+### tests/session/ExampleSessionTest.php
+- Test contoh sederhana untuk set/get session value.
+
+### tests/unit/AdminAuthConfigurationTest.php
+- Memastikan registrasi publik, magic link, dan remember-me dinonaktifkan; hanya role Super Admin/Operator terkonfigurasi dan Operator default punya admin.access.
+
+### tests/unit/AdminRouteConfigurationTest.php
+- Memeriksa route Manager mensyaratkan session, ppidSession, dan group role; route Super Admin memakai superadminOnly; logout POST-only dan login dilindungi throttle; alias filter eksplisit terdaftar.
+
+### tests/unit/AdminSessionPolicyTest.php
+- Menguji batas idle 30 menit, absolute lifetime 8 jam, timestamp invalid, dan timestamp masa depan pada AdminSessionPolicy.
+
+### tests/unit/BrandingSettingsTest.php
+- Kontrak branding: logo/favicon di pengaturan, proteksi hapus media yang sedang dipakai, hero background melalui site_url dan tanpa inline style, embed sizing berbasis atribut, serta layout publik/admin membaca logo/favicon dari Settings.
+
+### tests/unit/ButtonCtaRendererTest.php
+- Menguji escape label/URL, kelas CTA, aria-label, atribut target/rel ketika tab baru aktif, dan tidak ada atribut tab baru ketika dinonaktifkan.
+
+### tests/unit/DriveAlbumSyncCommandTest.php
+- Menguji scheduled command hanya memakai trusted Drive sources, pemicu otomatis, exit error, urutan lock → remote read → transaction → row lock → re-read setting → identity check → snapshot write, release lock, dan scoping riwayat folder.
+- Menguji konsistensi allowlist Drive antara command, controller, dan PageRendererService.
+
+### tests/unit/EmbedHtmlSingleFileContractTest.php
+- Kontrak upload/render Embed HTML satu file: batas 5 MB, ekstensi HTML, metadata file_html, URL asset, iframe sandbox scripts-only, tidak mengizinkan form, CSP form-action/connect-src none, route asset tunggal, dan master document tidak menyatakan ZIP.
+
+### tests/unit/LandingHeroSlidesTest.php
+- Menguji settings kosong/malformed menghasilkan no slides, slide simulasi legacy disupresi, dan slide authored operator dipertahankan.
+
+### tests/unit/LoginAttemptPolicyTest.php
+- Menguji empat kegagalan tidak lockout, kegagalan kelima memicu lockout, dan jumlah lebih tinggi tetap terkunci.
