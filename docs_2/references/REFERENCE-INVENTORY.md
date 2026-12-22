@@ -234,6 +234,8 @@ Daftar berikut diperiksa terhadap path repository pada branch `main` untuk final
 3. Dependency Register menyebut PHPUnit 11.x/PHP 8.4, bertentangan dengan baseline kompatibilitas PHP 8.2. Diubah menjadi PHPUnit 10.5.x, patch tetap diverifikasi saat scaffold.
 4. Decision Changelog memuat PHP 8.4 dan Linux VPS/Nginx/PHP-FPM, bertentangan dengan PHP 8.2 dan target cPanel. Catatan lama direkonsiliasi dan jejak koreksi ditambahkan.
 5. Penomoran Tahap 6 sebelumnya sempat tumpang tindih antara finalisasi dokumentasi dan implementasi. Roadmap kini menetapkan Tahap 6 untuk integrasi dokumentasi dan Tahap 7 untuk implementasi.
+6. NFR kompatibilitas dan AC responsivitas belum selaras dengan runtime/viewport baseline. Requirement dan acceptance kini merujuk PHP 8.2 serta matriks viewport Test Strategy.
+7. Security trust-boundary diagram semula menggambarkan public request melalui autentikasi. Diagram dipisah menjadi public read tanpa login CMS dan management/protected preview melalui session serta authorization.
 
 ### Batas validasi
 
