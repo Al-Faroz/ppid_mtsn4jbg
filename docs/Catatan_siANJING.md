@@ -1230,3 +1230,49 @@ Batch ini dibaca langsung dari isi file di branch `main`. Catatan berikut bukan 
 - Halaman rezim landing tidak dapat memilih template biasa karena memakai varian Landing Page.
 - Keterangan perubahan slug menyatakan sistem membentuk redirect 301 dari alamat lama.
 - Submit memakai CSRF; edit/tambah diarahkan ke endpoint sesuai ID atau collection.
+
+
+## 35. Batch 17 — Media, Item Konten, dan Master
+
+### `app/Views/manager/media/index.php`
+- Halaman Media Library untuk upload gambar JPEG/PNG/GIF/WebP dengan batas 5 MB, nama media, dan teks alternatif.
+- Menampilkan daftar media dengan pratinjau, dimensi, ukuran, MIME, edit metadata, lihat file, dan hapus.
+- Mendukung pencarian dan pagination; menampilkan maksimal 50 record arsip terhapus serta aksi pulihkan.
+- Semua operasi POST menyertakan CSRF; penghapusan memakai konfirmasi browser.
+- Keterangan UI menyebut file yang masih digunakan tidak dapat dihapus; validasi pemakaian dilakukan di controller/service, bukan oleh view.
+
+### `app/Views/manager/item_konten/index.php`
+- Daftar baris konten milik objek Datatable atau Kalender.
+- Menampilkan konfigurasi sumber, mode, dan kolom untuk Datatable; mendukung pencarian, pagination, daftar aktif/terhapus, dan restore.
+- Dataset WordPress ditandai baca-saja; view tidak menyediakan tambah/edit/hapus lokal untuk sumber tersebut.
+- Kalender menampilkan nama kegiatan, rentang tanggal/jam, dan lokasi. Datatable menampilkan kolom terpilih dari konfigurasi.
+- Link data diperiksa secara dasar sebelum ditampilkan; isi dipotong dan di-strip tag untuk daftar admin.
+- Aksi mutasi menggunakan form POST dengan CSRF; data dan status disuplai controller.
+
+### `app/Views/manager/item_konten/form.php`
+- Form tambah/ubah item untuk Kalender atau Datatable.
+- Kalender: nama, ringkasan, deskripsi, tanggal/jam mulai dan selesai, lokasi, tautan HTTPS, slug, urutan, status.
+- Datatable: field dibangun dari daftar kolom konfigurasi yang diizinkan (judul, ringkasan, tautan, isi, tanggal, tanggal_selesai, lokasi); jenis input disesuaikan.
+- Profil dokumen mengubah petunjuk tautan menjadi Google Drive/Docs; form tidak mengunggah dokumen ke server.
+- Slug boleh kosong untuk dibentuk dari judul; urutan menentukan urutan tampil; status draft/publish.
+- CSRF disertakan; validasi penuh tetap berada di controller/service.
+
+### `app/Views/manager/item_konten/objects.php`
+- Halaman pemilih objek yang mendukung pengelolaan item.
+- Menampilkan nama, jumlah item, aktif/nonaktif, dan penanda mockup; tautan menuju halaman kelola data.
+- State kosong mengarahkan operator membuat objek melalui menu Objek.
+
+### `app/Views/manager/master/index.php`
+- View generik daftar master berdasarkan resource: users, activity, dan resource master lain.
+- Resource users menampilkan ID, username, email, status aktivasi/penghapusan, edit, soft-delete, restore.
+- Activity menampilkan waktu, pengguna, aksi, entitas, ringkasan; menyediakan purge log yang lebih tua dari satu tahun dengan konfirmasi.
+- Resource lain menampilkan nama/tahun, slug/kode/tahun, status, urutan, edit, soft-delete, restore.
+- Resource menu menyediakan tautan kelola submenu. Semua operasi POST memakai CSRF.
+
+### `app/Views/manager/master/form.php`
+- Form generik untuk users, tahun, menu, dan submenu.
+- Users: username, email, password (min. 12 karakter saat tambah), dan group Operator/Super Admin.
+- Tahun: angka 1991–2199 dan status aktif.
+- Menu: nama, halaman langsung opsional, urutan, status.
+- Submenu: menu induk, halaman wajib, nama, urutan, status.
+- Data pilihan halaman/menu diberikan oleh controller; submit memakai CSRF.
