@@ -2235,3 +2235,40 @@ Batch ini dibaca langsung dari isi file di branch `main`. Catatan berikut bukan 
 
 ### Placeholder direktori
 - `app/Language/.gitkeep`, `app/Libraries/.gitkeep` menandai direktori kosong/tersedia untuk Git; tidak menambah runtime behavior.
+
+
+## 56. Batch 38 — Common bootstrap dan library frontend vendor
+
+### `app/Common.php`
+- File extension point CodeIgniter untuk override fungsi prosedural framework atau menambahkan helper global.
+- Saat ini hanya berisi komentar dokumentasi; tidak mendefinisikan fungsi aplikasi.
+
+### `assets/sneat/js/dashboards-analytics.js`
+- Skrip contoh dashboard analytics Sneat; mendefinisikan chart order/revenue/growth/statistics/income/weekly expenses dengan ApexCharts.
+- Tidak menjadi sumber grafik publik PPID; grafik publik menggunakan view SVG dan konfigurasi objek sendiri.
+
+### `assets/sneat/vendor/js/helpers.js`
+- Bundle helper Sneat untuk layout admin: class manipulation, scroll active, animasi menu, collapsed state, responsive/small screen, navbar/footer layout, auto update, password toggle, speech-to-text, dan AJAX helper.
+- Dependency template admin, bukan business logic PPID.
+
+### `assets/sneat/vendor/js/menu.js`
+- Implementasi Menu Sneat: bind/unbind events, open/close/toggle submenu, manage scroll, state active/disabled, update, destroy, dan helper traversal menu tree.
+
+### `assets/sneat/vendor/js/bootstrap.js`
+- Bundle Bootstrap JavaScript termasuk Popper dan plugin UI seperti dropdown/modal/tooltip/collapse/toast. File minified/bundled vendor; tidak ditulis sebagai kode PPID.
+
+### `assets/sneat/vendor/libs/perfect-scrollbar/perfect-scrollbar.js`
+- Library Perfect Scrollbar untuk custom scrolling, event management, geometry, wheel/touch/keyboard handling, update/destroy.
+
+### `assets/sneat/vendor/libs/popper/popper.js`
+- Bundle Popper positioning engine untuk floating UI/tooltip/popover/dropdown.
+
+### `assets/sneat/vendor/libs/jquery/jquery.js`
+- Bundle jQuery untuk DOM traversal/manipulation, event, selector engine, deferred/AJAX, dan kompatibilitas plugin template.
+
+### Inventaris vendor CSS/JS tambahan
+- `assets/sneat/vendor/libs/apex-charts/apexcharts.js` dan `apex-charts.css`: ApexCharts untuk chart dashboard template.
+- `assets/sneat/vendor/libs/highlight/highlight.js`, `highlight.css`, `highlight-github.css`: syntax highlighting demo/documentation.
+- `assets/sneat/vendor/libs/masonry/masonry.js`: masonry grid layout.
+- `assets/sneat/vendor/css/core.css`: stylesheet core Sneat/Bootstrap; `page-auth.css`, `page-icons.css`, `page-misc.css`: page-specific styling; `iconify-icons.css`: icon font mapping.
+- Bundle vendor tersebut adalah source distribusi pihak ketiga yang dipakai template Sneat; dokumentasi ini mengidentifikasi nama, jenis, dan fungsi library. Tidak mengklaim melakukan code review baris demi baris terhadap bundle minified/vendor besar.
