@@ -48,7 +48,7 @@
   - `references/`: `REFERENCE-INVENTORY.md`.
 - **Keputusan:** Pengguna mengizinkan penempatan sementara di `Al-Faroz/ppid_mtsn4jbg`; setelah pull, dokumentasi akan dipindahkan ke repository CMS LT dan folder sementara dihapus dari repository PPID. CMS LT diperlakukan sebagai proyek terpisah; dokumen PPID bukan requirement CMS LT.
 - **Pemeriksaan/pengujian:** File utama, spesifikasi, dan diagram diperiksa dengan mengambil ulang isi dari branch `main`. Ini adalah verifikasi keberadaan/keterbacaan dokumentasi, bukan pengujian aplikasi. Tidak ada test suite aplikasi yang dijalankan.
-- **Hasil:** Paket awal tersedia di commit terakhir `42dd41eda7083b988a97a4ce103a71149ad67da5`. File-file merupakan kerangka/draft. Tujuan produk, requirement final, layout, role, model data, stack, dan dependency belum diputuskan.
+- **Hasil:** Paket awal tersedia di commit terakhir `1f3b8c50538fcd6965dfd77be54f5c6a2e11c88a`. File-file merupakan kerangka/draft. Tujuan produk, requirement final, layout, role, model data, stack, dan dependency belum diputuskan.
 - **Blocker/risiko:** Repository tujuan CMS LT belum dicantumkan. Sebagian dokumen masih berupa kerangka dan memerlukan pengisian berdasarkan kebutuhan nyata. Tautan direktori GitHub mungkin tidak tampil sebagai halaman folder langsung pada semua klien.
 - **Sisa pekerjaan:** Review isi bersama pemilik; inventarisasi referensi CMS LT; tetapkan tujuan/ruang lingkup; lengkapi dokumen secara berurutan; setelah repository tujuan tersedia, pindahkan dan verifikasi paket lalu hapus salinan sementara sesuai instruksi.
 - **Langkah berikutnya:** Mulai Fase 0 pada `tahapan.md` dengan menginventarisasi sumber dan kebutuhan CMS LT, bukan langsung memilih stack atau menulis kode.
