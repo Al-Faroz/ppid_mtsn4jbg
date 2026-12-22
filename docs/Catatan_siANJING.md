@@ -2106,3 +2106,16 @@ Batch ini dibaca langsung dari isi file di branch `main`. Catatan berikut bukan 
 ### `docs/archive/MASTER-CMS-v3.0-2026-12-18.md`
 - Arsip Master CMS v3.0 yang secara eksplisit menyatakan telah digantikan sepenuhnya oleh Master CMS aktif.
 - Disimpan untuk riwayat/rekonsiliasi; tidak boleh digunakan untuk keputusan, schema, seed atau implementasi.
+
+
+## 54. Batch 36 — Changelog dan arsip visual
+
+### `docs/CHANGELOG.md`
+- Riwayat perubahan proyek sekitar 1.016 baris, dari versi awal CMS sampai perubahan 21 Desember 2026.
+- Bagian teratas mencatat visual picker SEO OG, social preview, bridge berita WordPress pada Embed HTML, dashboard admin, paste Word/Excel, responsive public, tabel Teks Kaya, Master v3.7, header SPMB, rebuild frontend, SAPA, integrasi, lock transaksi, registry dan test/CI.
+- Bagian bawah memuat sejarah tahap 4A–4J, versi v2.x/v3.0, serta perbaikan awal. Catatan lama tidak selalu menggambarkan HEAD saat ini.
+- CHANGELOG harus ditambah bersama perubahan kode sesuai AGENTS/10-panduan-kerja-ai; tidak boleh menyatakan tes lulus tanpa bukti.
+
+### `docs/Opsi B — Hero split + panel statistik-html.zip`
+- Arsip ZIP berukuran sekitar 300 KB yang ditautkan sebagai referensi desain Opsi B Hero split + panel statistik.
+- File merupakan aset arsip biner; isi internal belum diekstrak/dibaca pada batch ini. Catatan ini hanya mengidentifikasi keberadaan dan peran arsip berdasarkan nama file dan referensi Master §8.1, bukan klaim telah memeriksa seluruh isi ZIP.
