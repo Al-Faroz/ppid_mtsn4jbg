@@ -59,7 +59,7 @@ stateDiagram-v2
   Trash --> [*]: permanent purge / no references
 ```
 
-Status Object Instance Draft/Aktif/Nonaktif telah disetujui. Hanya Aktif yang dapat dipasang dan dirender publik. Object yang masih dipakai Page Terbit tidak dapat dinonaktifkan atau dipindah ke Trash sampai placement diselesaikan. Restore mengembalikan status sebelum Trash (status tetap tersimpan saat deleted_at diisi); permanent purge hanya bila tidak ada referensi.
+Status Object Instance Draft/Aktif/Nonaktif telah disetujui. Hanya Aktif yang dapat dipasang dan dirender publik. Deaktivasi diblokir jika masih ada placement pada Page Terbit. Memindahkan Object ke Trash diblokir selama masih ada PageBlock placement pada Page Draft maupun Terbit. Restore mengembalikan status sebelum Trash (status tetap tersimpan saat deleted_at diisi); permanent purge hanya bila tidak ada referensi.
 
 ## 4. Page Block / placement lifecycle
 
