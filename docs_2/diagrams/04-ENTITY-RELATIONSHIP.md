@@ -65,8 +65,8 @@ erDiagram
 ### Pages and Navigation
 **pages**
 - id PK; title VARCHAR(200); slug VARCHAR(220) UNIQUE; summary TEXT NULL.
-- status ENUM('draft','published'); template_key VARCHAR(80) DEFAULT 'default'.
-- seo_title VARCHAR(200) NULL; seo_description VARCHAR(320) NULL; canonical_url VARCHAR(500) NULL; is_indexable BOOLEAN DEFAULT true.
+- status ENUM('draft','published'); template_key VARCHAR(80) DEFAULT 'default'; lock_version INT UNSIGNED DEFAULT 1.
+- SEO columns tidak dimasukkan ke schema baseline karena scope SEO CMS LT belum dikonfirmasi pada Product Overview.
 - created_by FK users; updated_by FK users NULL; published_by FK users NULL; published_at DATETIME(3) NULL; timestamps.
 - Index (status,published_at).
 
@@ -142,7 +142,7 @@ erDiagram
 3. Object Instance yang direferensikan Page Block tidak dapat dihapus.
 4. Page yang dipakai Navigation tidak dapat dihapus sebelum submenu dipindah/dihapus; FK RESTRICT.
 5. Media tidak dapat dihapus bila masih direferensikan page_block_media atau object_item_media.
-6. Simpan layout mengunci/menyimpan versi layout secara konsisten; optimistic lock pages.lock_version disarankan untuk mencegah lost update.
+6. Simpan layout mengunci/menyimpan versi layout secara konsisten; optimistic lock pages.lock_version digunakan untuk mencegah lost update.
 7. Object Item JSON tervalidasi berdasarkan object_type; tabel khusus baru ditambah jika kebutuhan query/constraint nyata.
 8. external_sources hanya menyimpan identifier/status; secret di environment/secret manager.
 9. site_settings bukan konten Page; key harus allowlist.
@@ -159,4 +159,4 @@ Hindari index berlebihan pada JSON; gunakan generated column hanya setelah query
 - Kebijakan penghapusan akun dan retensi Audit.
 - Kebijakan private media dan siapa yang boleh mengakses.
 - Batas ukuran file dan jumlah item tiap jenis Objek.
-- Kebijakan SEO metadata/canonical/robots; field di atas disediakan sebagai baseline teknis.
+- Kebijakan SEO metadata/canonical/robots; tidak ada kolom SEO pada schema baseline sampai scope disetujui.
