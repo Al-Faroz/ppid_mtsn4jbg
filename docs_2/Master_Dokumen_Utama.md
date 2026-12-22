@@ -79,7 +79,7 @@ Keputusan tersebut tidak boleh diubah tanpa persetujuan baru dan pencatatan pada
 | Area | Baseline rancangan | Status |
 |---|---|---|
 | Backend | CodeIgniter 4.7.7 | Rekomendasi TDR; belum persetujuan eksplisit pemilik |
-| Runtime | PHP 8.2 compatibility floor untuk XAMPP lokal; PHP 8.3+ production direkomendasikan | Batas lokal dari pemilik; production mengikuti siklus security support |
+| Runtime | PHP 8.2 compatibility floor untuk XAMPP lokal; PHP 8.4.1+ production direkomendasikan | Batas lokal dari pemilik; production mengikuti siklus security support |
 | Database | MySQL 8.4 LTS, InnoDB, utf8mb4 | Rekomendasi TDR; versi hosting perlu verifikasi |
 | Frontend build | Vite 8.x; JS modules, TypeScript untuk modul kompleks | Rekomendasi TDR |
 | Rendering | Server-side rendering CI4 | Rekomendasi arsitektur |
