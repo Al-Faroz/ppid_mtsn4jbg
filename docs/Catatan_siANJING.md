@@ -769,3 +769,75 @@ Batch ini dibaca langsung dari isi file di branch `main`. Catatan berikut bukan 
 | Tests / Scripts / CI | Belum dibaca |
 
 **Batch berikutnya:** Services. Mulai dari PageBlockService dan PageRendererService karena keduanya menjadi pusat alur konten halaman.
+
+
+## 24. Log pembacaan aktual — Batch 10 (Services: PageBlockService dan PageRendererService)
+
+### `app/Services/PageBlockService.php`
+- **Kategori:** service inti CMS / Page Editor.
+- **Fungsi:** membuat halaman dan mengelola blok teks kaya/objek, urutan, status, soft delete/restore, sanitasi HTML, dan relasi media inline.
+- **Isi aktual per kelompok method:**
+  - Konstruktor menerima BaseConnection opsional atau memakai db_connect.
+  - `createPage()`: hanya menerima rezim dinamis/landing; dalam satu transaksi membuat row halaman, membuat satu blok Teks Kaya native awal dengan urutan 1, mencatat audit halaman, lalu commit/rollback.
+  - `listForPage()`: memastikan halaman aktif, mengambil blok beserta nama objek dan jenis objek, urut urutan/id; dapat menyertakan blok terhapus.
+  - `createRichText()`: sanitasi HTML, ekstrak ID media inline, transaksi dan lock halaman, lock seluruh file media yang direferensikan, membuat blok teks kaya dan junction halaman_blok_media.
+  - `updateRichText()`: sanitasi dan ekstrak media, lock halaman dan blok teks kaya, lock file media, update konten, mengganti seluruh junction media dengan referensi baru, transaksi commit/rollback.
+  - `attachObject()`: validasi override JSON, lock halaman, kandidat objek, jenis objek, lalu instance objek; hanya objek dan jenis aktif yang termasuk allowlist tipe CMS dapat dipasang. Membuat blok objek dengan urutan berikutnya.
+  - `reorder()`: memastikan ID yang dikirim unik dan tepat sama dengan semua ID blok aktif milik halaman; menulis ulang urutan mulai 1 dalam transaksi.
+  - `setActive()` dan `softDelete()`: memperbarui blok milik halaman; soft delete juga menonaktifkan blok.
+  - `restore()`: lock halaman; untuk blok objek lock jenis lalu objek dan pastikan masih aktif/diizinkan; lock blok arsip; untuk rich text lock ulang media inline; mengembalikan deleted_at null dan aktif 1.
+  - `lockEditablePage()` / `assertEditablePage()`: memverifikasi halaman belum soft-deleted; versi lock memakai SELECT FOR UPDATE.
+  - `nextOrder()`: mengambil urutan maksimum blok aktif dan menambah satu.
+  - `updateOwnedBlock()`: memastikan blok milik halaman sebelum update dan secara default tidak menerima blok terhapus.
+  - `sanitizeRichTextForOutput()`: membuka sanitasi pada batas render agar data legacy/bypass editor juga disaring.
+  - `sanitizeRichText()`: HTMLPurifier allowlist elemen teks, heading, list, quote, link, tabel, figure, figcaption, dan img dengan atribut terbatas; skema URI http/https/mailto; menambahkan definisi HTML5 figure/figcaption bila tersedia.
+  - `normalizeInlineImages()`: bila DOMDocument tidak tersedia, menghapus seluruh tag img. Jika tersedia, parse fragment dalam container; membatasi alignment dan class indent; link hanya http/https/mailto/root-relative aman/anchor; gambar harus mengacu ke row Media Library lokal aktif dengan MIME gambar yang diizinkan. Src dinormalisasi ke endpoint /media/{id}; width dibatasi dan height/style/handler berbahaya dibuang; figure class dibatasi ke alignment/wrap/shape yang didukung.
+  - `lockInlineMediaFiles()`: mengunci semua media ID unik secara urut dan memastikan seluruhnya lokal, aktif, memiliki path, dan MIME valid; jika ada yang hilang, penyimpanan dibatalkan.
+  - `inlineMediaIds()`: mengambil ID media dari URL /media/{id} yang muncul pada HTML; mempertahankan satu entry per kemunculan agar junction dapat mencerminkan penggunaan berulang.
+- **Relasi:** HalamanController, halaman, halaman_blok, halaman_blok_media, file, objek, jenis_objek, AuditLogger, HTMLPurifier, MediaController.
+- **Catatan:** `halaman_blok` adalah model penempatan tunggal; objek reusable dipasang sebagai referensi. Native Rich Text dan referensi media dikelola bersama dalam transaksi. Sanitasi terjadi saat penyimpanan dan sekali lagi saat render.
+- **Status:** selesai dibaca lengkap.
+
+### `app/Services/PageRendererService.php`
+- **Kategori:** service inti renderer halaman publik/preview.
+- **Fungsi:** mengambil halaman, menyusun blok publik, menggabungkan data integrasi, membangun navigasi, dan merender layout.
+- **Isi aktual per kelompok method:**
+  - Konstruktor menerima koneksi database opsional atau db_connect.
+  - `findPublishedBySlug()`: hanya mengambil halaman rezim dinamis berstatus publish dan belum terhapus.
+  - `findLandingPage()`: mengutamakan row canonical slug beranda rezim landing yang belum terhapus meski draft/seed-owned; fallback hanya ke landing lain yang publish, non-mockup, dan belum terhapus.
+  - `findPreviewPage()`: mengambil halaman belum terhapus berdasarkan ID tanpa mensyaratkan publish.
+  - `blocksForPage()`: mengambil blok aktif dan belum terhapus sesuai urutan. Teks Kaya disanitasi ulang melalui PageBlockService. Untuk blok objek, hanya tipe allowlist aktif dan instance aktif yang dimuat; pada mode publik objek mockup dikecualikan kecuali CTA. Data/config JSON di-decode dan override blok digabungkan ke konfigurasi objek.
+  - Album Drive: membaca source key allowlist, status sync terakhir/berhasil, dan maksimal 100 foto yang available/public_readable. URL thumbnail dan web view harus lolos safeDriveUrl.
+  - Embed HTML: memeriksa paket file melalui EmbedHtmlFile, checksum 64 hex, membentuk URL endpoint embed-html dengan versi checksum, serta membatasi tinggi 200–2000.
+  - Embed Internal: URL di-resolve melalui TrustedSourceRegistry, tinggi dibatasi 200–2000, dan origin HTTPS dikumpulkan untuk kebijakan frame.
+  - Statistik: dataset SAPA overview/metric diambil dari IntegrationDatasetService. Jika kode dataset dipilih, snapshot integrasi menjadi authoritative; nilai manual stale tidak ditampilkan saat dataset tidak tersedia.
+  - Kalender: mengambil item publish dan belum terhapus, diurut tanggal dan waktu mulai.
+  - Datatable: konfigurasi menentukan kolom, pencarian, page size, sumber dataset, sort key/direction. Dataset WordPress mengambil IntegrationDatasetService, pencarian judul/ringkasan, pagination; dataset lokal mengambil item publish, join file metadata, pencarian hanya kolom relevan, sort yang diizinkan dan pagination. Query key/page key unik per object ID.
+  - `safeDriveUrl()`: hanya URL HTTPS dari host drive.google.com, lh3.googleusercontent.com, atau drive.usercontent.google.com; menolak kredensial, port, fragment, host lain.
+  - `navigation()`: mengambil menu aktif sesuai urutan; menu yang menunjuk halaman hanya ditampilkan bila target publish dan belum terhapus; menu tanpa halaman tetap bisa tampil sebagai label bila punya submenu publish; submenu hanya yang aktif, belum terhapus, dan target halaman publish.
+  - `renderPage()`: mengambil blok; pada publik menyaring placeholder/simulasi yang ditandai, menyembunyikan objek mockup/galeri tertentu dari Landing, menghapus blok teks kosong/duplikat, menghindari CTA duplikat, mengelola CTA Program Madrasah hanya jika halaman program canonical publish non-mockup tersedia, dan menghapus heading statistik bila tidak ada nilai statistik madrasah terverifikasi. Untuk Landing, statistik SAPA overview pertama dipindah ke panel Hero; background hanya menerima referensi /media/ID; slides dinormalisasi melalui LandingHeroSlides. Kontak Landing dirender dari settings alamat/email/telepon. Preview mempertahankan blok mockup/placeholder untuk pemeriksaan editor. Halaman publik dirender ke public/page lalu public/layout dengan navigation, template, preview flag, dan origin embed.
+- **Relasi:** Home, PublicPageController, PagePreviewController; PageBlockService; IntegrationDatasetService; TrustedSourceRegistry; EmbedHtmlFile; LandingHeroSlides; tabel halaman, halaman_blok, objek, jenis_objek, item_konten, file, menu, sub_menu, Drive album; view public/page, public/layout, public/landing_hero, public/landing_contact.
+- **Catatan:** renderer adalah pusat aturan publik vs preview. Ia sengaja menyaring data placeholder dan mockup untuk publik, tetapi preview tetap memberi operator gambaran penuh. Perubahan renderer harus diuji terhadap semua tipe objek, Landing, SEO/navigation, dataset integrasi, dan preview.
+- **Status:** selesai dibaca lengkap.
+
+## 25. Rekap kemajuan setelah Batch 10
+
+| Area | Status |
+|---|---|
+| Peta repository | Selesai |
+| Konfigurasi inti terpilih | Selesai untuk file tercatat |
+| Filters / BaseController | Selesai |
+| Libraries / Contracts | Selesai |
+| Controller publik | Selesai |
+| Manager Dashboard / Media | Selesai |
+| Manager Halaman / Editor / Preview | Selesai |
+| Manager Objek / Embed HTML | Selesai |
+| Manager Item Konten / Master | Selesai |
+| Services: PageBlockService / PageRendererService | Selesai |
+| Services integrasi | Belum dibaca |
+| Commands | Belum dibaca |
+| Database / Models / Seeds | Belum dibaca |
+| Views / CSS / JS | Belum dibaca |
+| Tests / Scripts / CI | Belum dibaca |
+
+**Batch berikutnya:** IntegrationDatasetService, kemudian service integrasi SAPA, WordPress, dan Google Drive.
