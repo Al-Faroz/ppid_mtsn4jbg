@@ -46,7 +46,7 @@ Dokumen ini menunjukkan status tahapan dokumentasi dan implementasi secara terpi
 1. Deployment & Infrastructure — target cPanel, environment, webroot, release, migration, backup/restore, monitoring, rollback.
 2. Security & Access Control — trust boundary, role/permission, session, CSRF, sanitasi, upload, SSRF, audit, threat register.
 3. Test Strategy — unit hingga E2E, security, accessibility, responsive, performance, operational gates, evidence.
-4. Test Case Register — 73 skenario yang terhubung ke FR/AC/threat.
+4. Test Case Register — 75 skenario yang terhubung ke FR/AC/threat.
 **Batas:** semua test case Not Ready sampai source dan environment tersedia. Tidak ada klaim deployment atau runtime test.
 
 ## Tahap 6 — Integrasi dan finalisasi dokumentasi
