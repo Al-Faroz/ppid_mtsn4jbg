@@ -44,7 +44,7 @@
   3. CMS LT berupa CMS server-rendered dengan domain modular; tidak memerlukan framework SPA atau microservices.
   4. CI4 memiliki footprint relatif ringan dan dapat dijalankan pada lingkungan Apache/LiteSpeed yang umum disediakan cPanel.
 - Runtime compatibility floor: PHP 8.2 karena lingkungan lokal XAMPP 3.3.0 yang ditetapkan pemilik. CodeIgniter 4.7.7 mensyaratkan PHP 8.2+.
-- Production recommendation: PHP 8.3+ bila tersedia. PHP 8.2 upstream security support berakhir 31 Desember 2026; jangan menganggap cPanel 138.0.46 otomatis memasang versi PHP tertentu.
+- Production recommendation: PHP 8.4.1+ bila tersedia. PHP 8.2 upstream security support berakhir 31 Desember 2026; jangan menganggap cPanel 138.0.46 otomatis memasang versi PHP tertentu.
 - Jika production memakai PHP lebih baru, CI harus menguji compatibility floor 8.2 dan target production aktual.
 - Laravel tidak dipilih sebagai baseline karena tidak ada kebutuhan spesifik CMS LT yang mengharuskan ekosistem Laravel; mempertahankan dua kandidat hanya menambah pekerjaan evaluasi.
 - Catatan: ini rekomendasi desain CMS LT, bukan klaim aplikasi LT sudah dibuat atau keputusan eksplisit pemilik yang telah tercatat.
