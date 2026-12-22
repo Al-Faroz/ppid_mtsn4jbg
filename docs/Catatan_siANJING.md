@@ -1064,3 +1064,113 @@ Batch ini dibaca langsung dari isi file di branch `main`. Catatan berikut bukan 
 | Tests / Scripts / CI | Belum dibaca |
 
 **Batch berikutnya:** Views, mulai dari layout publik dan layout manager, lalu view per domain. CSS/JS dibaca setelah hubungan view dan aset terpetakan.
+
+
+## 32. Batch 14 — Layout dan halaman publik
+
+### `app/Views/public/layout.php`
+- Layout utama untuk halaman publik dan landing; membungkus header, navigasi, hero, isi halaman, footer, serta skrip frontend.
+- Mengambil pengaturan SEO default dari Settings: judul, deskripsi, robots, dan gambar OG. Homepage memprioritaskan pengaturan SEO situs; halaman konten memprioritaskan metadata halaman.
+- Preview dan halaman bertanda mockup dipaksa `noindex,nofollow`; konten mockup di halaman juga memicu noindex.
+- Menyusun canonical, Open Graph, Twitter Card, favicon, stylesheet publik, dan stylesheet landing bersyarat.
+- Memvalidasi path media untuk logo/favicon/gambar OG dan memeriksa MIME gambar OG lokal dari tabel `file`.
+- Header menampilkan brand MTsN 4 Jombang dan tautan SPMB eksternal. Footer mengambil identitas/kontak/kanal dari Settings dan menampilkan kanal resmi.
+- Menampilkan breadcrumb dari navigasi bertingkat bila path cocok. Konten dirender melalui slot `$content`; hero melalui `$landingHero`.
+- Skrip inline menjalankan reveal dan counter dengan IntersectionObserver serta menghormati reduced-motion. Memuat `embed-html-bridge.js`.
+- Catatan: variabel `$siteName` diambil tetapi teks brand header masih literal “MTsN 4 JOMBANG”; judul SEO memakai pengaturan dinamis. Ini catatan perilaku aktual, bukan usulan perubahan.
+
+### `app/Views/public/landing_hero.php`
+- Merender hero landing berdasarkan daftar slide yang sudah difilter dan dideduplikasi menggunakan fingerprint judul/deskripsi/URL.
+- Background hanya menerima path media lokal dengan pola `/media/{id}`.
+- Tautan slide hanya menerima path internal satu garis atau URL HTTPS; label tombol harus terisi. Mendukung tombol portal dan manajemen.
+- Bila slide kosong, menampilkan status hero belum tersedia, bukan membuat konten contoh.
+- Menampilkan konten SAPA dari `$sapaContent`; jika kosong, menampilkan status data SAPA belum tersedia.
+- Slider menyediakan tombol sebelumnya/berikutnya dan dot bila lebih dari satu slide. Autoplay hanya berjalan jika durasi minimal lima detik, berhenti saat hover/fokus/tab tersembunyi, dan tidak aktif pada reduced-motion.
+
+### `app/Views/public/landing_empty.php`
+- Halaman fallback mandiri ketika landing page belum dikonfigurasi.
+- Membaca judul, deskripsi, robots, dan gambar OG default dari Settings; canonical diarahkan ke homepage.
+- Gambar OG dapat berupa media lokal yang diverifikasi MIME-nya atau URL HTTP(S).
+- Menampilkan pesan jujur “Beranda sedang disiapkan” tanpa data dummy. Memuat stylesheet publik.
+
+### `app/Views/public/landing_contact.php`
+- Partial kontak landing; menerima alamat, email, dan telepon.
+- Tidak dirender bila ketiga data kosong. Email divalidasi, nomor telepon dinormalisasi untuk tautan tel:, seluruh teks di-escape.
+- Memakai atribut `data-reveal` untuk animasi reveal.
+
+### `app/Views/public/navigation.php`
+- Merender navigasi utama dari array navigasi yang diberikan controller/service, termasuk grup dan submenu.
+- Menentukan `aria-current` berdasarkan path halaman aktif.
+- JavaScript mengelola menu mobile, submenu, hover desktop, klik di luar, Escape, dan resize; memperbarui atribut aksesibilitas expanded/hidden.
+- Tidak melakukan query data sendiri; sumber data disediakan melalui variabel `$navigation`.
+
+### `app/Views/public/page.php`
+- Renderer utama untuk blok isi halaman. Menerima `$page` dan `$blocks`.
+- Mengizinkan dua jenis blok: rich text (`teks_kaya`) dan objek dari daftar tipe yang diizinkan.
+- Rich text ditampilkan sebagai HTML yang diasumsikan telah disanitasi pada lapisan service/editor.
+- Objek dirender secara dinamis melalui view `public/objects/{kode}`, dengan data objek, item, pagination, dan halaman.
+- Pada landing, mendeteksi nama seksi dari teks kaya (“Portal Layanan Digital”, “Kabar Terbaru”, “Program Unggulan”, “Statistik Madrasah”), mengelompokkan dan mengurutkan grup presentasi berdasarkan prioritas tanpa mengubah urutan tersimpan di `halaman_blok`.
+- Menambahkan class semantik berdasarkan tipe objek dan atribut reveal; dataset WordPress berita diberi class `is-news`.
+
+### `app/Views/public/not_found.php`
+- Halaman 404 publik mandiri dengan stylesheet publik, identitas portal, pesan halaman tidak ditemukan, dan tautan kembali ke beranda.
+- Tidak memakai layout utama dan tidak mengambil konten halaman dari database.
+
+### `app/Views/components/objects/button_cta.php`
+- Komponen CTA bersama untuk preview editor dan rendering publik.
+- Membaca data label, URL, teks aksesibilitas serta konfigurasi gaya dan tab baru.
+- Memvalidasi ulang URL saat render: menerima path internal aman atau URL HTTP(S) valid tanpa kredensial; menolak skema berbahaya, kontrol whitespace, backslash, path traversal dan bentuk encoded tertentu.
+- Menghasilkan anchor hanya jika label dan tujuan valid; meng-escape atribut/teks dan menambahkan rel noopener noreferrer untuk tab baru.
+
+## 33. Batch 15 — View objek publik
+
+### `app/Views/public/objects/album_foto_drive.php`
+- Menampilkan album foto Google Drive berdasarkan `album_photos` yang lolos filter thumbnail dan tautan lihat.
+- Mendukung jumlah kolom 2–6, caption opsional, link file Drive, dan dialog lightbox per album.
+- Menampilkan metadata sinkronisasi terakhir; jika sync gagal, menjelaskan snapshot sebelumnya tetap dipakai. State kosong menyatakan belum ada foto publik.
+- Dialog memakai native HTML dialog, fallback membuka foto di tab baru bila `showModal` tidak tersedia.
+
+### `app/Views/public/objects/datatable.php`
+- Renderer tabel data umum dan kartu berita WordPress.
+- Mendukung kolom konfigurasi, pencarian GET, preservasi parameter query lain, reset pencarian, dan pagination.
+- Untuk dataset WordPress, menampilkan status snapshot (last success, gagal, stale, belum pernah berhasil) serta layout kartu berita jika konfigurasi tampilan kartu.
+- Memvalidasi tautan item saat render: path internal aman atau HTTPS tanpa user/password; menolak skema non-HTTPS eksternal, path traversal, backslash, kontrol, dan encoding berisiko.
+- Tabel menangani field file_id sebagai status dokumen terverifikasi, tautan sebagai link aman, isi sebagai teks tanpa tag, dan nilai lain sebagai teks escaped.
+- Kartu berita menampilkan gambar bila ada; bila tidak, memakai placeholder dokumentasi belum tersedia. Tidak menciptakan data berita.
+
+### `app/Views/public/objects/embed_html.php`
+- Menampilkan file HTML internal melalui iframe dengan judul dan tinggi yang dibatasi 200–2000 px.
+- URL disediakan oleh layer data objek; bila tidak ada, menampilkan status konten belum tersedia.
+- Iframe memakai referrerpolicy no-referrer dan sandbox hanya allow-scripts.
+
+### `app/Views/public/objects/embed_internal.php`
+- Menampilkan URL embed internal yang telah disediakan layer data, dengan tinggi 200–2000 px.
+- Judul berasal dari data objek/nama objek. Link buka tab baru dapat dimatikan melalui konfigurasi.
+- Iframe memakai sandbox allow-forms, allow-scripts, allow-same-origin dan referrerpolicy no-referrer.
+- Jika sumber/path tidak disetujui, menampilkan pesan bahwa sumber belum disetujui atau path tidak diizinkan.
+
+### `app/Views/public/objects/grafik.php`
+- Renderer grafik SVG mandiri untuk tipe bar, line, dan pie; tidak memakai library chart eksternal pada view ini.
+- Membatasi data maksimum 30 pasangan, menerima label scalar nonkosong maksimal 80 karakter dan nilai numerik finite.
+- Menormalkan nilai dengan absolute maximum sebelum menghitung geometri agar nilai ekstrem tidak menyebabkan overflow; tinggi dibatasi 200–2000 px.
+- Memilih warna dari palette internal. Grafik pie menolak nilai negatif dan total nonpositif dengan pesan status; line/bar tetap menampilkan daftar nilai sebagai aksesibilitas/fallback.
+- Menampilkan status bila pasangan data valid kosong; menandai objek mockup sebagai data simulasi.
+
+### `app/Views/public/objects/kalender.php`
+- Menampilkan agenda dalam mode agenda atau kalender bulanan.
+- Memvalidasi tanggal ISO `Y-m-d`; rentang akhir yang invalid atau sebelum tanggal mulai diperlakukan sebagai satu hari.
+- Mengembangkan event lintas bulan ke setiap bulan terkait dan menandai tanggal aktif di grid Senin–Minggu.
+- Daftar agenda menampilkan tanggal, jam, lokasi, ringkasan, isi teks, dan tautan informasi bila path internal atau URL HTTPS yang valid.
+- State kosong menyatakan belum ada agenda yang dipublikasikan.
+
+### `app/Views/public/objects/statistik.php`
+- Menampilkan statistik angka umum atau dashboard SAPA berdasarkan struktur data objek.
+- Statistik angka mendukung label, nilai, satuan, keterangan, warna dari palette, dan atribut count-up.
+- Cabang SAPA menangani metric yang belum tersedia, overview belum tersedia, dan overview tersedia.
+- Dashboard SAPA menampilkan total ulasan, rata-rata penilaian, sebaran bintang, penilaian per layanan, dan ulasan terbaru bila tersedia.
+- Seluruh nilai teks di-escape; ulasan terbaru membatasi bintang 0–5 dan komentar dirender sebagai teks dengan newline.
+- Menampilkan label data simulasi bila objek ditandai mockup.
+
+### `app/Views/public/objects/tombol_cta.php`
+- Adapter view objek CTA publik.
+- Menormalisasi data/config menjadi array lalu meneruskan ke komponen bersama `components/objects/button_cta`, sehingga aturan validasi dan markup CTA terpusat.
