@@ -1,6 +1,6 @@
 # Dokumentasi CMS LT (LematTeles)
 
-> **Status:** Tahap 1 selesai; Tahap 2 — baseline perumusan produk dan kebutuhan telah disusun sebagai draft untuk review pemilik. Paket ini masih berada sementara di repository PPID; belum menjadi spesifikasi produk final dan belum dipindahkan ke repository CMS LT.
+> **Status:** Tahap 1 selesai; keputusan utama Tahap 2 telah direkonsiliasi ke lima spesifikasi. Rincian teknis yang belum diputuskan tetap TBD. Paket ini masih berada sementara di repository PPID dan belum dipindahkan ke repository CMS LT.
 
 ## Tujuan
 
@@ -9,7 +9,7 @@ Paket 34 dokumen ini merumuskan CMS LT sebelum implementasi dibangun. Repository
 ## Status pekerjaan
 
 - **Tahap 1:** selesai — struktur 34 file dipulihkan dan sumber utama telah diinventarisasi.
-- **Tahap 2:** draft baseline tersedia — Product Overview, Functional Requirements, Data & Content Rules, Role & Permission Matrix, dan Acceptance Criteria; menunggu review/persetujuan pemilik.
+- **Tahap 2:** keputusan utama pemilik telah dicatat: single-site, dua role internal, Pengelola Konten dapat publish/delete langsung, dan workflow Draft/Terbit. Detail teknis lain tetap TBD.
 - **Sumber utama:** percakapan proyek, `docs/Catatan_siANJING.md` (catatan pembacaan saja), `docs/Catatan_siANJING_ke-2.md` (catatan diskusi/keputusan), serta pemeriksaan langsung repository CMS lama.
 - **Inventaris sumber dan batas pemakaiannya:** [REFERENCE-INVENTORY.md](references/REFERENCE-INVENTORY.md).
 
