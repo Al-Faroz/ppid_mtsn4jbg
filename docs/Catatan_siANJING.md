@@ -1599,3 +1599,82 @@ Batch ini dibaca langsung dari isi file di branch `main`. Catatan berikut bukan 
 - Renderer publik menerima konteks halaman; tautan lokal datatable mensyaratkan HTTPS.
 - Registry test menguji tujuh jenis aktif, JSON schema/default valid, kode renderer cocok, dan file view tersedia.
 - Daftar tujuh jenis yang diharapkan sama dengan test HalamanModuleContractTest; `embed_html` tidak tercantum. Perlu dibandingkan dengan registry/seeder aktif sebelum menyimpulkan apakah ini celah atau tipe khusus di luar daftar tujuh.
+
+
+## 44. Batch 26 — Feature tests dan database integration tests
+
+### `tests/database/GoogleDriveAlbumSyncServiceTest.php`
+- Berisi tujuh integration test untuk sinkronisasi album Drive.
+- Menguji foto folder tepercaya yang dapat dibaca publik, persetujuan/availability file, permission publik yang ditemukan pada halaman API berikutnya, dan kegagalan permission API.
+- Memastikan kegagalan API atau perubahan folder tepercaya ketika remote read sedang berlangsung tidak menimpa snapshot lama.
+- Menguji advisory lock per sumber agar dua proses sync bersamaan tidak berjalan tumpang tindih.
+
+### `tests/feature/AdminAccessTest.php`
+- Menguji halaman login dapat dibuka, pengunjung anonim diarahkan ke login saat membuka Manager, dan Operator dapat membuka dashboard.
+- Memastikan ringkasan workspace ditampilkan dan Operator tidak dapat mengelola user/menu atau membuka dashboard sistem Super Admin.
+- Menguji hitungan Super Admin berdasarkan kolom group Shield dan mengabaikan akun deleted/inactive.
+
+### `tests/feature/HalamanManagementTest.php`
+- Berisi 44 feature test untuk siklus halaman, role, Page Editor, rich text, Media Library, SEO routing, dan audit.
+- Menguji publish/unpublish, template halaman, submenu navigasi, preview draft tanpa publish/cache, daftar halaman, dan pembatasan akses Super Admin.
+- Rich text: upload/insert gambar hanya dari Media Library, relasi inline media tetap sinkron, sanitasi output mempertahankan markup lama yang aman dan membuang active content, save–reopen–preview–public render, dan audit blok.
+- Media: proteksi hapus file yang direferensikan blok/organisasi/override WordPress; verifikasi byte image dan MIME fisik; batas ukuran/dimensi; penolakan path traversal dan metadata palsu; metadata update, soft delete, restore dengan validasi file fisik; pencarian/pagination.
+- Page Editor: upload/pencarian media, restore blok terhapus, reorder/toggle/detach object, invalid action tidak memutasi data, dan rich text native.
+- Halaman: create/update slug, batas kedalaman 4 segmen, slug reserved, canonical URL HTTP(S), redirect permanen langsung tanpa chain, halaman landing menggunakan editor bersama tetapi tidak dapat dihapus.
+- Transaksi: kegagalan insert audit harus rollback update halaman dan create tahun; soft-delete/restore menulis audit; restore halaman selalu kembali sebagai Draft.
+
+### `tests/feature/ItemKontenManagementTest.php`
+- Berisi 17 feature test untuk pengelolaan item Datatable dan Kalender.
+- Menolak jenis objek master nonaktif; tautan kelola item harus scoped ke objek aktif yang tepat.
+- Dataset WordPress read-only dan mutasi ditolak.
+- Datatable: form/persist mengikuti konfigurasi kolom, label/values daftar mengikuti konfigurasi, slug dinormalisasi, urutan baru otomatis dan dapat diedit, jumlah kolom/opsi dibatasi sesuai schema.
+- Kalender: field tautan informasi agenda, tanggal mulai wajib, validasi rentang, edit/soft-delete/restore dalam scope objek; ID objek lain tidak dapat dipakai untuk mutasi.
+- Profil dokumen: tautan Google Drive wajib hanya untuk item publish dan tidak memakai attachment Media Library; profil non-dokumen menolak rentang tanggal invalid.
+
+### `tests/feature/ObjekManagementTest.php`
+- Berisi 34 feature test untuk CRUD reusable object, registry typed fields, validasi, preview, page attachment, dan sinkronisasi album.
+- Datatable: default registry dipakai saat opsi kosong, tampilan kartu WordPress, konfigurasi sorting, maksimum delapan kolom.
+- CTA: internal route aman, aksesibilitas text, URL eksternal hanya HTTP/HTTPS, skema berbahaya dan protocol-relative ditolak.
+- Grafik: label grafik khusus, pasangan label/nilai, legend, validasi pasangan, pie nonnegatif, nested array ditolak tanpa warning/persistensi, preview sama dengan renderer publik.
+- Statistik: mode manual/SAPA, snapshot authoritative, overview SAPA, field form yang relevan, penolakan nilai non-finite.
+- Lifecycle object: tipe tidak dapat diubah setelah dibuat; typed value invalid ditolak; objek dengan referensi blok aktif/nonaktif/terhapus atau item tidak dapat dihapus; object tanpa referensi dapat soft-delete/restore.
+- Page Editor: attach reusable object melalui blok, pembuatan instance dari editor kembali ke editor tanpa otomatis membuat placement; invalid return page tidak boleh redirect arbitrary; object/jenis master nonaktif ditolak.
+- Album: Operator melihat panel sync/status; endpoint menolak objek non-album dan sumber di luar trusted registry.
+
+### `tests/feature/PublicPageRenderingTest.php`
+- Berisi 40 feature test rendering publik dan routing.
+- Halaman: hanya publish aktif yang tampil; draft/deleted tidak publik; redirect slug lama menuju halaman publish; redirect invalid/self-reference/destination draft/deleted menjadi 404; nested slug didukung.
+- Blok: urutan dan status aktif dihormati; rich text tersanitasi; CTA menolak destination unsafe.
+- Datatable: pencarian/pagination, sort direction, tanggal tanpa tanggal di akhir, link unsafe tidak menjadi href, attachment hanya tersedia bila verified dan belum deleted.
+- Grafik: bar/line/pie, data invalid/uneven, label kosong/panjang, kategori penuh di luar SVG, preview memakai pasangan tervalidasi, nilai ekstrem tetap dalam geometri valid.
+- Statistik SAPA tidak fallback ke nilai manual stale; mockup tidak dirender; placeholder mockup tidak terpublikasi setelah konversi halaman.
+- Kalender: link agenda aman, hanya agenda aktif/publish, urutan kronologis, multi-day, grid bulanan desktop dan agenda mobile, rentang event lintas bulan.
+- Landing: canonical beranda tetap memakai shell landing walau flag mockup legacy; presentasi kurasi mempertahankan urutan blok tersimpan; menghilangkan duplikasi portal, rich text, serta orphan contact/statistics; statistik manual nyata dipertahankan dan preview dapat menampilkan objek mockup.
+- Root menggunakan landing atau empty state aman, bukan welcome page framework. Album/embed punya placeholder aman ketika integrasi unavailable; album hanya menampilkan foto publik dari folder tepercaya; embed memakai iframe responsive dengan frame policy scoped.
+- Test terakhir memastikan urutan presentasi berita sebelum program tidak mengubah urutan blok yang tersimpan.
+
+## 45. Batch 27 — Unit test tambahan dan kontrak CSP
+
+### `tests/unit/HealthTest.php`
+- Dua test dasar framework untuk memastikan APPPATH terdefinisi dan baseURL telah diset. Ini pemeriksaan bootstrap, bukan pengujian fitur PPID.
+
+### `tests/unit/MasterRouteAccessTest.php`
+- Dua test memastikan pengguna anonim tidak dapat membuka modul Master maupun pengaturan sistem.
+
+### `tests/unit/ObjekV3RegistryContractTest.php`
+- Lima test kontrak versi registry objek V3.
+- Menetapkan delapan tipe objek terstruktur, termasuk `embed_html`, harus memiliki definisi di controller dan dukungan Page Editor.
+- Memastikan field Drive/Embed memakai trusted source registry, opsi Datatable (tabel/kartu dan profil dokumen) dikonsumsi renderer, opsi album/grafik/embed sesuai view.
+- Memastikan view objek publik dan Page Editor tidak memakai inline style attributes/properties yang melanggar CSP; media picker memakai class-based styling.
+- Memastikan konfigurasi trusted Drive/Embed dibagi sesuai role dan menu sumber tepercaya tersedia.
+
+### `tests/unit/RichTextSanitizerContractTest.php`
+- Empat test sanitizer output: nested list, tabel kompleks (caption, scope, rowspan, colspan, tfoot), skema link aman, format semantik dan heading H1–H6.
+- Memastikan HTTPS/HTTP/mailto/path internal/fragment dipertahankan; javascript/data/vbscript/protocol-relative/file URL kehilangan href.
+- Memastikan output sanitizer idempotent dan atribut style tidak lolos.
+
+### `tests/unit/LandingHeroSlidesTest.php`
+- Tiga test decoder slide Hero: null/kosong/JSON malformed/object JSON menghasilkan array kosong; slide simulasi legacy dikenal disupresi; slide yang dibuat Operator tetap dipertahankan.
+
+### `tests/unit/OfficialChannelsSeederContractTest.php`
+- Satu test memastikan seeder kanal resmi hanya mengisi setting yang null/kosong dan mempertahankan setiap nilai non-empty yang sudah dikelola CMA.
