@@ -226,7 +226,7 @@ Daftar berikut diperiksa terhadap path repository pada branch `main` untuk final
 | Frontend | Vite 8.x, Node build-time | Tidak menjadi runtime requirement hosting. |
 | Deployment | cPanel 138.0.46, Apache/LiteSpeed sesuai provider | Versi panel ditetapkan pemilik; ketersediaan PHP/MySQL tetap ditentukan provider. |
 | Test runner | PHPUnit 11.5.x untuk PHP 8.2 | Hanya Life Support sejak 06-02-2026; jalur upgrade toolchain PHP 8.4.1+/PHPUnit 13.5.x. |
-| Test traceability | Test Case Register ↔ FR/AC/TH | 73 test case, seluruhnya Not Ready; ID dan referensi ditinjau ulang. |
+| Test traceability | Test Case Register ↔ FR/AC/TH | 75 test case, seluruhnya Not Ready; ID dan referensi ditinjau ulang. |
 | Data production | Tidak ada dummy content | Seed produksi hanya sistem minimum; fixture hanya di database test. |
 | ERD/schema | ERD adalah rancangan, bukan migration/live schema | Tidak mengklaim schema fisik sudah dibuat atau dijalankan. |
 
@@ -266,7 +266,7 @@ Keputusan eksplisit pemilik tanggal 22 Desember 2026 yang diterapkan lintas doku
 - Page, Navigation, Object, dan Media Trash memakai deleted_at/deleted_by; restore dan purge dibedakan; audit historis dipertahankan.
 - SEO fields pada ERD dan FR: seo_title, seo_description, seo_og_image_media_id; canonical/robots dihitung renderer.
 - Audit Event dan cache invalidation job masuk transaksi yang sama; invalidasi diproses setelah commit. Bila gagal, renderer bypass cache scope terdampak sampai retry.
-- Test Case Register menjadi 73 test ID unik; pemetaan media upload, public error, logging, deployment, responsive, Trash, SEO, dan Object lifecycle diperbaiki.
+- Test Case Register menjadi 75 test ID unik; pemetaan media upload, public error, logging, deployment, responsive, Trash, SEO, dan Object lifecycle diperbaiki.
 
 ### Snapshot file count yang direkonsiliasi
 - Subtree .github, app, assets, database, docs, docs_2, public, scripts, tests, uploads, vendor, dan writable: 401 blob.
