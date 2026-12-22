@@ -2041,3 +2041,68 @@ Batch ini dibaca langsung dari isi file di branch `main`. Catatan berikut bukan 
 ### `docs/OPEN-QUESTIONS.md`
 - Daftar data eksternal dan konten Landing Page yang harus diminta dari pemilik proyek, serta arsip pertanyaan versi lama.
 - Header menyebut Master v3.1 sehingga metadata acuannya stale; pertanyaan arsitektur yang sudah diputuskan implementer tidak perlu ditanyakan ulang. Hanya data/credential/izin eksternal yang memang tidak tersedia yang boleh diminta.
+
+
+## 53. Batch 35 — Rencana, audit, standar UX, dan kontrak Teks Kaya
+
+### `docs/LOG-PENGERJAAN-PERBAIKAN-OBJEK-CMS.md`
+- Log kerja berurutan per jenis Objek: aturan eksekusi, siklus, hasil test/CI, dan tindak lanjut Datatable, Kalender, Grafik, Statistik, SAPA, dan perbaikan registry.
+- Bagian paling baru memuat CI #2198/#2199 dan uji pemeringkatan SAPA/top-five. Ini log pekerjaan, bukan pengganti Master atau STATUS.
+
+### `docs/PLAN-REFACTORING-v3.0.md`
+- Plan refactoring historis untuk arsitektur halaman/blok, registry, media, Drive, Embed Internal, Landing, reset data, acceptance gates, dan test matrix.
+- Mengacu Master v3.1 dan daftar tujuh Objek lama; versi v3.0 telah digantikan oleh plan v3.1. Jangan jadikan langkah eksekusi aktif tanpa rekonsiliasi.
+
+### `docs/PLAN-REFACTORING-v3.1.md`
+- Plan turunan yang menggantikan plan v3.0, dengan tahap schema/migrasi, seed/navigasi, editor/media, Library, renderer, integrasi, security/acceptance.
+- Masih menyebut tujuh Objek dan menyatakan seed data simulasi realistis; ini bertentangan dengan Master v3.7/no-dummy. Gunakan sebagai histori urutan kerja saja, bukan requirement data aktif.
+
+### `docs/PROSEDUR-UPGRADE-DATABASE-v3.1.md`
+- Prosedur upgrade schema legacy melalui script PowerShell dan patch 003.
+- Menjelaskan risiko DDL implicit commit di MySQL/MariaDB sehingga patch tidak atomik; mewajibkan backup, hentikan writer/scheduler, validasi target, jangan jalankan ulang pada schema parsial, dan verifikasi sesudahnya.
+- Prosedur ini historis dan harus dibandingkan dengan schema/master terbaru sebelum dipakai.
+
+### `docs/REFACTORING-2.md`
+- Log refactoring generasi awal: mandat, target arsitektur, cache/integrasi, urutan eksekusi, perlindungan DB, dan catatan implementasi WordPress/SAPA/Page Editor/Landing.
+- Baseline commit/dump tertulis historis; berguna untuk melacak alasan perubahan, bukan menentukan kondisi HEAD sekarang.
+
+### `docs/REPORT-AUDIT-IMPLEMENTASI-4A-4C-v3.0.md`
+- Audit implementasi tahap 4A–4C: endpoint media, paste multiline, atomisitas lifecycle/audit, CRUD Master, matriks role, preview editor.
+- Memuat hasil remediasi/CI historis; temuan perlu diverifikasi terhadap implementasi/test terbaru.
+
+### `docs/REPORT-AUDIT-TEKNIS-v3.0.md`
+- Audit teknis awal: baseline repository/environment/DB/PHPUnit, inventaris source/schema, dependensi tahap 4A, risiko dan acceptance gate.
+- Mengacu Master v3.0 dan commit 18 Desember; arsip sejarah audit, bukan acuan arsitektur aktif.
+
+### `docs/REPORT-PERSIAPAN-4D-v3.0.md`
+- Laporan gap awal sebelum implementasi registry/Objek khusus: CTA, Datatable, Grafik, Statistik, Kalender, duplikasi registry, renderer, reuse, taxonomy, keamanan, role dan tes.
+- Snapshot historis 19 Desember; kode aktual dan Master v3.7 lebih baru.
+
+### `docs/STANDAR-UX-LIBRARY-OBJEK-v3.0.md`
+- Standar UX operator untuk Library Objek: form, label/bantuan/validasi, pola input data, preview, advanced settings, navigation/picker, acceptance tugas operator per tipe.
+- Mengacu tujuh jenis Objek dan Master v3.0; perlu dibaca sebagai pedoman historis kecuali bagian yang tetap konsisten dengan Master v3.7.
+
+### `docs/START-POINT-PPID-CMS-v3.0.md`
+- Titik awal operasional refactoring: baseline repo/dump, data sistem dilindungi, arsitektur v3.0, implementasi yang ada, gap Tahap 4C, risiko reset dan urutan kerja.
+- Snapshot awal 18 Desember dan dump lama; tidak boleh dipakai untuk menyimpulkan isi DB saat ini.
+
+### `docs/STRUKTUR-MENU-AWAL-WEBSITE.md`
+- Struktur menu awal final dari koreksi pemilik proyek pada 18 Desember, berisi hierarki dan batas nama/relasi.
+- Menegaskan slug, URL, naskah dan data resmi yang belum diberikan tidak boleh ditebak. Digantikan sebagai acuan operasional seed oleh DATA-MENU-HALAMAN-SEED.md jika ada perbedaan.
+
+### `docs/TAHAPAN-PERBAIKAN-OBJEK-CMS.md`
+- Urutan tahap perbaikan Objek: kontrak/picker, Datatable, Kalender, Grafik/Statistik, Album Drive, Embed Internal, Embed HTML, CTA, acceptance lintas Objek.
+- Menegaskan satu tahap harus menghasilkan kode dapat dipakai, tes dan commit; audit/dokumentasi saja tidak dihitung selesai; fixture hanya DB test.
+- Dokumen ini menyatakan urutan kerja, tetapi status aktual setiap tahap harus dicek pada LOG/STATUS dan CI.
+
+### `docs/TEKS-KAYA-CONTENT-CONTRACT-v1.md`
+- Kontrak baseline konten HTML legacy: model penyimpanan, elemen yang diizinkan, link, inline image, fixture minimum, Tahap A acceptance, transisi schema V2, dan batas verifikasi.
+- Menyatakan dokumen adalah kompatibilitas baseline, bukan schema V2; mencegah migrasi massal yang merusak konten lama.
+
+### `docs/TEKS-KAYA-V2-EDITOR-POC-DECISION.md`
+- Keputusan teknis awal POC Teks Kaya V2: kondisi repository, perbandingan Tiptap/ProseMirror dan Quill 2, rekomendasi, schema dokumen awal, adapter/penyimpanan, gerbang sebelum produksi, dan status.
+- Bukan acceptance browser atau izin mengaktifkan editor baru; keputusan tetap tunduk Master §5.6 dan §19.5.
+
+### `docs/archive/MASTER-CMS-v3.0-2026-12-18.md`
+- Arsip Master CMS v3.0 yang secara eksplisit menyatakan telah digantikan sepenuhnya oleh Master CMS aktif.
+- Disimpan untuk riwayat/rekonsiliasi; tidak boleh digunakan untuk keputusan, schema, seed atau implementasi.
