@@ -19,7 +19,7 @@ Catatan perubahan dokumentasi CMS LT. Perubahan kode aplikasi, deployment, dan t
 - Tidak mengubah source aplikasi, database, package runtime, atau deployment; tidak mengklaim test aplikasi/security runtime telah dijalankan.
 
 ## 2026-12-22 — Tahap 5: Infrastruktur, keamanan, dan pengujian
-- Menyusun Deployment & Infrastructure untuk target cPanel Apache/LiteSpeed, PHP 8.2, pemisahan webroot/environment, build artifact, migration, rollback, backup/restore, monitoring, dan go-live.
+- Menyusun Deployment & Infrastructure untuk target cPanel 138.0.46 Apache/LiteSpeed, PHP 8.2, pemisahan webroot/environment, build artifact, migration, rollback, backup/restore, monitoring, dan go-live.
 - Menyusun Security & Access Control dengan trust boundary, dua role, authentication/session, authorization, content security, upload, SSRF, audit, dan threat register.
 - Menyusun Test Strategy berbasis risiko, lapisan pengujian, environment isolation, fixture, quality gates, regression, browser/viewport, evidence, dan definition of test complete.
 - Memperbarui Test Case Register menjadi 75 skenario terhubung FR/AC/threat untuk alur inti, security, deployment, responsive, dan accessibility.
