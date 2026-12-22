@@ -83,4 +83,4 @@ flowchart TB
 - Preview uses identical renderer with draft access guard.
 
 ## 7. Deployment target
-cPanel hosting dengan Apache/LiteSpeed, PHP 8.2 local compatibility minimum; production PHP 8.3+ recommended after host verification, dan database MySQL-compatible yang disediakan hosting. Hosting dikelola user; CMS LT tidak mensyaratkan akses root atau konfigurasi VPS. Document root mengekspos folder CI4 `public`. Jika custom document root tidak tersedia, source, `.env`, `vendor`, dan media privat diletakkan di luar `public_html`; hanya entry point dan aset publik yang diekspos. Vite assets dibangun sebelum upload.
+cPanel 138.0.46 dengan Apache/LiteSpeed, PHP 8.2 local compatibility floor; production PHP 8.4.1+ direkomendasikan (PHP 8.5 preferred bila tersedia), dan database MySQL-compatible yang disediakan hosting. Hosting dikelola user; CMS LT tidak mensyaratkan akses root atau konfigurasi VPS. Document root mengekspos folder CI4 `public`. Jika custom document root tidak tersedia, source, `.env`, `vendor`, dan media privat diletakkan di luar `public_html`; hanya entry point dan aset publik yang diekspos. Vite assets dibangun sebelum upload.
