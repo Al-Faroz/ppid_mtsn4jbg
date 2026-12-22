@@ -2734,3 +2734,53 @@ Daftar berikut ditulis eksplisit agar setiap path binary yang ada di repository 
 - **Relasi:** `composer.json`, `composer.lock`, paket CodeIgniter Shield, CodeIgniter Settings, HTML Purifier.
 - **Catatan operasional:** script melakukan pembaruan dependency dan dapat mengubah `composer.lock`; bukan sekadar pemeriksaan. Perubahan versi harus ditinjau dan diuji sebelum digabungkan.
 - **Status:** selesai dibaca; tidak dijalankan.
+
+
+## 69. Batch 51 — Pembacaan perlindungan direktori dan fixture pendukung PHPUnit
+
+### tests/.htaccess
+- **Kategori:** aturan akses Apache untuk direktori test.
+- **Fungsi:** menolak akses HTTP langsung ke seluruh isi direktori tests.
+- **Isi aktual:** pada Apache dengan authz_core_module, menerapkan Require all denied; pada konfigurasi Apache lama tanpa modul tersebut, menerapkan Deny from all.
+- **Relasi:** direktori tests/, konfigurasi Apache/HTTP server.
+- **Catatan:** aturan ini hanya berlaku pada server yang membaca .htaccess dan mengizinkan override terkait. Ini bukan pengganti pengamanan akses pada server yang tidak menggunakan Apache.
+- **Status:** selesai dibaca; tidak diuji pada server.
+
+### tests/_support/Database/Migrations/2020-02-22-222222_example_migration.php
+- **Kategori:** fixture migration contoh CodeIgniter untuk test.
+- **Fungsi:** membuat tabel factories pada database group tests untuk kebutuhan test yang menggunakan migration contoh.
+- **Isi aktual:** class ExampleMigration menetapkan $DBGroup = 'tests'; method up() membuat kolom id, name, uid, class, icon, summary, timestamp, dan soft-delete timestamp; menambahkan index pada name, uid, kombinasi deleted_at/id, dan created_at; lalu membuat tabel factories. Method down() menghapus tabel tersebut.
+- **Relasi:** CodeIgniter Migration Forge, database group tests, fixture ExampleSeeder.php dan ExampleModel.php.
+- **Catatan:** ini adalah migration contoh pada area support test, bukan migration skema PPID produksi.
+- **Status:** selesai dibaca; tidak dijalankan.
+
+### tests/_support/Database/Seeds/ExampleSeeder.php
+- **Kategori:** fixture seeder contoh untuk test.
+- **Fungsi:** mengisi tabel factories dengan tiga record contoh.
+- **Isi aktual:** menyiapkan record Test Factory, Widget Factory, dan Evil Factory; mengosongkan tabel melalui emptyTable(); kemudian memasukkan setiap record satu per satu.
+- **Relasi:** tabel factories yang dibuat oleh ExampleMigration; model contoh ExampleModel.php.
+- **Catatan:** data di dalam file merupakan data fixture untuk pengujian, bukan data resmi madrasah atau konten PPID. Karena seeder mengosongkan tabel target, penggunaannya harus dibatasi pada database test.
+- **Status:** selesai dibaca; tidak dijalankan.
+
+### tests/_support/Libraries/ConfigReader.php
+- **Kategori:** helper pembaca konfigurasi untuk test.
+- **Fungsi:** menyediakan turunan dari Config\App yang tidak menjalankan constructor induk.
+- **Isi aktual:** class ConfigReader memperluas Config\App dan memiliki constructor kosong. Komentar menyatakan tujuannya mencegah constructor memuat nilai eksternal sehingga nilai lokal dari file konfigurasi dapat dibaca.
+- **Relasi:** app/Config/App.php, test yang perlu membaca nilai konfigurasi lokal tanpa proses pemuatan nilai eksternal.
+- **Catatan:** class ini tidak mengimplementasikan pembacaan file tambahan; perilaku yang tersedia hanya meniadakan constructor induk.
+- **Status:** selesai dibaca; tidak dijalankan.
+
+### tests/_support/Models/ExampleModel.php
+- **Kategori:** fixture model contoh CodeIgniter untuk test.
+- **Fungsi:** memetakan model ke tabel factories yang digunakan fixture migration dan seeder.
+- **Isi aktual:** class ExampleModel menggunakan tabel factories, primary key id, return type object, tanpa soft delete, allowed fields name/uid/class/icon/summary, timestamp aktif, validation rules dan messages kosong, serta skipValidation false.
+- **Relasi:** ExampleMigration.php, ExampleSeeder.php, tabel test factories.
+- **Catatan:** model ini merupakan contoh pendukung test, bukan model domain aplikasi PPID.
+- **Status:** selesai dibaca; tidak dijalankan.
+
+### tests/index.html
+- **Kategori:** halaman statis penolakan akses direktori.
+- **Fungsi:** menampilkan pesan 403 Forbidden apabila direktori test diakses sebagai halaman web.
+- **Isi aktual:** dokumen HTML minimal dengan judul 403 Forbidden dan paragraf Directory access is forbidden.
+- **Relasi:** perlindungan akses direktori tests/, bersama tests/.htaccess.
+- **Status:** selesai dibaca; tidak diuji pada web server.
