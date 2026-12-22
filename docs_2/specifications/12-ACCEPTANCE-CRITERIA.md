@@ -125,7 +125,7 @@ Given Objek belum memiliki item/data, when preview/halaman publik ditampilkan, t
 | AC-NFR-002 | Integritas | Uji transaksi membuktikan operasi multi-entitas tidak meninggalkan data parsial. |
 | AC-NFR-003 | Aksesibilitas | Operasi drag-and-drop utama memiliki alternatif keyboard/tombol. |
 | AC-NFR-004 | Keamanan konten | Uji HTML/URL/file berbahaya membuktikan sanitasi dan validasi. |
-| AC-NFR-005 | Responsivitas | Layar diuji pada viewport target yang disepakati; target belum ditetapkan. |
+| AC-NFR-005 | Responsivitas | Layar diuji pada viewport 360, 390, 768, 1024, 1366, dan 1920 px sebagaimana matriks baseline Test Strategy; tidak ada overflow yang menghalangi tugas utama. Matriks adalah baseline uji, bukan klaim dukungan semua perangkat. |
 | AC-NFR-006 | Performa | Dataset dan target respons ditentukan sebelum performance test; saat ini TBD. |
 | AC-NFR-007 | Pemulihan | Backup/restore diuji setelah RPO/RTO ditetapkan. |
 
