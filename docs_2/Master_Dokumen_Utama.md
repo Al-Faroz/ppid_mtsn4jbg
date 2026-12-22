@@ -277,3 +277,19 @@ Sembilan keluaran Tahap 4 menjadi baseline desain antarmuka dan interaksi V1:
 Baseline interaksi mengikuti dua role internal, pemisahan Page/Navigation/Object, 14 jenis Objek, dan publikasi Draft/Terbit tanpa approval. Drag-and-drop selalu memiliki alternatif keyboard/tombol. UI harus mempertahankan input saat gagal, menampilkan dampak Object reusable, serta memakai empty state jujur tanpa data dummy.
 
 Token warna dan tipografi dalam Design System adalah baseline netral yang diusulkan untuk prototyping, bukan keputusan identitas brand final. Status dokumen desain tidak berarti telah dilakukan usability test atau implementasi UI.
+
+## 20. Keluaran Tahap 5 — Infrastruktur, keamanan, dan pengujian
+
+Empat dokumen berikut menjadi baseline rancangan operasional dan quality assurance:
+- Deployment & Infrastructure: diagrams/09-DEPLOYMENT-INFRASTRUCTURE.md
+- Security & Access Control: diagrams/10-SECURITY-ACCESS-CONTROL.md
+- Test Strategy: testing/TEST-STRATEGY.md
+- Test Case Register: testing/TEST-CASE-REGISTER.md
+
+Rancangan deployment mengikuti PHP 8.2 dan target cPanel Apache/LiteSpeed yang dikelola pemilik; source dan secret tidak diekspos melalui document root; Node/Vite hanya diperlukan saat build; media disimpan persisten di luar webroot; backup database dan media harus diuji pemulihannya.
+
+Security baseline menggunakan dua role internal yang telah disetujui, enforcement permission server-side, session/CSRF protection, sanitasi konten, upload validation, SSRF controls, secret protection, dan audit event. Session lifetime, MFA, retensi, dan RPO/RTO masih rekomendasi/menunggu keputusan operasional.
+
+Test Strategy menetapkan test pyramid, environment isolation, risk priorities, quality gates, regression, browser/responsive/accessibility/security, serta evidence. Test Case Register menautkan skenario ke FR, AC, dan threat IDs.
+
+**Batas status:** seluruh test case berstatus Not Ready karena aplikasi belum diimplementasikan. Tidak ada klaim deployment, security audit runtime, backup/restore drill, atau test aplikasi telah dilakukan.
