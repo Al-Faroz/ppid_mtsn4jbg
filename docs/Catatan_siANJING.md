@@ -388,3 +388,85 @@ Batch ini dibaca langsung dari isi file di branch `main`. Catatan berikut bukan 
 | Tests / Scripts / CI | Belum dibaca |
 
 **Batch berikutnya:** area Libraries, dimulai dari AdminSessionPolicy dan LoginAttemptPolicy agar aturan yang dipanggil Filters dapat dipahami sebelum membaca controller.
+
+
+## 12. Log pembacaan aktual — Batch 4 (Area Libraries dan Contracts)
+
+### `app/Libraries/AdminSessionPolicy.php`
+- **Kategori:** policy aplikasi PPID.
+- **Fungsi:** menentukan kapan sesi admin kedaluwarsa.
+- **Isi aktual:** idle timeout 1.800 detik (30 menit) dan absolute timeout 28.800 detik (8 jam). Timestamp tidak valid, nol/negatif, atau waktu sekarang lebih awal dari timestamp dianggap expired. Selain itu expired jika idle mencapai 30 menit atau umur sesi mencapai 8 jam.
+- **Relasi:** AdminSessionTimeout filter dan Events login/logout.
+- **Catatan:** dua batas waktu diterapkan bersamaan; aktivitas hanya memperbarui idle clock, bukan absolute clock.
+- **Status:** selesai dibaca lengkap.
+
+### `app/Libraries/LoginAttemptPolicy.php`
+- **Kategori:** policy aplikasi PPID.
+- **Fungsi:** menetapkan batas percobaan login gagal.
+- **Isi aktual:** maksimum 5 percobaan gagal dalam window 900 detik; lockout berlangsung 900 detik. `isLockedOut()` mengembalikan true saat jumlah percobaan gagal mencapai atau melebihi 5.
+- **Relasi:** LoginAttemptThrottle filter.
+- **Catatan:** filter memakai timestamp kegagalan terakhir untuk menghitung sisa lockout.
+- **Status:** selesai dibaca lengkap.
+
+### `app/Libraries/AuditLogger.php`
+- **Kategori:** library audit aplikasi PPID.
+- **Fungsi:** menulis aktivitas ke tabel `log_audit`.
+- **Isi aktual:** menerima koneksi database opsional, default ke db_connect(). Method record mengambil user aktif, lalu menyimpan user_id, username/email/system, aksi, entitas, entitas_id, ringkasan maksimum 255 karakter, IP, user agent maksimum 255 karakter, dan timestamp. Jika insert gagal atau affectedRows bukan 1, melempar RuntimeException.
+- **Relasi:** tabel log_audit, auth user, request service, controller/service yang melakukan mutasi.
+- **Catatan:** logger melempar exception saat gagal. Pastikan pemanggil menempatkan operasi audit dalam transaksi yang sama dengan mutasi sesuai Master CMS v3.7.
+- **Status:** selesai dibaca lengkap.
+
+### `app/Libraries/EmbedHtmlFile.php`
+- **Kategori:** library penyimpanan file Embed Internal/HTML.
+- **Fungsi:** memasang, memvalidasi, mencari, dan menghapus file HTML embed lokal.
+- **Isi aktual:** batas ukuran 5 MB; sumber harus file yang bisa dibaca, ukuran 1 byte sampai 5 MB, isi tidak kosong, dan pola PHP/server-side tertentu ditolak. Menghitung SHA-256, membentuk versi timestamp-checksum, menyimpan ke `writable/uploads/html-embeds/{objectId}` melalui file sementara dengan LOCK_EX lalu rename atomik. Metadata hasil berisi version, filename, checksum, bytes, installed_at, status active. filePath hanya menerima metadata aktif dengan pola nama versi tertentu dan memastikan realpath berada tepat di direktori objectId. delete menghapus file hasil resolusi aman.
+- **Relasi:** EmbedHtmlController, EmbedHtmlAssetController, objek Embed Internal/HTML, writable uploads.
+- **Catatan:** pemeriksaan pola PHP bukan sandbox HTML; keamanan render, origin, CSP, dan akses harus ditelusuri pada controller/view yang menggunakan file.
+- **Status:** selesai dibaca lengkap.
+
+### `app/Libraries/LandingHeroSlides.php`
+- **Kategori:** normalizer konten Hero landing page.
+- **Fungsi:** membaca dan memvalidasi konfigurasi slide Hero.
+- **Isi aktual:** decode hanya menerima string JSON non-kosong yang menghasilkan list array. Dua slide legacy tertentu yang teridentifikasi sebagai contoh simulasi disembunyikan. Setiap slide lain harus berupa array dan memiliki string non-kosong untuk judul, deskripsi, label/url portal, dan label/url manajemen. Hasil dikembalikan sebagai array berindeks ulang.
+- **Relasi:** pengaturan Hero/landing page, view landing, seeder/controller yang menyimpan slide.
+- **Catatan:** hanya dua sample legacy yang dikenali spesifik yang disaring; slide operator lain yang valid tetap dipertahankan.
+- **Status:** selesai dibaca lengkap.
+
+### `app/Libraries/TrustedSourceRegistry.php`
+- **Kategori:** registry allowlist integrasi.
+- **Fungsi:** memvalidasi sumber tepercaya untuk Google Drive Album dan Embed Internal serta membatasi perubahan target yang masih direferensikan.
+- **Isi aktual:** driveSources membaca setting `Ppid.drive_album_sources` bila raw tidak diberikan; format per baris key|label|folderId, mendukung baris kosong/komentar, validasi key, label maksimal 100 karakter, pola folder ID, dan menolak key duplikat. embedSources membaca `Ppid.embed_internal_sources`; format key|label|origin|prefix; origin wajib URL HTTPS tanpa user/password/path/query/fragment, prefix harus path aman tanpa traversal `..`, key dan label divalidasi, duplikat ditolak. findReferencedSourceChanges mendeteksi key referensi yang dihapus atau target identity field-nya berubah, tetapi tidak menganggap perubahan label sebagai perubahan tujuan. resolveEmbedUrl memastikan source key ada, path aman, tidak memakai // atau traversal, dan path masih berada di prefix allowlist sebelum menyusun URL.
+- **Relasi:** Settings, objek Album Drive/Embed Internal, controller Master/Objek, Google Drive service, renderer objek.
+- **Catatan:** operator memilih source key; mereka tidak boleh mengirim folder ID/origin arbitrary. Ini adalah batas keamanan integrasi penting.
+- **Status:** selesai dibaca lengkap.
+
+### `app/Libraries/.gitkeep`
+- **Kategori:** placeholder repository.
+- **Fungsi:** menjaga folder Libraries terlacak Git.
+- **Isi aktual:** tidak memuat logika.
+- **Relasi:** folder app/Libraries.
+- **Status:** selesai diperiksa.
+
+### `app/Contracts/DriveAccessTokenProviderInterface.php`
+- **Kategori:** kontrak integrasi aplikasi.
+- **Fungsi:** menetapkan kontrak penyedia access token Google Drive.
+- **Isi aktual:** interface hanya mendefinisikan method `accessToken(): string` dengan maksud mengembalikan bearer token OAuth 2.0 berumur pendek.
+- **Relasi:** GoogleServiceAccountTokenProvider dan GoogleDriveApiClient.
+- **Catatan:** implementasi konkret harus sesuai kontrak dan tidak membocorkan token ke log/output.
+- **Status:** selesai dibaca lengkap.
+
+## 13. Rekap kemajuan setelah Batch 4
+
+| Area | Status |
+|---|---|
+| Peta repository | Selesai |
+| Konfigurasi inti terpilih | Selesai untuk file yang tercatat |
+| Filters dan BaseController | Selesai |
+| Libraries dan Contracts | Selesai |
+| Controllers | Belum dibaca |
+| Services / Commands | Belum dibaca |
+| Database / Models / Seeds | Belum dibaca |
+| Views / CSS / JS | Belum dibaca |
+| Tests / Scripts / CI | Belum dibaca |
+
+**Area berikutnya:** Controllers. Urutan pembacaan dimulai dari controller publik dan controller dasar, kemudian controller Manager per domain. Setiap controller akan dibaca utuh dan dicatat bersama route, service, model, view, dan pemeriksaan aksesnya.
