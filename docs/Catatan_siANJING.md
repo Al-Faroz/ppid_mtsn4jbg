@@ -695,3 +695,77 @@ Batch ini dibaca langsung dari isi file di branch `main`. Catatan berikut bukan 
 | Tests / Scripts / CI | Belum dibaca |
 
 **Batch berikutnya:** Manager Item Konten dan Master.
+
+
+## 22. Log pembacaan aktual — Batch 9 (Manager: Item Konten dan Master)
+
+### `app/Controllers/Manager/ItemKontenController.php`
+- **Kategori:** controller manager untuk item data Datatable dan agenda Kalender.
+- **Fungsi:** menyediakan CRUD, pencarian, pagination, soft delete/restore, dan validasi item sesuai konfigurasi objek induk.
+- **Isi aktual per method:**
+  - `index()`: tanpa object ID menampilkan objek aktif jenis datatable/kalender beserta jumlah item aktif. Dengan object ID, memuat objek valid, membaca konfigurasi, mencari item aktif/terhapus, menerapkan pencarian judul/ringkasan/isi, dan pagination. Dataset WordPress `wordpress.berita` dibuat read-only dan tidak menampilkan item lokal.
+  - `create()`: hanya untuk objek aktif datatable/kalender; dataset WordPress ditolak; menghitung urutan berikutnya dan membuka form.
+  - `store()`: transaksi; mengunci object type dan instance melalui lockManageableObject; validasi item; urutan baru dihitung ulang di server saat parent object terkunci; menyimpan user/timestamp dan audit.
+  - `edit()`: memuat item yang cocok dengan objek; dataset WordPress read-only.
+  - `update()`: mengunci objek dan item row; validasi sesuai konfigurasi objek; memperbarui item/user/timestamp dan audit dalam transaksi.
+  - `delete()`: mengunci objek dan item; soft delete dan audit dalam transaksi.
+  - `restore()`: mengunci objek dan item arsip; menghapus deleted_at dan audit dalam transaksi.
+  - `lockManageableObject()`: mengambil kandidat object type, mengunci row jenis lalu row objek dengan urutan lock yang sama dengan ObjekController; mensyaratkan jenis dan instance aktif, tipe datatable/kalender, dan bukan dataset WordPress.
+  - `isWordPressDataset()`: memeriksa konfigurasi dataset_sumber.
+  - `findDatatable()`: mengambil instance aktif tipe datatable/kalender.
+  - `validatedItem()` untuk Kalender: validasi judul, slug, ringkasan, isi, tautan, lokasi, tanggal/waktu, status, urutan; memastikan tanggal/waktu selesai tidak mendahului mulai; membentuk slug dan memeriksa duplikasi.
+  - `validatedItem()` untuk Datatable: field input dikendalikan kolom yang disimpan di konfigurasi Objek. Hanya field judul, ringkasan, tautan, isi, tanggal, tanggal_selesai, lokasi yang dapat diisi. Profil dokumen dapat diwajibkan dari setting profil_dokumen atau kolom tautan berlabel dokumen; dokumen wajib memakai Google Drive/Docs dan tautan wajib ada sebelum publish. Tautan umum dibatasi path internal atau URL HTTPS tanpa kredensial. Tanggal selesai tidak boleh lebih awal dari tanggal mulai. Jika kolom judul tidak dipakai, judul identitas/search diturunkan dari kolom teks pertama yang terisi. Slug dibentuk dari input atau judul dan harus unik.
+  - `slugify()`: lowercase, transliterasi UTF-8 ke ASCII bila memungkinkan, karakter non-alfanumerik diganti tanda hubung, lalu trim tanda hubung.
+- **Relasi:** Routes item-konten; ObjekController; AuditLogger; tabel objek, jenis_objek, item_konten; view manager/item_konten/objects, index, form.
+- **Catatan:** urutan lock object type → object → item konsisten untuk mencegah item dibuat ketika objek/jenis sedang dinonaktifkan atau dihapus. Dataset berita WordPress bukan sumber item yang dapat diedit lokal; artikel dikelola pada WordPress.
+- **Status:** selesai dibaca lengkap.
+
+### `app/Controllers/Manager/MasterController.php`
+- **Kategori:** controller manager untuk data master, navigasi, pengguna, pengaturan, integrasi, dan activity log.
+- **Fungsi:** mengelola taxonomy tahun, menu/submenu, akun, pengaturan situs, sumber integrasi, gambar artikel WordPress, sinkronisasi, dan retensi audit.
+- **Isi aktual per kelompok method:**
+  - Konstanta SETTINGS memetakan grup pengaturan umum, sosial, link, WordPress, SAPA, SEO, landing, dan integrasi ke daftar key Settings.
+  - `index(resource)`: resource yang diizinkan tahun/menu/submenu/users/activity. Menu, submenu, users, activity hanya Super Admin. Membaca daftar sesuai resource; activity dibatasi 200 log terbaru.
+  - `create/store/edit/update()`: CRUD tahun/menu/submenu/users. `canManage()` mengizinkan Super Admin semua resource yang didukung dan Operator hanya tahun. Mutasi data master mencatat AuditLogger dalam transaksi. Pengguna diarahkan ke saveUser.
+  - `delete()`: user tidak boleh menghapus diri sendiri dan Super Admin terakhir tidak boleh dihapus; menggunakan Shield UserModel dan audit. Tahun tidak dapat dihapus bila dipakai item_konten. Menu delete mengunci parent, semua halaman target, lalu submenu; hanya submenu yang ikut dihapus melalui cascade diberi `deleted_with_menu=1`. Submenu delete mengunci parent menu, halaman target dinamis, lalu row submenu. Data memakai soft delete dan audit transaksi.
+  - `restore()`: restore user dengan audit. Restore submenu mewajibkan parent menu dan halaman dinamis tujuan sudah aktif. Restore menu hanya memulihkan submenu yang ditandai deleted_with_menu dan halaman tujuannya masih aktif/dinamis; submenu lain tetap terhapus. Ini menjaga submenu yang sebelumnya dihapus secara mandiri agar tidak ikut hidup kembali.
+  - `purgeActivity()`: Super Admin saja; menghapus log_audit lebih tua dari satu tahun dan menulis event retensi dalam transaksi yang sama sehingga kegagalan audit membatalkan purge.
+  - `syncIntegration(source)`: hanya superadmin/operator; source wp atau sapa memanggil WordPressNewsSyncService/SapaStatisticsSyncService dengan trigger manual. Audit dicatat oleh service dalam transaksi snapshot; controller tidak menambah event duplikat.
+  - `saveWordPressImage(postId)`: hanya superadmin/operator; menerima referensi /media/ID atau kosong, mengunci media lokal valid dan row cache artikel WordPress, menyimpan gambar lokal dan audit dalam transaksi.
+  - `settings(group)`: beranda diarahkan ke Page Editor. Grup lain harus terdaftar dalam SETTINGS. Grup umum/sosial/link/seo memerlukan Super Admin; integrasi/wp/sapa/landing memiliki aturan akses lebih luas sesuai group. Membaca Settings; landing slide dinormalisasi melalui LandingHeroSlides; wp/sapa menyertakan status sync; wp menampilkan maksimal 100 cache post; beberapa grup mendapat daftar gambar lokal. Mengirim flags canEdit, canEditDriveSources, canEditEmbedSources ke view.
+  - `saveSettings(group)`: beranda tidak lagi disimpan di halaman setting. Integrasi membatasi perubahan embed_internal_sources untuk Super Admin. Landing memvalidasi background dari Media Library, maksimal 8 slide, seluruh field wajib, batas panjang judul/deskripsi, URL HTTPS/path internal, autoplay 0 atau 5–20 detik, lalu menyimpan grup melalui persistSettings.
+  - Validasi settings umum: logo harus gambar Media Library; favicon harus PNG Media Library; WordPress origin dibatasi ke HTTPS domain matsafour.mtsn4jombang.sch.id tanpa port/path tambahan; SAPA harus endpoint HTTPS Google Apps Script; Open Graph boleh URL HTTP(S) atau gambar Media Library; URL link harus URL HTTP/HTTPS atau path lokal; sumber Drive/Embed harus lolos TrustedSourceRegistry dan format baris harus valid; TTL/timeout/jumlah berita dibatasi rentang numerik.
+  - `persistSettings()`: memakai MySQL named lock `ppid_settings_writer` untuk serialisasi penulis Settings; memulai transaksi; mengunci jenis objek Drive/Embed sebelum mengubah allowlist dan menolak perubahan target yang masih direferensikan; mengunci file media yang ditetapkan sebagai logo/favicon/hero/OG; menghapus duplikat legacy key Settings dengan mempertahankan row terbaru; memanggil Settings setMany dan AuditLogger; commit/rollback; selalu mencoba melepas named lock.
+  - `referencedIntegrationSourceChanges()`: membandingkan allowlist saat ini dengan usulan untuk source key yang masih direferensikan objek (termasuk objek soft-deleted); perubahan label tidak dianggap perubahan target, tetapi penghapusan/pengalihan folder Drive atau origin/prefix Embed ditolak.
+  - `formatSourceImpact()`: menyusun nama objek terdampak, maksimal lima nama per key.
+  - `saveUser()`: validasi email, username, group superadmin/operator, password minimal 12 karakter untuk akun baru/perubahan password; mencegah Super Admin menurunkan akses sendiri atau menghapus/menurunkan Super Admin terakhir; membuat/memperbarui Shield user, mengaktifkan akun baru, syncGroups, audit dalam transaksi.
+  - `validatedData()`: tahun 1991–2199 dan flag aktif; menu nama/urutan/aktif dengan halaman target dinamis atau landing; submenu wajib menu induk dan halaman dinamis.
+  - `lockNavigationReferences()`: lock parent menu untuk submenu lalu lock halaman tujuan; menu boleh menunjuk dinamis/landing, submenu hanya dinamis.
+  - `pageReferenceExists()` / `menuReferenceExists()`: memastikan referensi ada dan belum soft-deleted.
+  - `lockActiveSuperAdminIds()`: mengunci seluruh akun Super Admin aktif agar perubahan role/delete tidak membuat dua request sama-sama menghapus Super Admin terakhir. `countSuperAdmins()` menghitung akun aktif dan tidak terhapus.
+  - `isAllowedSettingUrl()`: menolak nilai kosong/control chars/backslash; path lokal tidak boleh protocol-relative; URL eksternal harus HTTP/HTTPS tanpa user/password.
+  - `table()`, `canManage()`, `isSuperAdmin()`, `forbidden()`: pemetaan resource ke tabel, otorisasi resource, pengecekan group, dan respons 403.
+- **Relasi:** Routes manager/master dan settings; UserModel/Shield; Settings; AuditLogger; TrustedSourceRegistry; LandingHeroSlides; WordPressNewsSyncService/SapaStatisticsSyncService; tabel tahun, menu, sub_menu, halaman, item_konten, users/auth_groups_users, log_audit, settings, file, wp_cache_post, jenis_objek, objek; views manager/master/index, form, settings.
+- **Catatan:** controller ini memuat banyak domain. Otorisasi dicek di method, bukan hanya tampilan. Lock order untuk navigasi, Super Admin, media, allowlist integrasi, dan Settings dibuat eksplisit untuk mengurangi race condition. Integrasi Drive dan Embed mempertahankan target sumber yang sudah direferensikan.
+- **Status:** selesai dibaca lengkap.
+
+## 23. Rekap kemajuan setelah Batch 9
+
+| Area | Status |
+|---|---|
+| Peta repository | Selesai |
+| Konfigurasi inti terpilih | Selesai untuk file tercatat |
+| Filters / BaseController | Selesai |
+| Libraries / Contracts | Selesai |
+| Controller publik | Selesai |
+| Manager Dashboard / Media | Selesai |
+| Manager Halaman / Editor / Preview | Selesai |
+| Manager Objek / Embed HTML | Selesai |
+| Manager Item Konten | Selesai |
+| Manager Master | Selesai |
+| Services / Commands | Belum dibaca |
+| Database / Models / Seeds | Belum dibaca |
+| Views / CSS / JS | Belum dibaca |
+| Tests / Scripts / CI | Belum dibaca |
+
+**Batch berikutnya:** Services. Mulai dari PageBlockService dan PageRendererService karena keduanya menjadi pusat alur konten halaman.
