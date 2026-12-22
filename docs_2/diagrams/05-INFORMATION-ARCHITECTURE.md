@@ -7,7 +7,7 @@
 - Struktur navigasi CMS adalah struktur modul pengelola; jangan disamakan dengan Menu/Submenu website publik.
 - Page Manager dan Navigation Manager terpisah.
 - Object Library memiliki katalog jenis dan daftar instance.
-- Menu publik menunjuk ke Page; Page tidak wajib berada di menu.
+- Menu/Submenu publik dapat menunjuk ke Page, internal URL, atau external URL; Menu parent boleh tanpa target. Page tidak wajib berada di menu.
 - Menu pengelola ditampilkan sesuai permission, tetapi backend tetap menegakkan akses.
 
 ## 2. Sitemap management
@@ -20,7 +20,8 @@ flowchart TD
   D --> D1["Page List"]
   D1 --> D2["Create / Edit Metadata"]
   D2 --> D3["Page Editor"]
-  D3 --> D4["Preview"]
+  D3 --> D4["Preview — saved Draft only"]
+  D --> D6["SEO Metadata"]
   D3 --> D5["Publish / Unpublish"]
   B --> E["Navigation"]
   E --> E1["Menu & Submenu Tree"]
@@ -32,6 +33,8 @@ flowchart TD
   B --> G["Media"]
   G --> G1["Media List / Upload"]
   G1 --> G2["Media Detail / Usage"]
+  B --> T["Trash"]
+  T --> T1["Restore / Permanent Purge"]
   B --> H["Settings"]
   H --> H1["Accounts & Roles"]
   H --> H2["Integrations"]
@@ -78,7 +81,7 @@ flowchart TD
   P --> E["404 / unavailable"]
 ```
 
-Navigation hanya menampilkan node aktif yang memiliki tujuan valid. Page dapat dibuka melalui URL yang sah walaupun tidak berada pada menu.
+Navigation hanya menampilkan node aktif yang memiliki tujuan valid; Menu parent boleh menjadi grouping node tanpa target. Page target harus Terbit. Page dapat dibuka melalui URL yang sah walaupun tidak berada pada menu.
 
 ## 5. Pola jalur pengguna
 
