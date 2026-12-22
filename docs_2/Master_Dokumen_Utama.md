@@ -1,6 +1,6 @@
 # MASTER DOKUMEN UTAMA — CMS LT (LematTeles)
 
-> **Versi:** 1.0.0-draft (integrasi Tahap 6)  
+> **Versi:** 1.1.0-draft (rekonsiliasi keputusan pemilik 22 Desember 2026)  
 > **Tanggal:** 22 Desember 2026  
 > **Status:** Baseline dokumentasi terpadu; siap menjadi pedoman implementasi setelah pemilik meninjau keputusan teknis yang masih berstatus rekomendasi.  
 > **Ruang lingkup:** CMS LT/LematTeles. Bukan CMS PPID.
@@ -66,6 +66,11 @@ Keputusan berikut menjadi batas produk V1:
 8. **Drag-and-drop:** SortableJS untuk Navigation tree dan pengurutan item umum; Editor.js tetap mengendalikan urutan/lifecycle blok Page Editor. Alternatif tombol/keyboard wajib tersedia.
 9. **Katalog 14 jenis Object:** CTA Button; Datatable; Grafik; Statistik; Kalender; Album Foto Google Drive; Embed Internal; Embed HTML; FAQ/Tanya Jawab; Document Library; Video/Video Gallery; Pengumuman; Testimoni/Ulasan; Card Collection.
 10. **No dummy production:** data sintetis hanya fixture test terisolasi; produksi memakai konten nyata atau empty state jujur.
+11. **Navigation targets:** Menu dan Submenu mendukung target Page, internal URL, dan external URL; Menu parent boleh tanpa target.
+12. **Object lifecycle:** Draft → Aktif → Nonaktif; hanya Aktif dapat dipasang dan dirender publik.
+13. **Saved preview:** Preview hanya menampilkan Draft yang sudah tersimpan; perubahan lokal harus disimpan atau dibatalkan.
+14. **Trash:** Delete memindahkan item ke Trash; restore tersedia; permanent purge merupakan aksi terpisah.
+15. **SEO V1:** Title/Description otomatis dengan override manual, canonical/robots otomatis, OG Image dipilih manual, X Card mengikuti Open Graph.
 
 Keputusan tersebut tidak boleh diubah tanpa persetujuan baru dan pencatatan pada ADR/decision changelog.
 
@@ -74,7 +79,7 @@ Keputusan tersebut tidak boleh diubah tanpa persetujuan baru dan pencatatan pada
 | Area | Baseline rancangan | Status |
 |---|---|---|
 | Backend | CodeIgniter 4.7.7 | Rekomendasi TDR; belum persetujuan eksplisit pemilik |
-| Runtime | PHP 8.2 minimum; XAMPP 3.3.0 lokal | Batas kompatibilitas yang diberikan pemilik |
+| Runtime | PHP 8.2 compatibility floor untuk XAMPP lokal; PHP 8.3+ production direkomendasikan | Batas lokal dari pemilik; production mengikuti siklus security support |
 | Database | MySQL 8.4 LTS, InnoDB, utf8mb4 | Rekomendasi TDR; versi hosting perlu verifikasi |
 | Frontend build | Vite 8.x; JS modules, TypeScript untuk modul kompleks | Rekomendasi TDR |
 | Rendering | Server-side rendering CI4 | Rekomendasi arsitektur |
@@ -82,11 +87,12 @@ Keputusan tersebut tidak boleh diubah tanpa persetujuan baru dan pencatatan pada
 | Editor | Editor.js + CKEditor 5 | Arah produk disetujui; lisensi CKEditor belum dituntaskan |
 | Drag-and-drop | SortableJS | Arah produk disetujui |
 | Media | Local persistent filesystem di luar webroot via Storage Adapter | Rekomendasi V1 |
-| Hosting | cPanel, Apache atau LiteSpeed; HTTPS | Target deployment yang dinyatakan pemilik |
+| Hosting | cPanel 138.0.46; Apache/LiteSpeed sesuai konfigurasi hosting; HTTPS | Versi panel ditetapkan pemilik; paket server dikelola pemilik |
 | Build | Node.js hanya di workstation/CI | Rekomendasi operasional; tidak diperlukan pada runtime hosting |
 
 ### 5.1 Aturan penggunaan baseline
-- Kode dan test runner wajib kompatibel PHP 8.2. Dependency baseline PHPUnit 10.5.x; pin patch saat scaffold setelah Composer compatibility check.
+- Kode aplikasi wajib kompatibel PHP 8.2 untuk XAMPP lokal. PHP 8.2 upstream security support berakhir 31 Desember 2026; production disarankan PHP 8.3+ setelah verifikasi provider.
+- PHPUnit 11.5.x adalah tool sementara yang kompatibel PHP 8.2 tetapi hanya Life Support sejak 6 Februari 2026. Target toolchain bug-fix supported: PHP 8.4.1+ dan PHPUnit 13.5.x.
 - MySQL 8.4 LTS adalah baseline desain, bukan bukti hosting telah menyediakan versi tersebut. Jika hosting hanya menyediakan MariaDB atau versi lain, lakukan compatibility test dan catat keputusan sebelum deployment.
 - Vite dan Node hanya untuk build. Hosting PHP tidak memerlukan Node runtime.
 - Tidak mensyaratkan VPS, Nginx, root access, PHP-FPM khusus, SSH, cron, atau symlink untuk fungsi inti.
@@ -107,7 +113,7 @@ Prinsip lintas modul:
 - Relasi inti memakai FK/constraint relasional. JSON hanya untuk config/payload jenis Object yang tervalidasi.
 - Page Block adalah satu-satunya sumber susunan/placement konten di Page.
 - Object Type Registry → Object Instance → Object Item (untuk koleksi); Page Block bertipe Object menyimpan FK ke instance.
-- PageRenderer digunakan untuk public render dan protected preview. Preview tidak mengubah status publikasi, tidak masuk cache publik, dan tidak dapat diakses publik.
+- PageRenderer digunakan untuk public render dan protected preview. Preview hanya membaca Draft tersimpan, tidak mengubah status publikasi, tidak masuk cache publik, dan tidak dapat diakses publik.
 - External Provider dan Storage diakses melalui adapter/allowlist; error provider tidak disamarkan menjadi data kosong.
 - Operasi multi-entitas menggunakan transaksi; operasi kritis yang diaudit menulis Audit Event secara konsisten.
 - Penghapusan Object/Media memeriksa relasi dan tidak meninggalkan orphan.
@@ -122,6 +128,8 @@ Detail: Architecture Decisions, Technical Standards, Module & Component, ERD, Se
 - Drag-and-drop harus memiliki alternatif keyboard/tombol.
 - Form gagal simpan tidak menghilangkan input lama.
 - Perubahan Object reusable menunjukkan daftar Page terdampak sebelum commit.
+- SEO panel menampilkan nilai otomatis dengan override sederhana; OG Image dipilih manual.
+- Trash memiliki daftar item, alasan blokir, Restore, dan Permanent Purge sesuai permission.
 - Tidak ada data simulasi yang tampil sebagai konten resmi.
 - Token warna/typography pada Design System adalah baseline netral untuk prototyping, bukan identitas brand final.
 - Viewport pada dokumen responsive/test adalah matriks uji baseline, bukan klaim dukungan perangkat telah diuji.
@@ -144,14 +152,15 @@ Detail: Role & Permission Matrix, Security & Access Control, Data & Content Rule
 ## 9. Data, status, dan lifecycle
 
 - Page: Draft/Terbit. Status publikasi tidak identik dengan approval workflow.
-- Navigation: Menu dan Submenu; dua tingkat pada baseline rancangan.
+- Navigation: Menu dan Submenu; dua tingkat pada baseline rancangan. Keduanya dapat menargetkan Page/internal URL/external URL; Menu parent dapat tanpa target.
 - Page Block: Rich Text atau Object; urutan tersimpan atomik.
-- Object Instance: reusable; dapat active/inactive; tidak dihapus bila masih direferensikan.
+- Object Instance: reusable; lifecycle Draft/Aktif/Nonaktif; hanya Aktif dapat dipasang. Object yang masih direferensikan tidak dapat di-Trash/purge.
 - Object Item: koleksi spesifik jenis Object.
 - Media Asset: metadata dan storage key; file persisten disimpan di luar webroot sesuai visibility.
 - Integration: status provider/sync/error terpisah dari empty data.
 - Account: Administrator Sistem atau Pengelola Konten; satu role utama per akun adalah rekomendasi implementasi V1, bukan keputusan produk tambahan.
-- SEO metadata/redirect/canonical/robots belum menjadi scope final dan tidak dimasukkan ke schema baseline sampai disetujui.
+- SEO V1: SEO Title otomatis dari judul Page (override manual); Meta Description otomatis dari Summary lalu excerpt teks bersih (override manual); slug auto saat create tetapi editable; canonical dan robots otomatis; OG Title/Description mengikuti SEO; OG Image manual; X Card mengikuti OG.
+- Trash: Page, Navigation Menu/Submenu, Object Instance, dan Media Asset memakai deleted_at/deleted_by. Restore memvalidasi konflik. Permanent purge memerlukan permission dan konfirmasi; audit historis tidak dihapus.
 
 ## 10. Testing, acceptance, dan evidence
 
