@@ -97,7 +97,7 @@ Perintah tersebut adalah rancangan pipeline; script aktual disesuaikan dengan ma
 Target versi control panel yang ditetapkan pemilik adalah **cPanel 138.0.46**. Versi panel tidak menjamin PHP, MySQL/MariaDB, extension, atau fitur akun tertentu; ketersediaan paket ditentukan provider/administrator hosting. CMS LT tidak mengambil alih pengelolaan hosting.
 
 ### Preflight
-- Pastikan PHP web dan CLI (jika tersedia) memenuhi compatibility floor PHP 8.2 dan extension yang diperlukan; production direkomendasikan PHP 8.3+ karena PHP 8.2 berakhir security support 31 Desember 2026.
+- Pastikan PHP web dan CLI (jika tersedia) memenuhi compatibility floor PHP 8.2 dan extension yang diperlukan; production direkomendasikan PHP 8.4.1+ karena PHP 8.2 berakhir security support 31 Desember 2026.
 - Periksa versi MySQL, InnoDB, charset/collation, ukuran database, disk quota, dan izin direktori.
 - Pastikan HTTPS aktif dan domain mengarah ke document root yang benar.
 - Siapkan origin/subdomain khusus Embed HTML dengan TLS terpisah; jika tidak tersedia, nonaktifkan jenis Embed HTML di production.
