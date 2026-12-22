@@ -66,11 +66,8 @@ stateDiagram-v2
     Published --> Draft: status diubah menjadi draft
     Draft --> SoftDeleted: delete
     Published --> SoftDeleted: delete
-    SoftDeleted --> ActiveRecord: restore
-    state ActiveRecord {
-      [*] --> DraftOrPublished
-      state DraftOrPublished <<choice>>
-    }
+    SoftDeleted --> ActiveRecord: restore (deleted_at = null)
+    state ActiveRecord
 ```
 
 - Item konten dikelola pada objek Datatable atau Kalender.
