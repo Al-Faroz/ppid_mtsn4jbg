@@ -9,14 +9,14 @@ P0 = blocker release; P1 = high; P2 = medium. Hasil aktual dan bukti hanya diisi
 |---|---|---|---|---|---|---|
 | TC-AUTH-001 | FR-001, AC-001 | Identity | Login valid membuat session dan dashboard sesuai permission | Integration/E2E | P0 | Not Ready |
 | TC-AUTH-002 | FR-001, AC-001 | Identity | Kredensial salah/nonaktif ditolak generik; tidak ada session | Security | P0 | Not Ready |
-| TC-AUTH-003 | SEC-01 | Identity | Login berulang dibatasi; event tercatat tanpa password | Security | P1 | Not Ready |
-| TC-AUTH-004 | SEC-02 | Identity | Session ID berubah setelah login dan privilege change | Security | P0 | Not Ready |
-| TC-AUTH-005 | SEC-02 | Identity | Logout menginvalidasi session lama | Security/E2E | P0 | Not Ready |
-| TC-AUTH-006 | SEC-03 | Identity | Mutasi tanpa CSRF token valid ditolak | Security | P0 | Not Ready |
+| TC-AUTH-003 | TH-01 | Identity | Login berulang dibatasi; event tercatat tanpa password | Security | P1 | Not Ready |
+| TC-AUTH-004 | TH-02 | Identity | Session ID berubah setelah login dan privilege change | Security | P0 | Not Ready |
+| TC-AUTH-005 | TH-02 | Identity | Logout menginvalidasi session lama | Security/E2E | P0 | Not Ready |
+| TC-AUTH-006 | TH-03 | Identity | Mutasi tanpa CSRF token valid ditolak | Security | P0 | Not Ready |
 | TC-AUTH-007 | AC-002, AC-003 | Identity | Pengelola Konten tidak dapat mengelola akun, role, permission, settings | Authorization | P0 | Not Ready |
-| TC-AUTH-008 | SEC-04 | Identity | Endpoint langsung tanpa permission memberi 403; data tidak berubah | Authorization | P0 | Not Ready |
-| TC-AUTH-009 | SEC-04 | Identity | Manipulasi resource ID tidak membuka Page/Object/Media tanpa izin | IDOR/Security | P0 | Not Ready |
-| TC-AUTH-010 | SEC-11 | Preview | Draft preview hanya untuk user berizin; response no-store/noindex | Security/E2E | P0 | Not Ready |
+| TC-AUTH-008 | TH-04 | Identity | Endpoint langsung tanpa permission memberi 403; data tidak berubah | Authorization | P0 | Not Ready |
+| TC-AUTH-009 | TH-04 | Identity | Manipulasi resource ID tidak membuka Page/Object/Media tanpa izin | IDOR/Security | P0 | Not Ready |
+| TC-AUTH-010 | TH-11 | Preview | Draft preview hanya untuk user berizin; response no-store/noindex | Security/E2E | P0 | Not Ready |
 | TC-PAGE-001 | FR-022, AC-022 | Pages | Page valid dibuat dalam status Draft | Integration | P0 | Not Ready |
 | TC-PAGE-002 | FR-026, AC-022 | Pages | Slug duplikat/reserved/invalid ditolak tanpa overwrite | Unit/Integration | P0 | Not Ready |
 | TC-PAGE-003 | FR-025, AC-021 | Pages | Page tanpa Menu/Submenu tetap ada di Page Manager | Integration | P1 | Not Ready |
@@ -47,19 +47,19 @@ P0 = blocker release; P1 = high; P2 = medium. Hasil aktual dan bukti hanya diisi
 | TC-OBJ-008 | FR-049, AC-046 | Objects | Preview Object tidak mempublikasikan Page/instance otomatis | E2E | P1 | Not Ready |
 | TC-OBJ-009 | ADR-014 | Objects | Delete Object yang masih dipakai diblokir dan menampilkan referensi | Integration | P0 | Not Ready |
 | TC-MEDIA-001 | FR-059, AC-051 | Media | Upload file valid menyimpan binary dan metadata konsisten | Integration | P0 | Not Ready |
-| TC-MEDIA-002 | SEC-07 | Media | MIME palsu, ekstensi berbahaya, ukuran berlebih, signature mismatch ditolak | Security | P0 | Not Ready |
-| TC-MEDIA-003 | SEC-07 | Media | Path traversal/nama file tidak dapat overwrite atau keluar storage root | Security | P0 | Not Ready |
+| TC-MEDIA-002 | TH-07 | Media | MIME palsu, ekstensi berbahaya, ukuran berlebih, signature mismatch ditolak | Security | P0 | Not Ready |
+| TC-MEDIA-003 | TH-07 | Media | Path traversal/nama file tidak dapat overwrite atau keluar storage root | Security | P0 | Not Ready |
 | TC-MEDIA-004 | ADR-014 | Media | Media yang direferensikan tidak dapat dihapus tanpa resolusi relasi | Integration | P0 | Not Ready |
-| TC-MEDIA-005 | SEC-07 | Media Delivery | File privat ditolak tanpa permission; file publik content type aman | Security | P0 | Not Ready |
+| TC-MEDIA-005 | TH-07 | Media Delivery | File privat ditolak tanpa permission; file publik content type aman | Security | P0 | Not Ready |
 | TC-MEDIA-006 | ADR-009 | Media | DB gagal setelah binary tersimpan memicu compensation; metadata yatim tidak ada | Integration | P1 | Not Ready |
-| TC-SEC-001 | SEC-05 | Rich Text/Embed | Script, event handler, javascript URL, markup berbahaya disanitasi/ditolak | XSS/Security | P0 | Not Ready |
-| TC-SEC-002 | SEC-06 | Data Access | Payload SQL injection tidak mengubah query/mengungkap data | Security | P0 | Not Ready |
-| TC-SEC-003 | SEC-08 | Integrations | localhost/private/link-local/metadata endpoint dan redirect terlarang ditolak | SSRF/Security | P0 | Not Ready |
-| TC-SEC-004 | SEC-09 | Integrations | Credential tidak muncul di HTML, JS, response, audit, atau log | Security | P0 | Not Ready |
-| TC-SEC-005 | SEC-13 | Dependencies | Lockfile, dependency audit, license review dapat direproduksi; temuan critical/high ditangani | Supply chain | P1 | Not Ready |
-| TC-SEC-006 | SEC-14 | Deployment | Request ke .env, app, vendor, writable, backup, source file ditolak | Security/Deployment | P0 | Not Ready |
-| TC-SEC-007 | SEC-12 | Backup | Backup DB+media dipulihkan di environment terisolasi dan smoke test lulus | Operational | P0 | Not Ready |
-| TC-SEC-008 | SEC-10 | Data Integrity | Concurrent delete/update Object/Media tidak meninggalkan orphan/race corruption | Integration | P1 | Not Ready |
+| TC-SEC-001 | TH-05 | Rich Text/Embed | Script, event handler, javascript URL, markup berbahaya disanitasi/ditolak | XSS/Security | P0 | Not Ready |
+| TC-SEC-002 | TH-06 | Data Access | Payload SQL injection tidak mengubah query/mengungkap data | Security | P0 | Not Ready |
+| TC-SEC-003 | TH-08 | Integrations | localhost/private/link-local/metadata endpoint dan redirect terlarang ditolak | SSRF/Security | P0 | Not Ready |
+| TC-SEC-004 | TH-09 | Integrations | Credential tidak muncul di HTML, JS, response, audit, atau log | Security | P0 | Not Ready |
+| TC-SEC-005 | TH-13 | Dependencies | Lockfile, dependency audit, license review dapat direproduksi; temuan critical/high ditangani | Supply chain | P1 | Not Ready |
+| TC-SEC-006 | TH-14 | Deployment | Request ke .env, app, vendor, writable, backup, source file ditolak | Security/Deployment | P0 | Not Ready |
+| TC-SEC-007 | TH-12 | Backup | Backup DB+media dipulihkan di environment terisolasi dan smoke test lulus | Operational | P0 | Not Ready |
+| TC-SEC-008 | TH-10 | Data Integrity | Concurrent delete/update Object/Media tidak meninggalkan orphan/race corruption | Integration | P1 | Not Ready |
 | TC-OPS-001 | Deployment | Build | Production build dari lockfile menghasilkan manifest; hosting tidak perlu Node | Build/CI | P1 | Not Ready |
 | TC-OPS-002 | Deployment | Migration | Fresh install dan upgrade berjalan pada database target yang didukung | Migration | P0 | Not Ready |
 | TC-OPS-003 | Deployment | Release | Deploy cPanel mengikuti checklist; source/private storage tidak terekspos | Manual/Operational | P0 | Not Ready |
