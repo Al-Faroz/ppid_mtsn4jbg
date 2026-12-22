@@ -1,5 +1,46 @@
 # Catatan Progres CMS LT
 
+## 2026-12-22 — Koreksi dan penyelesaian rancangan Tahap 3
+
+### Target
+Menyelesaikan delapan keluaran Tahap 3 dengan keputusan baseline konkret, bukan membiarkan pilihan teknologi yang dapat direkomendasikan tetap berupa daftar TBD.
+
+### Pekerjaan aktual
+1. Membuka ulang Master Dokumen Utama CMS LT, Product Overview, Reference Inventory, Catatan_siANJING.md, dan Catatan_siANJING_ke-2.md. Memastikan CMS LT tetap proyek terpisah; catatan PPID digunakan sebagai bukti dan bahan evaluasi, bukan menyalin schema PPID.
+2. Menetapkan rekomendasi baseline teknis untuk CMS LT: CodeIgniter 4.7.7 + PHP 8.4; MySQL 8.4 LTS/InnoDB/utf8mb4; Vite 8.x; server-side rendering; local persistent media storage melalui adapter; Linux VPS + Nginx/PHP-FPM.
+3. Memperbarui Technology Decisions dengan alasan pemilihan, alternatif yang tidak dijadikan baseline, sumber resmi, dan batas keputusan yang tetap membutuhkan informasi pemilik.
+4. Memperbarui Architecture Decisions dengan 16 ADR, termasuk modular monolith, satu backend, Object Registry, adapter, transaksi/audit atomik, preview terproteksi, SSR, storage abstraction, lifecycle, dan single-role V1.
+5. Memperbarui Dependency Register dengan versi baseline yang berhasil diperiksa, lisensi/ketentuan, 14 mapping Objek, dan license gate CKEditor 5.
+6. Memperbarui Technical Standards, System Context, System Architecture, Module & Component, serta ERD dengan model tabel fisik V1, PK/FK, constraint, dan index.
+7. Memperbarui README, roadmap, dan Changelog agar status dokumen konsisten.
+
+### File yang diperbarui
+- specifications/08-DEPENDENCY-REGISTER.md
+- specifications/09-TECHNICAL-STANDARDS.md
+- decisions/ARCHITECTURE-DECISIONS.md
+- decisions/TECHNOLOGY-DECISIONS.md
+- diagrams/01-SYSTEM-CONTEXT.md
+- diagrams/02-SYSTEM-ARCHITECTURE.md
+- diagrams/03-MODULE-COMPONENT.md
+- diagrams/04-ENTITY-RELATIONSHIP.md
+- README.md
+- tahapan.md
+- CHANGELOG.md
+- Master_Dokumen_Utama.md
+- Catatan_Progres.md
+
+### Verifikasi dan batas
+- Sumber resmi yang diperiksa: CodeIgniter 4.7.7 requirements/release, MySQL 8.4 lifecycle, Vite 8 requirements/releases, Editor.js package metadata, dan CKEditor 5 licensing.
+- Tidak ada source aplikasi CMS LT, migration, package manifest, lockfile, database, atau runtime yang dibuat/diubah.
+- Tidak menjalankan PoC, PHPUnit, CI, browser test, deployment, atau audit dependency lockfile karena aplikasi CMS LT belum tersedia.
+- Versi patch dependency frontend selain Editor.js/CKEditor dicatat sebagai major/minor baseline dan wajib dipin exact saat scaffold. CKEditor 5 tetap license gate sebelum distribusi/produksi.
+
+### Status
+Delapan keluaran rancangan Tahap 3 telah direvisi menjadi baseline teknis yang koheren. Rekomendasi stack/arsitektur menunggu persetujuan pemilik; implementasi, tes runtime, dan acceptance belum dilakukan.
+
+---
+
+
 > Jurnal faktual pekerjaan. Catatan ini bukan daftar rencana dan bukan pengganti keputusan resmi.
 
 ## Status terakhir
