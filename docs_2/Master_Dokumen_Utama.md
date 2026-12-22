@@ -1,7 +1,7 @@
 # MASTER DOKUMEN UTAMA — CMS LT (LematTeles)
 
 > **Status dokumen:** Draft fondasi — menunggu peninjauan dan persetujuan pemilik proyek.  
-> **Versi:** 0.1.0-draft  
+> **Versi:** 0.2.0-draft  
 > **Tanggal penyusunan:** 22 Desember 2026  
 > **Ruang lingkup:** proyek CMS LT, bukan CMS PPID.
 
@@ -239,10 +239,14 @@ Draft rancangan Tahap 3 tersedia pada dokumen berikut:
 - Module & Component: [diagrams/03-MODULE-COMPONENT.md](diagrams/03-MODULE-COMPONENT.md)
 - ERD: [diagrams/04-ENTITY-RELATIONSHIP.md](diagrams/04-ENTITY-RELATIONSHIP.md)
 
-**Batas status:** rancangan modular monolith, public rendering, registry/config Object, adapter, transaksi, dan storage adalah proposal sampai disetujui pemilik. Framework, database, build tool, hosting, storage provider, versi/lisensi dependency, serta sejumlah constraint ERD tetap TBD/perlu verifikasi. Tidak ada implementasi atau package yang diklaim telah dibuat/diuji.
+**Status koreksi 22 Desember 2026:** delapan keluaran Tahap 3 telah direvisi dengan baseline teknis konkret. Rekomendasi stack V1 adalah CodeIgniter 4.7.7/PHP 8.4, MySQL 8.4 LTS, Vite 8.x, server-side rendering, local persistent storage melalui Storage Adapter, serta Linux VPS + Nginx/PHP-FPM. Rancangan arsitektur menggunakan modular monolith dan satu backend untuk management/public site. Rekomendasi tersebut belum berstatus persetujuan eksplisit pemilik. Versi patch dependency, audit transitive/security, license CKEditor 5, provider hosting, domain, budget, backup/RPO/RTO, dan beberapa aturan data operasional masih perlu dipastikan. Tidak ada implementasi atau package yang diklaim telah dibuat/diuji.
 
 ## 16. Riwayat persetujuan Master
 
 | Versi | Tanggal | Status | Keterangan |
 |---|---|---|---|
 | 0.1.0-draft | 22-12-2026 | Menunggu persetujuan | Kerangka kontrak dan indeks awal; bukan spesifikasi final produk. |
+
+
+## 17. Baseline teknis Tahap 3
+Lihat Technology Decisions TDR-004–TDR-011, Architecture Decisions ADR-002–ADR-016, Technical Standards, Dependency Register, dan diagram 01–04. Dokumen-dokumen tersebut memuat rekomendasi stack, alasan, kontrak modul, transaksi, dependency, serta rancangan tabel fisik V1. Jangan mengembalikan pilihan tersebut menjadi daftar kandidat kosong; bila pemilik menolak rekomendasi, catat keputusan pengganti dan dampaknya.
