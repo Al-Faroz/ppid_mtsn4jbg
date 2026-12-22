@@ -2784,3 +2784,89 @@ Daftar berikut ditulis eksplisit agar setiap path binary yang ada di repository 
 - **Isi aktual:** dokumen HTML minimal dengan judul 403 Forbidden dan paragraf Directory access is forbidden.
 - **Relasi:** perlindungan akses direktori tests/, bersama tests/.htaccess.
 - **Status:** selesai dibaca; tidak diuji pada web server.
+
+
+## 70. Pemeriksaan silang implementasi aktual — temuan yang memengaruhi CMS
+
+Pemeriksaan dilakukan terhadap Master CMS v3.7, source aktual, kontrak test, workflow CI, dan log CI pada commit dokumentasi terakhir. Bagian ini membedakan bug implementasi, test yang tertinggal, serta catatan operasional yang tidak lagi sesuai dengan kode. Tidak ada kode aplikasi atau database yang diubah dalam pemeriksaan ini.
+
+### A. Temuan terkonfirmasi — CI gagal pada dua database
+
+- Workflow CI run 50961612894 (PPID Foundation CI, run 2326) berstatus failure pada MariaDB 10.4 dan MySQL 5.7.
+- Pada masing-masing job, langkah setup database, seed, validasi JavaScript, validasi PowerShell yang dipilih workflow, dan PHP syntax check selesai sukses. Langkah PHPUnit gagal.
+- Hasil PHPUnit: 343 tests, 2.025 assertions, 1 error, 5 failures.
+- Rincian error dan failure:
+  1. PublicWordPressNewsBridgeContractTest::testEmbedHtmlWordPressBridgeUsesOnlyTheLocalPublicCacheEndpoint — error karena FCPATH/assets/js/embed-html-bridge.js tidak ditemukan.
+  2. HalamanModuleContractTest::testRichTextEditorUsesRangeBasedFormattingWithoutDeprecatedExecCommand — kontrak test editor tidak sesuai dengan implementasi editor saat ini.
+  3. ObjectRegistryContractTest::testMediaRestoreAndSiteIdentityUseDeliverableImageTypes — kontrak pemeriksaan source media/identitas gagal.
+  4. ObjekV3RegistryContractTest::testPageEditorMediaPickerAvoidsInlineStyleMutationsUnderCsp — pemeriksaan source editor gagal.
+  5. PublicSeoConfigurationTest::testSeoOgSettingUsesMediaLibraryPickerInsteadOfManualMediaId — test masih mengharapkan atribut name="seo_og_default".
+  6. PublicSocialImageContractTest::testPublicLayoutAlwaysPublishesRasterSocialImageMetadata — layout tidak memuat og:image:width dan og:image:height.
+- Rujukan workflow: https://github.com/Al-Faroz/ppid_mtsn4jbg/actions/runs/50961612894
+
+### B. Potensi masalah penyajian JavaScript bridge Embed HTML
+
+- Source aktual: file bridge berada di assets/js/embed-html-bridge.js.
+- Pemanggil aktual: app/Views/public/layout.php meminta URL assets/js/embed-html-bridge.js.
+- Kontrak test: PublicWordPressNewsBridgeContractTest.php membaca FCPATH . 'assets/js/embed-html-bridge.js', yang pada CI mengarah ke direktori publik public/assets/js/.
+- Kondisi repository: file terlacak berada di root assets/js/; tidak ditemukan file public/assets/js/embed-html-bridge.js pada tree repository.
+- Dampak: test gagal sebelum memeriksa kontrak bridge. Jika proses deployment tidak menyalin/memublikasikan folder root assets ke document root public/assets, browser tidak akan memperoleh file bridge dan integrasi berita WordPress dari iframe Embed HTML tidak berjalan.
+- Status: path publik/deployment mapping perlu diperbaiki atau dibuktikan. Jangan menganggap bridge aktif hanya karena file source ada.
+
+### C. Kontradiksi metadata SEO Open Graph
+
+- app/Views/public/layout.php saat ini menghasilkan og:image, og:image:secure_url, og:image:type bila diketahui, dan twitter:image; tidak menghasilkan og:image:width maupun og:image:height.
+- tests/unit/PublicSeoInfrastructureTest.php justru mensyaratkan kedua metadata dimensi tidak ada.
+- tests/unit/PublicSocialImageContractTest.php mensyaratkan kedua metadata dimensi ada.
+- docs/STATUS.md menyatakan dimensi 1200×630 telah ditambahkan, tetapi source layout aktual tidak mengeluarkannya.
+- Dampak: kontrak test saling bertentangan dan salah satunya gagal pada CI. Catatan STATUS juga tidak menggambarkan output aktual.
+- Keputusan yang belum diambil: tentukan satu kontrak SEO. Jika dimensi dipertahankan sebagai target, tambahkan metadata width/height pada layout dan ubah test lama yang melarangnya. Jika tidak menjadi kebutuhan, hapus klaim STATUS dan sesuaikan test baru. Jangan menyelesaikan dengan membiarkan dua test berlawanan.
+
+### D. Test SEO pemilih gambar tertinggal dari form dan controller
+
+- app/Views/manager/master/settings.php mengirim field seo_og_media dan seo_og_external; form tidak mengirim name="seo_og_default" dari hidden preview.
+- MasterController::saveSettings() secara eksplisit membaca seo_og_external dan seo_og_media, memilih nilai yang diisi, lalu menyimpannya ke key Settings seo_og_default. Komentar controller menyebut penyimpanan tidak boleh bergantung pada JavaScript preview.
+- Karena itu, kegagalan PublicSeoConfigurationTest pada ekspektasi name="seo_og_default" merupakan test yang tertinggal dari kontrak form sebelumnya, bukan bukti bahwa pemilih gambar gagal menyimpan.
+- Tindakan yang tepat: perbarui kontrak test untuk memeriksa nama field baru dan pemetaan server-side. Jangan mengembalikan hidden input sebagai satu-satunya sumber nilai hanya demi meluluskan test lama.
+
+### E. Kontrak test Page Editor tidak seluruhnya mengikuti implementasi terbaru
+
+- Editor saat ini menerima text/html lebih dahulu, membangun ulang HTML melalui allowlist semantik, lalu menggunakan text/plain sebagai fallback. Ini berbeda dari kontrak lama yang mengasumsikan paste teks biasa sebagai jalur utama.
+- Test HalamanModuleContractTest masih memeriksa detail implementasi lama seperti bentuk ekspresi pemrosesan plain text dan helper tertentu. Test tersebut perlu direkonsiliasi terhadap perilaku yang benar-benar diwajibkan Master v3.7, bukan sekadar diubah agar string tertentu muncul.
+- ObjekV3RegistryContractTest mencari substring style= secara mentah. Source editor memuat node.getAttribute('style') saat membaca clipboard Office untuk mengambil format tebal/miring/garis bawah. Itu bukan atribut style pada elemen editor yang dirender. Pemeriksaan substring ini menghasilkan false positive terhadap kode parser clipboard.
+- Namun, pemeriksaan CSP tetap perlu memisahkan tiga hal: atribut style pada markup editor, mutasi element.style saat runtime, dan pembacaan atribut style dari HTML clipboard yang kemudian dibuang. Ketiganya bukan kondisi yang sama.
+- Dampak: beberapa failure CI berasal dari test yang terlalu terikat pada bentuk source lama atau pencarian substring yang tidak membedakan konteks. Acceptance tetap harus memeriksa perilaku paste, sanitasi, simpan-buka ulang, dan CSP di browser.
+
+### F. Script seed test memiliki angka ekspektasi yang sudah usang
+
+- scripts/db-seed-test.ps1 mengharapkan objects=34;items=21.
+- app/Database/Seeds/DatabaseSeeder.php memanggil PpidPagesSeeder, dan implementasi seeder saat ini membuat 35 halaman kosong serta dua Objek integrasi aktif (WordPress dan SAPA), tanpa item konten simulasi.
+- Workflow CI pada run yang diperiksa berhasil menjalankan seed dan secara eksplisit memverifikasi objek=2 serta item_konten=0 pada database uji.
+- Dampak: db-seed-test.ps1 akan gagal pada verifikasi akhir meskipun seeder saat ini bekerja sesuai Master. Angka ekspektasi script harus diperbarui mengikuti kontrak seed terkini; jangan mengubah seeder untuk memenuhi angka lama.
+- Pesan di db-upgrade-v3.1.ps1 yang menyebut “konten simulasi” juga sudah tidak akurat terhadap seeder aktual. Script upgrade memanggil DatabaseSeeder yang sekarang memasang halaman kosong dan integrasi nyata, bukan data konten simulasi.
+
+### G. Script ekspor schema vendor belum tercakup validasi PowerShell CI
+
+- scripts/export-vendor-schema.ps1 yang dibaca masih memiliki blok [regex]::Replace( yang terpotong: argumen pola berhenti pada baris yang belum menutup string/pemanggilan, lalu kode encoding dan penulisan file muncul sebelum argumen pengganti '$1$2' yang terletak setelah blok output.
+- Ini merupakan indikasi kuat bahwa susunan source script tidak valid dan perlu diperbaiki sebelum digunakan.
+- Langkah “Validate PowerShell database scripts” pada .github/workflows/ci.yml hanya mem-parse db-reset.ps1, db-upgrade-v3.1.ps1, dan db-seed-test.ps1. Script ekspor vendor tidak termasuk daftar tersebut, sehingga keberhasilan langkah CI itu tidak membuktikan export-vendor-schema.ps1 valid.
+- Dampak: generator database/vendor-shield.sql berisiko tidak dapat dijalankan. Jangan jalankan script ini pada database aplikasi; perbaiki dan validasi parser pada target database sementara yang kosong terlebih dahulu.
+
+### H. Kesesuaian yang dikonfirmasi pada seeder dan model blok
+
+- PpidPagesSeeder menyatakan dan menjalankan pola halaman starter kosong; konten editorial yang ada tidak ditimpa. Dua Objek Landing yang dibuat menggunakan dataset integrasi WordPress dan SAPA, bukan angka atau berita simulasi.
+- PageBlockService dan HalamanController menggunakan halaman_blok untuk Teks Kaya dan referensi Objek. Ini sejalan dengan invarian Master bahwa halaman_blok merupakan sumber tunggal susunan konten.
+- Routes.php menempatkan modul Manager di balik filter session, session policy, dan group Super Admin/Operator. Pemeriksaan kewenangan tambahan pada MasterController juga terlihat untuk menu, submenu, users, activity, dan perubahan allowlist Embed Internal.
+- ObjekController dan Page Editor saat ini mengenali delapan kode jenis Objek, termasuk embed_html. Daftar tujuh jenis pada AGENTS.md tetap tertinggal dari Master v3.7 dan registry aktif.
+- Temuan kesesuaian ini bersifat pemeriksaan source; bukan pengganti acceptance browser atau pengujian konkurensi database.
+
+### Prioritas tindak lanjut
+
+1. P1 — pastikan asset bridge tersedia pada document root dan perbaiki error CI FCPATH/assets/js/embed-html-bridge.js.
+2. P1 — rekonsiliasi lima failure PHPUnit dengan source aktual; jangan menurunkan standar perilaku hanya untuk menyesuaikan string test.
+3. P1 — tetapkan satu kontrak metadata dimensi Open Graph dan selaraskan layout, test, serta STATUS.
+4. P2 — perbarui ekspektasi db-seed-test.ps1 dari kondisi seed aktual.
+5. P2 — perbaiki parser/struktur export-vendor-schema.ps1 dan masukkan file tersebut ke validasi PowerShell CI.
+6. P2 — selaraskan keterangan lama db-upgrade-v3.1.ps1 dengan perilaku seeder saat ini.
+
+Batas pemeriksaan: tidak ada perubahan source aplikasi, database, atau konfigurasi produksi. Run CI yang dicatat di atas adalah bukti aktual kegagalan pada HEAD yang diperiksa, bukan hasil tes yang dijalankan ulang secara lokal.
