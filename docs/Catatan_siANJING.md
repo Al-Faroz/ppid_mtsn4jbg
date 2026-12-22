@@ -1847,3 +1847,50 @@ Batch ini dibaca langsung dari isi file di branch `main`. Catatan berikut bukan 
 - Membuat tabel legacy jenis_konten/kategori_data/halaman_objek dan FK legacy, bersama tabel halaman/objek/halaman_blok/item_konten.
 - Memasukkan dua placement lama, satu placement blok existing, dan satu item dengan kategori/ringkasan; CI menguji migrasi placement dan pelestarian kategori sebagai ringkasan.
 - Data ini fixture test, bukan data produksi atau seed default aplikasi.
+
+
+## 49. Batch 31 — Script template Sneat dan utilitas build
+
+### `builds`
+- Script CLI bawaan CodeIgniter untuk mengubah dependency framework antara release stabil ^4.7, branch development, atau next minor ^4.8-dev.
+- Mengubah composer.json minimum-stability/repository/require dan path vendor di Paths.php/phpunit config; setelah itu meminta composer update.
+- Script ini dapat memodifikasi beberapa file konfigurasi project. Bukan script build PPID harian; jangan jalankan tanpa tujuan eksplisit.
+
+### `assets/sneat/css/demo.css`
+- CSS demo Sneat untuk contoh brand, spacing, layout demo, navbar dan dropdown. Bukan stylesheet utama halaman Manager PPID.
+
+### `assets/sneat/js/config.js`
+- Mengisi global `window.config` dengan palette, background, border, font dan warna tema yang dibaca dari `window.Helpers.getCssVar`.
+
+### `assets/sneat/js/extended-ui-perfect-scrollbar.js`
+- Inisialisasi contoh Perfect Scrollbar pada elemen vertical/horizontal/both-scrollbars jika elemen tersebut ada.
+
+### `assets/sneat/js/form-basic-inputs.js`
+- Contoh demo checkbox indeterminate pada elemen `#defaultCheck2`. Tidak ditemukan sebagai dependency fitur PPID inti.
+
+### `assets/sneat/js/main.js`
+- Inisialisasi layout Sneat: class iOS, menu vertical, scroll ke menu aktif, toggle collapsed menu, hover menu delay, menu shadow, Bootstrap tooltip, accordion state, auto-update layout, password toggle, speech-to-text, dan collapsed state desktop.
+
+### `assets/sneat/js/pages-account-settings-account.js`
+- Contoh halaman account settings: preview image upload dengan object URL dan reset image/file input. Bukan form user Manager PPID yang sudah dibangun sendiri.
+
+### `assets/sneat/js/ui-modals.js`
+- Demo modal video YouTube: memasang source autoplay pada iframe saat trigger diklik dan mengosongkan source saat modal ditutup. Selector modal diharapkan ada pada halaman demo.
+
+### `assets/sneat/js/ui-popover.js`
+- Inisialisasi Bootstrap Popover untuk elemen data-bs-toggle=popover; konfigurasi template menyetel html true dan sanitize false. Hanya aman dipakai pada konten yang sepenuhnya dipercaya.
+
+### `assets/sneat/js/ui-toasts.js`
+- Demo toast Bootstrap dengan pilihan tipe/posisi, membuat toast saat tombol demo ditekan, dan dispose instance sebelumnya. Bukan alur notifikasi domain PPID.
+
+### Aset Sneat lain yang terinventarisasi
+- `assets/sneat/vendor/css/core.css`: core CSS Sneat/Bootstrap (±800 KB).
+- `assets/sneat/vendor/css/pages/page-auth.css`, `page-icons.css`, `page-misc.css`: CSS halaman autentikasi, ikon, dan miscellaneous.
+- `assets/sneat/vendor/fonts/iconify-icons.css`: stylesheet font/iconify (±1.28 MB).
+- `assets/sneat/vendor/js/bootstrap.js`, `helpers.js`, `menu.js`: runtime Bootstrap dan helper/menu Sneat.
+- `assets/sneat/vendor/libs/jquery/jquery.js`, `popper/popper.js`, `perfect-scrollbar/perfect-scrollbar.js` dan CSS-nya: dependency UI.
+- `assets/sneat/vendor/libs/apex-charts/apexcharts.js` dan CSS: library chart; file aplikasi grafik publik sendiri menggunakan SVG renderer.
+- `assets/sneat/vendor/libs/highlight/highlight.js` dan CSS: syntax highlighting; `masonry.js`: layout masonry.
+- `assets/sneat/js/dashboards-analytics.js`: skrip contoh dashboard analytics Sneat; `assets/sneat/js/main.js` merupakan layout bootstrap utama.
+- File PNG/JPG/ICO dalam `assets/sneat/img/` adalah gambar/avatar/background/ilustrasi/logo/brand demo dan favicon template. File-file tersebut adalah binary asset, bukan source PHP/JS; inventarisasi berdasarkan path dan tipe, bukan klaim bahwa pixel/image content telah dianalisis.
+- Aset vendor Sneat merupakan library/template pihak ketiga yang dipakai sebagai dependency UI. Jangan mencampur fungsinya dengan kode bisnis PPID; perubahan khusus aplikasi sebaiknya berada pada stylesheet/skrip custom.
