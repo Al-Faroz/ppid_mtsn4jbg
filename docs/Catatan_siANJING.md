@@ -1776,3 +1776,74 @@ Batch ini dibaca langsung dari isi file di branch `main`. Catatan berikut bukan 
 - Menambahkan item dokumen 3–38 hanya bila slug atau judul belum ada; 38 baris diharapkan. Item 1–2 yang sudah ada dipertahankan.
 - Post-condition SQL menghitung jumlah item aktif, memeriksa objek 81, dan menghitung placeholder tersisa.
 - Operasi delete/update bersifat spesifik ID/rentang; jangan dijalankan ulang pada database berbeda tanpa memeriksa ID dan identitas objek yang menjadi target. File berisi tautan Drive dan nama dokumen resmi yang ditentukan sebagai data sumber.
+
+
+## 48. Batch 30 — Root config, CI workflow, dan fixture migrasi
+
+### `.env.example`
+- Template environment lokal: development, baseURL, database aplikasi `ppid`, database test `ppid_test`, MySQLi.
+- Menyediakan path opsional service-account JSON di luar repo dan variabel bootstrap Super Admin.
+- Mengingatkan .env aktual dan credential tidak boleh masuk Git; password Super Admin hanya diisi lokal sebelum seeding.
+
+### `.github/workflows/ci.yml`
+- Workflow GitHub Actions bernama PPID Foundation CI; berjalan pada push ke main/tahap-* dan PR ke main; concurrency mencegah run pada ref yang sama dibatalkan otomatis.
+- Matrix database: MariaDB 10.4 dan MySQL 5.7; runner Ubuntu; service database khusus `ppid_test`.
+- Validasi Node 22 untuk inline JS editor; PHP 8.2 dengan intl, mbstring, mysqli, curl, gd, zip, fileinfo dan pcov.
+- Parse syntax tiga script PowerShell: db-reset, db-upgrade-v3.1, db-seed-test.
+- Menjalankan composer validate/install dari lock file; memeriksa vendor/.htaccess.
+- Menulis .env CI dengan database test terisolasi dan kredensial Super Admin sementara yang dibuat saat workflow berjalan.
+- Reset test DB dari SQL artifacts; menguji migrasi legacy v3.0 dengan fixture dan patch 003; memeriksa tabel/kolom legacy hilang, dua placement berhasil migrasi, dan label kategori lama dipertahankan.
+- Menjalankan DatabaseSeeder dua kali; membandingkan row counts untuk idempotensi; memverifikasi 30 tabel, count seed 7 menu/29 submenu/0 tahun/8 jenis objek/35 halaman/2 objek/2 blok/0 organisasi/0 indeks; item konten kosong; canonical landing draft mockup; tidak ada halaman mockup publish; relasi menu valid; tidak ada jenis objek aktif di luar delapan kode; akun Super Admin tepat satu; seluruh JSON payload valid.
+- Menjalankan PHP lint seluruh file PHP di app/tests dan PHPUnit.
+- Catatan: nama workflow “Foundation CI” tetapi cakupannya telah meliputi fitur CMS, integrasi, schema dan feature test. Konfigurasi ini dibaca, bukan dijalankan dalam sesi ini.
+
+### `.gitignore`
+- Mengabaikan OS/IDE files, .env, phpunit.xml lokal, backup, runtime writable, logs, sessions, uploads, debugbar, coverage/build, vendor kecuali vendor/.htaccess, dan file export sementara.
+- Mengizinkan placeholder directory index dan uploads .htaccess/.gitkeep.
+- Mencegah dump database dan artefak runtime masuk repository.
+
+### `.htaccess`
+- Hardening root Apache: Options -Indexes, ServerSignature Off.
+- Rewrite menolak akses ke app, writable, vendor, tests, database, scripts, docs, build; menolak dotfiles kecuali .well-known; menolak ekstensi env/ini/log/sql/dist/lock/backup.
+- Route existing file/directory langsung; request lain diteruskan ke index.php; meneruskan Authorization header.
+- Menyediakan deny rules untuk Apache 2.4 dan versi lama, serta fallback ErrorDocument 404 bila mod_rewrite tidak tersedia.
+
+### `AGENTS.md`
+- Instruksi kerja agent: baca ringkasan AI, Master CMS, STATUS; Master CMS menjadi acuan normatif; main-only; penempatan tunggal `halaman_blok`; teks kaya native; trusted allowlist Drive/Embed; dummy hanya development bertanda; role checks route/controller; test DB terpisah; larangan commit rahasia/runtime; klaim test hanya berdasarkan hasil aktual; update STATUS/CHANGELOG dan Master jika keputusan normatif berubah.
+- Dokumen ini adalah instruksi repository yang membatasi workflow, bukan implementasi aplikasi.
+
+### `README.md`
+- README pengantar CodeIgniter 4 PPID, stack, workflow main-only, prosedur test, dan prosedur upgrade schema.
+- Menyebut Master CMS v3.3 dan Plan Refactoring v3.1 serta command upgrade `db-upgrade-v3.1.ps1`.
+- Catatan konsistensi: README mengandung rujukan versi/prosedur historis. Jangan menjadikannya otoritas jika bertentangan dengan Master CMS dan STATUS terkini; AGENTS.md secara eksplisit menetapkan Master sebagai satu-satunya acuan normatif.
+
+### `composer.json`
+- Mendefinisikan PHP ^8.2, CodeIgniter ^4.7, Shield ^1.5, Settings ^2.1, HTMLPurifier ^4.19; dev dependencies Faker, vfsstream, PHPUnit ^10.5.16.
+- PSR-4 App dan Config; Tests Support hanya untuk autoload-dev; exclude migration classmap; Composer test script menjalankan PHPUnit.
+
+### `phpunit.dist.xml`
+- Bootstrap PHPUnit dari CI4 vendor test bootstrap; suite App mencakup direktori tests.
+- Mengaktifkan strict output/risky/warning failure; coverage Clover/HTML/PHP/text ke build/logs.
+- Source coverage mencakup app, mengecualikan Views dan Routes.
+- Mengatur baseURL dan database.tests ke `ppid_test`; database aplikasi default tidak ditetapkan sebagai target suite.
+- Menetapkan konstanta HOMEPATH, CONFIGPATH, PUBLICPATH dan menonaktifkan scream deprecations.
+
+### `index.php`
+- Front controller web CodeIgniter; memeriksa PHP minimal 8.2, menetapkan FCPATH/chdir, memuat app Config Paths, lalu menjalankan Boot::bootWeb.
+
+### `preload.php`
+- Contoh OPcache preload bawaan CodeIgniter; memuat framework system dengan daftar direktori/file yang dikecualikan, bootstrap Boot, lalu require_once file PHP terpilih.
+- Bukan proses runtime request normal; hanya aktif bila dikonfigurasi melalui opcache.preload.
+
+### `robots.txt`
+- Mengizinkan semua crawler dan menetapkan sitemap ke `https://mtsn4jombang.sch.id/sitemap.xml`.
+- Ini nilai literal dalam file; sitemap controller juga membuat route dinamis. Perlu diperiksa konsistensi domain saat domain deployment berubah.
+
+### `spark`
+- Front controller CLI CodeIgniter; menolak PHP-CGI, memeriksa PHP minimal 8.2, mengaktifkan error display CLI, menetapkan FCPATH ke public, memuat Paths dan menjalankan Boot::bootSpark.
+
+### `database/fixtures/legacy-v3.0-migration.sql`
+- Fixture schema minimal MySQL/MariaDB untuk menguji patch 003.
+- Membuat tabel legacy jenis_konten/kategori_data/halaman_objek dan FK legacy, bersama tabel halaman/objek/halaman_blok/item_konten.
+- Memasukkan dua placement lama, satu placement blok existing, dan satu item dengan kategori/ringkasan; CI menguji migrasi placement dan pelestarian kategori sebagai ringkasan.
+- Data ini fixture test, bukan data produksi atau seed default aplikasi.
