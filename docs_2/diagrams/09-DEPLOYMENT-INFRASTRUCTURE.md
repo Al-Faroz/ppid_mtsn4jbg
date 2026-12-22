@@ -6,7 +6,7 @@
 
 ## 1. Sasaran deployment
 
-- Runtime: PHP 8.2 compatibility floor untuk XAMPP lokal; PHP 8.4.1+ direkomendasikan pada production bila tersedia. CI4 4.7.7 membutuhkan PHP 8.2+; PHP 8.2 upstream security support berakhir 31 Desember 2026.
+- Runtime: PHP 8.2 compatibility floor untuk XAMPP lokal; PHP 8.4.1+ direkomendasikan pada production (PHP 8.5 preferred bila tersedia). CI4 4.7.7 membutuhkan PHP 8.2+; PHP 8.2 upstream security support berakhir 31 Desember 2026.
 - Database rancangan: MySQL 8.4 LTS, InnoDB, utf8mb4. Versi hosting wajib diperiksa; jika berbeda, jalankan compatibility test sebelum migration.
 - Web server: Apache atau LiteSpeed melalui cPanel.
 - HTTPS wajib.
