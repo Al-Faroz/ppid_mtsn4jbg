@@ -17,7 +17,7 @@ flowchart TB
       Adapters["Infrastructure Adapters"]
     end
   end
-  DB[("MySQL 8.4 / InnoDB")]
+  DB[("MySQL-compatible DB / InnoDB")]
   Media[("Persistent Media Storage")]
   Drive["Google Drive API"]
   YT["YouTube IFrame API"]
@@ -80,4 +80,4 @@ flowchart TB
 - Preview uses identical renderer with draft access guard.
 
 ## 7. Deployment target
-cPanel hosting dengan Apache/LiteSpeed, PHP 8.2 minimum, dan database MySQL-compatible yang disediakan hosting. Hosting dikelola user; CMS LT tidak mensyaratkan akses root atau konfigurasi VPS. Webroot is CI4 public directory; source and media storage are outside webroot. Vite assets are built in CI and deployed with versioned release assets.
+cPanel hosting dengan Apache/LiteSpeed, PHP 8.2 minimum, dan database MySQL-compatible yang disediakan hosting. Hosting dikelola user; CMS LT tidak mensyaratkan akses root atau konfigurasi VPS. Document root mengekspos folder CI4 `public`. Jika custom document root tidak tersedia, source, `.env`, `vendor`, dan media privat diletakkan di luar `public_html`; hanya entry point dan aset publik yang diekspos. Vite assets dibangun sebelum upload.
