@@ -2335,3 +2335,79 @@ Batch ini dibaca langsung dari isi file di branch `main`. Catatan berikut bukan 
 
 ### File catatan ini
 - `docs/Catatan_siANJING.md`: dokumen inventaris dan catatan pembacaan repository yang sedang diperbarui bertahap. Batch 1–40 memetakan source aplikasi, konfigurasi, view, service, seeders, tests, schema/patch, docs, scripts, assets, dan file root.
+
+
+
+## 59. Batch 41 — Penyelesaian pemeriksaan CSS Highlight.js dan daftar path aset eksplisit
+
+### `assets/sneat/vendor/libs/highlight/highlight-github.css`
+- **Kategori:** CSS vendor pihak ketiga.
+- **Fungsi:** entry stylesheet untuk tema GitHub pada Highlight.js.
+- **Isi aktual:** hanya satu aturan `@import "highlight.js/styles/github.css";`. Tidak berisi deklarasi warna atau komponen tambahan sendiri; seluruh tema dimuat dari stylesheet internal paket Highlight.js.
+- **Relasi:** `assets/sneat/vendor/libs/highlight/highlight.js` sebagai library syntax highlighter dan stylesheet `highlight.css`.
+- **Catatan:** file ini merupakan wrapper import, bukan tema GitHub yang ditulis lokal. Keberhasilan import bergantung pada resolusi path paket/asset saat bundling atau penyajian.
+- **Status:** selesai dibaca.
+
+### `assets/sneat/vendor/libs/highlight/highlight.css`
+- **Kategori:** CSS vendor pihak ketiga.
+- **Fungsi:** menyediakan style dasar syntax highlighting Highlight.js dan dua tema warna.
+- **Isi aktual:** aturan tampilan blok `pre code.hljs` dan inline `code.hljs`; tema Atom One Light dan Atom One Dark dengan warna untuk komentar, keyword, string, atribut, angka, selector, simbol, built-in, emphasis, strong, dan link. Kedua tema memakai selector yang sama sehingga deklarasi tema yang muncul belakangan dapat menimpa warna tema sebelumnya jika stylesheet dipakai utuh.
+- **Relasi:** `highlight.js`, `highlight-github.css`, serta halaman/demo yang menampilkan potongan kode.
+- **Catatan:** stylesheet demo/vendor; bukan CSS bisnis PPID. Tidak ada bukti dari pembacaan file ini saja bahwa halaman publik PPID memuatnya.
+- **Status:** selesai dibaca.
+
+### Daftar path aset gambar yang diverifikasi terhadap Git tree
+Daftar berikut ditulis eksplisit agar setiap path binary yang ada di repository dapat dicocokkan satu per satu. Ini inventaris path/jenis aset, bukan klaim inspeksi visual setiap gambar.
+
+- `assets/sneat/img/avatars/1.png` — aset gambar biner template Sneat; nama/path mengidentifikasi kelompok avatar, background, elemen, ikon, ilustrasi, atau preview layout. Konten visual individual tidak diklaim telah ditinjau.
+- `assets/sneat/img/avatars/2.png` — aset gambar biner template Sneat; nama/path mengidentifikasi kelompok avatar, background, elemen, ikon, ilustrasi, atau preview layout. Konten visual individual tidak diklaim telah ditinjau.
+- `assets/sneat/img/avatars/3.png` — aset gambar biner template Sneat; nama/path mengidentifikasi kelompok avatar, background, elemen, ikon, ilustrasi, atau preview layout. Konten visual individual tidak diklaim telah ditinjau.
+- `assets/sneat/img/avatars/4.png` — aset gambar biner template Sneat; nama/path mengidentifikasi kelompok avatar, background, elemen, ikon, ilustrasi, atau preview layout. Konten visual individual tidak diklaim telah ditinjau.
+- `assets/sneat/img/backgrounds/1.jpg` — aset gambar biner template Sneat; nama/path mengidentifikasi kelompok avatar, background, elemen, ikon, ilustrasi, atau preview layout. Konten visual individual tidak diklaim telah ditinjau.
+- `assets/sneat/img/elements/1.png` — aset gambar biner template Sneat; nama/path mengidentifikasi kelompok avatar, background, elemen, ikon, ilustrasi, atau preview layout. Konten visual individual tidak diklaim telah ditinjau.
+- `assets/sneat/img/elements/10.png` — aset gambar biner template Sneat; nama/path mengidentifikasi kelompok avatar, background, elemen, ikon, ilustrasi, atau preview layout. Konten visual individual tidak diklaim telah ditinjau.
+- `assets/sneat/img/elements/11.png` — aset gambar biner template Sneat; nama/path mengidentifikasi kelompok avatar, background, elemen, ikon, ilustrasi, atau preview layout. Konten visual individual tidak diklaim telah ditinjau.
+- `assets/sneat/img/elements/12.png` — aset gambar biner template Sneat; nama/path mengidentifikasi kelompok avatar, background, elemen, ikon, ilustrasi, atau preview layout. Konten visual individual tidak diklaim telah ditinjau.
+- `assets/sneat/img/elements/13.png` — aset gambar biner template Sneat; nama/path mengidentifikasi kelompok avatar, background, elemen, ikon, ilustrasi, atau preview layout. Konten visual individual tidak diklaim telah ditinjau.
+- `assets/sneat/img/elements/14.png` — aset gambar biner template Sneat; nama/path mengidentifikasi kelompok avatar, background, elemen, ikon, ilustrasi, atau preview layout. Konten visual individual tidak diklaim telah ditinjau.
+- `assets/sneat/img/elements/15.png` — aset gambar biner template Sneat; nama/path mengidentifikasi kelompok avatar, background, elemen, ikon, ilustrasi, atau preview layout. Konten visual individual tidak diklaim telah ditinjau.
+- `assets/sneat/img/elements/16.png` — aset gambar biner template Sneat; nama/path mengidentifikasi kelompok avatar, background, elemen, ikon, ilustrasi, atau preview layout. Konten visual individual tidak diklaim telah ditinjau.
+- `assets/sneat/img/elements/17.png` — aset gambar biner template Sneat; nama/path mengidentifikasi kelompok avatar, background, elemen, ikon, ilustrasi, atau preview layout. Konten visual individual tidak diklaim telah ditinjau.
+- `assets/sneat/img/elements/18.png` — aset gambar biner template Sneat; nama/path mengidentifikasi kelompok avatar, background, elemen, ikon, ilustrasi, atau preview layout. Konten visual individual tidak diklaim telah ditinjau.
+- `assets/sneat/img/elements/19.png` — aset gambar biner template Sneat; nama/path mengidentifikasi kelompok avatar, background, elemen, ikon, ilustrasi, atau preview layout. Konten visual individual tidak diklaim telah ditinjau.
+- `assets/sneat/img/elements/2.png` — aset gambar biner template Sneat; nama/path mengidentifikasi kelompok avatar, background, elemen, ikon, ilustrasi, atau preview layout. Konten visual individual tidak diklaim telah ditinjau.
+- `assets/sneat/img/elements/3.png` — aset gambar biner template Sneat; nama/path mengidentifikasi kelompok avatar, background, elemen, ikon, ilustrasi, atau preview layout. Konten visual individual tidak diklaim telah ditinjau.
+- `assets/sneat/img/elements/4.png` — aset gambar biner template Sneat; nama/path mengidentifikasi kelompok avatar, background, elemen, ikon, ilustrasi, atau preview layout. Konten visual individual tidak diklaim telah ditinjau.
+- `assets/sneat/img/elements/5.png` — aset gambar biner template Sneat; nama/path mengidentifikasi kelompok avatar, background, elemen, ikon, ilustrasi, atau preview layout. Konten visual individual tidak diklaim telah ditinjau.
+- `assets/sneat/img/elements/6.png` — aset gambar biner template Sneat; nama/path mengidentifikasi kelompok avatar, background, elemen, ikon, ilustrasi, atau preview layout. Konten visual individual tidak diklaim telah ditinjau.
+- `assets/sneat/img/elements/7.png` — aset gambar biner template Sneat; nama/path mengidentifikasi kelompok avatar, background, elemen, ikon, ilustrasi, atau preview layout. Konten visual individual tidak diklaim telah ditinjau.
+- `assets/sneat/img/elements/8.png` — aset gambar biner template Sneat; nama/path mengidentifikasi kelompok avatar, background, elemen, ikon, ilustrasi, atau preview layout. Konten visual individual tidak diklaim telah ditinjau.
+- `assets/sneat/img/elements/9.png` — aset gambar biner template Sneat; nama/path mengidentifikasi kelompok avatar, background, elemen, ikon, ilustrasi, atau preview layout. Konten visual individual tidak diklaim telah ditinjau.
+- `assets/sneat/img/favicon/favicon.ico` — aset gambar biner template Sneat; nama/path mengidentifikasi kelompok avatar, background, elemen, ikon, ilustrasi, atau preview layout. Konten visual individual tidak diklaim telah ditinjau.
+- `assets/sneat/img/icons/brands/asana.png` — aset gambar biner template Sneat; nama/path mengidentifikasi kelompok avatar, background, elemen, ikon, ilustrasi, atau preview layout. Konten visual individual tidak diklaim telah ditinjau.
+- `assets/sneat/img/icons/brands/behance.png` — aset gambar biner template Sneat; nama/path mengidentifikasi kelompok avatar, background, elemen, ikon, ilustrasi, atau preview layout. Konten visual individual tidak diklaim telah ditinjau.
+- `assets/sneat/img/icons/brands/dribbble.png` — aset gambar biner template Sneat; nama/path mengidentifikasi kelompok avatar, background, elemen, ikon, ilustrasi, atau preview layout. Konten visual individual tidak diklaim telah ditinjau.
+- `assets/sneat/img/icons/brands/facebook.png` — aset gambar biner template Sneat; nama/path mengidentifikasi kelompok avatar, background, elemen, ikon, ilustrasi, atau preview layout. Konten visual individual tidak diklaim telah ditinjau.
+- `assets/sneat/img/icons/brands/github.png` — aset gambar biner template Sneat; nama/path mengidentifikasi kelompok avatar, background, elemen, ikon, ilustrasi, atau preview layout. Konten visual individual tidak diklaim telah ditinjau.
+- `assets/sneat/img/icons/brands/google.png` — aset gambar biner template Sneat; nama/path mengidentifikasi kelompok avatar, background, elemen, ikon, ilustrasi, atau preview layout. Konten visual individual tidak diklaim telah ditinjau.
+- `assets/sneat/img/icons/brands/instagram.png` — aset gambar biner template Sneat; nama/path mengidentifikasi kelompok avatar, background, elemen, ikon, ilustrasi, atau preview layout. Konten visual individual tidak diklaim telah ditinjau.
+- `assets/sneat/img/icons/brands/mailchimp.png` — aset gambar biner template Sneat; nama/path mengidentifikasi kelompok avatar, background, elemen, ikon, ilustrasi, atau preview layout. Konten visual individual tidak diklaim telah ditinjau.
+- `assets/sneat/img/icons/brands/slack.png` — aset gambar biner template Sneat; nama/path mengidentifikasi kelompok avatar, background, elemen, ikon, ilustrasi, atau preview layout. Konten visual individual tidak diklaim telah ditinjau.
+- `assets/sneat/img/icons/brands/twitter.png` — aset gambar biner template Sneat; nama/path mengidentifikasi kelompok avatar, background, elemen, ikon, ilustrasi, atau preview layout. Konten visual individual tidak diklaim telah ditinjau.
+- `assets/sneat/img/icons/unicons/cc-primary.png` — aset gambar biner template Sneat; nama/path mengidentifikasi kelompok avatar, background, elemen, ikon, ilustrasi, atau preview layout. Konten visual individual tidak diklaim telah ditinjau.
+- `assets/sneat/img/icons/unicons/cc-warning.png` — aset gambar biner template Sneat; nama/path mengidentifikasi kelompok avatar, background, elemen, ikon, ilustrasi, atau preview layout. Konten visual individual tidak diklaim telah ditinjau.
+- `assets/sneat/img/icons/unicons/chart-success.png` — aset gambar biner template Sneat; nama/path mengidentifikasi kelompok avatar, background, elemen, ikon, ilustrasi, atau preview layout. Konten visual individual tidak diklaim telah ditinjau.
+- `assets/sneat/img/icons/unicons/chart.png` — aset gambar biner template Sneat; nama/path mengidentifikasi kelompok avatar, background, elemen, ikon, ilustrasi, atau preview layout. Konten visual individual tidak diklaim telah ditinjau.
+- `assets/sneat/img/icons/unicons/paypal.png` — aset gambar biner template Sneat; nama/path mengidentifikasi kelompok avatar, background, elemen, ikon, ilustrasi, atau preview layout. Konten visual individual tidak diklaim telah ditinjau.
+- `assets/sneat/img/icons/unicons/wallet-info.png` — aset gambar biner template Sneat; nama/path mengidentifikasi kelompok avatar, background, elemen, ikon, ilustrasi, atau preview layout. Konten visual individual tidak diklaim telah ditinjau.
+- `assets/sneat/img/icons/unicons/wallet.png` — aset gambar biner template Sneat; nama/path mengidentifikasi kelompok avatar, background, elemen, ikon, ilustrasi, atau preview layout. Konten visual individual tidak diklaim telah ditinjau.
+- `assets/sneat/img/illustrations/girl-doing-yoga-light.png` — aset gambar biner template Sneat; nama/path mengidentifikasi kelompok avatar, background, elemen, ikon, ilustrasi, atau preview layout. Konten visual individual tidak diklaim telah ditinjau.
+- `assets/sneat/img/illustrations/man-with-laptop.png` — aset gambar biner template Sneat; nama/path mengidentifikasi kelompok avatar, background, elemen, ikon, ilustrasi, atau preview layout. Konten visual individual tidak diklaim telah ditinjau.
+- `assets/sneat/img/illustrations/page-misc-error-light.png` — aset gambar biner template Sneat; nama/path mengidentifikasi kelompok avatar, background, elemen, ikon, ilustrasi, atau preview layout. Konten visual individual tidak diklaim telah ditinjau.
+- `assets/sneat/img/layouts/layout-container-light.png` — aset gambar biner template Sneat; nama/path mengidentifikasi kelompok avatar, background, elemen, ikon, ilustrasi, atau preview layout. Konten visual individual tidak diklaim telah ditinjau.
+- `assets/sneat/img/layouts/layout-fluid-light.png` — aset gambar biner template Sneat; nama/path mengidentifikasi kelompok avatar, background, elemen, ikon, ilustrasi, atau preview layout. Konten visual individual tidak diklaim telah ditinjau.
+- `assets/sneat/img/layouts/layout-without-menu-light.png` — aset gambar biner template Sneat; nama/path mengidentifikasi kelompok avatar, background, elemen, ikon, ilustrasi, atau preview layout. Konten visual individual tidak diklaim telah ditinjau.
+- `assets/sneat/img/layouts/layout-without-navbar-light.png` — aset gambar biner template Sneat; nama/path mengidentifikasi kelompok avatar, background, elemen, ikon, ilustrasi, atau preview layout. Konten visual individual tidak diklaim telah ditinjau.
+
+- **Hasil pemeriksaan:** 49 path gambar ditemukan pada Git tree branch `main` saat batch ini dikerjakan.
+- **Batasan:** isi biner tidak dapat dibaca sebagai source UTF-8 melalui pembaca file teks. Untuk analisis visual diperlukan pengambilan/preview gambar; belum dilakukan dalam batch ini.
