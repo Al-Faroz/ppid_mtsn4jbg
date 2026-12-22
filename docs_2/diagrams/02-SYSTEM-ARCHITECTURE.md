@@ -18,6 +18,7 @@ flowchart TB
     end
   end
   DB[("MySQL-compatible DB / InnoDB")]
+  OUT["Transactional Cache Invalidation Outbox"]
   Media[("Persistent Media Storage")]
   Drive["Google Drive API"]
   YT["YouTube IFrame API"]
@@ -28,6 +29,8 @@ flowchart TB
   Application --> Domain
   Domain --> Persistence
   Persistence <--> DB
+  Application --> OUT
+  OUT <--> DB
   Application --> Render
   Render --> Adapters
   Adapters <--> Media
@@ -42,7 +45,7 @@ flowchart TB
 3. **Application:** use case dan transaksi; contoh SavePageLayout, ReorderNavigation, CreateObjectFromPage, PublishPage, DeleteObject.
 4. **Domain:** aturan Page, Navigation, PageBlock, Object, Media, Identity, SiteSettings, Audit.
 5. **Infrastructure:** MySQL repositories, filesystem storage, Google Drive client, YouTube embed metadata, cache, mail.
-6. **Rendering:** PageRenderer dan ObjectRendererRegistry; HTML dasar dirender di server.
+6. **Rendering:** PageRenderer dan ObjectRendererRegistry; HTML dasar dirender di server. Cache invalidation uses a transactional outbox: enqueue in the same DB transaction, process after commit, and bypass affected cache while a job remains pending.
 
 ## 3. Modul domain
 - Identity & Access
@@ -65,12 +68,12 @@ flowchart TB
 - Modul lain tidak mengubah tabel modul lain secara langsung; gunakan use case/contract.
 
 ## 5. Alur kritis
-- **Save page:** validate page + blocks → authorize → transaction → replace/reorder blocks → persist media references → audit → commit.
-- **Create object from page:** validate type/config → transaction → create ObjectInstance + PageBlock → audit → commit.
-- **Reorder navigation:** validate full tree/no cycle/parent constraints → transaction → update positions/parent → audit → commit.
-- **Publish:** authorize → validate publishability → transaction → set status/actor/time → invalidate cache → audit → commit.
-- **Delete object:** lock instance → check PageBlock references → reject if referenced → transaction delete/deactivate → audit.
-- **Preview:** authorize preview → same renderer, draft context, no public cache/write.
+- **Save page:** validate page + blocks → authorize → transaction → replace/reorder blocks → persist media references → write Audit Event + enqueue cache invalidation in the same transaction → commit → process invalidation after commit.
+- **Create object from page:** validate type/config → transaction → create ObjectInstance + PageBlock → write Audit Event + enqueue cache invalidation in the same transaction → commit → process invalidation after commit.
+- **Reorder navigation:** validate full tree/no cycle/parent constraints → transaction → update positions/parent → write Audit Event + enqueue cache invalidation in the same transaction → commit → process invalidation after commit.
+- **Publish/unpublish:** authorize → validate publishability → transaction → set status/actor/time → write Audit Event + enqueue cache invalidation in the same transaction → commit → process invalidation after commit.
+- **Trash/restore/purge:** lock entity → check blocking references and conflicts → transactionally set/clear Trash metadata or permanently purge → write Audit Event in same transaction → process cache invalidation after commit. Audit history is never purged.
+- **Preview:** authorize preview → load saved Draft snapshot only (unsaved browser state is not used) → same renderer, protected draft context, no public cache/write.
 
 ## 6. Rendering
 - Public HTML, page title, canonical metadata, and object markup are server-rendered.
@@ -80,4 +83,4 @@ flowchart TB
 - Preview uses identical renderer with draft access guard.
 
 ## 7. Deployment target
-cPanel hosting dengan Apache/LiteSpeed, PHP 8.2 minimum, dan database MySQL-compatible yang disediakan hosting. Hosting dikelola user; CMS LT tidak mensyaratkan akses root atau konfigurasi VPS. Document root mengekspos folder CI4 `public`. Jika custom document root tidak tersedia, source, `.env`, `vendor`, dan media privat diletakkan di luar `public_html`; hanya entry point dan aset publik yang diekspos. Vite assets dibangun sebelum upload.
+cPanel hosting dengan Apache/LiteSpeed, PHP 8.2 local compatibility minimum, dan database MySQL-compatible yang disediakan hosting. Hosting dikelola user; CMS LT tidak mensyaratkan akses root atau konfigurasi VPS. Document root mengekspos folder CI4 `public`. Jika custom document root tidak tersedia, source, `.env`, `vendor`, dan media privat diletakkan di luar `public_html`; hanya entry point dan aset publik yang diekspos. Vite assets dibangun sebelum upload.
