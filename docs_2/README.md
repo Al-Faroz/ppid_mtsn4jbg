@@ -19,7 +19,7 @@ Dokumentasi produk, kebutuhan, rancangan, keputusan, dan pengujian CMS LT. Proye
 8. [ERD](diagrams/04-ENTITY-RELATIONSHIP.md)
 
 ## Rekomendasi stack V1
-CodeIgniter 4.7.7 + PHP 8.4; MySQL 8.4 LTS; Vite 8.x; server-side rendering; local persistent media storage via adapter; Linux VPS + Nginx/PHP-FPM. Statusnya rekomendasi rancangan, bukan persetujuan eksplisit atau bukti instalasi.
+CodeIgniter 4.7.7 dengan kompatibilitas PHP 8.2 (XAMPP 3.3.0 lokal); MySQL-compatible database; Vite 8.x; server-side rendering; local persistent media storage via adapter; deployment cPanel (Apache/LiteSpeed). Hosting dikelola user. Statusnya rekomendasi rancangan, bukan persetujuan eksplisit atau bukti instalasi.
 
 ## Keputusan produk yang telah disetujui
 - Single-site.
