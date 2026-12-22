@@ -79,7 +79,7 @@ Keputusan tersebut tidak boleh diubah tanpa persetujuan baru dan pencatatan pada
 | Area | Baseline rancangan | Status |
 |---|---|---|
 | Backend | CodeIgniter 4.7.7 | Rekomendasi TDR; belum persetujuan eksplisit pemilik |
-| Runtime | PHP 8.2 compatibility floor untuk XAMPP lokal; PHP 8.4.1+ production direkomendasikan | Batas lokal dari pemilik; production mengikuti siklus security support |
+| Runtime | PHP 8.2 compatibility floor untuk XAMPP lokal; PHP 8.4.1+ production direkomendasikan (PHP 8.5 preferred bila tersedia) | Batas lokal dari pemilik; production mengikuti siklus security support |
 | Database | MySQL 8.4 LTS, InnoDB, utf8mb4 | Rekomendasi TDR; versi hosting perlu verifikasi |
 | Frontend build | Vite 8.x; JS modules, TypeScript untuk modul kompleks | Rekomendasi TDR |
 | Rendering | Server-side rendering CI4 | Rekomendasi arsitektur |
@@ -116,6 +116,8 @@ Prinsip lintas modul:
 - PageRenderer digunakan untuk public render dan protected preview. Preview hanya membaca Draft tersimpan, tidak mengubah status publikasi, tidak masuk cache publik, dan tidak dapat diakses publik.
 - External Provider dan Storage diakses melalui adapter/allowlist; error provider tidak disamarkan menjadi data kosong.
 - Operasi multi-entitas menggunakan transaksi; operasi kritis yang diaudit menulis Audit Event secara konsisten.
+- Trash adalah kemampuan lifecycle lintas modul, bukan bounded context terpisah.
+- Mutasi sensitif menulis Audit Event dan cache invalidation job dalam transaksi yang sama; invalidasi diproses setelah commit. Jika gagal, job tetap pending dan renderer melewati cache scope terdampak sampai retry berhasil.
 - Penghapusan Object/Media memeriksa relasi dan tidak meninggalkan orphan.
 - Rendering publik server-side; JS hanya untuk interaksi yang memerlukannya.
 
