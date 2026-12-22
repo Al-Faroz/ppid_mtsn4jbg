@@ -5,7 +5,8 @@ Dokumentasi produk, kebutuhan, rancangan, keputusan, dan pengujian CMS LT. Proye
 ## Status
 - Tahap 1: inventaris sumber selesai.
 - Tahap 2: baseline produk/kebutuhan tersedia.
-- Tahap 3: delapan keluaran rancangan teknis telah direvisi menjadi baseline konkret; rekomendasi stack dan ERD fisik V1 telah ditulis.
+- Tahap 3: delapan keluaran rancangan teknis tersedia dan telah diselaraskan dengan PHP 8.2 lokal serta deployment cPanel.
+- Tahap 4: sembilan keluaran pedoman UI/UX, layout, design system, responsif, workflow, IA, activity, sequence, dan lifecycle telah disusun sebagai baseline desain V1.
 - Belum ada implementasi aplikasi CMS LT yang diklaim.
 
 ## Hasil Tahap 3
@@ -18,8 +19,19 @@ Dokumentasi produk, kebutuhan, rancangan, keputusan, dan pengujian CMS LT. Proye
 7. [Module & Component](diagrams/03-MODULE-COMPONENT.md)
 8. [ERD](diagrams/04-ENTITY-RELATIONSHIP.md)
 
-## Rekomendasi stack V1
-CodeIgniter 4.7.7 dengan kompatibilitas PHP 8.2 (XAMPP 3.3.0 lokal); MySQL-compatible database; Vite 8.x; server-side rendering; local persistent media storage via adapter; deployment cPanel (Apache/LiteSpeed). Hosting dikelola user. Statusnya rekomendasi rancangan, bukan persetujuan eksplisit atau bukti instalasi.
+## Hasil Tahap 4
+1. [UI/UX Guidelines](specifications/03-UI-UX-GUIDELINES.md)
+2. [Layout Specification](specifications/04-LAYOUT-SPECIFICATION.md)
+3. [Design System](specifications/05-DESIGN-SYSTEM.md)
+4. [Workflow Specification](specifications/06-WORKFLOW-SPECIFICATION.md)
+5. [Responsive Specification](specifications/11-RESPONSIVE-SPECIFICATION.md)
+6. [Information Architecture](diagrams/05-INFORMATION-ARCHITECTURE.md)
+7. [Activity / Workflow Diagrams](diagrams/06-ACTIVITY-WORKFLOW.md)
+8. [Sequence Diagrams](diagrams/07-SEQUENCE-DIAGRAM.md)
+9. [State Lifecycle](diagrams/08-STATE-LIFECYCLE.md)
+
+## Baseline teknis
+CodeIgniter 4.7.7 dengan kompatibilitas PHP 8.2 (XAMPP 3.3.0 lokal); MySQL 8.4 LTS sebagai baseline rancangan; Vite 8.x; server-side rendering; local persistent media storage via adapter; deployment cPanel (Apache/LiteSpeed). Hosting dikelola user.
 
 ## Keputusan produk yang telah disetujui
 - Single-site.
@@ -32,4 +44,4 @@ CodeIgniter 4.7.7 dengan kompatibilitas PHP 8.2 (XAMPP 3.3.0 lokal); MySQL-compa
 - 14 jenis Objek dan mapping dependency sesuai catatan keputusan.
 
 ## Prinsip kerja
-Baca Master, catatan progres, dan sumber terkait sebelum perubahan. Jangan mengulang pertanyaan yang sudah dijawab. Jangan mengarang data produksi. Jangan klaim tes/implementasi tanpa bukti. Pertahankan histori dan struktur dokumen.
+Jangan mengulang pertanyaan yang sudah dijawab. Jangan mengarang data produksi. Jangan klaim tes/implementasi tanpa bukti. Pertahankan histori dan struktur dokumen.
