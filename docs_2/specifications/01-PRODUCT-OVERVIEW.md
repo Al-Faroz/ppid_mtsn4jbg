@@ -87,7 +87,7 @@ Baseline teknis yang direkomendasikan pada Tahap 3 dan dipakai sebagai dasar ran
 
 Status CodeIgniter, MySQL, Vite, dan pola media adalah rekomendasi baseline teknis, bukan persetujuan eksplisit pemilik. Versi, lisensi, compatibility, dan security advisory dikunci ulang saat scaffold. CKEditor 5 memerlukan keputusan jalur lisensi sebelum distribusi/produksi. Google Drive, YouTube, dan embed hanya digunakan pada jenis terkait dengan provider allowlist dan validasi sumber aman.
 
-CMS LT tidak mewarisi stack, schema, atau requirement PPID secara otomatis. PHP 8.2 adalah kompatibilitas lokal XAMPP; PHP 8.2 mencapai akhir security support 31 Desember 2026 sehingga production sebaiknya memakai PHP 8.3+ jika tersedia. cPanel 138.0.46 adalah versi panel; ketersediaan PHP/MySQL ditentukan provider/administrator hosting.
+CMS LT tidak mewarisi stack, schema, atau requirement PPID secara otomatis. PHP 8.2 adalah kompatibilitas lokal XAMPP; PHP 8.2 mencapai akhir security support 31 Desember 2026 sehingga production sebaiknya memakai PHP 8.4.1+ jika tersedia. cPanel 138.0.46 adalah versi panel; ketersediaan PHP/MySQL ditentukan provider/administrator hosting.
 
 ## 7. Constraint dan isu terbuka
 | Topik | Status |
