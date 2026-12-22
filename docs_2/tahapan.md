@@ -39,17 +39,14 @@
 4. Test Case Register — skenario terhubung FR/AC/threat untuk auth, Page, Navigation, Object, Media, public renderer, security, deployment, responsive, accessibility.
 **Batas:** seluruh test case Not Ready sampai source aplikasi dan environment tersedia. Tidak ada deployment, audit runtime, backup/restore drill, atau test aplikasi yang diklaim.
 
-## Tahap 6 — Implementasi aplikasi
-- Scaffold CI4, Composer/NPM manifests, Vite, env template, CI workflow.
-- Buat migration schema fisik, seed sistem minimum, auth/permission, test database terisolasi.
-- PoC Editor.js + CKEditor 5 dengan license gate.
-- Implementasikan Storage Adapter, renderer, dan integration contracts.
-- Jalankan automated test, security checks, browser acceptance, dan review.
-
-## Tahap 6 — Implementasi bertahap dan acceptance
-- Implementasikan modul sesuai dependency order.
-- Uji use case, akses role, transaksi, rendering publik, responsive UI, dan aksesibilitas.
-- Acceptance pemilik sebelum rilis.
+## Tahap 6 — Implementasi aplikasi, pengujian, dan acceptance
+1. Scaffold CI4, Composer/NPM manifests, Vite, env template, dan CI workflow.
+2. Buat migration schema fisik, seed sistem minimum, auth/permission, serta test database terisolasi.
+3. PoC Editor.js + CKEditor 5 dengan license gate.
+4. Implementasikan Storage Adapter, renderer, dan integration contracts.
+5. Implementasikan modul sesuai dependency order.
+6. Jalankan automated test, security checks, browser acceptance, responsive/accessibility checks, dan review.
+7. Lakukan release rehearsal, backup/restore verification, dan acceptance pemilik sebelum rilis.
 
 ## Aturan
 Tahap dokumentasi, implementasi, pengujian, dan acceptance adalah status terpisah. Tahap tidak dinyatakan selesai hanya karena rencana ditulis.
