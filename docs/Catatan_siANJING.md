@@ -536,3 +536,51 @@ Batch ini dibaca langsung dari isi file di branch `main`. Catatan berikut bukan 
 | Tests / Scripts / CI | Belum dibaca |
 
 **Batch berikutnya:** Controller Manager. Dibaca per domain, dimulai Dashboard dan Media, kemudian Halaman/Editor, Objek/Embed, Item Konten, Master, dan Preview.
+
+
+## 16. Log pembacaan aktual — Batch 6 (Manager: Dashboard dan Media Library)
+
+### `app/Controllers/Manager/DashboardController.php`
+- **Kategori:** controller manager.
+- **Fungsi:** menyajikan dashboard administrasi dan ringkasan sistem.
+- **Isi aktual:** index menghitung halaman aktif, halaman publish/draft, objek aktif, media, menu/submenu aktif, dan total mockup pada halaman/objek/struktur organisasi. Mengambil sinkronisasi WordPress dan SAPA terbaru serta 8 aktivitas audit terbaru. system hanya mengembalikan view manager/system. Helper private menghitung row tanpa deleted_at, status, mockup, dan sinkronisasi terbaru.
+- **Relasi:** route manager dan manager/system; tabel halaman, objek, file, menu, sub_menu, struktur_organisasi, wp_log_sinkron, sapa_log_sinkron, log_audit; view manager/dashboard dan manager/system.
+- **Catatan:** route system memakai SuperAdminOnly; index dashboard memakai group superadmin/operator. Ringkasan hanya query baca.
+- **Status:** selesai dibaca lengkap.
+
+### `app/Controllers/Manager/MediaController.php`
+- **Kategori:** controller manager dan endpoint publik media.
+- **Fungsi:** mengelola Media Library, upload, pencarian picker editor, metadata, soft delete, restore, dan delivery gambar publik.
+- **Isi aktual:**
+  - Konstanta upload maksimum 5 MB; MIME yang diizinkan JPEG/PNG/GIF/WebP.
+  - index menampilkan media lokal aktif dengan pencarian judul/alt, pagination 25 per halaman, serta sampai 50 arsip terhapus.
+  - search menyediakan picker gambar untuk editor, mengambil metadata terpilih saja, pagination 24 item, dan membentuk URL `/media/{id}`.
+  - upload mendukung respons JSON atau redirect; validasi file, judul, alt, ukuran, MIME, dimensi maksimum 6000×6000 dan 20 megapiksel. File disimpan dengan nama acak ke writable/uploads/media. Record database dan AuditLogger ditulis dalam transaksi; bila gagal, transaksi dibatalkan dan file fisik dibersihkan.
+  - update mengunci row file aktif dengan `FOR UPDATE`, memperbarui judul/alt, mencatat audit, dan commit dalam transaksi.
+  - delete mengunci row media aktif, menghitung referensi dari halaman_blok_media, halaman og_file_id, item_konten, struktur_organisasi, cache WordPress, serta setting logo/favicon/landing hero/Open Graph. Jika masih dipakai, penghapusan ditolak. Jika tidak, memakai soft delete dan audit dalam transaksi.
+  - restore mengunci row arsip, memverifikasi path tetap di media directory, file fisik ada, MIME sesuai, ukuran/dimensi/pixel sesuai batas, lalu menghapus deleted_at dan mencatat audit dalam transaksi.
+  - show hanya menyajikan record lokal aktif dengan MIME allowlist; memvalidasi prefix path, realpath di bawah media root, ukuran, MIME, dimensi, dan isi file sebelum mengirim inline dengan nosniff, CSP sandbox, dan cache 1 jam.
+- **Relasi:** Routes.php, AuditLogger, tabel file, halaman_blok_media, halaman, item_konten, struktur_organisasi, wp_cache_post, settings; view manager/media/index dan editor picker.
+- **Catatan:** operasi upload/update/delete/restore menggunakan transaksi dan audit. Delete melindungi referensi media dari penghapusan; restore dan delivery memeriksa ulang file fisik, tidak hanya mempercayai metadata database.
+- **Status:** selesai dibaca lengkap.
+
+## 17. Rekap kemajuan setelah Batch 6
+
+| Area | Status |
+|---|---|
+| Peta repository | Selesai |
+| Konfigurasi inti terpilih | Selesai untuk file yang tercatat |
+| Filters dan BaseController | Selesai |
+| Libraries dan Contracts | Selesai |
+| Controller publik | Selesai |
+| Manager Dashboard dan Media | Selesai |
+| Manager Halaman/Editor | Belum dibaca |
+| Manager Objek/Embed | Belum dibaca |
+| Manager Item Konten | Belum dibaca |
+| Manager Master dan Page Preview | Belum dibaca |
+| Services / Commands | Belum dibaca |
+| Database / Models / Seeds | Belum dibaca |
+| Views / CSS / JS | Belum dibaca |
+| Tests / Scripts / CI | Belum dibaca |
+
+**Batch berikutnya:** Manager Halaman/Editor. Karena controllernya panjang, pembacaan dan catatan dapat dipecah per rentang method, tetapi satu file baru boleh dinyatakan selesai setelah seluruh isi file dibaca.
