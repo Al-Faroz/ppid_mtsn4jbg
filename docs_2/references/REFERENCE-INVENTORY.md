@@ -43,7 +43,7 @@ Urutan penggunaan:
 - Tree SHA snapshot tersebut: `37c588a11e74d5cce6fd72a61ff5392f5284d788`
 - Commit dokumentasi inventaris terbaru: lihat riwayat Git folder `docs_2/`.
 
-Git tree pada snapshot awal memuat **417 file/blob dan 97 direktori**. Jumlah direkonsiliasi: 400 blob di subtree yang dirinci di bawah, 16 blob root-level, dan 1 blob di .github/, total 417. Rincian blob:
+Git tree pada snapshot awal memuat **417 file/blob dan 97 direktori**. Jumlah direkonsiliasi: 400 blob pada subtree selain .github, 1 blob di .github/, dan 16 blob root-level, total 417. Rincian blob:
 
 | Area | File/blob | Keterangan |
 |---|---:|---|
