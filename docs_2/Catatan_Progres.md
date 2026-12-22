@@ -5,8 +5,8 @@
 ## Status terakhir
 
 - **Tanggal:** 22 Desember 2026
-- **Tahap:** Tahap 2 — Rekonsiliasi keputusan pemilik
-- **Status:** **Empat keputusan utama Tahap 2 telah diterapkan pada spesifikasi terkait; rincian lain tidak diubah.**
+- **Tahap:** Tahap 3 — Perancangan sistem dan arsitektur
+- **Status:** **Delapan keluaran rancangan Tahap 3 telah ditulis dan disimpan; masih draft, menunggu review dan keputusan teknologi final.**
 - **Repository sementara:** `Al-Faroz/ppid_mtsn4jbg`, folder `docs_2/`.
 - **Commit pemulihan struktur:** `d9b1c4cbfae6f38ddf14bbbdfc7e9d890f1d646b`.
 - **Hasil:** 34 file asli dipulihkan; inventaris sumber, batas pemakaian, snapshot repository, komponen kode inti, skema SQL, dependency, serta batas verifikasi dicatat di [REFERENCE-INVENTORY.md](references/REFERENCE-INVENTORY.md).
@@ -74,6 +74,44 @@ Mulai Tahap 2 — Perumusan Produk dan Kebutuhan, dengan mengolah sumber percaka
 
 ### Batas perubahan
 Tidak mengubah keputusan lain yang belum disepakati. Detail seperti model teknis RBAC, multi-role per akun, hak audit/integrasi, jadwal publikasi, revisi/rollback, SEO, stack, database, hosting, dan storage tetap TBD. Tidak ada source aplikasi, database, dependency, atau data runtime yang diubah. Tidak ada test aplikasi yang dijalankan.
+
+## 2026-12-22 — Tahap 3 — Perancangan Sistem dan Arsitektur
+
+### Target
+Menyusun delapan keluaran rancangan teknis CMS LT berdasarkan keputusan Tahap 2 dan catatan diskusi yang relevan, tanpa mewarisi stack/schema CMS PPID secara otomatis.
+
+### Pekerjaan aktual
+1. Membaca Master Dokumen Utama CMS LT, Product Overview, Functional Requirements, Role & Permission Matrix, Data & Content Rules, Acceptance Criteria, Reference Inventory, dan Catatan_siANJING_ke-2.md.
+2. Memisahkan keputusan produk yang telah disetujui (single-site, dua role internal, direct publish/delete, Draft/Terbit, Editor.js + CKEditor 5, SortableJS, dan mapping kandidat dependency Objek) dari proposal arsitektur/teknologi.
+3. Menyusun Technical Standards untuk domain, API, security, transaksi, editor, media, testing, dan operasi.
+4. Menyusun Dependency Register untuk 14 jenis Objek dan dependency lintas fitur. Versi, lisensi, maintenance, compatibility, dan security advisory diberi status perlu verifikasi; tidak ada klaim package terpasang.
+5. Menyusun ADR-001–ADR-011 dan TDR-001–TDR-009. Keputusan langsung dari pemilik diberi status Accepted; usulan teknis tetap Proposed/TBD.
+6. Menggambar System Context dan System Architecture dengan aktor dan integrasi yang didukung sumber; modular monolith dan server-side rendering ditandai proposal.
+7. Menyusun Module & Component dengan ownership domain, kontrak antarmodul, use case, dan batas transaksi.
+8. Menyusun ERD konseptual/logis awal; tidak membuat schema fisik dan tidak menyalin ERD/database PPID.
+9. Memperbarui README, roadmap, Master index, Changelog, dan jurnal progres.
+
+### Dokumen yang diperbarui
+- specifications/08-DEPENDENCY-REGISTER.md
+- specifications/09-TECHNICAL-STANDARDS.md
+- decisions/ARCHITECTURE-DECISIONS.md
+- decisions/TECHNOLOGY-DECISIONS.md
+- decisions/CHANGELOG-DECISIONS.md
+- diagrams/01-SYSTEM-CONTEXT.md
+- diagrams/02-SYSTEM-ARCHITECTURE.md
+- diagrams/03-MODULE-COMPONENT.md
+- diagrams/04-ENTITY-RELATIONSHIP.md
+- README.md, Master_Dokumen_Utama.md, tahapan.md, CHANGELOG.md, Catatan_Progres.md
+
+### Keputusan dan isu terbuka
+- Accepted: single-site; Page terpisah dari Navigation; Object Instance reusable terpisah dari placement; Draft/Terbit tanpa approval; arah Editor.js + CKEditor 5; SortableJS; mapping kandidat dependency 14 Objek.
+- Proposed: modular monolith; satu backend untuk management/public; registry + JSON config tervalidasi; provider adapter; transaksi kritis; protected preview; storage abstraction.
+- Belum diputuskan: framework, database, frontend build tool, storage provider, hosting/web server, tipe ID, detail relasi Navigation, multi-role akun, strategi Media Usage/FK, retensi audit, SEO field, revision/rollback.
+- Perlu verifikasi: versi, lisensi, maintenance, compatibility, advisories, dan biaya semua dependency; terutama lisensi CKEditor 5 serta fitur/plugin.
+- Tidak ada source aplikasi, database, dependency, atau konfigurasi runtime yang diubah. Tidak ada migration, PoC, PHPUnit, CI, browser test, deployment, atau uji lisensi yang dijalankan.
+
+### Status
+Delapan dokumen rancangan Tahap 3 tersedia sebagai draft untuk review. Tahap 3 belum dapat dinyatakan final/accepted sampai proposal arsitektur dan keputusan teknologi yang memerlukan pemilik diselesaikan serta dependency diverifikasi.
 
 ## Aturan pencatatan
 
