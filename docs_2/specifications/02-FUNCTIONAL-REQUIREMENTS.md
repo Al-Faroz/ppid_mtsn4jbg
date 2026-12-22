@@ -106,7 +106,7 @@ MUST = kebutuhan baseline dari keputusan/tujuan tercatat; SHOULD = kebutuhan pen
 | NFR-005 | Usability | Status simpan, preview, error, dan perubahan belum tersimpan terlihat. | Draft |
 | NFR-006 | Privasi | Minimisasi data pribadi; akses dan retensi sesuai tujuan. | Draft |
 | NFR-007 | Pemeliharaan | Jenis Objek baru tidak membuat placement/penyimpanan paralel tanpa alasan. | Draft |
-| NFR-008 | Kompatibilitas | Browser, perangkat, dan runtime target ditetapkan sebelum implementasi. | TBD |
+| NFR-008 | Kompatibilitas | Runtime baseline PHP 8.2; browser dan viewport mengikuti matriks pada Responsive Specification dan Test Strategy. Kompatibilitas database target diverifikasi sebelum deployment. | Baseline rancangan; uji implementasi belum dilakukan |
 | NFR-009 | Performa | Target respons dan volume data ditetapkan setelah profil penggunaan tersedia. | TBD |
 | NFR-010 | Operasional | SLA, backup, RPO/RTO, restore ditetapkan pada tahap operasional. | TBD |
 
