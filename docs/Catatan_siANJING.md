@@ -2488,3 +2488,38 @@ Daftar berikut ditulis eksplisit agar setiap path binary yang ada di repository 
 - **Relasi:** konfigurasi `Config\\Database`, skema SQL aplikasi, tabel CMS, integrasi WordPress/SAPA/Google Drive.
 - **Catatan:** test hanya memeriksa daftar tabel dan keberadaan/ketiadaan kolom yang disebut; tidak memvalidasi seluruh tipe kolom, foreign key, index, atau isi data.
 - **Status:** selesai dibaca; test tidak dijalankan pada batch ini.
+
+
+## 62. Batch 44 — Pembacaan test session dan konfigurasi akses admin
+
+### `tests/session/ExampleSessionTest.php`
+- **Kategori:** test session contoh CI4.
+- **Fungsi:** memeriksa operasi dasar penyimpanan dan pembacaan nilai melalui service session.
+- **Isi aktual:** mengambil service `session`, menyimpan nilai integer `123` pada key `logged_in`, lalu memastikan pembacaan key tersebut menghasilkan nilai integer yang sama.
+- **Relasi:** service session CI4 dan konfigurasi session aplikasi.
+- **Catatan:** ini hanya smoke test operasi set/get; tidak menguji autentikasi, expiry, regenerasi ID, atau kebijakan session admin PPID.
+- **Status:** selesai dibaca; tidak dijalankan pada batch ini.
+
+### `tests/unit/AdminAuthConfigurationTest.php`
+- **Kategori:** unit test konfigurasi autentikasi.
+- **Fungsi:** mengunci beberapa keputusan konfigurasi Shield untuk autentikasi admin PPID.
+- **Isi aktual:** test pertama memastikan registrasi publik dan magic-link login dinonaktifkan serta opsi remember-me bernilai false. Test kedua memastikan group `superadmin` dan `operator` tersedia, default group adalah `operator`, dan matrix permission Operator memuat `admin.access`.
+- **Relasi:** `Config\\Auth` dan `Config\\AuthGroups`.
+- **Catatan:** test ini memeriksa properti konfigurasi yang disebut; tidak menguji proses login aktual atau seluruh permission masing-masing role.
+- **Status:** selesai dibaca; tidak dijalankan pada batch ini.
+
+### `tests/unit/AdminRouteConfigurationTest.php`
+- **Kategori:** unit test kontrak route dan filter admin.
+- **Fungsi:** memastikan deklarasi route manager memakai filter session/role yang diharapkan, logout hanya menerima POST, login memakai throttle, dan alias filter tersedia.
+- **Isi aktual:** membaca teks `app/Config/Routes.php` lalu mencari deklarasi filter manager `session`, `ppidSession`, dan `group:superadmin,operator`; mencari filter `superadminOnly`; serta memastikan teks `sync-album` ada. Test berikutnya memeriksa route POST logout dan filter login `auth-rates` bersama `loginAttemptThrottle`. Test terakhir membuat konfigurasi `Filters` dan memastikan alias `session`, `group`, `auth-rates`, `ppidSession`, `loginAttemptThrottle`, serta `superadminOnly` terdaftar.
+- **Relasi:** `app/Config/Routes.php`, `app/Config/Filters.php`, dan filter Shield/custom.
+- **Catatan:** sebagian assertion berbasis pencarian substring pada source route, bukan simulasi request HTTP; test ini mengunci keberadaan deklarasi, bukan membuktikan seluruh rantai otorisasi runtime.
+- **Status:** selesai dibaca; tidak dijalankan pada batch ini.
+
+### `tests/unit/AdminSessionPolicyTest.php`
+- **Kategori:** unit test kebijakan session admin.
+- **Fungsi:** memeriksa batas idle dan batas umur absolut session serta penanganan timestamp tidak valid.
+- **Isi aktual:** memastikan session belum expired pada timestamp contoh sebelum batas idle; expired tepat pada 30 menit tidak aktif; expired tepat pada delapan jam umur absolut; timestamp login nol dianggap expired; dan timestamp aktivitas yang berada di masa depan terhadap waktu sekarang dianggap expired.
+- **Relasi:** `App\\Libraries\\AdminSessionPolicy` dan filter `AdminSessionTimeout`.
+- **Catatan:** angka uji menunjukkan batas idle 1.800 detik dan umur absolut 28.800 detik. Test menguji policy murni dengan timestamp yang diberikan, bukan integrasi filter/session penuh.
+- **Status:** selesai dibaca; tidak dijalankan pada batch ini.
