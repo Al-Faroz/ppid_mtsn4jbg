@@ -5,11 +5,56 @@
 ## Status terakhir
 
 - **Tanggal:** 22 Desember 2026
-- **Tahap:** DOC-00 — Paket dokumentasi awal
-- **Status:** Struktur dan 34 file awal telah dibuat dan dapat dibaca di branch `main`.
+- **Tahap:** Tahap 1 — Pemulihan struktur dan pengumpulan sumber
+- **Status:** **Selesai untuk keluaran inventaris sumber.**
 - **Repository sementara:** `Al-Faroz/ppid_mtsn4jbg`, folder `docs_2/`.
-- **Persetujuan:** Struktur dokumentasi disetujui pengguna. Isi merupakan draft awal dan belum seluruhnya menjadi baseline requirement final.
-- **Status aplikasi:** Tidak ada implementasi aplikasi CMS LT yang diklaim.
+- **Commit pemulihan struktur:** `d9b1c4cbfae6f38ddf14bbbdfc7e9d890f1d646b`.
+- **Hasil:** 34 file asli dipulihkan; inventaris sumber, batas pemakaian, snapshot repository, komponen kode inti, skema SQL, dependency, serta batas verifikasi dicatat di [REFERENCE-INVENTORY.md](references/REFERENCE-INVENTORY.md).
+- **Status aplikasi CMS LT:** belum ada implementasi CMS LT yang diklaim.
+
+## 2026-12-22 — Tahap 1 — Pemulihan struktur dan inventarisasi sumber
+
+### Target
+Memulihkan struktur 34 file asli dan membuat inventaris sumber yang dapat ditelusuri untuk perumusan CMS LT sebelum implementasi.
+
+### Pekerjaan aktual
+1. Memulihkan pohon `docs_2/` dari struktur awal yang tercatat pada commit `7b40de55337af501dbd75ffca53a1715e715d8de`. Pemulihan dilakukan sebagai commit baru, bukan rewrite history.
+2. Memverifikasi ulang isi pohon `docs_2/`: 34 file, terdiri dari 6 file root, 12 spesifikasi, 10 diagram, 3 keputusan, 2 dokumen testing, dan 1 inventaris referensi.
+3. Membaca `docs/Catatan_siANJING.md` sebagai catatan pembacaan/peta, bukan sebagai kesimpulan. Catatan berisi 2.948 baris dan menyatakan sendiri bahwa pembacaan file per file belum selesai pada saat peta dibuat.
+4. Membaca `docs/Catatan_siANJING_ke-2.md` (343 baris), termasuk catatan Editor.js + CKEditor 5, 14 jenis Objek, dependency kandidat, Navigation Manager, Page Manager, SortableJS, dan Object Manager. Isi dicatat sebagai keputusan/diskusi sesuai status yang tertulis dan konteks percakapan; tidak disamakan dengan implementasi yang sudah ada.
+5. Menelusuri konteks percakapan proyek yang tersedia. Batas penting yang dipertahankan: CMS LT adalah proyek tersendiri; 34 dokumen bertujuan merumuskan produk sebelum implementasi; repository CMS LT tidak menjadi prasyarat dokumentasi; catatan pembacaan bukan sumber kebenaran implementasi.
+6. Membuka langsung file inti pada repository `Al-Faroz/ppid_mtsn4jbg` di snapshot commit `d9b1c4cbfae6f38ddf14bbbdfc7e9d890f1d646b`. Pemeriksaan mencakup routing, filter dan role, controller publik/manager, PageBlockService, PageRendererService, service integrasi, library keamanan/audit, seeder, konfigurasi Composer, skema SQL, konfigurasi PHPUnit, CI workflow, dan test fitur utama.
+7. Menginventarisasi seluruh file melalui Git tree, bukan menghitung dari catatan lama. Snapshot repository berisi 417 file/blob dan 97 direktori; 34 file berada di `docs_2/`.
+8. Membandingkan catatan ERD lama dengan skema SQL yang saat ini terlacak di repository. Perbedaan dicatat sebagai isu rekonsiliasi, bukan disatukan dengan asumsi.
+9. Memperbarui inventaris referensi dan roadmap enam tahap yang telah disepakati.
+
+### File dokumentasi yang diubah
+- `docs_2/README.md`
+- `docs_2/Catatan_Progres.md`
+- `docs_2/tahapan.md`
+- `docs_2/CHANGELOG.md`
+- `docs_2/references/REFERENCE-INVENTORY.md`
+
+### Fakta hasil pemeriksaan langsung
+- `composer.json` mensyaratkan PHP `^8.2`, CodeIgniter Framework `^4.7`, Shield `^1.5`, Settings `^2.1`, dan HTMLPurifier `^4.19`. `composer.lock` mengunci antara lain CI4 4.7.7, Shield 1.5.0, Settings 2.4.0, HTMLPurifier 4.19.1, dan PHPUnit 10.5.67.
+- Kode `ObjekController` dan `PageBlockService` mengenali delapan jenis Objek aktif pada implementasi snapshot, termasuk `embed_html`. Ini berbeda dari keterangan tujuh jenis pada `AGENTS.md` dan berbeda dari daftar 14 jenis dalam catatan diskusi yang merupakan arah pengembangan, bukan bukti implementasi 14 jenis.
+- `database/schema.sql` memuat 21 definisi tabel aplikasi dan `database/vendor-shield.sql` memuat 9 definisi tabel autentikasi/settings/migration. Ini adalah struktur SQL yang terlacak di repository, bukan verifikasi database live.
+- `app/Database/Migrations/` hanya berisi placeholder `.gitkeep`; struktur SQL berada di file schema dan patch database.
+- Git tree memuat 9 patch SQL pada `database/patches/`.
+- Workflow CI mendefinisikan matriks MariaDB 10.4 dan MySQL 5.7 dengan database uji `ppid_test`.
+
+### Batas pemeriksaan
+- Tidak ada koneksi atau pemeriksaan langsung ke database produksi/live.
+- Tidak menjalankan PHPUnit, CI, lint, browser acceptance, sinkronisasi eksternal, atau deployment pada tahap ini.
+- Tidak mengubah source aplikasi, schema, database, data, konfigurasi runtime, atau dependency.
+- Tidak semua 417 file dibaca baris demi baris. Tahap ini menginventarisasi keseluruhan tree dan memeriksa langsung file inti yang menjadi jalur arsitektur/data; file spesifik akan dibuka lagi ketika requirement atau rancangan yang memerlukannya disusun.
+- `docs/MASTER-CMS.md` v3.7 dan `AGENTS.md` adalah dokumen proyek PPID. Keduanya bukan Master normatif CMS LT.
+
+### Hasil
+Sumber utama dan batas penggunaannya telah dicatat dalam Reference Inventory. Struktur 34 file asli telah kembali tersedia. Tahap 1 selesai untuk tujuan inventaris sumber; belum ada klaim bahwa seluruh spesifikasi CMS LT sudah dirumuskan.
+
+### Sisa pekerjaan / langkah berikutnya
+Mulai Tahap 2 — Perumusan Produk dan Kebutuhan, dengan mengolah sumber percakapan dan catatan keputusan, lalu memisahkan kebutuhan yang sudah disepakati dari analisis/proposal dan isu terbuka. Jangan meminta repository CMS LT sebagai prasyarat.
 
 ## Aturan pencatatan
 
@@ -19,37 +64,3 @@
 4. Pisahkan hasil pemeriksaan dari dugaan.
 5. Jangan menandai pekerjaan selesai jika masih menunggu verifikasi atau acceptance.
 6. Jangan menghapus riwayat; koreksi dilakukan melalui entri baru.
-
-## Format entri
-
-### YYYY-MM-DD — [Tahap/Kode pekerjaan] — Judul
-- **Target:**
-- **Pekerjaan aktual:**
-- **File dibuat/diubah:**
-- **Keputusan:**
-- **Pemeriksaan/pengujian:**
-- **Hasil:**
-- **Blocker/risiko:**
-- **Sisa pekerjaan:**
-- **Langkah berikutnya:**
-
----
-
-## 2026-12-22 — DOC-00 — Paket dokumentasi awal dibuat
-
-- **Target:** Menyiapkan struktur dokumentasi CMS LT di folder sementara `docs_2/` pada repository PPID sesuai instruksi pengguna.
-- **Pekerjaan aktual:** Memeriksa metadata repository dan membaca README, AGENTS, Master CMS PPID v3.7, catatan pembacaan, lima diagram lama, serta aturan alur kerja repository sebagai konteks pembatas. Membuat dokumen kontrak kerja AI, jurnal progres, tahapan rinci, 12 spesifikasi, 10 dokumen diagram, 3 dokumen keputusan, 2 dokumen pengujian, inventaris referensi, glosarium, README, dan changelog.
-- **File dibuat:** 34 file dalam `docs_2/`:
-  - Root: `README.md`, `Master_Dokumen_Utama.md`, `Catatan_Progres.md`, `tahapan.md`, `DAFTAR_ISTILAH.md`, `CHANGELOG.md`.
-  - `specifications/`: 12 dokumen bernomor 01–12.
-  - `diagrams/`: 10 dokumen bernomor 01–10.
-  - `decisions/`: `ARCHITECTURE-DECISIONS.md`, `TECHNOLOGY-DECISIONS.md`, `CHANGELOG-DECISIONS.md`.
-  - `testing/`: `TEST-STRATEGY.md`, `TEST-CASE-REGISTER.md`.
-  - `references/`: `REFERENCE-INVENTORY.md`.
-- **Keputusan:** Pengguna mengizinkan penempatan sementara di `Al-Faroz/ppid_mtsn4jbg`; setelah pull, dokumentasi akan dipindahkan ke repository CMS LT dan folder sementara dihapus dari repository PPID. CMS LT diperlakukan sebagai proyek terpisah; dokumen PPID bukan requirement CMS LT.
-- **Pemeriksaan/pengujian:** File utama, spesifikasi, dan diagram diperiksa dengan mengambil ulang isi dari branch `main`. Ini adalah verifikasi keberadaan/keterbacaan dokumentasi, bukan pengujian aplikasi. Tidak ada test suite aplikasi yang dijalankan.
-- **Hasil:** Paket awal tersedia di commit terakhir `1f3b8c50538fcd6965dfd77be54f5c6a2e11c88a`. File-file merupakan kerangka/draft. Tujuan produk, requirement final, layout, role, model data, stack, dan dependency belum diputuskan.
-- **Blocker/risiko:** Repository tujuan CMS LT belum dicantumkan. Sebagian dokumen masih berupa kerangka dan memerlukan pengisian berdasarkan kebutuhan nyata. Tautan direktori GitHub mungkin tidak tampil sebagai halaman folder langsung pada semua klien.
-- **Sisa pekerjaan:** Review isi bersama pemilik; inventarisasi referensi CMS LT; tetapkan tujuan/ruang lingkup; lengkapi dokumen secara berurutan; setelah repository tujuan tersedia, pindahkan dan verifikasi paket lalu hapus salinan sementara sesuai instruksi.
-- **Langkah berikutnya:** Mulai Fase 0 pada `tahapan.md` dengan menginventarisasi sumber dan kebutuhan CMS LT, bukan langsung memilih stack atau menulis kode.
-

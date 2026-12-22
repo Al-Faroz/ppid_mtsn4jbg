@@ -1,217 +1,128 @@
-# Tahapan Pengerjaan CMS LT
+# Tahapan Pengerjaan Dokumentasi CMS LT
 
-> **Status:** Draft rencana rinci. Urutan ini mengatur pekerjaan dokumentasi dan pembangunan produk; tanggal dan estimasi durasi belum ditetapkan. Tahap tidak otomatis disetujui hanya karena tercantum di sini.
+> Roadmap enam tahap ini mengikuti urutan kerja yang disepakati dalam percakapan proyek. Fokus paket ini adalah merumuskan CMS LT sebelum implementasi; repository implementasi CMS LT bukan prasyarat.
 
 ## Aturan pelaksanaan
 
-- Tahap dikerjakan berurutan pada ketergantungan kritis.
-- AI tidak boleh menandai tahap selesai tanpa keluaran dan bukti yang ditentukan.
-- Persetujuan desain/requirement dilakukan sebelum implementasi yang bergantung padanya.
-- Temuan baru boleh mengubah urutan jika alasan, dampak, dan persetujuannya dicatat.
-- Status: **Belum dimulai**, **Berjalan**, **Terhambat**, **Menunggu persetujuan**, **Selesai**.
-- Setiap tahap memiliki review keluaran dan pembaruan Catatan Progres.
+- Kerjakan bertahap dan hasilkan perubahan dokumen nyata pada setiap tahap.
+- Jangan mengganti pekerjaan dengan audit atau penjelasan tanpa keluaran.
+- Jangan mengisi dokumen dengan placeholder untuk mengejar jumlah file.
+- Jangan menyatakan fakta tanpa sumber yang dapat ditelusuri.
+- Bedakan fakta terverifikasi, keputusan disetujui, requirement, analisis, usulan, dan isu terbuka.
+- Jangan mengubah keputusan pengguna tanpa persetujuan.
+- File yang belum memiliki dasar tidak boleh diisi dengan asumsi seolah-olah final.
+- Setelah setiap tahap, perbarui Catatan Progres, Changelog, dan status dokumen yang terdampak.
 
-## Ringkasan fase
+## Ringkasan enam tahap
 
-| Fase | Fokus | Gerbang hasil |
-|---|---|---|
-| 0 | Orientasi, sumber, dan batas proyek | Ruang lingkup dan sumber terinventarisasi |
-| 1 | Product definition dan requirement | Tujuan, pengguna, fitur, batasan disetujui |
-| 2 | UX, IA, layout, design system | Rancangan pengalaman pengguna disetujui |
-| 3 | Workflow, role, data, dan diagram | Perilaku dan struktur sistem konsisten |
-| 4 | Arsitektur teknis dan dependency | Stack dan desain teknis terverifikasi/disetujui |
-| 5 | Rencana implementasi dan acceptance | Backlog dan Definition of Done siap |
-| 6 | Implementasi bertahap | Fitur terbangun dan lolos tes |
-| 7 | Validasi, hardening, dan penerimaan | Acceptance keseluruhan terpenuhi |
-| 8 | Pemindahan dokumentasi dan penutupan | Dokumentasi berada di repo CMS LT; salinan sementara dibersihkan |
+| Tahap | Fokus | Keluaran utama | Status |
+|---|---|---|---|
+| 1 | Pemulihan struktur dan pengumpulan sumber | Struktur 34 file pulih; sumber dan batas pemakaian terinventarisasi serta dapat ditelusuri | **Selesai** |
+| 2 | Perumusan produk dan kebutuhan | Product Overview, Functional Requirements, ruang lingkup, aktor, prioritas, constraint, dan isu terbuka | Belum dimulai |
+| 3 | Perancangan sistem dan arsitektur | Modul, komponen, model data, ERD konseptual, arsitektur, keputusan teknis awal | Belum dimulai |
+| 4 | Perancangan UI/UX dan alur kerja | IA, layar, layout, design system, workflow, state lifecycle, sequence/activity diagram | Belum dimulai |
+| 5 | Infrastruktur, keamanan, dan pengujian | Deployment, security/access control, strategi tes, test case, acceptance | Belum dimulai |
+| 6 | Integrasi dan finalisasi dokumentasi | Rekonsiliasi seluruh 34 file, traceability, konsistensi diagram, keputusan, dan kesiapan pedoman implementasi | Belum dimulai |
 
 ---
 
-## Fase 0 — Orientasi dan inventarisasi
+## Tahap 1 — Pemulihan struktur dan pengumpulan sumber
 
-**Tujuan:** memahami konteks CMS LT tanpa mencampuradukkan proyek lain.
+**Status: Selesai untuk keluaran inventaris sumber.**
 
-### Pekerjaan
-- [ ] Tetapkan repository tujuan CMS LT dan identitas proyek.
-- [ ] Inventarisasi seluruh sumber yang diberikan pengguna.
-- [ ] Inventarisasi dokumen lama, mockup, screenshot, contoh aplikasi, dan catatan keputusan.
-- [ ] Klasifikasikan sumber: normatif, referensi, historis, usulan, atau tidak berlaku.
-- [ ] Catat informasi yang diketahui, belum diketahui, dan saling bertentangan.
-- [ ] Susun glosarium awal.
-- [ ] Pastikan batas CMS LT terhadap proyek PPID dan sistem eksternal.
+- [x] Pulihkan struktur asli 34 file dari Git tanpa rewrite history.
+- [x] Baca `Catatan_siANJING.md` dengan perlakuan sebagai catatan pembacaan, bukan kesimpulan.
+- [x] Baca `Catatan_siANJING_ke-2.md` dan catat keputusan/diskusi sesuai konteks.
+- [x] Telusuri konteks percakapan proyek yang tersedia.
+- [x] Buka langsung file inti pada repository CMS lama untuk memeriksa implementasi aktual.
+- [x] Inventarisasi kode, konfigurasi, skema/patch database, dependency, test, CI, dan aset.
+- [x] Catat perbedaan antara catatan lama dan snapshot repository saat ini.
+- [x] Buat Reference Inventory yang berisi lokasi sumber, snapshot, cakupan, status, dan batas pemakaian.
 
-**Dokumen:** Product Overview awal, Reference Inventory, Daftar Istilah, Catatan Progres.
+**Batas hasil:** ini bukan audit menyeluruh seluruh file dan bukan verifikasi database live. File tertentu tetap harus diperiksa langsung ketika digunakan untuk merumuskan requirement atau rancangan.
 
-**Gerbang selesai:** sumber dan batas proyek tercatat; tidak ada asumsi penting yang disamarkan sebagai fakta.
+## Tahap 2 — Perumusan produk dan kebutuhan
 
-## Fase 1 — Definisi produk dan kebutuhan
+**Status: Belum dimulai.**
 
-**Tujuan:** menetapkan apa yang dibangun dan masalah pengguna yang diselesaikan.
+- [ ] Rumuskan tujuan, masalah yang diselesaikan, nilai produk, dan batas CMS LT.
+- [ ] Identifikasi aktor/pengguna dari percakapan dan sumber yang benar-benar relevan.
+- [ ] Inventarisasi kapabilitas dan modul yang dibutuhkan.
+- [ ] Susun ruang lingkup termasuk dan tidak termasuk.
+- [ ] Susun Functional Requirements dengan ID stabil, aktor, prasyarat, alur, aturan, pengecualian, dan acceptance.
+- [ ] Susun kebutuhan nonfungsional dan constraint dengan dasar yang jelas.
+- [ ] Tandai prioritas serta hal yang membutuhkan keputusan pemilik.
+- [ ] Hubungkan setiap requirement ke sumbernya.
+- [ ] Review konflik, duplikasi, dan gap tanpa mengarang jawaban.
 
-### Pekerjaan
-- [ ] Rumuskan tujuan dan manfaat produk.
-- [ ] Identifikasi pengguna, konteks, dan tugas utama.
-- [ ] Tetapkan ruang lingkup termasuk dan tidak termasuk.
-- [ ] Susun modul dan fitur dalam daftar terstruktur.
-- [ ] Definisikan kebutuhan fungsional dengan ID unik.
-- [ ] Definisikan kebutuhan nonfungsional: keamanan, performa, reliabilitas, aksesibilitas, maintainability, dan operasional.
-- [ ] Catat constraint bisnis dan teknis yang benar-benar diketahui.
-- [ ] Susun prioritas: wajib, penting, dan opsional.
-- [ ] Review duplikasi, konflik, dan fitur yang belum jelas.
-- [ ] Minta persetujuan pemilik untuk baseline requirement.
+**Dokumen utama:** `specifications/01-PRODUCT-OVERVIEW.md`, `specifications/02-FUNCTIONAL-REQUIREMENTS.md`, serta bagian terkait pada dokumen spesifikasi lain.
 
-**Dokumen:** 01 Product Overview, 02 Functional Requirements, bagian relevan 09 Technical Standards.
+**Gerbang selesai:** tujuan, ruang lingkup, aktor, requirement, prioritas, dan constraint dapat ditelusuri serta siap ditinjau pemilik.
 
-**Gerbang selesai:** tujuan, ruang lingkup, aktor, requirement, prioritas, dan batasan disetujui.
+## Tahap 3 — Perancangan sistem dan arsitektur
 
-## Fase 2 — Arsitektur informasi dan pengalaman pengguna
+**Status: Belum dimulai.**
 
-**Tujuan:** merancang cara pengguna memahami dan mengoperasikan aplikasi.
+- [ ] Kelompokkan requirement menjadi domain, modul, dan komponen.
+- [ ] Tentukan tanggung jawab dan batas antarmodul.
+- [ ] Rancang model data konseptual berdasarkan kebutuhan CMS LT, bukan menyalin ERD PPID.
+- [ ] Tentukan relasi, kepemilikan data, lifecycle, integritas, dan aturan retensi.
+- [ ] Rancang arsitektur konseptual dan aliran data.
+- [ ] Catat pilihan arsitektur, alternatif, risiko, dan konsekuensi sebagai proposal/ADR.
+- [ ] Verifikasi kebutuhan teknologi yang muncul dari rancangan; jangan memilih dependency tanpa evaluasi.
 
-### Pekerjaan
+**Dokumen utama:** spesifikasi teknis/data, keputusan arsitektur, Diagram 01–04.
+
+**Gerbang selesai:** rancangan modul, arsitektur, dan model data konsisten dengan requirement serta status persetujuannya jelas.
+
+## Tahap 4 — Perancangan UI/UX dan alur kerja
+
+**Status: Belum dimulai.**
+
 - [ ] Susun Information Architecture dan navigasi.
-- [ ] Petakan modul ke menu dan halaman.
-- [ ] Tentukan pola navigasi global dan lokal.
-- [ ] Inventarisasi layar per peran.
-- [ ] Tentukan tugas utama pada setiap layar.
-- [ ] Susun prinsip UI/UX dan standar interaksi.
-- [ ] Rancang layout dashboard, halaman daftar, detail, form, editor, dan dialog sesuai kebutuhan nyata.
-- [ ] Definisikan komponen UI dan state: normal, hover, focus, active, disabled, loading, empty, success, error.
-- [ ] Tentukan token desain setelah arah visual disetujui.
-- [ ] Tentukan aturan responsif desktop/tablet/mobile.
-- [ ] Periksa aksesibilitas keyboard, fokus, label, kontras, dan semantik.
-- [ ] Review rancangan bersama pemilik sebelum menjadi baseline.
+- [ ] Petakan layar berdasarkan aktor dan tugas.
+- [ ] Rancang workflow end-to-end beserta kondisi normal, alternatif, error, dan pembatalan.
+- [ ] Rancang layout, komponen, state UI, dan responsivitas.
+- [ ] Tetapkan design token hanya setelah arah visual memiliki dasar/persetujuan.
+- [ ] Rancang state lifecycle untuk entitas yang memang memilikinya.
+- [ ] Buat activity, sequence, dan diagram informasi yang sesuai dengan alur nyata.
+- [ ] Pastikan aksesibilitas keyboard dan alternatif drag-and-drop bila digunakan.
 
-**Dokumen:** 03 UI/UX Guidelines, 04 Layout Specification, 05 Design System, 11 Responsive Specification, Diagram 05.
+**Dokumen utama:** spesifikasi UI/UX, layout, design system, workflow, responsive, Diagram 05–08.
 
-**Gerbang selesai:** struktur navigasi, layar utama, pola interaksi, dan bahasa visual disetujui.
+**Gerbang selesai:** layar dan alur kerja utama dapat ditinjau, ditelusuri ke requirement, dan status persetujuannya jelas.
 
-## Fase 3 — Workflow, akses, data, dan diagram sistem
+## Tahap 5 — Infrastruktur, keamanan, dan pengujian
 
-**Tujuan:** memastikan perilaku operasional dan struktur konseptual konsisten.
+**Status: Belum dimulai.**
 
-### Pekerjaan
-- [ ] Petakan workflow end-to-end untuk setiap modul prioritas.
-- [ ] Identifikasi aktor, trigger, input, proses, output, dan exception.
-- [ ] Susun role-permission matrix berdasarkan tanggung jawab.
-- [ ] Definisikan aturan data, validasi, relasi, retensi, dan penghapusan.
-- [ ] Identifikasi entitas dan hubungan sebelum menggambar ERD.
-- [ ] Susun System Context dan Architecture Diagram.
-- [ ] Susun Module & Component Diagram.
-- [ ] Susun ERD dari model data yang disepakati.
-- [ ] Susun Activity/Workflow dan Sequence Diagram untuk alur penting.
-- [ ] Susun State Lifecycle untuk entitas yang memiliki status/transisi.
-- [ ] Susun Security & Access Control Diagram.
-- [ ] Tandai bagian yang masih usulan dan jangan mengisi celah dengan asumsi.
+- [ ] Inventarisasi constraint hosting, runtime, jaringan, storage, dan deployment yang tersedia.
+- [ ] Rancang autentikasi, otorisasi, audit, perlindungan data, dan pengelolaan secret.
+- [ ] Evaluasi teknologi/dependency berdasarkan kebutuhan, versi, lisensi, maintenance, dan kompatibilitas.
+- [ ] Rancang backup, restore, logging, monitoring, dan pemulihan.
+- [ ] Susun strategi test dan test case yang diturunkan dari requirement.
+- [ ] Definisikan acceptance criteria dan bukti yang dibutuhkan.
+- [ ] Tandai hal yang memerlukan data/izin pemilik.
 
-**Dokumen:** 06 Workflow, 07 Role Permission, 10 Data & Content Rules, diagrams 01–08 dan 10.
+**Dokumen utama:** Dependency Register, Technical Standards, Role & Permission Matrix, Acceptance Criteria, Deployment/Security Diagram, Testing.
 
-**Gerbang selesai:** workflow, role, aturan data, dan diagram saling konsisten serta disetujui.
+**Gerbang selesai:** rancangan operasional, keamanan, dan pengujian dapat ditelusuri dan siap menjadi dasar implementasi.
 
-## Fase 4 — Arsitektur teknis dan pemilihan teknologi
+## Tahap 6 — Integrasi dan finalisasi dokumentasi
 
-**Tujuan:** memilih solusi teknis berdasarkan requirement, bukan preferensi library semata.
+**Status: Belum dimulai.**
 
-### Pekerjaan
-- [ ] Tetapkan constraint hosting, runtime, bahasa, database, dan lingkungan deployment.
-- [ ] Bandingkan opsi arsitektur yang relevan.
-- [ ] Tentukan struktur aplikasi dan batas modul.
-- [ ] Tentukan strategi autentikasi, session, otorisasi, dan audit.
-- [ ] Tentukan pendekatan data access, transaksi, migration, dan seeding.
-- [ ] Inventarisasi dependency kandidat.
-- [ ] Verifikasi versi, lisensi, maintenance, kompatibilitas, ukuran, dan risiko.
-- [ ] Tentukan strategi asset/build dan penggunaan CDN atau bundling lokal.
-- [ ] Rancang logging, backup, restore, monitoring, dan deployment.
-- [ ] Buat ADR untuk keputusan arsitektur dan teknologi.
-- [ ] Finalisasi technical standards dan deployment diagram.
+- [ ] Lengkapi Master Dokumen Utama sebagai indeks dan kontrak dokumentasi.
+- [ ] Pastikan 12 spesifikasi, 10 diagram, 3 keputusan, dan 2 dokumen testing saling konsisten.
+- [ ] Lengkapi glosarium, changelog, tahapan, dan Reference Inventory.
+- [ ] Lakukan pemeriksaan silang requirement → modul → data → workflow → UI → keamanan → test.
+- [ ] Periksa semua tautan, ID requirement, istilah, status keputusan, dan referensi sumber.
+- [ ] Pastikan tidak ada placeholder yang disamarkan sebagai isi final.
+- [ ] Tandai secara eksplisit keputusan yang masih menunggu persetujuan.
+- [ ] Siapkan paket dokumentasi untuk ditinjau sebagai pedoman pembangunan CMS LT.
 
-**Dokumen:** 08 Dependency Register, 09 Technical Standards, decisions/*, diagrams 02, 09, 10.
+**Gerbang selesai:** seluruh 34 file memiliki fungsi dan isi yang sesuai, konsisten, dapat ditelusuri, dan cukup matang untuk menjadi pedoman implementasi.
 
-**Gerbang selesai:** arsitektur dan dependency kritis telah diverifikasi serta disetujui.
+## Catatan pemindahan repository
 
-## Fase 5 — Perencanaan implementasi dan acceptance
-
-**Tujuan:** mengubah spesifikasi menjadi pekerjaan yang dapat dieksekusi dan diuji.
-
-### Pekerjaan
-- [ ] Pecah requirement menjadi modul, epic, dan task.
-- [ ] Tetapkan urutan berdasarkan dependensi.
-- [ ] Tentukan Definition of Done per task.
-- [ ] Susun acceptance criteria per fitur.
-- [ ] Susun test strategy dan test case.
-- [ ] Tentukan test environment dan data fixture.
-- [ ] Tentukan pemeriksaan keamanan dan aksesibilitas.
-- [ ] Buat traceability requirement → desain → implementasi → test.
-- [ ] Review kesiapan sebelum coding.
-
-**Dokumen:** 12 Acceptance Criteria, testing/*, tahapan.md versi implementasi.
-
-**Gerbang selesai:** backlog awal, acceptance, dan strategi pengujian siap.
-
-## Fase 6 — Implementasi bertahap
-
-**Tujuan:** membangun aplikasi berdasarkan baseline yang disetujui.
-
-### Siklus setiap modul
-1. Baca requirement, diagram, workflow, dan acceptance terkait.
-2. Periksa kondisi kode dan dependensi aktual.
-3. Implementasikan satu unit yang terukur.
-4. Jalankan lint/static/unit/feature tests yang relevan.
-5. Periksa keamanan, otorisasi, dan regresi.
-6. Periksa diff dan dokumentasi.
-7. Catat progres dan bukti.
-8. Minta acceptance bila tahap mensyaratkannya.
-
-### Urutan modul
-Urutan final belum ditetapkan; diturunkan dari requirement dan dependency pada Fase 5. Jangan mengarang urutan modul sebelum inventaris fitur selesai.
-
-**Gerbang selesai:** seluruh modul dalam ruang lingkup selesai dan masing-masing memiliki bukti tes.
-
-## Fase 7 — Integrasi, hardening, dan penerimaan
-
-- [ ] Jalankan integration test dan end-to-end test.
-- [ ] Jalankan regression test.
-- [ ] Uji role dan permission lintas endpoint.
-- [ ] Uji validasi, error handling, upload, dan keamanan.
-- [ ] Uji responsivitas pada viewport target.
-- [ ] Uji aksesibilitas alur utama.
-- [ ] Uji performa dan beban yang relevan.
-- [ ] Uji backup dan restore.
-- [ ] Verifikasi deployment dan konfigurasi environment.
-- [ ] Tutup defect blocker/high priority.
-- [ ] Lakukan acceptance pemilik.
-- [ ] Catat keterbatasan yang diterima secara eksplisit.
-
-**Gerbang selesai:** acceptance pemilik dan kriteria rilis terpenuhi.
-
-## Fase 8 — Pemindahan dan penutupan dokumentasi
-
-**Tujuan:** memindahkan paket dokumentasi sementara ke repository CMS LT tanpa kehilangan riwayat.
-
-- [ ] Pastikan repository tujuan telah ditentukan.
-- [ ] Pastikan seluruh file dan tautan relatif valid.
-- [ ] Pindahkan folder `docs_2/` utuh ke repository tujuan.
-- [ ] Verifikasi file, struktur, encoding, dan link di repository tujuan.
-- [ ] Catat commit sumber dan commit tujuan.
-- [ ] Minta/ikuti instruksi pemilik untuk penghapusan folder sementara di repository PPID.
-- [ ] Hapus hanya folder `docs_2/`, jangan menyentuh `docs/` atau file PPID lainnya.
-- [ ] Verifikasi diff penghapusan dan commit.
-- [ ] Pastikan dokumentasi CMS LT di repository tujuan tetap lengkap.
-
-**Gerbang selesai:** dokumentasi tujuan terverifikasi dan salinan sementara dibersihkan sesuai instruksi.
-
----
-
-## Register status tahap
-
-| Fase | Status | Bukti/hasil |
-|---|---|---|
-| 0 — Orientasi | Berjalan | Pemeriksaan sumber awal |
-| 1 — Produk | Belum dimulai | Menunggu inventarisasi dan persetujuan |
-| 2 — UX/UI | Belum dimulai | Belum ada baseline desain |
-| 3 — Workflow & model | Belum dimulai | Diagram belum disusun |
-| 4 — Teknologi | Belum dimulai | Stack/dependency belum diputuskan |
-| 5 — Acceptance | Belum dimulai | Strategi tes perlu disusun |
-| 6 — Implementasi | Belum dimulai | Belum ada baseline implementasi |
-| 7 — Penerimaan | Belum dimulai | Menunggu implementasi |
-| 8 — Pemindahan | Belum dimulai | Menunggu repository tujuan |
+Dokumentasi saat ini berada sementara di `Al-Faroz/ppid_mtsn4jbg/docs_2/`. Pemindahan ke repository CMS LT dan penghapusan salinan sementara hanya dilakukan setelah repository tujuan ditentukan serta hasil pemindahan diverifikasi. Hal ini tidak menghambat penyusunan dokumentasi.
