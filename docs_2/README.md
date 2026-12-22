@@ -7,6 +7,7 @@ Dokumentasi produk, kebutuhan, rancangan, keputusan, dan pengujian CMS LT. Proye
 - Tahap 2: baseline produk/kebutuhan tersedia.
 - Tahap 3: delapan keluaran rancangan teknis tersedia dan telah diselaraskan dengan PHP 8.2 lokal serta deployment cPanel.
 - Tahap 4: sembilan keluaran pedoman UI/UX, layout, design system, responsif, workflow, IA, activity, sequence, dan lifecycle telah disusun sebagai baseline desain V1.
+- Tahap 5: empat keluaran rancangan operasional, security/access control, test strategy, dan test case register tersedia.
 - Belum ada implementasi aplikasi CMS LT yang diklaim.
 
 ## Hasil Tahap 3
@@ -45,3 +46,11 @@ CodeIgniter 4.7.7 dengan kompatibilitas PHP 8.2 (XAMPP 3.3.0 lokal); MySQL 8.4 L
 
 ## Prinsip kerja
 Jangan mengulang pertanyaan yang sudah dijawab. Jangan mengarang data produksi. Jangan klaim tes/implementasi tanpa bukti. Pertahankan histori dan struktur dokumen.
+
+## Hasil Tahap 5
+1. [Deployment & Infrastructure](diagrams/09-DEPLOYMENT-INFRASTRUCTURE.md)
+2. [Security & Access Control](diagrams/10-SECURITY-ACCESS-CONTROL.md)
+3. [Test Strategy](testing/TEST-STRATEGY.md)
+4. [Test Case Register](testing/TEST-CASE-REGISTER.md)
+
+Seluruh skenario test berstatus Not Ready karena aplikasi belum dibangun. Dokumen Tahap 5 adalah rancangan dan gerbang operasional, bukan bukti deployment, audit keamanan, backup/restore, atau test aplikasi telah dijalankan.
