@@ -1,6 +1,6 @@
 # 12 — Acceptance Criteria
 
-**Versi:** 0.2.0-draft | **Status:** Baseline Tahap 2; menunggu review/persetujuan.  
+**Versi:** 0.2.1-draft | **Status:** Kriteria diselaraskan dengan keputusan pemilik Tahap 2; pengujian menunggu implementasi.  
 Kriteria ini untuk diuji saat implementasi. Bukan klaim fitur tersedia atau sudah lulus.
 
 ## 1. Status
@@ -22,6 +22,9 @@ Given pengguna login tanpa permission, when memanggil aksi melalui UI atau reque
 
 **AC-003 — Batas administrasi (FR-003)**  
 Given akun Pengelola Konten, when mencoba mengubah akun, role, atau konfigurasi sistem, then operasi ditolak.
+
+**AC-004 — Dua role internal (FR-003)**  
+Given pengguna CMS memiliki role Administrator Sistem atau Pengelola Konten, when mengakses area pengelola sesuai kewenangannya, then akses diberikan; Pengunjung Publik tidak memperoleh akses pengelola.
 
 ## 3. Navigation Manager
 **AC-010 — Tree Menu/Submenu (FR-010)**  
@@ -57,6 +60,9 @@ Given metadata/slug dimasukkan, when disimpan, then format dan keunikan divalida
 
 **AC-023 — Halaman non-publik (FR-027)**  
 Given halaman non-publik, when pengunjung umum membuka URL, then konten tidak ditampilkan; pengguna berhak dapat preview sesuai izin.
+
+**AC-024 — Publikasi langsung dan penghapusan oleh Pengelola Konten (FR-022, FR-027)**  
+Given Pengelola Konten memiliki izin dan halaman berstatus Draft, when memilih Terbit, then halaman dipublikasikan tanpa approval berjenjang. Given halaman atau konten akan dihapus, when Pengelola Konten mengonfirmasi tindakan, then sistem memeriksa relasi/pemakaian, menjalankan penghapusan yang diizinkan, dan mencatat tindakan; data yang masih direferensikan tidak dihapus diam-diam.
 
 ## 5. Page Editor
 **AC-030 — Muat susunan tersimpan (FR-030, FR-031, FR-036)**  
@@ -123,13 +129,19 @@ Given Objek belum memiliki item/data, when preview/halaman publik ditampilkan, t
 | AC-NFR-006 | Performa | Dataset dan target respons ditentukan sebelum performance test; saat ini TBD. |
 | AC-NFR-007 | Pemulihan | Backup/restore diuji setelah RPO/RTO ditetapkan. |
 
-## 9. Gerbang penerimaan Tahap 2
+## 9. Keputusan pemilik yang menjadi dasar acceptance
+- Satu website (single-site).
+- Dua role internal: Administrator Sistem dan Pengelola Konten.
+- Pengelola Konten dapat menerbitkan dan menghapus secara langsung, dengan validasi dan kontrol keamanan.
+- Workflow publikasi Draft dan Terbit tanpa approval berjenjang.
+
+## 10. Gerbang penerimaan Tahap 2
 1. Product Overview menjelaskan tujuan, aktor, kapabilitas, scope, dan di luar scope.
 2. Functional Requirements memiliki ID, prioritas, perilaku, sumber, dan status.
 3. Data & Content Rules menjelaskan entitas konseptual, reuse, validasi, integritas, privasi, dan konten.
-4. Role & Permission Matrix menyatakan role usulan, hak, scope, dan keputusan terbuka.
-5. Acceptance Criteria dapat ditautkan ke requirement dan dapat diuji.
+4. Role & Permission Matrix menyatakan keputusan role dan hak yang disetujui serta detail teknis yang masih terbuka.
+5. Acceptance Criteria dapat ditautkan ke FR dan dapat diuji.
 6. Tidak ada usulan yang disamarkan sebagai keputusan pengguna.
 
-## 10. Status pengujian
+## 11. Status pengujian
 Semua skenario saat ini **Not Ready** karena belum ada implementasi CMS LT dan data uji. Dokumen acceptance bukan bukti aplikasi telah dibangun atau diuji.
