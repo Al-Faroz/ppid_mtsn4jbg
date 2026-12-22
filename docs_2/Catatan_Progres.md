@@ -29,8 +29,12 @@ Mengintegrasikan hasil Tahap 1–5 menjadi paket dokumentasi yang konsisten dan 
 - CHANGELOG.md
 - decisions/CHANGELOG-DECISIONS.md
 - specifications/01-PRODUCT-OVERVIEW.md
+- specifications/02-FUNCTIONAL-REQUIREMENTS.md
 - specifications/07-ROLE-PERMISSION-MATRIX.md
 - specifications/08-DEPENDENCY-REGISTER.md
+- specifications/12-ACCEPTANCE-CRITERIA.md
+- decisions/CHANGELOG-DECISIONS.md
+- diagrams/10-SECURITY-ACCESS-CONTROL.md
 
 ### Validasi dan batas
 - Memeriksa 34 path yang tercantum pada Master; pemeriksaan final dilakukan setelah semua perubahan disimpan.
