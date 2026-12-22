@@ -169,7 +169,7 @@ Given Object Instance dibuat, when status berpindah Draft → Aktif → Nonaktif
 Given editor memiliki perubahan lokal belum disimpan, when pengguna memilih Preview, then sistem meminta Save atau Cancel; setelah Save, preview menampilkan snapshot Draft tersimpan, bukan state lokal browser.
 
 **AC-065 — Trash Page dan Navigation (FR-090–FR-094)**  
-Given item memenuhi syarat delete, when Pengelola Konten memindahkannya ke Trash, then item tidak tampil publik; Page yang masih ditargetkan Navigation diblokir; Menu memindahkan Submenu secara atomik; restore memeriksa konflik dan purge memerlukan permission/konfirmasi.
+Given item memenuhi syarat delete, when Pengelola Konten memindahkannya ke Trash, then Page Terbit harus di-unpublish terlebih dahulu; Page yang masih ditargetkan Navigation diblokir; Menu memindahkan Submenu secara atomik; item tidak tampil publik; restore memeriksa konflik dan purge memerlukan permission/konfirmasi.
 
 **AC-066 — Trash Object dan Media (FR-090–FR-094)**  
 Given Object/Media masih direferensikan, when pengguna memilih Trash, then sistem memblokir dan menunjukkan pemakai; setelah referensi dilepas, Trash/restore/purge berjalan dengan audit tanpa menghapus Audit Event historis.
