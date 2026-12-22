@@ -329,3 +329,62 @@ Batch ini dibaca langsung dari isi file di branch `main`. Catatan berikut bukan 
 - **Sudah dibaca pada Batch 1:** Routes, Filters, Services, Auth, AuthGroups.
 - **Masih tersisa untuk seleksi konfigurasi relevan:** Autoload, Constants, Migrations, CURLRequest, Cache, Email, Encryption, Logger, Toolbar, View, WorkerMode, serta konfigurasi lain hanya jika terbukti digunakan atau dimodifikasi untuk kebutuhan PPID.
 - **Area berikutnya:** `app/Filters` dan `app/Controllers` — baca per file dan telusuri alur akses dari route sampai controller.
+
+
+## 10. Log pembacaan aktual — Batch 3 (Area Filters dan Base Controller)
+
+### `app/Filters/AdminSessionTimeout.php`
+- **Kategori:** filter custom PPID.
+- **Fungsi:** menerapkan batas sesi administrasi pada request yang melewati filter.
+- **Isi aktual:** jika user tidak login, dua key session waktu PPID dihapus. Jika login, filter membaca waktu mulai autentikasi dan aktivitas terakhir. Bila salah satunya belum ada, keduanya diinisialisasi ke waktu sekarang. Jika `AdminSessionPolicy::isExpired()` menyatakan sesi kedaluwarsa, user di-logout dan diarahkan ke login dengan pesan sesi berakhir. Jika belum kedaluwarsa, waktu aktivitas terakhir diperbarui. Method after kosong.
+- **Relasi:** Routes.php (alias ppidSession), Events.php (mengisi/menghapus timestamp), AdminSessionPolicy.
+- **Catatan:** aturan durasi sebenarnya berada di AdminSessionPolicy; harus dibaca pada area Libraries berikutnya.
+- **Status:** selesai dibaca lengkap.
+
+### `app/Filters/LoginAttemptThrottle.php`
+- **Kategori:** filter custom PPID.
+- **Fungsi:** membatasi percobaan login gagal berdasarkan IP.
+- **Isi aktual:** menghitung waktu awal window dari konstanta LoginAttemptPolicy; mengambil nama tabel login dari Shield Settings; query tabel login untuk percobaan email/password gagal dari IP saat ini dalam window, urut terbaru dan dibatasi jumlah maksimum. Jika policy menyatakan terkunci, menghitung sisa lockout dan mengembalikan HTTP 429 dengan view `auth/throttled` dan nilai retryMinutes. Jika tidak terkunci, request dilanjutkan.
+- **Relasi:** Routes.php pada POST login, Shield login table/settings, LoginAttemptPolicy, view `app/Views/auth/throttled`.
+- **Catatan:** kebijakan angka window, maksimum gagal, dan lockout ada di LoginAttemptPolicy; harus dibaca bersama filter ini.
+- **Status:** selesai dibaca lengkap.
+
+### `app/Filters/SuperAdminOnly.php`
+- **Kategori:** filter otorisasi custom PPID.
+- **Fungsi:** membatasi endpoint khusus Super Admin.
+- **Isi aktual:** hanya user yang sudah login dan berada di group `superadmin` yang dapat melanjutkan. Selain itu menghasilkan HTTP 403, Content-Type text/plain UTF-8, body `403 Forbidden`.
+- **Relasi:** alias superadminOnly pada Filters.php, route manager/system, Shield AuthGroups.
+- **Catatan:** ini menghasilkan 403 nyata, bukan sekadar menyembunyikan tombol di UI.
+- **Status:** selesai dibaca lengkap.
+
+### `app/Filters/.gitkeep`
+- **Kategori:** placeholder repository.
+- **Fungsi:** menjaga folder tetap terlacak Git.
+- **Isi aktual:** file placeholder, tidak memuat logika aplikasi.
+- **Relasi:** folder app/Filters.
+- **Catatan:** tidak ada kode yang perlu dianalisis.
+- **Status:** selesai diperiksa.
+
+### `app/Controllers/BaseController.php`
+- **Kategori:** base controller aplikasi, mengikuti skeleton CI4.
+- **Fungsi:** menyediakan kelas dasar untuk controller aplikasi.
+- **Isi aktual:** memperluas CI4 Controller; initController menerima request, response, logger, lalu memanggil parent initController. Contoh pemuatan helper/model/session hanya komentar; tidak ada helper atau service PPID yang benar-benar diinisialisasi di sini.
+- **Relasi:** controller aplikasi yang memperluas BaseController.
+- **Catatan:** jangan menganggap helper tertentu otomatis tersedia dari BaseController; pemuatan aktual perlu ditelusuri pada controller/helper masing-masing.
+- **Status:** selesai dibaca lengkap.
+
+## 11. Rekap kemajuan per area
+
+| Area | Status |
+|---|---|
+| Peta repository | Selesai |
+| Konfigurasi inti terpilih | Selesai untuk file yang tercantum di Batch 1–2 |
+| Filters dan BaseController | Selesai |
+| Libraries (termasuk policy yang dipakai filter) | Belum dibaca |
+| Controllers | Belum dibaca |
+| Services / Commands / Contracts | Belum dibaca |
+| Database / Models / Seeds | Belum dibaca |
+| Views / CSS / JS | Belum dibaca |
+| Tests / Scripts / CI | Belum dibaca |
+
+**Batch berikutnya:** area Libraries, dimulai dari AdminSessionPolicy dan LoginAttemptPolicy agar aturan yang dipanggil Filters dapat dipahami sebelum membaca controller.
