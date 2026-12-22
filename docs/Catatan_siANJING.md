@@ -1297,3 +1297,34 @@ Batch ini dibaca langsung dari isi file di branch `main`. Catatan berikut bukan 
 - Datatable menampilkan sumber WordPress snapshot baca-saja atau data lokal, mode tabel/kartu, dan daftar label kolom.
 - Aksi restore meminta status aktif/nonaktif; objek aktif Datatable/Kalender menyediakan shortcut kelola data/agenda; seluruh objek menyediakan edit dan soft-delete.
 - Daftar tipe berasal dari controller/registry, label tipe dipetakan di view.
+
+
+## 37. Batch 19 — Form Objek dan Page Editor
+
+### `app/Views/manager/objek/form.php`
+- Form tunggal untuk membuat/mengubah instance reusable dari jenis yang terdaftar. Jenis dikunci setelah instance dibuat.
+- Menggabungkan konfigurasi default registry dengan konfigurasi tersimpan, lalu membangun field konten/konfigurasi dari `typeDefinitions`.
+- Mendukung field sumber tepercaya Drive/Embed Internal, URL tujuan, path, pilihan gambar Media Library, select, rich text, list, number, dan teks.
+- Grafik memakai pasangan label/nilai hingga 30 baris; JS tambah/hapus baris dan mencegah menghapus baris terakhir.
+- Datatable menyediakan builder kolom hingga delapan, field pilihan, label kolom, pilihan dataset WordPress/SAPA, mode tampilan, sorting, profil dokumen, dan opsi konfigurasi lainnya sesuai definisi tipe.
+- Statistik dapat memakai nilai manual atau dataset SAPA. Keterangan UI menyebut saat snapshot SAPA tidak tersedia, nilai manual lama tidak dipakai.
+- Album Foto Drive dan Embed Internal menyembunyikan pengaturan teknis di dalam details; sumber harus dipilih dari allowlist.
+- Instance Album Foto yang sudah ada menampilkan jumlah foto dan status sinkronisasi, pesan gagal, serta tombol sync manual.
+- Instance Embed HTML yang sudah ada menampilkan nama file, ukuran, waktu unggah, SHA-256, preview, dan form upload HTML tunggal maksimum 5 MB. Petunjuk menyatakan CSS/JS inline dan CDN tertentu didukung; fitur jaringan/API/form/plugin/navigasi dibatasi.
+- Menampilkan dampak perubahan reusable berdasarkan jumlah halaman aktif, referensi tersimpan (termasuk nonaktif/terhapus), item konten, dan daftar halaman terdampak. Submit meminta konfirmasi bila ada referensi.
+- Menyediakan status aktif dan flag mockup; bila dibuat dari Page Editor, halaman tujuan dikirim tersembunyi dan instance dapat otomatis ditempatkan ke halaman.
+- Form dan upload memakai CSRF. JavaScript mengelola builder grafik dan kolom; validasi keamanan final tetap pada controller/service.
+
+### `app/Views/manager/halaman/editor.php`
+- Editor halaman berbasis blok dengan canvas utama dan sidebar. CSS responsif mengubah dua kolom menjadi satu kolom pada layar kecil.
+- Header menyediakan preview, publish/unpublish, dan kembali ke daftar. Publish/unpublish memakai POST + CSRF dan konfirmasi.
+- Setiap blok menampilkan jenis, ID, urutan, tombol naik/turun, toggle aktif, dan hapus. Penghapusan blok tidak menghapus instance Library; blok terhapus memiliki aksi restore.
+- Blok Teks Kaya memiliki contenteditable editor, toolbar format (bold/italic/underline/strike/code/sub/sup), list, heading, blockquote, alignment, indent, separator, tabel, tautan, undo/redo. HTML dikirim ke textarea tersembunyi saat submit.
+- Editor menyediakan history lokal hingga 100 snapshot, shortcut Ctrl/Cmd+Z dan Y, serta pemulihan selection.
+- Paste Word/Excel HTML dibangun ulang dengan allowlist elemen semantik. Script/style/iframe/object/embed/SVG/MathML/meta/link/XML dibuang; atribut hanya dipertahankan pada subset terkontrol; URL paste dibatasi pada HTTP(S), mailto, path internal satu slash, dan fragment.
+- Operasi editor membatasi formatting pada satu block; menyediakan list bertingkat, indent paragraf, tabel dengan batas 1–20 baris dan 1–10 kolom, serta link dengan skema yang diizinkan.
+- Media Library tertanam pada sidebar: upload AJAX, pencarian, pagination/load more, preview gambar, pemilihan teks alternatif, caption, alignment, ukuran, dan alur teks (normal/wrap/shape). Upload membutuhkan alt text dan memperbarui CSRF token bila response mengirim hash baru.
+- Gambar disisipkan sebagai figure/img dengan media ID, alt text, optional width/caption, dan class layout. CSS khusus mengatur float/wrap/shape dan menonaktifkan float pada mobile.
+- Object picker memakai dialog, pencarian client-side, radio selection, dan submit attach_object ke endpoint editor.
+- Sidebar juga menampilkan slug, status publikasi, template, rezim halaman, serta tautan edit metadata.
+- File dibaca dalam rentang baris 1–760 dan 760–980; seluruh file telah tercakup pada pembacaan ini.
