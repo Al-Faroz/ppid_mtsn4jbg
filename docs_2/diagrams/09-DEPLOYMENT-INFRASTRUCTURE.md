@@ -1,17 +1,18 @@
 # 09 — Deployment & Infrastructure
 
 **Versi:** 0.3.0-draft | **Tahap:** 5 — Infrastruktur, keamanan, dan pengujian  
-**Status:** Rancangan operasional V1 untuk XAMPP lokal dan target cPanel Apache/LiteSpeed. Bukan bukti deployment aktual.  
+**Status:** Rancangan operasional V1 untuk XAMPP lokal dan target cPanel 138.0.46 Apache/LiteSpeed. Bukan bukti deployment aktual.  
 **Batas:** Hosting, domain, provider, paket, dan konfigurasi akun dikelola pemilik. CMS LT tidak mensyaratkan VPS, root, Nginx, SSH, cron, atau Node.js di server produksi.
 
 ## 1. Sasaran deployment
 
-- Runtime: PHP 8.2 minimum, CodeIgniter 4.7.x.
+- Runtime: PHP 8.2 compatibility floor untuk XAMPP lokal; PHP 8.3+ direkomendasikan pada production bila tersedia. CI4 4.7.7 membutuhkan PHP 8.2+; PHP 8.2 upstream security support berakhir 31 Desember 2026.
 - Database rancangan: MySQL 8.4 LTS, InnoDB, utf8mb4. Versi hosting wajib diperiksa; jika berbeda, jalankan compatibility test sebelum migration.
 - Web server: Apache atau LiteSpeed melalui cPanel.
 - HTTPS wajib.
 - Frontend: Vite dibangun pada workstation/CI; server hanya menyajikan asset hasil build.
 - Media: filesystem persisten melalui Storage Adapter; file privat tidak berada di public webroot.
+- Embed HTML disajikan dari origin/subdomain terpisah dengan TLS, sandbox, dan CSP; bila origin terisolasi belum tersedia, Embed HTML tidak diaktifkan di production.
 - Satu modular monolith; management dan public dipisahkan pada route, filter, layout, session, cache, dan policy.
 
 ## 2. Diagram konteks deployment
@@ -22,16 +23,17 @@ flowchart TB
     B["Browser Pengelola"]
     V["Browser Pengunjung"]
   end
-  subgraph HOST["Akun Hosting cPanel — dikelola pemilik"]
+  subgraph HOST["Akun Hosting cPanel 138.0.46 — dikelola pemilik"]
     TLS["DNS + TLS / HTTPS"]
     WEB["Apache / LiteSpeed"]
     PUB["Document Root: public/"]
-    PHP["PHP 8.2 + CI4 Application"]
+    PHP["PHP 8.2+ + CI4 Application"]
     DB[("MySQL Database")]
     FS[("Persistent Media Storage")]
     LOG["Application / Web Error Logs"]
   end
   EXT["External Providers: Google Drive / YouTube"]
+  EMBED["Isolated Embed HTML Origin / Subdomain + TLS"]
   BUILD["Workstation / CI Build: Composer + Vite"]
   BACKUP["Backup Destination terpisah"]
   B --> TLS
@@ -42,6 +44,7 @@ flowchart TB
   PHP --> DB
   PHP --> FS
   PHP --> EXT
+  PHP --> EMBED
   PHP --> LOG
   BUILD -->|"release artifact"| PUB
   DB -->|"backup"| BACKUP
@@ -83,7 +86,7 @@ Environment memiliki database, secret, base URL, dan storage terpisah. Test dest
 1. Pastikan branch/commit rilis telah ditinjau.
 2. Install dependency dari lockfile; jangan update spontan saat release.
 3. Jalankan lint, static checks, automated tests, dan production build.
-4. Jalankan Composer install production dengan no-dev dan optimize-autoloader pada lingkungan build PHP 8.2. Jika Composer tersedia di hosting, instalasi dapat dilakukan di sana; jika tidak, unggah vendor hasil build kompatibel.
+4. Jalankan Composer install production dengan no-dev dan optimize-autoloader pada lingkungan build yang memenuhi PHP platform requirement aplikasi; target local compatibility PHP 8.2 dan production PHP 8.3+ direkomendasikan. Jika Composer tersedia di hosting, instalasi dapat dilakukan di sana; jika tidak, unggah vendor hasil build kompatibel.
 5. Jalankan npm ci dan npm run build di workstation/CI; upload output Vite saja, bukan Node runtime.
 6. Catat commit SHA, versi PHP, lockfile, migration version, dan checksum artifact.
 7. Jangan masukkan .env, secret, dump database, atau data pribadi ke artifact/repository.
@@ -91,11 +94,13 @@ Environment memiliki database, secret, base URL, dan storage terpisah. Test dest
 Perintah tersebut adalah rancangan pipeline; script aktual disesuaikan dengan manifest dan konfigurasi aplikasi saat implementasi.
 
 ## 6. Prosedur deployment cPanel
+Target versi control panel yang ditetapkan pemilik adalah **cPanel 138.0.46**. Versi panel tidak menjamin PHP, MySQL/MariaDB, extension, atau fitur akun tertentu; ketersediaan paket ditentukan provider/administrator hosting. CMS LT tidak mengambil alih pengelolaan hosting.
 
 ### Preflight
-- Pastikan PHP web dan CLI (jika tersedia) memenuhi PHP 8.2 dan extension yang diperlukan.
+- Pastikan PHP web dan CLI (jika tersedia) memenuhi compatibility floor PHP 8.2 dan extension yang diperlukan; production direkomendasikan PHP 8.3+ karena PHP 8.2 berakhir security support 31 Desember 2026.
 - Periksa versi MySQL, InnoDB, charset/collation, ukuran database, disk quota, dan izin direktori.
 - Pastikan HTTPS aktif dan domain mengarah ke document root yang benar.
+- Siapkan origin/subdomain khusus Embed HTML dengan TLS terpisah; jika tidak tersedia, nonaktifkan jenis Embed HTML di production.
 - Buat backup database dan media yang konsisten; pastikan backup dapat dibaca.
 - Tinjau migration dan backward compatibility.
 
@@ -169,4 +174,4 @@ Restore drill membuktikan database dapat dipulihkan ke environment terisolasi, m
 
 ## 12. Batas bukti
 
-Belum ada hosting cPanel yang diperiksa, DNS/TLS yang dikonfigurasi, deployment, backup, restore drill, atau monitoring aktual yang dijalankan.
+Target control panel yang ditetapkan adalah cPanel 138.0.46; belum ada akun hosting aktual yang diperiksa, DNS/TLS yang dikonfigurasi, deployment, backup, restore drill, atau monitoring aktual yang dijalankan.
