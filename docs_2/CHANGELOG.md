@@ -9,18 +9,20 @@ Catatan perubahan dokumentasi CMS LT. Perubahan kode aplikasi, deployment, dan t
 - Memutakhirkan Reference Inventory untuk menautkan paket 34 file serta membedakan fakta sumber, keputusan pemilik, rekomendasi, dan hal yang belum diverifikasi.
 - Merevisi Product Overview: baseline CI4/PHP 8.2, MySQL 8.4 LTS, Vite 8.x, SSR, Storage Adapter, dan cPanel ditulis sebagai rekomendasi/batas operasional yang statusnya jelas; tidak lagi menyatakan semua teknologi belum memiliki baseline.
 - Memperjelas Role & Permission Matrix: dua role internal adalah keputusan disetujui; RBAC adalah rekomendasi implementasi.
-- Menyelaraskan Dependency Register: PHPUnit 10.5.x menjadi baseline yang kompatibel dengan PHP 8.2; menghapus rujukan PHPUnit 11/PHP 8.4.
-- Mengoreksi Decision Changelog yang sebelumnya menyimpan baseline PHP 8.4 dan Linux VPS/Nginx/PHP-FPM, agar konsisten dengan PHP 8.2 dan cPanel Apache/LiteSpeed.
+- Mengoreksi baseline test runner: PHPUnit 11.5.x kompatibel PHP 8.2 tetapi hanya Life Support; target toolchain jangka lanjut PHP 8.4.1+ dengan PHPUnit 13.5.x.
+- Mengoreksi Decision Changelog dan TDR agar target hosting adalah cPanel 138.0.46, PHP 8.2 compatibility floor lokal, dan production PHP 8.3+ direkomendasikan.
 - Menyelaraskan NFR kompatibilitas dan AC responsivitas dengan PHP 8.2 serta viewport test matrix.
 - Memperbaiki Security trust-boundary diagram agar public read tidak melewati autentikasi CMS, sementara protected preview tetap melalui authorization.
 - Melakukan validasi silang spesifikasi, ADR/TDR, diagram, acceptance, security threat, dan test register; mempertahankan status rekomendasi serta batas bukti.
+- Merekonsiliasi keputusan pemilik tambahan: Menu/Submenu target Page/internal/external URL; Object lifecycle Draft/Aktif/Nonaktif; preview hanya Draft tersimpan; Trash/restore/purge; SEO V1 otomatis dengan OG image manual.
+- Menambahkan requirement, acceptance, ERD, lifecycle, workflow, UI layout, SEO metadata, Trash, audit transaction, cache invalidation outbox, dan test coverage.
 - Tidak mengubah source aplikasi, database, package runtime, atau deployment; tidak mengklaim test aplikasi/security runtime telah dijalankan.
 
 ## 2026-12-22 — Tahap 5: Infrastruktur, keamanan, dan pengujian
 - Menyusun Deployment & Infrastructure untuk target cPanel Apache/LiteSpeed, PHP 8.2, pemisahan webroot/environment, build artifact, migration, rollback, backup/restore, monitoring, dan go-live.
 - Menyusun Security & Access Control dengan trust boundary, dua role, authentication/session, authorization, content security, upload, SSRF, audit, dan threat register.
 - Menyusun Test Strategy berbasis risiko, lapisan pengujian, environment isolation, fixture, quality gates, regression, browser/viewport, evidence, dan definition of test complete.
-- Mengisi Test Case Register dengan 62 skenario terhubung FR/AC/threat untuk alur inti, security, deployment, responsive, dan accessibility.
+- Memperbarui Test Case Register menjadi 73 skenario terhubung FR/AC/threat untuk alur inti, security, deployment, responsive, dan accessibility.
 - Seluruh test case berstatus Not Ready; tidak ada klaim implementasi, deployment, audit runtime, backup/restore, atau test aplikasi telah dijalankan.
 
 ## 2026-12-22 — Tahap 4: Perancangan UI/UX dan alur kerja
@@ -34,8 +36,8 @@ Catatan perubahan dokumentasi CMS LT. Perubahan kode aplikasi, deployment, dan t
 - Tidak mengubah source aplikasi atau menjalankan usability/browser test karena aplikasi CMS LT belum tersedia.
 
 ## 2026-12-22 — Penyesuaian runtime dan deployment CMS LT
-- Menetapkan PHP 8.2 sebagai baseline kompatibilitas karena lingkungan lokal XAMPP 3.3.0.
-- Menyesuaikan target deployment ke cPanel Apache/LiteSpeed; tidak mensyaratkan VPS, Nginx, root access, atau PHP-FPM khusus.
+- Menetapkan PHP 8.2 sebagai compatibility floor lokal karena lingkungan XAMPP 3.3.0; PHP 8.2 security support berakhir 31 Desember 2026.
+- Menyesuaikan target deployment ke cPanel 138.0.46; tidak mensyaratkan VPS, Nginx, root access, atau PHP-FPM khusus.
 - Menetapkan Vite/Node hanya pada tahap build; hasil asset diunggah ke hosting.
 - Menambahkan ketentuan source, .env, vendor, dan storage privat berada di luar public_html bila custom document root tidak tersedia.
 - Tidak mengubah aplikasi atau menjalankan runtime test.
@@ -52,3 +54,14 @@ Catatan perubahan dokumentasi CMS LT. Perubahan kode aplikasi, deployment, dan t
 ## 2026-12-22 — Tahap 1: Inventarisasi sumber
 - Memulihkan struktur dokumentasi CMS LT dan menyusun Reference Inventory.
 - Memisahkan sumber percakapan, catatan diskusi, bukti repository CMS lama, fakta teknis, dan isu terbuka.
+
+## 2026-12-22 — Rekonsiliasi keputusan pemilik setelah audit ulang
+- Mencatat keputusan cPanel 138.0.46 sebagai target control panel.
+- Menu dan Submenu dapat menargetkan Page, internal URL, external URL; Menu parent boleh tanpa target.
+- Object lifecycle disetujui Draft → Aktif → Nonaktif.
+- Preview Page hanya menampilkan Draft tersimpan; perubahan lokal harus disimpan atau preview dibatalkan.
+- Delete menggunakan Trash, restore, dan permanent purge.
+- SEO V1 disetujui: SEO Title/Meta Description otomatis dengan override, slug auto saat create dan editable, canonical/robots otomatis, Open Graph Title/Description inherited, OG Image manual, X Card mengikuti OG.
+- Menambah FR-076/077, FR-080–086, FR-090–094; acceptance AC-060–067; test register bertambah menjadi 73 test case.
+- Menyelaraskan ERD, lifecycle, workflow, sequence, security, layout, UI/UX, glossary, Master, README, roadmap, dan Reference Inventory.
+- Mengoreksi dukungan toolchain: PHPUnit 11.5.x hanya Life Support untuk PHP 8.2; PHP 8.2 berakhir security support 31 Desember 2026; PHP 8.4.1+/PHPUnit 13.5.x adalah jalur upgrade jangka lanjut.
