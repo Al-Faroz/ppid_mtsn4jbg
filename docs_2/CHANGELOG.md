@@ -10,7 +10,7 @@ Catatan perubahan dokumentasi CMS LT. Perubahan kode aplikasi, deployment, dan t
 - Merevisi Product Overview: baseline CI4/PHP 8.2, MySQL 8.4 LTS, Vite 8.x, SSR, Storage Adapter, dan cPanel ditulis sebagai rekomendasi/batas operasional yang statusnya jelas; tidak lagi menyatakan semua teknologi belum memiliki baseline.
 - Memperjelas Role & Permission Matrix: dua role internal adalah keputusan disetujui; RBAC adalah rekomendasi implementasi.
 - Mengoreksi baseline test runner: PHPUnit 11.5.x kompatibel PHP 8.2 tetapi hanya Life Support; target toolchain jangka lanjut PHP 8.4.1+ dengan PHPUnit 13.5.x.
-- Mengoreksi Decision Changelog dan TDR agar target hosting adalah cPanel 138.0.46, PHP 8.2 compatibility floor lokal, dan production PHP 8.3+ direkomendasikan.
+- Mengoreksi Decision Changelog dan TDR agar target hosting adalah cPanel 138.0.46, PHP 8.2 compatibility floor lokal, dan production PHP 8.4.1+ direkomendasikan.
 - Menyelaraskan NFR kompatibilitas dan AC responsivitas dengan PHP 8.2 serta viewport test matrix.
 - Memperbaiki Security trust-boundary diagram agar public read tidak melewati autentikasi CMS, sementara protected preview tetap melalui authorization.
 - Melakukan validasi silang spesifikasi, ADR/TDR, diagram, acceptance, security threat, dan test register; mempertahankan status rekomendasi serta batas bukti.
