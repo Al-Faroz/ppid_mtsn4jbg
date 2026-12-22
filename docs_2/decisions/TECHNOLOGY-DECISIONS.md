@@ -112,5 +112,5 @@
 1. Tidak ada keputusan provider/kapasitas hosting yang dibutuhkan untuk menuntaskan rancangan CMS LT; hosting dikelola user. Implementasi hanya perlu mengikuti persyaratan deployment cPanel di TDR-009.
 2. Apakah CMS akan didistribusikan ke pihak lain atau hanya dipakai satu organisasi; ini menentukan model kepatuhan lisensi CKEditor.
 3. Apakah fitur premium CKEditor (misalnya Import from Word) benar-benar dibutuhkan.
-4. Kebijakan backup/retensi dan kebutuhan pemulihan (RPO/RTO).
+4. Kebijakan backup/retensi dan kebutuhan pemulihan (RPO/RTO). Provider, domain, paket, kapasitas, dan konfigurasi hosting ditangani user; bukan blocker rancangan.
 Pilihan teknis di atas sudah cukup menjadi baseline desain dan tidak menghalangi penyelesaian rancangan sistem.
