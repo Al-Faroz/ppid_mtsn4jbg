@@ -11,6 +11,8 @@ Catatan perubahan dokumentasi CMS LT. Perubahan kode aplikasi, deployment, dan t
 - Memperjelas Role & Permission Matrix: dua role internal adalah keputusan disetujui; RBAC adalah rekomendasi implementasi.
 - Menyelaraskan Dependency Register: PHPUnit 10.5.x menjadi baseline yang kompatibel dengan PHP 8.2; menghapus rujukan PHPUnit 11/PHP 8.4.
 - Mengoreksi Decision Changelog yang sebelumnya menyimpan baseline PHP 8.4 dan Linux VPS/Nginx/PHP-FPM, agar konsisten dengan PHP 8.2 dan cPanel Apache/LiteSpeed.
+- Menyelaraskan NFR kompatibilitas dan AC responsivitas dengan PHP 8.2 serta viewport test matrix.
+- Memperbaiki Security trust-boundary diagram agar public read tidak melewati autentikasi CMS, sementara protected preview tetap melalui authorization.
 - Melakukan validasi silang spesifikasi, ADR/TDR, diagram, acceptance, security threat, dan test register; mempertahankan status rekomendasi serta batas bukti.
 - Tidak mengubah source aplikasi, database, package runtime, atau deployment; tidak mengklaim test aplikasi/security runtime telah dijalankan.
 
