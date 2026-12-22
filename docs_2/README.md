@@ -1,56 +1,81 @@
 # Dokumentasi CMS LT (LematTeles)
 
-Dokumentasi produk, kebutuhan, rancangan, keputusan, dan pengujian CMS LT. Proyek ini terpisah dari CMS PPID.
+Paket dokumentasi produk, requirement, keputusan, arsitektur, UI/UX, keamanan, operasional, dan pengujian CMS LT. Proyek ini terpisah dari CMS PPID.
 
-## Status
-- Tahap 1: inventaris sumber selesai.
-- Tahap 2: baseline produk/kebutuhan tersedia.
-- Tahap 3: delapan keluaran rancangan teknis tersedia dan telah diselaraskan dengan PHP 8.2 lokal serta deployment cPanel.
-- Tahap 4: sembilan keluaran pedoman UI/UX, layout, design system, responsif, workflow, IA, activity, sequence, dan lifecycle telah disusun sebagai baseline desain V1.
-- Tahap 5: empat keluaran rancangan operasional, security/access control, test strategy, dan test case register tersedia.
-- Belum ada implementasi aplikasi CMS LT yang diklaim.
+## Status paket
 
-## Hasil Tahap 3
-1. [Technical Standards](specifications/09-TECHNICAL-STANDARDS.md)
-2. [Dependency Register](specifications/08-DEPENDENCY-REGISTER.md)
-3. [Architecture Decisions](decisions/ARCHITECTURE-DECISIONS.md)
-4. [Technology Decisions](decisions/TECHNOLOGY-DECISIONS.md)
-5. [System Context](diagrams/01-SYSTEM-CONTEXT.md)
-6. [System Architecture](diagrams/02-SYSTEM-ARCHITECTURE.md)
-7. [Module & Component](diagrams/03-MODULE-COMPONENT.md)
-8. [ERD](diagrams/04-ENTITY-RELATIONSHIP.md)
+- **Tahap 1 — Inventarisasi sumber:** selesai untuk keluaran inventaris.
+- **Tahap 2 — Produk dan kebutuhan:** baseline Product Overview, Functional Requirements, Role & Permission Matrix, Data & Content Rules, Acceptance Criteria tersedia.
+- **Tahap 3 — Sistem dan arsitektur:** delapan keluaran tersedia.
+- **Tahap 4 — UI/UX dan workflow:** sembilan keluaran baseline desain tersedia.
+- **Tahap 5 — Infrastruktur, keamanan, pengujian:** empat keluaran rancangan tersedia.
+- **Tahap 6 — Integrasi dan finalisasi dokumentasi:** Master, indeks, glossary, Reference Inventory, dan validasi silang paket 34 file diselesaikan.
+- **Tahap 7 — Implementasi aplikasi:** belum dimulai.
 
-## Hasil Tahap 4
-1. [UI/UX Guidelines](specifications/03-UI-UX-GUIDELINES.md)
-2. [Layout Specification](specifications/04-LAYOUT-SPECIFICATION.md)
-3. [Design System](specifications/05-DESIGN-SYSTEM.md)
-4. [Workflow Specification](specifications/06-WORKFLOW-SPECIFICATION.md)
-5. [Responsive Specification](specifications/11-RESPONSIVE-SPECIFICATION.md)
-6. [Information Architecture](diagrams/05-INFORMATION-ARCHITECTURE.md)
-7. [Activity / Workflow Diagrams](diagrams/06-ACTIVITY-WORKFLOW.md)
-8. [Sequence Diagrams](diagrams/07-SEQUENCE-DIAGRAM.md)
-9. [State Lifecycle](diagrams/08-STATE-LIFECYCLE.md)
+## Mulai dari sini
 
-## Baseline teknis
-CodeIgniter 4.7.7 dengan kompatibilitas PHP 8.2 (XAMPP 3.3.0 lokal); MySQL 8.4 LTS sebagai baseline rancangan; Vite 8.x; server-side rendering; local persistent media storage via adapter; deployment cPanel (Apache/LiteSpeed). Hosting dikelola user.
+1. [Master Dokumen Utama](Master_Dokumen_Utama.md) — otoritas, baseline, status keputusan, indeks 34 file, dan Definition of Done.
+2. [Tahapan](tahapan.md) — urutan kerja dan status tahap.
+3. [Daftar Istilah](DAFTAR_ISTILAH.md) — definisi istilah baku.
+4. [Reference Inventory](references/REFERENCE-INVENTORY.md) — sumber, snapshot, batas bukti, dan traceability.
+5. [Catatan Progres](Catatan_Progres.md) dan [Changelog](CHANGELOG.md) — histori faktual.
 
-## Keputusan produk yang telah disetujui
+## Hasil Tahap 2 — Produk dan kebutuhan
+
+- [Product Overview](specifications/01-PRODUCT-OVERVIEW.md)
+- [Functional Requirements](specifications/02-FUNCTIONAL-REQUIREMENTS.md)
+- [Role & Permission Matrix](specifications/07-ROLE-PERMISSION-MATRIX.md)
+- [Data & Content Rules](specifications/10-DATA-AND-CONTENT-RULES.md)
+- [Acceptance Criteria](specifications/12-ACCEPTANCE-CRITERIA.md)
+
+## Hasil Tahap 3 — Sistem dan arsitektur
+
+- [Technical Standards](specifications/09-TECHNICAL-STANDARDS.md)
+- [Dependency Register](specifications/08-DEPENDENCY-REGISTER.md)
+- [Architecture Decisions](decisions/ARCHITECTURE-DECISIONS.md)
+- [Technology Decisions](decisions/TECHNOLOGY-DECISIONS.md)
+- [System Context](diagrams/01-SYSTEM-CONTEXT.md)
+- [System Architecture](diagrams/02-SYSTEM-ARCHITECTURE.md)
+- [Module & Component](diagrams/03-MODULE-COMPONENT.md)
+- [ERD](diagrams/04-ENTITY-RELATIONSHIP.md)
+
+## Hasil Tahap 4 — UI/UX dan workflow
+
+- [UI/UX Guidelines](specifications/03-UI-UX-GUIDELINES.md)
+- [Layout Specification](specifications/04-LAYOUT-SPECIFICATION.md)
+- [Design System](specifications/05-DESIGN-SYSTEM.md)
+- [Workflow Specification](specifications/06-WORKFLOW-SPECIFICATION.md)
+- [Responsive Specification](specifications/11-RESPONSIVE-SPECIFICATION.md)
+- [Information Architecture](diagrams/05-INFORMATION-ARCHITECTURE.md)
+- [Activity / Workflow Diagrams](diagrams/06-ACTIVITY-WORKFLOW.md)
+- [Sequence Diagrams](diagrams/07-SEQUENCE-DIAGRAM.md)
+- [State Lifecycle](diagrams/08-STATE-LIFECYCLE.md)
+
+## Hasil Tahap 5 — Operasional, keamanan, dan pengujian
+
+- [Deployment & Infrastructure](diagrams/09-DEPLOYMENT-INFRASTRUCTURE.md)
+- [Security & Access Control](diagrams/10-SECURITY-ACCESS-CONTROL.md)
+- [Test Strategy](testing/TEST-STRATEGY.md)
+- [Test Case Register](testing/TEST-CASE-REGISTER.md)
+
+## Baseline produk yang disetujui
+
 - Single-site.
-- Dua role internal: Administrator Sistem dan Pengelola Konten.
-- Pengelola Konten dapat publish/unpublish dan delete langsung sesuai permission.
+- Dua role internal: Administrator Sistem dan Pengelola Konten; Pengunjung Publik adalah aktor publik, bukan role CMS.
+- Pengelola Konten dapat publish/unpublish dan delete langsung sesuai permission, validasi, integritas relasi, dan audit.
 - Workflow Draft/Terbit tanpa approval berjenjang.
 - Page Manager terpisah dari Navigation Manager.
-- Editor.js + CKEditor 5 untuk Page Editor.
-- SortableJS untuk tree/item ordering; Editor.js tetap mengendalikan blok.
-- 14 jenis Objek dan mapping dependency sesuai catatan keputusan.
+- Editor.js + CKEditor 5 sebagai arah editor; SortableJS untuk Navigation/item ordering.
+- Katalog 14 jenis Object.
+- Object Instance reusable terpisah dari Page placement.
+- Tidak ada konten dummy pada production; gunakan data resmi atau empty state jujur.
 
-## Prinsip kerja
-Jangan mengulang pertanyaan yang sudah dijawab. Jangan mengarang data produksi. Jangan klaim tes/implementasi tanpa bukti. Pertahankan histori dan struktur dokumen.
+## Baseline teknis rekomendasi
 
-## Hasil Tahap 5
-1. [Deployment & Infrastructure](diagrams/09-DEPLOYMENT-INFRASTRUCTURE.md)
-2. [Security & Access Control](diagrams/10-SECURITY-ACCESS-CONTROL.md)
-3. [Test Strategy](testing/TEST-STRATEGY.md)
-4. [Test Case Register](testing/TEST-CASE-REGISTER.md)
+CodeIgniter 4.7.7/PHP 8.2, MySQL 8.4 LTS, Vite 8.x, server-side rendering, local persistent media storage via Storage Adapter, deployment cPanel Apache/LiteSpeed. Status backend/database/build/storage adalah rekomendasi TDR, bukan persetujuan eksplisit pemilik; lihat Technology Decisions. CKEditor 5 license gate harus diselesaikan sebelum distribusi/produksi. Hosting aktual belum diperiksa.
 
-Seluruh skenario test berstatus Not Ready karena aplikasi belum dibangun. Dokumen Tahap 5 adalah rancangan dan gerbang operasional, bukan bukti deployment, audit keamanan, backup/restore, atau test aplikasi telah dijalankan.
+## Batas status
+
+Seluruh 62 test case berstatus Not Ready sampai source aplikasi dan environment tersedia. Dokumen ini adalah pedoman implementasi, bukan bukti implementasi, deployment, audit keamanan runtime, backup/restore drill, atau test aplikasi telah dilakukan.
+
+Repository PPID adalah tempat sementara dokumentasi dan sumber referensi. Jangan menganggap kode/schema/role PPID sebagai CMS LT. Struktur saat ini terdiri dari 34 file; perubahan jumlah/struktur harus memperbarui Master dan Reference Inventory.
