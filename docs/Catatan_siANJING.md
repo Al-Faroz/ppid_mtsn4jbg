@@ -1174,3 +1174,59 @@ Batch ini dibaca langsung dari isi file di branch `main`. Catatan berikut bukan 
 ### `app/Views/public/objects/tombol_cta.php`
 - Adapter view objek CTA publik.
 - Menormalisasi data/config menjadi array lalu meneruskan ke komponen bersama `components/objects/button_cta`, sehingga aturan validasi dan markup CTA terpusat.
+
+
+## 34. Batch 16 — Layout autentikasi dan view Manager dasar
+
+### `app/Views/Auth/layout.php`
+- Layout khusus halaman autentikasi Shield; memakai asset CSS Sneat, favicon bawaan Sneat, dan `ppid-admin.css`.
+- Seluruh halaman autentikasi diberi robots noindex,nofollow dan menyediakan section title/main.
+
+### `app/Views/Auth/login.php`
+- Form login email/password yang extend layout Auth.
+- Menampilkan error umum, error validasi, dan pesan sukses dari session.
+- Menggunakan CSRF field, old email, autocomplete username/current-password, required, dan autofocus.
+- Menyatakan akses hanya untuk Super Admin dan Operator terdaftar.
+
+### `app/Views/auth/throttled.php`
+- Halaman status pembatasan login ketika throttle aktif.
+- Menampilkan durasi retry dalam menit dari variabel controller dan tautan kembali ke login.
+
+### `app/Views/manager/layout.php`
+- Layout utama seluruh modul Manager berbasis Sneat.
+- Mengatur favicon dan logo dari Settings dengan validasi pola media lokal; fallback ke asset Sneat.
+- Menentukan role Super Admin dari user Shield, membangun sidebar modul halaman, hero, objek, media, integrasi WordPress/SAPA, dan administrasi sistem.
+- Menu administrasi sistem, pengguna, activity log, menu, serta pengaturan umum/sosial/link/SEO hanya ditampilkan untuk Super Admin. Hak akses sebenarnya tetap harus ditegakkan controller/route.
+- Menampilkan user aktif, role, form logout POST dengan CSRF, area section content, footer, dan seluruh dependency JS Sneat (jQuery, Popper, Bootstrap, Perfect Scrollbar, helpers, menu, main).
+- Menandai seluruh area Manager noindex,nofollow.
+
+### `app/Views/manager/dashboard.php`
+- Dashboard ringkasan jumlah halaman, objek, media, halaman publish/draft, menu/submenu, dan jumlah record mockup/unverified.
+- Menyediakan shortcut pembuatan/pengelolaan halaman, objek, media, dan navigasi (shortcut navigasi hanya Super Admin).
+- Menampilkan status sinkronisasi WordPress/SAPA melalui partial bersama dan delapan aktivitas terbaru.
+- Data angka dan aktivitas seluruhnya berasal dari variabel controller; view tidak membuat dataset sendiri.
+- Catatan: teks dashboard menyebut “Data contoh / mockup” dan mengarahkan penggantian mockup dengan informasi resmi; angka yang ditampilkan merupakan summary controller.
+
+### `app/Views/manager/system.php`
+- Landing menu Area Super Admin.
+- Menyediakan kartu tautan menuju pengguna, menu/submenu, activity log, serta pengaturan umum, sosial media, link, WordPress, SAPA, SEO, dan sumber tepercaya.
+- Tidak melakukan operasi administrasi sendiri.
+
+### `app/Views/manager/partials/sync_status.php`
+- Partial status sinkronisasi yang dipakai dashboard.
+- Menampilkan “Belum pernah” bila data sync null; selain itu menampilkan badge sukses/gagal dan waktu record.
+
+### `app/Views/manager/halaman/index.php`
+- Daftar halaman aktif atau terhapus.
+- Daftar aktif mendukung pencarian judul/slug dan filter status draft/publish; menyediakan reset filter.
+- Menampilkan judul, slug, status, penanda landing, dan status mockup.
+- Aksi: editor isi, pengaturan halaman, soft-delete (kecuali landing), restore sebagai Draft. Form mutasi memakai CSRF.
+- Pesan sukses/error dibaca dari flash session.
+
+### `app/Views/manager/halaman/form.php`
+- Form tambah/ubah metadata dasar halaman.
+- Field: judul, slug multi-segmen, status, template (default/article/wide), ringkasan, metadata SEO (meta title, description, keywords, canonical, robots).
+- Kode seed ditampilkan disabled dan tidak dapat diubah pada form ini.
+- Halaman rezim landing tidak dapat memilih template biasa karena memakai varian Landing Page.
+- Keterangan perubahan slug menyatakan sistem membentuk redirect 301 dari alamat lama.
+- Submit memakai CSRF; edit/tambah diarahkan ke endpoint sesuai ID atau collection.
