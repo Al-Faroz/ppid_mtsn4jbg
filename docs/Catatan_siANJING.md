@@ -1372,3 +1372,52 @@ Batch ini dibaca langsung dari isi file di branch `main`. Catatan berikut bukan 
 - Panel Response menampilkan status dan response headers; panel Files daftar file ter-include; panel Memory menampilkan penggunaan, peak, dan limit.
 - Memuat debug.css/debug.js dan memberi noindex. Ini template framework untuk mode debug, bukan tampilan publik PPID.
 - Catatan keamanan operasional: halaman debug memuat informasi sensitif request/session/server; harus tetap dibatasi ke environment non-production sesuai konfigurasi framework.
+
+
+## 39. Batch 21 — Script pemeliharaan dan database
+
+### scripts/check-inline-editor-js.mjs
+- Script Node.js membaca app/Views/manager/halaman/editor.php, mengambil inline script non-src, lalu mem-parse tiap blok dengan vm.Script.
+- Gagal bila tidak ada inline JS, ada syntax error, masih memakai document.execCommand, atau shortcut undo/redo keyboard hilang.
+- Ini pemeriksaan syntax/kontrak statis, bukan browser end-to-end test.
+
+### scripts/db-patch-006-item-konten-tautan.ps1
+- Patch database aplikasi yang hanya menerima target ppid; memeriksa .env agar nama DB cocok dan menolak environment testing/test group.
+- Menemukan mysql/mysqldump, membaca credential dari .env, memeriksa keberadaan kolom item_konten.tautan.
+- Bila kolom belum ada, membuat backup penuh sebelum menjalankan SQL patch 006; memverifikasi kolom sesudah patch.
+- Idempotent bila kolom sudah tersedia. Backup gagal atau verifikasi gagal menghentikan proses.
+
+### scripts/db-populate-informasi-berkala.ps1
+- Script patch konten aplikasi untuk target ppid; memastikan .env cocok dan menolak konfigurasi testing.
+- Memastikan objek ID 81 cocok dengan nama SEED:5_A:Informasi Berkala dan bukan mockup.
+- Membuat backup penuh, menjalankan patch 009, lalu memverifikasi tepat 38 item konten aktif pada objek 81 dan memastikan placeholder objek ID 75–80 serta 82–84 tidak tersisa.
+- Output menyatakan CTA dan integrasi nyata dipertahankan; script ini merupakan operasi database aplikasi dan tidak boleh dijalankan tanpa backup/otorisasi yang sesuai.
+
+### scripts/db-reset.ps1
+- Reset skema khusus database uji ppid_test; harus dipanggil dengan switch -Test, jika tidak langsung dibatalkan.
+- Menghapus semua tabel yang ada pada ppid_test dengan foreign key checks nonaktif per operasi, lalu import database/vendor-shield.sql dan database/schema.sql.
+- Tidak menjalankan seeder aplikasi. Memiliki pemeriksaan file wajib, konfigurasi MySQL lokal, target terkunci, dan verifikasi tabel akhir.
+- Tidak menyentuh database aplikasi ppid.
+
+### scripts/db-seed-test.ps1
+- Menjalankan DatabaseSeeder dua kali ke database ppid_test untuk menguji idempotensi.
+- Mengunci koneksi dengan CI_ENVIRONMENT=testing dan PPID_DB_GROUP=tests, lalu mengembalikan environment variables sebelumnya.
+- Memverifikasi angka expected pages=35, menus=7, submenus=29, objects=34, items=21; menghentikan proses jika tidak sama.
+
+### scripts/db-upgrade-v3.1.ps1
+- Script upgrade terkontrol database aplikasi ppid; memverifikasi target .env dan menolak testing/test group.
+- Membuat backup penuh terlebih dahulu, memeriksa kondisi schema legacy sebelum patch 003; menjalankan patch hanya jika tiga tabel dan dua kolom legacy masih lengkap, melewati jika semuanya sudah tidak ada, dan menolak kondisi parsial.
+- Memastikan patch snapshot Drive 004, SAPA 005, item_konten.tautan 006, submenu ownership 007, dan Drive sync folder identity 008 tersedia dan diterapkan.
+- Menjalankan DatabaseSeeder, memverifikasi jumlah akun tidak berubah, settings tidak berkurang, struktur legacy hilang, dan melaporkan jumlah seed.
+- Catatan penting: nama file/label v3.1 bersifat historis; script tetap perlu dinilai terhadap master/schema terbaru sebelum digunakan. Tidak berarti ini prosedur upgrade aktif saat ini.
+
+### scripts/export-vendor-schema.ps1
+- Menyiapkan database kosong sesuai nama DB pada .env, lalu menjalankan migrasi resmi CodeIgniter Shield dan Settings.
+- Memastikan tabel paket penting tersedia (users, auth_identities, auth_groups_users, auth_logins, settings).
+- Mengekspor struktur paket ke database/vendor-shield.sql dan migration ledger ke dump sementara, lalu menggabungkan ledger ke file hasil.
+- Menormalkan collation MySQL/MariaDB dan menghapus default NULL eksplisit yang tidak kompatibel pada kolom TEXT/BLOB; memverifikasi format hasil.
+- Script mengharuskan DB kosong dan vendor/autoload tersedia; ini proses pembuatan artefak skema paket, bukan migrasi rutin pada DB berisi data.
+
+### scripts/update-dependencies.ps1
+- Menjalankan composer update terarah untuk Shield, Settings, HTMLPurifier beserta dependency terkait.
+- Menjalankan composer validate --strict; menghentikan proses bila Composer tidak tersedia atau salah satu perintah gagal.
