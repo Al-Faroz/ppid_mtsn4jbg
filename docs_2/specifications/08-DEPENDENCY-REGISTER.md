@@ -37,7 +37,7 @@
 | DEP-021 | MySQL Server | 8.4 LTS | GPLv2; opsi komersial Oracle | Database; InnoDB + utf8mb4. Periksa ketentuan distribusi bila membundel. |
 | DEP-022 | Vite | 8.4.x | MIT | Frontend build; Node minimal mengikuti versi resmi, pin LTS. |
 | DEP-023 | Node.js | 22 LTS atau LTS lebih baru yang kompatibel | MIT | Build-time saja; bukan runtime production aplikasi PHP. |
-| DEP-024 | PHPUnit | 11.x atau versi kompatibel PHP 8.4 dan CI4 | BSD-3-Clause | Test backend; pin setelah composer compatibility check. |
+| DEP-024 | PHPUnit | 10.5.x (pin patch saat scaffold) | BSD-3-Clause | Test backend; baseline 10.5.x dipilih agar kompatibel dengan PHP 8.2; verifikasi constraint CI4 dan Composer sebelum lockfile dibuat. |
 | DEP-025 | PHPStan | 2.x | MIT | Static analysis PHP; baseline level ditetapkan bertahap. |
 | DEP-026 | ESLint | 9.x/10.x sesuai kompatibilitas plugin | MIT | Lint JavaScript/TypeScript. |
 | DEP-027 | Storage Adapter | Internal | Internal | Abstraksi filesystem lokal; S3-compatible adapter hanya bila diperlukan. |
@@ -69,7 +69,7 @@
 6. **Semua package:** audit LICENSE file dan dependency transitive dari lockfile final. Tabel ini bukan nasihat hukum dan bukan pengganti pemeriksaan lisensi distribusi.
 
 ## 5. Compatibility dan versi
-- Backend PHP 8.2 + CI4 4.7.7; seluruh kode harus lolos pemeriksaan kompatibilitas PHP 8.2.
+- Backend PHP 8.2 + CI4 4.7.7; seluruh kode dan test runner harus lolos pemeriksaan kompatibilitas PHP 8.2. PHPUnit baseline V1 10.5.x; jangan memilih major yang mensyaratkan PHP lebih baru.
 - Frontend Vite 8.x + Node LTS sesuai requirement Vite pada mesin build; Node tidak dibutuhkan pada hosting runtime.
 - Browser target: dua versi mayor terakhir Chrome, Edge, Firefox, Safari; finalisasi saat acceptance UI.
 - Tidak menggunakan release candidate, nightly, atau latest di production.
