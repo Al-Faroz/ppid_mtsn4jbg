@@ -77,7 +77,7 @@ P0 = blocker release; P1 = high; P2 = medium. Hasil aktual dan bukti hanya diisi
 | TC-OBJ-010 | FR-041, FR-044, AC-063 | Objects | Lifecycle Draft→Aktif→Nonaktif; hanya Aktif dapat dipasang; nonaktif diblokir bila masih dipakai Page Terbit | Integration | P0 | Not Ready |
 | TC-OBJ-011 | FR-090, FR-094, AC-066 | Objects/Trash | Object dengan placement aktif tidak dapat masuk Trash; setelah dilepas dapat Trash/restore/purge | Integration | P0 | Not Ready |
 | TC-MEDIA-007 | FR-090–FR-094, AC-066 | Media/Trash | Media yang masih dipakai tidak dapat masuk Trash; restore/purge memeriksa relasi dan mencatat audit | Integration | P0 | Not Ready |
-| TC-SEO-001 | FR-080, FR-081, AC-060 | SEO | SEO Title otomatis dari Page title; Meta Description dari Summary lalu excerpt teks bersih | Integration | P1 | Not Ready |
+| TC-SEO-001 | FR-026, FR-080–FR-083, AC-060 | SEO | Slug otomatis saat create, editable dan stabil; SEO Title/Description otomatis memakai fallback yang benar | Integration | P1 | Not Ready |
 | TC-SEO-002 | FR-080, FR-081, AC-060 | SEO | Override manual SEO Title/Description diprioritaskan dan bertahan setelah reload | Integration/E2E | P1 | Not Ready |
 | TC-SEO-003 | FR-083–FR-086, AC-060, AC-061 | SEO/Public Renderer | Canonical, robots, OG Title/Description, X Card dirender sesuai status dan metadata Page | Integration/E2E | P1 | Not Ready |
 | TC-SEO-004 | FR-085, AC-061 | SEO/Media | OG Image hanya berasal dari pilihan manual Media Library; tidak memilih gambar otomatis | Integration/E2E | P1 | Not Ready |
