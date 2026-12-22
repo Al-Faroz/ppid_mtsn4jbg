@@ -64,11 +64,12 @@ flowchart TD
   F --> G{"Tree, parent, tujuan, permission valid?"}
   G -- Tidak --> H["Tampilkan item bermasalah; jangan buang perubahan"]
   H --> E
-  G -- Ya --> I["Simpan tree atomik"]
+  G -- Ya --> I["BEGIN: update tree + Audit Event + cache invalidation job"]
   I --> J{"Commit berhasil?"}
   J -- Tidak --> H
-  J -- Ya --> K["Tampilkan urutan tersimpan"]
-  K --> L([Selesai])
+  J -- Ya --> K["Proses cache invalidation setelah commit; jika gagal bypass cache dan retry"]
+  K --> K2["Tampilkan urutan tersimpan"]
+  K2 --> L([Selesai])
 ```
 
 ## WF-010 — Update reusable Object
