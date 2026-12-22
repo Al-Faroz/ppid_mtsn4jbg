@@ -1,6 +1,6 @@
 # 07 — Role & Permission Matrix
 
-**Versi:** 0.2.0-draft | **Status:** Usulan baseline; menunggu persetujuan pemilik.  
+**Versi:** 0.2.1-draft | **Status:** Keputusan role dan kewenangan Tahap 2 disetujui pemilik; rincian teknis yang belum diputuskan tetap TBD.  
 **Penting:** Super Admin/Operator adalah role CMS PPID lama, bukan keputusan role CMS LT.
 
 ## 1. Prinsip
@@ -15,7 +15,7 @@
 ## 2. Model permission usulan
 RBAC diusulkan sebagai baseline: akun memperoleh role; role memuat permission; permission memetakan aksi dan resource. Jika diperlukan pembatasan per unit/halaman, tambahkan scope/condition.
 
-**Status RBAC: Usulan, belum diputuskan.** Belum ada dasar yang mewajibkan ABAC atau multi-tenant.
+**Model role internal yang disetujui: dua role pengelola, Administrator Sistem dan Pengelola Konten.** RBAC tetap merupakan pilihan model implementasi yang perlu dikonfirmasi pada desain arsitektur; keputusan dua role tidak otomatis menetapkan seluruh detail teknis RBAC.
 
 | Aksi | Makna |
 |---|---|
@@ -32,14 +32,14 @@ RBAC diusulkan sebagai baseline: akun memperoleh role; role memuat permission; p
 ## 3. Role usulan
 | Role | Tanggung jawab | Status |
 |---|---|---|
-| Administrator Sistem | Mengelola akun, role/permission, konfigurasi sistem, dan fungsi administratif CMS | Usulan |
-| Pengelola Konten | Mengelola halaman, navigasi, blok, media, dan instance Objek; tanpa administrasi akun/keamanan | Usulan |
+| Administrator Sistem | Mengelola akun, role/permission, konfigurasi sistem, dan fungsi administratif CMS | Disetujui |
+| Pengelola Konten | Mengelola halaman, navigasi, blok, media, dan instance Objek; dapat menerbitkan dan menghapus konten secara langsung | Disetujui |
 | Pengunjung Publik | Mengakses halaman dan konten yang dipublikasikan | Aktor publik, bukan akun pengelola |
 
-Role Penulis, Editor/Reviewer, atau Administrator Unit tidak dimasukkan karena approval workflow dan delegasi belum disepakati.
+Tidak ada role Penulis, Editor/Reviewer, atau Administrator Unit terpisah pada baseline Tahap 2.
 
 ## 4. Matriks permission usulan
-A = diizinkan pada baseline usulan; — = tidak diizinkan; TBD = menunggu keputusan. Scope data tetap harus ditetapkan.
+A = diizinkan; — = tidak diizinkan; TBD = menunggu keputusan teknis. Cakupan data adalah satu website.
 
 | Resource/aksi | Administrator Sistem | Pengelola Konten | Pengunjung Publik |
 |---|:---:|:---:|:---:|
@@ -48,31 +48,31 @@ A = diizinkan pada baseline usulan; — = tidak diizinkan; TBD = menunggu keputu
 | Role/permission: view/assign/manage | A | — | — |
 | Konfigurasi sistem/integrasi | A | — | — |
 | Page: view/create/update | A | A | — |
-| Page: delete | A | A* | — |
+| Page: delete | A | A | — |
 | Page: preview | A | A | — |
-| Page: publish/unpublish | A | A* | — |
+| Page: publish/unpublish | A | A | — |
 | Navigation Menu/Submenu: CRUD | A | A | — |
 | Navigation: reorder/move | A | A | — |
 | Page Block: CRUD/reorder | A | A | — |
 | Object Library/Manager: CRUD/configure | A | A | — |
 | Lihat dampak penggunaan Objek | A | A | — |
-| Media/dokumen: upload/update/delete | A | A* | — |
+| Media/dokumen: upload/update/delete | A | A | — |
 | Audit log: view | A | — | — |
 | Halaman published | A | A | A |
 | Preview halaman non-publik | A | A | — |
 
-*Akses Pengelola Konten untuk delete dan publish adalah usulan, belum disetujui. Hak tersebut dapat dibatasi kepada Administrator Sistem atau memakai approval workflow.
+Pengelola Konten dapat menjalankan publish/unpublish dan delete secara langsung. Operasi tetap harus melalui validasi, pemeriksaan permission server-side, konfirmasi tindakan destruktif, pemeriksaan relasi/pemakaian, serta pencatatan audit sesuai kebijakan audit yang akan dirinci.
 
 ## 5. Detail yang wajib ditentukan
 Setiap permission final mencatat ID, resource, aksi, role, scope (global/site/unit/page/object), kondisi status resource, enforcement backend, dampak UI, dan test case.
 
 Belum diputuskan:
-- satu akun boleh memiliki banyak role atau tidak;
-- pembatasan per unit/halaman;
-- hak publish/delete Pengelola Konten;
-- pemisahan create/edit/review/publish;
-- role yang dapat membaca audit log dan mengelola integrasi;
+- apakah satu akun boleh memiliki lebih dari satu role;
+- granularitas permission di dalam satu website;
+- siapa selain Administrator Sistem yang dapat membaca audit log atau mengelola integrasi;
 - dampak perubahan permission terhadap sesi aktif.
+
+Workflow editorial berjenjang dan role Penulis/Reviewer/Publisher tidak termasuk baseline sederhana Tahap 2.
 
 ## 6. Skenario keamanan minimum
 1. Pengunjung publik ditolak pada area pengelola.
@@ -84,12 +84,13 @@ Belum diputuskan:
 7. Endpoint reorder, bulk, upload, preview, dan publish memeriksa permission.
 8. Preview non-publik tidak bocor ke pengunjung umum.
 
-## 7. Keputusan yang dibutuhkan dari pemilik
-1. Apakah dua role pengelola (Administrator Sistem dan Pengelola Konten) cukup untuk V1?
-2. Apakah Pengelola Konten boleh menghapus dan memublikasikan langsung?
-3. Apakah perlu Penulis/Editor/Reviewer dan approval workflow?
-4. Apakah akses dibatasi per unit, halaman, atau seluruh situs?
-5. Siapa yang boleh membaca audit log dan mengelola integrasi?
+## 7. Keputusan pemilik yang telah dicatat
+1. Dua role internal: Administrator Sistem dan Pengelola Konten.
+2. Pengelola Konten boleh menerbitkan dan menghapus konten secara langsung.
+3. Workflow sederhana tanpa approval berjenjang.
+4. Cakupan produk satu website.
+
+Hak audit log, pengelolaan integrasi, multi-role per akun, dan granularitas permission internal masih TBD.
 
 ## 8. Sumber dan batas
 Catatan_siANJING_ke-2.md §§13–15 tidak menetapkan role CMS LT. AGENTS.md dan app/Config/AuthGroups.php pada snapshot PPID hanya menjelaskan role PPID lama. Prinsip otorisasi mengacu Master_Dokumen_Utama.md §§4–5, 10–13.
