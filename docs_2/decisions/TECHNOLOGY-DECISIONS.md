@@ -8,12 +8,12 @@
 
 | Area | Baseline V1 | Status |
 |---|---|---|
-| Backend | CodeIgniter 4.7.7, PHP 8.2 | Rekomendasi utama |
+| Backend | CodeIgniter 4.7.7; PHP 8.2 compatibility floor (local), PHP 8.3+ production recommended | Rekomendasi utama |
 | Database | MySQL 8.4 LTS, InnoDB, utf8mb4 | Rekomendasi utama |
 | Frontend build | Vite 8.x, JavaScript modular; TypeScript untuk modul kompleks | Rekomendasi utama |
 | Rendering | Server-side rendering dari CI4; enhancement JS per komponen | Rekomendasi utama |
 | Media | Local persistent storage di luar webroot melalui Storage Adapter | Rekomendasi V1 |
-| Hosting | cPanel hosting; Apache/LiteSpeed sesuai konfigurasi provider | Rekomendasi deployment |
+| Hosting | cPanel 138.0.46; Apache/LiteSpeed sesuai konfigurasi provider | Batas operasional disetujui pemilik |
 | Editor | Editor.js + CKEditor 5 | Arah produk disetujui |
 | Drag-and-drop | SortableJS untuk tree/item; Editor.js mengelola bloknya | Arah produk disetujui |
 | UI | Bootstrap 5 | Mapping dependency disetujui |
@@ -43,7 +43,9 @@
   2. Catatan Editor.js/CKEditor 5 menjelaskan integrasi backend CI4, controller/service, dan renderer sebagai rancangan.
   3. CMS LT berupa CMS server-rendered dengan domain modular; tidak memerlukan framework SPA atau microservices.
   4. CI4 memiliki footprint relatif ringan dan dapat dijalankan pada lingkungan Apache/LiteSpeed yang umum disediakan cPanel.
-- Runtime baseline: PHP 8.2 sebagai minimum kompatibilitas dan versi pengembangan lokal (XAMPP 3.3.0). Kode harus menghindari syntax/API yang hanya tersedia pada PHP lebih baru. Jika hosting menyediakan PHP lebih baru, aplikasi tetap harus lolos pengujian pada PHP 8.2.
+- Runtime compatibility floor: PHP 8.2 karena lingkungan lokal XAMPP 3.3.0 yang ditetapkan pemilik. CodeIgniter 4.7.7 mensyaratkan PHP 8.2+.
+- Production recommendation: PHP 8.3+ bila tersedia. PHP 8.2 upstream security support berakhir 31 Desember 2026; jangan menganggap cPanel 138.0.46 otomatis memasang versi PHP tertentu.
+- Jika production memakai PHP lebih baru, CI harus menguji compatibility floor 8.2 dan target production aktual.
 - Laravel tidak dipilih sebagai baseline karena tidak ada kebutuhan spesifik CMS LT yang mengharuskan ekosistem Laravel; mempertahankan dua kandidat hanya menambah pekerjaan evaluasi.
 - Catatan: ini rekomendasi desain CMS LT, bukan klaim aplikasi LT sudah dibuat atau keputusan eksplisit pemilik yang telah tercatat.
 
@@ -66,7 +68,7 @@
 - Status: **Rekomendasi baseline.**
 - Public pages dirender server-side oleh CI4 menggunakan PageRenderer dan renderer per blok/jenis Objek.
 - JavaScript hanya untuk interaksi yang memerlukannya (grafik, kalender, carousel, tabel interaktif, galeri).
-- Preview memakai renderer yang sama dalam mode draft terproteksi; tidak mengubah status terbit dan tidak menulis cache publik.
+- Preview hanya membaca Draft yang telah disimpan; perubahan lokal harus disimpan atau dibatalkan. Preview memakai renderer yang sama dalam mode terproteksi; tidak mengubah status terbit dan tidak menulis cache publik.
 - Alasan: SEO, aksesibilitas, first render, dan konten inti tetap tersedia tanpa JavaScript.
 
 ## TDR-008 — Penyimpanan media
@@ -78,8 +80,8 @@
 - Jangan menyimpan upload pada folder sementara deployment yang dapat terhapus saat release.
 
 ## TDR-009 — Hosting dan deployment
-- Status: **Batas operasional ditetapkan pemilik: hosting dikelola sendiri oleh user; cPanel menjadi target deployment.**
-- CMS LT harus kompatibel dengan pola hosting cPanel berbasis Apache atau LiteSpeed; tidak mensyaratkan Nginx, akses root, VPS, atau PHP-FPM yang dikelola sendiri.
+- Status: **Batas operasional ditetapkan pemilik: cPanel 138.0.46; hosting/provider/paket dikelola sendiri oleh user.**
+- CMS LT harus kompatibel dengan cPanel 138.0.46 pada web server Apache atau LiteSpeed sesuai konfigurasi provider; tidak mensyaratkan Nginx, akses root, VPS, atau PHP-FPM yang dikelola sendiri.
 - Aplikasi harus dapat dipasang dengan document root diarahkan ke folder `public` CI4. Jika cPanel tidak mengizinkan perubahan document root, source aplikasi, `.env`, `vendor`, dan storage privat ditempatkan di luar `public_html`, sementara hanya isi folder `public` yang diekspos.
 - Deployment harus dapat dilakukan melalui upload/arsip dan Composer bila terminal tersedia; jika Composer tidak tersedia di hosting, `vendor` dibangun di lingkungan lokal/CI dengan versi PHP dan platform requirement yang sesuai lalu diunggah.
 - Asset Vite dibangun sebelum deployment dan hasil build diunggah bersama aplikasi; Node.js tidak menjadi syarat runtime hosting.
@@ -114,3 +116,24 @@
 3. Apakah fitur premium CKEditor (misalnya Import from Word) benar-benar dibutuhkan.
 4. Kebijakan backup/retensi dan kebutuhan pemulihan (RPO/RTO). Provider, domain, paket, kapasitas, dan konfigurasi hosting ditangani user; bukan blocker rancangan.
 Pilihan teknis di atas sudah cukup menjadi baseline desain dan tidak menghalangi penyelesaian rancangan sistem.
+
+## TDR-012 — SEO V1
+- Status: **Disetujui pemilik (22-12-2026).**
+- SEO Title default dari judul Page; override manual tersedia.
+- Meta Description default dari Summary, lalu excerpt teks awal yang dibersihkan dari HTML bila Summary kosong; override manual tersedia.
+- Slug otomatis saat create, editable, tidak berubah otomatis saat title berubah.
+- Canonical URL dihitung otomatis dari base URL situs + slug; tidak ada override canonical manual V1.
+- Page Terbit default index,follow; Draft/Trash/preview noindex; preview no-store.
+- Open Graph Title/Description mengikuti SEO Title/Description; OG Image dipilih manual dari Media Library; Twitter/X Card memakai metadata Open Graph.
+
+## TDR-013 — Trash dan restore
+- Status: **Disetujui pemilik untuk alur Trash → Restore/Permanent Purge; detail permission adalah rekomendasi keamanan.**
+- Soft delete untuk Page, Navigation Menu/Submenu, Object Instance, dan Media Asset menggunakan deleted_at/deleted_by.
+- Restore memeriksa konflik; permanent purge terpisah dan tidak menghapus Audit Event.
+- Rekomendasi permission: Pengelola Konten dapat move-to-Trash dan restore; permanent purge hanya Administrator Sistem.
+- Item dengan referensi aktif diblokir dari Trash/purge; Menu dan Submenu diproses atomik.
+
+## TDR-014 — Navigation target model
+- Status: **Disetujui pemilik (22-12-2026).**
+- Menu dan Submenu mendukung target Page, internal URL, external URL; Menu boleh target none sebagai grouping node.
+- Internal URL berupa path relatif origin situs; external URL wajib HTTPS; Page target memakai FK dan hanya Page Terbit tampil sebagai link publik.
