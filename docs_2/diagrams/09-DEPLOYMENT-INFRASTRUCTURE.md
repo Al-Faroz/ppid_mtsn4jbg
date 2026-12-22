@@ -6,7 +6,7 @@
 
 ## 1. Sasaran deployment
 
-- Runtime: PHP 8.2 compatibility floor untuk XAMPP lokal; PHP 8.3+ direkomendasikan pada production bila tersedia. CI4 4.7.7 membutuhkan PHP 8.2+; PHP 8.2 upstream security support berakhir 31 Desember 2026.
+- Runtime: PHP 8.2 compatibility floor untuk XAMPP lokal; PHP 8.4.1+ direkomendasikan pada production bila tersedia. CI4 4.7.7 membutuhkan PHP 8.2+; PHP 8.2 upstream security support berakhir 31 Desember 2026.
 - Database rancangan: MySQL 8.4 LTS, InnoDB, utf8mb4. Versi hosting wajib diperiksa; jika berbeda, jalankan compatibility test sebelum migration.
 - Web server: Apache atau LiteSpeed melalui cPanel.
 - HTTPS wajib.
@@ -86,7 +86,7 @@ Environment memiliki database, secret, base URL, dan storage terpisah. Test dest
 1. Pastikan branch/commit rilis telah ditinjau.
 2. Install dependency dari lockfile; jangan update spontan saat release.
 3. Jalankan lint, static checks, automated tests, dan production build.
-4. Jalankan Composer install production dengan no-dev dan optimize-autoloader pada lingkungan build yang memenuhi PHP platform requirement aplikasi; target local compatibility PHP 8.2 dan production PHP 8.3+ direkomendasikan. Jika Composer tersedia di hosting, instalasi dapat dilakukan di sana; jika tidak, unggah vendor hasil build kompatibel.
+4. Jalankan Composer install production dengan no-dev dan optimize-autoloader pada lingkungan build yang memenuhi PHP platform requirement aplikasi; target local compatibility PHP 8.2 dan production PHP 8.4.1+ direkomendasikan. Jika Composer tersedia di hosting, instalasi dapat dilakukan di sana; jika tidak, unggah vendor hasil build kompatibel.
 5. Jalankan npm ci dan npm run build di workstation/CI; upload output Vite saja, bukan Node runtime.
 6. Catat commit SHA, versi PHP, lockfile, migration version, dan checksum artifact.
 7. Jangan masukkan .env, secret, dump database, atau data pribadi ke artifact/repository.
