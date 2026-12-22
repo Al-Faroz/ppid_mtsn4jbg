@@ -77,7 +77,7 @@ Paket dokumentasi produk, requirement, keputusan, arsitektur, UI/UX, keamanan, o
 
 ## Baseline teknis rekomendasi
 
-CodeIgniter 4.7.7, PHP 8.2 compatibility floor (XAMPP lokal), PHP 8.3+ production direkomendasikan, MySQL 8.4 LTS, Vite 8.x, server-side rendering, local persistent media storage via Storage Adapter, deployment cPanel 138.0.46 Apache/LiteSpeed. Status backend/database/build/storage adalah rekomendasi TDR, bukan persetujuan eksplisit pemilik; lihat Technology Decisions. CKEditor 5 license gate harus diselesaikan sebelum distribusi/produksi. PHP 8.2 upstream security support berakhir 31 Desember 2026. PHPUnit 11.5.x hanya Life Support untuk PHP 8.2; target toolchain jangka lanjut adalah PHP 8.4.1+ dengan PHPUnit 13.5.x. cPanel 138.0.46 tidak menjamin versi PHP/MySQL yang dipasang provider.
+CodeIgniter 4.7.7, PHP 8.2 compatibility floor (XAMPP lokal), PHP 8.4.1+ production direkomendasikan, MySQL 8.4 LTS, Vite 8.x, server-side rendering, local persistent media storage via Storage Adapter, deployment cPanel 138.0.46 Apache/LiteSpeed. Status backend/database/build/storage adalah rekomendasi TDR, bukan persetujuan eksplisit pemilik; lihat Technology Decisions. CKEditor 5 license gate harus diselesaikan sebelum distribusi/produksi. PHP 8.2 upstream security support berakhir 31 Desember 2026. PHPUnit 11.5.x hanya Life Support untuk PHP 8.2; target toolchain jangka lanjut adalah PHP 8.4.1+ dengan PHPUnit 13.5.x. cPanel 138.0.46 tidak menjamin versi PHP/MySQL yang dipasang provider.
 
 ## Batas status
 
