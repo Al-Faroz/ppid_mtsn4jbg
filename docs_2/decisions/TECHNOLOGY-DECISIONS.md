@@ -8,12 +8,12 @@
 
 | Area | Baseline V1 | Status |
 |---|---|---|
-| Backend | CodeIgniter 4.7.7, PHP 8.4 | Rekomendasi utama |
+| Backend | CodeIgniter 4.7.7, PHP 8.2 | Rekomendasi utama |
 | Database | MySQL 8.4 LTS, InnoDB, utf8mb4 | Rekomendasi utama |
 | Frontend build | Vite 8.x, JavaScript modular; TypeScript untuk modul kompleks | Rekomendasi utama |
 | Rendering | Server-side rendering dari CI4; enhancement JS per komponen | Rekomendasi utama |
 | Media | Local persistent storage di luar webroot melalui Storage Adapter | Rekomendasi V1 |
-| Hosting | Linux VPS, Nginx + PHP-FPM, HTTPS | Rekomendasi deployment |
+| Hosting | cPanel hosting; Apache/LiteSpeed sesuai konfigurasi provider | Rekomendasi deployment |
 | Editor | Editor.js + CKEditor 5 | Arah produk disetujui |
 | Drag-and-drop | SortableJS untuk tree/item; Editor.js mengelola bloknya | Arah produk disetujui |
 | UI | Bootstrap 5 | Mapping dependency disetujui |
@@ -42,8 +42,8 @@
   1. Catatan pembacaan repository yang disediakan memang disusun untuk memahami implementasi sebelum merancang website CI4 baru.
   2. Catatan Editor.js/CKEditor 5 menjelaskan integrasi backend CI4, controller/service, dan renderer sebagai rancangan.
   3. CMS LT berupa CMS server-rendered dengan domain modular; tidak memerlukan framework SPA atau microservices.
-  4. CI4 memiliki jalur implementasi PHP yang relatif ringan dan sesuai dengan pola deployment PHP-FPM.
-- Runtime: PHP 8.4; ekstensi minimum mengikuti CI4, termasuk intl dan mbstring. Jangan target PHP 8.2 untuk proyek baru karena masa dukungnya berakhir 31 Desember 2026.
+  4. CI4 memiliki footprint relatif ringan dan dapat dijalankan pada lingkungan Apache/LiteSpeed yang umum disediakan cPanel.
+- Runtime baseline: PHP 8.2 sebagai minimum kompatibilitas dan versi pengembangan lokal (XAMPP 3.3.0). Kode harus menghindari syntax/API yang hanya tersedia pada PHP lebih baru. Jika hosting menyediakan PHP lebih baru, aplikasi tetap harus lolos pengujian pada PHP 8.2.
 - Laravel tidak dipilih sebagai baseline karena tidak ada kebutuhan spesifik CMS LT yang mengharuskan ekosistem Laravel; mempertahankan dua kandidat hanya menambah pekerjaan evaluasi.
 - Catatan: ini rekomendasi desain CMS LT, bukan klaim aplikasi LT sudah dibuat atau keputusan eksplisit pemilik yang telah tercatat.
 
@@ -77,13 +77,14 @@
 - Wajib ada backup media dan database yang terkoordinasi, validasi MIME/ukuran, nama acak, checksum, dan pencegahan eksekusi file.
 - Jangan menyimpan upload pada folder sementara deployment yang dapat terhapus saat release.
 
-## TDR-009 — Hosting dan web server
-- Status: **Rekomendasi deployment: Linux VPS + Nginx + PHP-FPM + MySQL 8.4.**
-- Webroot hanya direktori public CI4; source, .env, vendor, dan storage privat tidak boleh dapat diakses langsung.
-- HTTPS wajib; TLS termination dan renewal dikelola otomatis.
-- PHP-FPM pool khusus aplikasi; permission filesystem least privilege.
-- Deployment melalui release directory/symlink atau mekanisme atomik; backup sebelum migration; rollback aplikasi dan database direncanakan.
-- Shared hosting bukan baseline karena keterbatasan kontrol worker, konfigurasi webroot, backup, dan proses deployment. Dapat dipertimbangkan hanya bila seluruh persyaratan operasional terbukti terpenuhi.
+## TDR-009 — Hosting dan deployment
+- Status: **Batas operasional ditetapkan pemilik: hosting dikelola sendiri oleh user; cPanel menjadi target deployment.**
+- CMS LT harus kompatibel dengan pola hosting cPanel berbasis Apache atau LiteSpeed; tidak mensyaratkan Nginx, akses root, VPS, atau PHP-FPM yang dikelola sendiri.
+- Aplikasi harus dapat dipasang dengan document root diarahkan ke folder `public` CI4. Jika cPanel tidak mengizinkan perubahan document root, source aplikasi, `.env`, `vendor`, dan storage privat ditempatkan di luar `public_html`, sementara hanya isi folder `public` yang diekspos.
+- Deployment harus dapat dilakukan melalui upload/arsip dan Composer bila terminal tersedia; jika Composer tidak tersedia di hosting, `vendor` dibangun di lingkungan lokal/CI dengan versi PHP dan platform requirement yang sesuai lalu diunggah.
+- Asset Vite dibangun sebelum deployment dan hasil build diunggah bersama aplikasi; Node.js tidak menjadi syarat runtime hosting.
+- HTTPS wajib. Konfigurasi domain, sertifikat, backup, kapasitas, dan pemeliharaan server merupakan tanggung jawab user/pengelola hosting, bukan blocker desain atau implementasi CMS LT.
+- Jangan mengasumsikan cron, SSH, symlink, custom document root, atau pilihan PHP tertentu tersedia; fitur inti tidak boleh bergantung padanya.
 
 ## TDR-010 — Strategi identitas dan akses
 - Status: **Rekomendasi baseline.**
@@ -108,7 +109,7 @@
 - Catatan: versi stabil dapat berubah. Saat implementasi, cek ulang package registry, lockfile, security advisories, dan license file semua dependency langsung maupun transitive.
 
 ## Keputusan yang tetap membutuhkan informasi pemilik
-1. Provider hosting/VPS, domain, kapasitas, anggaran, dan siapa pengelola server.
+1. Tidak ada keputusan provider/kapasitas hosting yang dibutuhkan untuk menuntaskan rancangan CMS LT; hosting dikelola user. Implementasi hanya perlu mengikuti persyaratan deployment cPanel di TDR-009.
 2. Apakah CMS akan didistribusikan ke pihak lain atau hanya dipakai satu organisasi; ini menentukan model kepatuhan lisensi CKEditor.
 3. Apakah fitur premium CKEditor (misalnya Import from Word) benar-benar dibutuhkan.
 4. Kebijakan backup/retensi dan kebutuhan pemulihan (RPO/RTO).
