@@ -2698,3 +2698,39 @@ Daftar berikut ditulis eksplisit agar setiap path binary yang ada di repository 
 - **Relasi:** `database/schema.sql`, `database/vendor-shield.sql`, database `ppid_test`, MySQL.
 - **Catatan operasional:** meskipun targetnya database uji, script menghapus seluruh tabel di `ppid_test`. Pastikan target dan isi database uji benar sebelum menjalankannya. Tidak ada backup otomatis pada script ini.
 - **Status:** selesai dibaca; tidak dijalankan pada batch ini.
+
+
+## 68. Batch 50 — Pembacaan script seed test, upgrade, ekspor schema vendor, dan dependency
+
+### `scripts/db-seed-test.ps1`
+- **Kategori:** script PowerShell untuk menjalankan dan memverifikasi seeder pada database PHPUnit.
+- **Fungsi:** menjalankan `DatabaseSeeder` dua kali pada database `ppid_test` untuk memeriksa idempotensi dan memverifikasi jumlah data seed.
+- **Isi aktual:** membaca kredensial MySQL dari `.env`; memastikan database `ppid_test` sudah ada; menyimpan environment sebelumnya; mengatur `CI_ENVIRONMENT=testing` dan `PPID_DB_GROUP=tests`; menjalankan `php spark db:seed DatabaseSeeder` dua kali; mengembalikan environment; lalu memeriksa jumlah halaman, menu aktif, submenu aktif, objek berawalan `SEED:`, dan item ber-slug `seed-`. Nilai yang diharapkan adalah `pages=35;menus=7;submenus=29;objects=34;items=21`.
+- **Relasi:** `scripts/db-reset.ps1`, `DatabaseSeeder`, konfigurasi database group `tests`, database `ppid_test`.
+- **Catatan operasional:** script hanya memeriksa keberadaan database uji sebelum seeding. Pastikan konfigurasi database dan seeder tetap benar-benar mengarah ke `ppid_test`. Script tidak membuat backup.
+- **Status:** selesai dibaca; tidak dijalankan.
+
+### `scripts/db-upgrade-v3.1.ps1`
+- **Kategori:** script PowerShell upgrade skema database aplikasi.
+- **Fungsi:** melakukan migrasi bertahap menuju skema CMS v3.1, memastikan beberapa patch tambahan tersedia, menjalankan seeder, dan memeriksa data penting sebelum/sesudah upgrade.
+- **Isi aktual:** target database dibatasi ke `ppid` dan harus cocok dengan `.env`; lingkungan testing ditolak. Script membuat dump penuh sebelum perubahan, menghitung akun dan settings, lalu memeriksa apakah seluruh tiga tabel dan dua kolom legacy tersedia. Bila lengkap, patch 003 dijalankan; bila seluruhnya sudah tidak ada, patch dilewati; kondisi parsial dihentikan. Berikutnya script menjalankan patch 004 Google Drive snapshot, 005 SAPA public reviews snapshot, 006 kolom tautan item konten, 007 penanda pemulihan submenu, dan 008 identitas folder pada log sinkronisasi Drive. Setelah itu `DatabaseSeeder` dijalankan. Pemeriksaan akhir memastikan jumlah akun tidak berubah, jumlah settings tidak berkurang, struktur legacy sudah tidak ada, dan menampilkan ringkasan jumlah seed.
+- **Relasi:** `database/patches/003_...` sampai `008_...`, `DatabaseSeeder`, tabel `users`, `settings`, database `ppid`, folder `backups`.
+- **Catatan penting:** komentar dan output script menyebut konten simulasi pada tahap seeding. Ini harus dipahami sebagai perilaku script pada saat dibuat, bukan izin untuk menambah atau mengembalikan dummy content pada CMS aktif. DDL MySQL/MariaDB dapat commit secara implisit; backup diperlukan karena kegagalan dapat meninggalkan skema parsial. Script ini menyentuh database aplikasi dan tidak dijalankan dalam pembacaan ini.
+- **Status:** selesai dibaca; tidak dijalankan.
+
+### `scripts/export-vendor-schema.ps1`
+- **Kategori:** script PowerShell ekspor struktur tabel vendor Shield/Settings.
+- **Fungsi:** membangun database sementara/target yang harus kosong, menjalankan migrasi resmi paket Shield dan Settings, lalu mengekspor struktur tabel dan migration ledger ke `database/vendor-shield.sql`.
+- **Isi aktual:** memvalidasi nama database dan kecocokannya dengan `.env`; mencari MySQL, mysqldump, dan autoload Composer; memastikan `database/schema.sql` tersedia; membuat database bila belum ada; menolak database yang sudah berisi tabel; menjalankan migrasi namespace `CodeIgniter\Shield` dan `CodeIgniter\Settings`; memverifikasi tabel wajib users, auth identities/groups/logins, dan settings; mengekspor schema tanpa data serta migration ledger; kemudian mencoba menormalisasi collation dan default kolom teks agar kompatibel dengan MySQL 5.7. Output ditujukan ke `database/vendor-shield.sql`.
+- **Relasi:** CodeIgniter Shield, CodeIgniter Settings, `database/vendor-shield.sql`, `database/vendor-migrations-data.sql`, database yang dipilih, Composer.
+- **Catatan pemeriksaan source:** isi file yang dibaca memperlihatkan bagian regex penghapusan `DEFAULT NULL` pada kolom TEXT/BLOB terpecah oleh blok penulisan file dan argumen pengganti `'$1$2'` muncul setelah pemanggilan `WriteAllText`, diikuti blok penulisan/validasi kedua. Struktur tersebut tampak tidak konsisten dan berpotensi menjadi kesalahan sintaks/urutan PowerShell. Ini dicatat sebagai temuan pembacaan, bukan dinyatakan sudah diuji; script tidak dijalankan. Perlu pemeriksaan khusus terhadap keseluruhan blok regex sebelum script digunakan.
+- **Catatan operasional:** parameter default adalah `ppid`; script membuat database jika belum ada tetapi menolak database yang sudah memiliki tabel. Karena target default dapat berupa database aplikasi, jangan jalankan tanpa memastikan target kosong dan aman.
+- **Status:** selesai dibaca; tidak dijalankan.
+
+### `scripts/update-dependencies.ps1`
+- **Kategori:** script PowerShell pemutakhiran dependency Composer.
+- **Fungsi:** memperbarui tiga dependency tertentu beserta dependency terkait, memvalidasi konfigurasi Composer, dan memperbarui lockfile.
+- **Isi aktual:** memastikan perintah Composer tersedia; menjalankan `composer update codeigniter4/shield codeigniter4/settings ezyang/htmlpurifier --with-all-dependencies`; menjalankan `composer validate --strict`; dan menggagalkan proses bila salah satu perintah memiliki exit code nonzero.
+- **Relasi:** `composer.json`, `composer.lock`, paket CodeIgniter Shield, CodeIgniter Settings, HTML Purifier.
+- **Catatan operasional:** script melakukan pembaruan dependency dan dapat mengubah `composer.lock`; bukan sekadar pemeriksaan. Perubahan versi harus ditinjau dan diuji sebelum digabungkan.
+- **Status:** selesai dibaca; tidak dijalankan.
