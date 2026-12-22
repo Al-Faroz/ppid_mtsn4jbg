@@ -584,3 +584,56 @@ Batch ini dibaca langsung dari isi file di branch `main`. Catatan berikut bukan 
 | Tests / Scripts / CI | Belum dibaca |
 
 **Batch berikutnya:** Manager Halaman/Editor. Karena controllernya panjang, pembacaan dan catatan dapat dipecah per rentang method, tetapi satu file baru boleh dinyatakan selesai setelah seluruh isi file dibaca.
+
+
+## 18. Log pembacaan aktual — Batch 7 (Manager: Halaman, Editor, Preview)
+
+### `app/Controllers/Manager/HalamanController.php`
+- **Kategori:** controller manager domain Halaman/Page Editor.
+- **Fungsi:** mengelola metadata halaman, status publikasi, lifecycle soft delete/restore, serta komposisi blok halaman.
+- **Isi aktual per method:**
+  - `editor(id)`: mengambil halaman aktif; mengambil blok aktif dan blok terhapus melalui PageBlockService; mengambil daftar objek aktif dari jenis CTA, datatable, grafik, statistik, kalender, album Drive, embed internal, dan embed HTML; mengirim data ke view editor dan URL pencarian media.
+  - `saveEditor(id)`: memvalidasi halaman aktif, memulai transaksi dan mengunci row halaman `FOR UPDATE` agar perubahan editor terserialisasi terhadap soft delete. Mendukung aksi add_text, attach_object, save_text, toggle, delete, restore, dan move. ID divalidasi; operasi blok didelegasikan ke PageBlockService; setiap aksi dicatat melalui AuditLogger; transaksi di-commit atau rollback. Exception dicatat dan pesan dikembalikan ke halaman editor.
+  - `index()`: daftar halaman berdasarkan updated_at, filter aktif/terhapus, pencarian judul/slug, dan status draft/publish.
+  - `create()`: menampilkan form kosong.
+  - `store()`: validasi metadata halaman; menolak slug duplikat termasuk halaman terhapus; menetapkan rezim dinamis, is_mockup 0, user pembuat/pengubah dan timestamp; membuat halaman melalui PageBlockService.
+  - `edit(id)`: mengambil halaman aktif dan menampilkan form metadata.
+  - `update(id)`: mengambil halaman aktif, validasi metadata, mempertahankan slug/template halaman landing. Dalam transaksi mengunci row; memeriksa ulang slug; saat slug berubah, membersihkan redirect konflik tujuan baru, memperbarui redirect yang menunjuk slug lama, dan membuat/memperbarui redirect 301 dari slug lama ke slug baru. Menyimpan metadata, menandai is_mockup 0, mencatat audit, lalu commit/rollback.
+  - `delete(id)`: menolak halaman landing; mengunci row; menolak penghapusan bila halaman masih direferensikan menu/sub_menu; jika aman, mengubah status draft dan soft delete, lalu audit dalam transaksi.
+  - `restore(id)`: hanya memulihkan halaman non-landing yang terhapus; mengunci row; mengembalikan deleted_at null dan status draft; mencatat audit dalam transaksi.
+  - `publish(id)` / `unpublish(id)`: memanggil helper perubahan status publish/draft.
+  - `changePublicationStatus()`: mengunci row, menghindari operasi no-op, mengubah status dan diubah_oleh; saat publish mengubah is_mockup menjadi 0; mencatat audit; transaksi commit/rollback.
+  - `validatedPage()`: validasi judul, slug, ringkasan, status, template, SEO meta title/description/keywords, canonical URL, robots. Slug lowercase dengan karakter terbatas dan maksimal 4 segmen. Canonical URL harus URL HTTP/HTTPS. Landing tidak boleh mengganti template/slug melalui form.
+  - `slugExists()`: memeriksa keunikan slug, termasuk halaman soft-deleted, kecuali ID yang sedang diperbarui.
+- **Relasi:** Routes manager/halaman; PageBlockService; AuditLogger; tabel halaman, halaman_blok, objek, jenis_objek, redirect, menu, sub_menu; view manager/halaman/editor, index, form; MediaController search.
+- **Catatan:** transaksi dan row lock dipakai untuk mencegah race antara edit/publish/delete/restore. Penempatan blok ditangani PageBlockService dan `halaman_blok`, bukan tabel penempatan paralel. Metadata SEO disimpan di record halaman. Controller ini panjang; seluruh isi file telah dibaca.
+- **Status:** selesai dibaca lengkap.
+
+### `app/Controllers/Manager/PagePreviewController.php`
+- **Kategori:** controller preview manager.
+- **Fungsi:** merender preview halaman yang belum tentu dipublikasikan.
+- **Isi aktual:** meminta PageRendererService mencari halaman preview berdasarkan ID; jika tidak ada mengembalikan 404. Jika ada, merender halaman dengan mode preview true dan header private/no-store/no-cache, Pragma no-cache, Expires 0, serta X-Robots-Tag noindex/nofollow.
+- **Relasi:** route manager preview, PageRendererService, view renderer/layout publik.
+- **Catatan:** route preview harus tetap dilindungi filter autentikasi/session/role; header mencegah cache dan indexing preview.
+- **Status:** selesai dibaca lengkap.
+
+## 19. Rekap kemajuan setelah Batch 7
+
+| Area | Status |
+|---|---|
+| Peta repository | Selesai |
+| Konfigurasi inti terpilih | Selesai untuk file tercatat |
+| Filters / BaseController | Selesai |
+| Libraries / Contracts | Selesai |
+| Controller publik | Selesai |
+| Manager Dashboard / Media | Selesai |
+| Manager Halaman / Editor / Preview | Selesai |
+| Manager Objek / Embed | Belum dibaca |
+| Manager Item Konten | Belum dibaca |
+| Manager Master | Belum dibaca |
+| Services / Commands | Belum dibaca |
+| Database / Models / Seeds | Belum dibaca |
+| Views / CSS / JS | Belum dibaca |
+| Tests / Scripts / CI | Belum dibaca |
+
+**Batch berikutnya:** Controller Objek dan Embed. Setelah itu Item Konten dan Master.
