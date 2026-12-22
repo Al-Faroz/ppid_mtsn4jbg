@@ -1,5 +1,10 @@
 # Changelog Dokumentasi CMS LT
 
+## [0.3.1-draft] — 2026-12-22
+- Mencatat keputusan pemilik Tahap 2: cakupan single-site, dua role internal (Administrator Sistem dan Pengelola Konten), hak publish/delete langsung bagi Pengelola Konten, dan workflow Draft/Terbit tanpa approval berjenjang.
+- Menyelaraskan lima spesifikasi serta README, Catatan Progres, dan roadmap dengan keputusan tersebut.
+- Tidak mengubah isu teknis lain yang belum disepakati; seluruhnya tetap TBD.
+
 ## [0.3.0-draft] — 2026-12-22
 - Menyusun baseline Tahap 2 pada lima spesifikasi: Product Overview, Functional Requirements, Role & Permission Matrix, Data & Content Rules, dan Acceptance Criteria.
 - Menurunkan kebutuhan dari keputusan yang tercatat untuk Editor.js + CKEditor 5, 14 jenis Objek, Navigation Manager, Page Manager, drag-and-drop dengan alternatif aksesibel, serta Object Library/Object Manager.
