@@ -954,3 +954,113 @@ Batch ini dibaca langsung dari isi file di branch `main`. Catatan berikut bukan 
 | Tests / Scripts / CI | Belum dibaca |
 
 **Batch berikutnya:** database migration dan seeder, lalu Models/Helpers. 
+
+
+## 30. Log pembacaan aktual — Batch 13 (Database Seeders)
+
+### `app/Database/Seeds/DatabaseSeeder.php`
+- **Kategori:** orchestrator seeder CI4.
+- **Fungsi:** menjalankan seeder aplikasi dalam urutan dependency.
+- **Isi aktual:** memanggil PpidRegistrySeeder, PpidEmbedHtmlObjectsSeeder, PpidTaxonomySeeder, PpidAdminSeeder, PpidSettingsSeeder, PpidOfficialChannelsSeeder, PpidOrganizationSeeder, PpidPagesSeeder, lalu PpidNavigationSeeder.
+- **Relasi:** seluruh seeder PPID.
+- **Catatan:** urutan registry sebelum migrasi tipe objek, halaman sebelum navigasi.
+- **Status:** selesai dibaca lengkap.
+
+### `app/Database/Seeds/PpidRegistrySeeder.php`
+- **Kategori:** seeder registry jenis objek.
+- **Fungsi:** memastikan registry jenis objek aktif sesuai kontrak CMS.
+- **Isi aktual:** mendefinisikan CTA, Datatable, Grafik, Statistik, Kalender, Album Foto Google Drive, Embed Internal, Embed HTML beserta nama, skema field, konfigurasi default, dan flag kontainer. Menonaktifkan jenis di luar allowlist aktif tanpa menghapus registry historis/instance/FK. Upsert per kode; data lama jenis yang tidak aktif tetap tersimpan.
+- **Relasi:** tabel jenis_objek, ObjekController typeDefinitions, PageRendererService, object views.
+- **Catatan:** Rich Text dan gambar inline bukan jenis objek Library; keduanya native Page Editor.
+- **Status:** selesai dibaca lengkap.
+
+### `app/Database/Seeds/PpidTaxonomySeeder.php`
+- **Kategori:** seeder taxonomy legacy.
+- **Fungsi:** mempertahankan entry seeder tanpa menambahkan taxonomy rekaan.
+- **Isi aktual:** sengaja tidak membuat kategori/tahun. Komentar menyebut taxonomy klasifikasi lama dipensiunkan; tahun kalender/dokumen dikelola operator melalui tabel tahun.
+- **Relasi:** DatabaseSeeder, MasterController resource tahun.
+- **Catatan:** tidak mengarang data tahun.
+- **Status:** selesai dibaca lengkap.
+
+### `app/Database/Seeds/PpidAdminSeeder.php`
+- **Kategori:** seeder akun awal.
+- **Fungsi:** membuat Super Admin pertama dari environment.
+- **Isi aktual:** membaca PPID_SUPERADMIN_EMAIL, PPID_SUPERADMIN_PASSWORD, PPID_SUPERADMIN_USERNAME. Bila email/password kosong, mencatat warning dan berhenti. Mencari user berdasarkan email; bila belum ada membuat akun Shield aktif. Jika akun tersedia, memastikan group superadmin. Tidak menimpa password/username akun yang sudah ditemukan.
+- **Relasi:** Shield UserModel/User entity, environment .env, auth groups.
+- **Catatan:** kredensial tidak ditanam dalam source; seeder tidak membuat password default.
+- **Status:** selesai dibaca lengkap.
+
+### `app/Database/Seeds/PpidSettingsSeeder.php`
+- **Kategori:** seeder default Settings.
+- **Fungsi:** mengisi nilai awal setting PPID yang belum ada.
+- **Isi aktual:** daftar default identitas situs/madrasah, kontak, logo/favicon kosong, footer, sosial, tautan layanan, disclaimer, WordPress, SAPA, Drive/Embed allowlist kosong, pencarian, SEO, Hero, audit retention, sitemap TTL. Setiap key hanya diisi bila Settings get bernilai null; nilai operator yang sudah tersimpan tidak ditimpa.
+- **Relasi:** Settings Ppid.*, MasterController settings/saveSettings, PageRendererService, integration services.
+- **Catatan:** daftar default berisi sejumlah nilai identitas/kontak awal; perlu diperlakukan sebagai data konfigurasi yang perlu verifikasi pemilik, bukan sebagai konten yang selalu di-reset.
+- **Status:** selesai dibaca lengkap.
+
+### `app/Database/Seeds/PpidEmbedHtmlObjectsSeeder.php`
+- **Kategori:** seeder perbaikan tipe objek legacy.
+- **Fungsi:** memindahkan tiga instance Embed Internal legacy tertentu ke jenis Embed HTML.
+- **Isi aktual:** mensyaratkan registry embed_html sudah ada; hanya memeriksa ID objek 74, 75, 76 dan hanya mengubah jenis bila saat ini embed_internal. Mempertahankan ID, nama, JSON data, status aktif/mockup, timestamp selain updated_at, dan semua referensi halaman_blok.
+- **Relasi:** PpidRegistrySeeder, tabel objek, jenis_objek, halaman_blok.
+- **Catatan:** operasi sangat spesifik berdasarkan ID historis; tidak melakukan migrasi massal.
+- **Status:** selesai dibaca lengkap.
+
+### `app/Database/Seeds/PpidOfficialChannelsSeeder.php`
+- **Kategori:** seeder default kanal resmi.
+- **Fungsi:** mengisi kanal resmi/tautan layanan bila setting kosong.
+- **Isi aktual:** daftar website resmi, Instagram, TikTok, Facebook, YouTube, WhatsApp, email, telepon, SAPA dan tautan layanan. Hanya mengisi key bila null atau string kosong; nilai nonkosong yang dikelola di CMS dipertahankan.
+- **Relasi:** Settings Ppid.*, MasterController settings.
+- **Catatan:** seeder ini menggunakan nilai literal yang perlu dikonfirmasi sebagai kanal resmi; ia tidak menimpa nilai nonkosong.
+- **Status:** selesai dibaca lengkap.
+
+### `app/Database/Seeds/PpidOrganizationSeeder.php`
+- **Kategori:** seeder struktur organisasi.
+- **Fungsi:** tidak membuat data struktur organisasi bawaan.
+- **Isi aktual:** sengaja kosong; komentar menjelaskan data organisasi lama ditandai mockup dan nama/hierarki/visibilitas harus diberikan atau dikonfirmasi pemilik.
+- **Relasi:** tabel struktur_organisasi, Master CMS.
+- **Catatan:** mencegah nama/jabatan organisasi resmi direka.
+- **Status:** selesai dibaca lengkap.
+
+### `app/Database/Seeds/PpidNavigationSeeder.php`
+- **Kategori:** seeder navigasi default.
+- **Fungsi:** memasang menu dan submenu default tanpa menimpa perubahan operator.
+- **Isi aktual:** mendefinisikan menu Beranda, Tentang Kami, PPID, Layanan, Info Publikasi, Program Madrasah, Kontak dan daftar submenu/kode/label. Dalam transaksi, mencari halaman berdasarkan kode untuk target menu; mencari menu/submenu berdasarkan stable code termasuk row soft-deleted. Row terhapus sengaja dilewati; row aktif yang sudah ada tidak diubah. Hanya record yang belum ada yang dibuat dengan label/urutan/halaman awal. Jika halaman target belum tersedia, melempar exception. Transaksi rollback saat gagal.
+- **Relasi:** PpidPagesSeeder, tabel halaman/menu/sub_menu.
+- **Catatan:** idempotent dan tidak menghidupkan ulang menu/submenu yang sengaja dihapus operator.
+- **Status:** selesai dibaca lengkap.
+
+### `app/Database/Seeds/PpidPagesSeeder.php`
+- **Kategori:** seeder struktur halaman dan objek integrasi landing.
+- **Fungsi:** memasang kerangka halaman starter kosong dan dua objek integrasi landing.
+- **Isi aktual:** mendefinisikan kode, judul, slug, rezim, ringkasan untuk Beranda dan halaman-halaman Tentang Kami, PPID, Layanan, Info Publikasi, Program Madrasah, Kontak. Dalam transaksi, mencari halaman aktif berdasarkan slug; bila sudah ada, row dianggap authoritative dan metadata/konten tidak ditimpa. Bila belum ada, membuat halaman draft dengan is_mockup 1, metadata SEO dasar dan robots noindex,nofollow. Tidak membuat naskah demo, item tabel, metrik palsu, atau CTA placeholder.
+  - `seedLandingNews()`: memastikan registry Datatable aktif; membuat atau memperbarui objek bernama SEED:1:Beranda — Kabar Terbaru WordPress menjadi dataset wordpress.berita, tampilan kartu, maksimal enam baris, lalu memasang ke Beranda bila belum ada referensi. Referensi yang sudah ada termasuk soft-deleted dipertahankan.
+  - `seedLandingSapa()`: memastikan registry Statistik aktif; membuat/memperbarui objek SAPA overview dan memasang ke Beranda bila belum ada referensi.
+  - `attachSeedObject()`: tidak menimpa penempatan existing, termasuk order/status/override/deleted state.
+- **Relasi:** DatabaseSeeder, PpidRegistrySeeder, PageBlockService, PageRendererService, tabel halaman, objek, jenis_objek, halaman_blok, WordPress/SAPA integration.
+- **Catatan:** seed halaman bersifat struktur awal; tidak boleh menghapus atau menimpa konten editorial operator. Konten publik placeholder ditangani renderer, bukan dibuat ulang oleh seeder.
+- **Status:** selesai dibaca lengkap.
+
+### Placeholder seeder
+- `app/Database/Seeds/.gitkeep`: placeholder agar folder Seeds tetap terlacak Git; selesai diperiksa.
+- `app/Database/Migrations/.gitkeep`: placeholder folder migration; selesai diperiksa. Tidak ada migration aplikasi di folder ini pada tree yang diperiksa.
+- `app/Models/.gitkeep`, `app/Helpers/.gitkeep`, `app/ThirdParty/.gitkeep`: placeholder folder, tidak memuat kode aplikasi; selesai diperiksa.
+
+## 31. Rekap kemajuan setelah Batch 13
+
+| Area | Status |
+|---|---|
+| Peta repository | Selesai |
+| Konfigurasi inti terpilih | Selesai untuk file tercatat |
+| Filters / BaseController | Selesai |
+| Libraries / Contracts | Selesai |
+| Semua Controller | Selesai |
+| Semua Services | Selesai |
+| Commands | Selesai |
+| Database Seeds | Selesai |
+| Database Migrations | Tidak ada implementasi; hanya .gitkeep |
+| Models / Helpers / ThirdParty | Tidak ada implementasi; hanya .gitkeep |
+| Views / CSS / JS | Belum dibaca |
+| Tests / Scripts / CI | Belum dibaca |
+
+**Batch berikutnya:** Views, mulai dari layout publik dan layout manager, lalu view per domain. CSS/JS dibaca setelah hubungan view dan aset terpetakan.
