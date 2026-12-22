@@ -118,7 +118,7 @@ Struktur dapat memakai namespace/module layout CI4; jangan membuat framework mod
 
 ## 12. Persyaratan deployment cPanel
 - Aplikasi harus berjalan pada Apache/LiteSpeed dengan rewrite URL ke `public/index.php` dan konfigurasi `.htaccess` yang sesuai.
-- PHP CLI dan PHP web harus menggunakan versi kompatibel; compatibility floor PHP 8.2; production target PHP 8.3+ direkomendasikan. PHPUnit 11.5.x hanya tool sementara yang kompatibel PHP 8.2 dan sudah Life Support; toolchain bug-fix supported memerlukan PHP 8.4.1+ dan PHPUnit 13.5.x. Bila CLI tidak tersedia, proses build/dependency diselesaikan sebelum upload.
+- PHP CLI dan PHP web harus menggunakan versi kompatibel; compatibility floor PHP 8.2; production target PHP 8.4.1+ direkomendasikan. PHPUnit 11.5.x hanya tool sementara yang kompatibel PHP 8.2 dan sudah Life Support; toolchain bug-fix supported memerlukan PHP 8.4.1+ dan PHPUnit 13.5.x. Bila CLI tidak tersedia, proses build/dependency diselesaikan sebelum upload.
 - Composer dependencies dipasang dengan `--no-dev` untuk produksi. Jika Composer tidak tersedia pada akun hosting, `vendor` disiapkan di lingkungan build yang kompatibel.
 - Vite hanya diperlukan pada tahap build; server produksi cukup menyajikan hasil build statis.
 - Database harus menyediakan driver MySQLi/PDO MySQL yang didukung CI4. Charset `utf8mb4` dan InnoDB digunakan.
