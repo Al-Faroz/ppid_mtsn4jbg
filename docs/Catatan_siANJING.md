@@ -2523,3 +2523,38 @@ Daftar berikut ditulis eksplisit agar setiap path binary yang ada di repository 
 - **Relasi:** `App\\Libraries\\AdminSessionPolicy` dan filter `AdminSessionTimeout`.
 - **Catatan:** angka uji menunjukkan batas idle 1.800 detik dan umur absolut 28.800 detik. Test menguji policy murni dengan timestamp yang diberikan, bukan integrasi filter/session penuh.
 - **Status:** selesai dibaca; tidak dijalankan pada batch ini.
+
+
+## 63. Batch 45 — Pembacaan test branding, CTA, Drive Album, dan Embed HTML
+
+### `tests/unit/BrandingSettingsTest.php`
+- **Kategori:** unit/contract test branding dan kompatibilitas CSP.
+- **Fungsi:** mengunci kontrak pengaturan logo/favicon, perlindungan aset branding dari penghapusan, markup hero, embed internal, dan pemakaian branding oleh layout publik/admin.
+- **Isi aktual:** memeriksa source `MasterController` memuat key `favicon_path` dan pasangan key logo/favicon; view settings memiliki pemeriksaan tipe/format melalui `in_array(` dan string MIME `image/png`. Test media memastikan `MediaController` mengenali aset yang sedang dipakai sebagai logo maupun favicon melalui variabel `$usedAsLogo` dan `$usedAsFavicon`. Test hero mengharuskan URL background dibentuk melalui `site_url(ltrim(...))`, elemen gambar memakai class `landing-hero-background`, atribut src di-escape, dan tidak ada atribut inline `style=`. Test embed internal memeriksa class `embed-frame`, atribut height dinamis, width 100%, dan tidak memakai style inline. Test layout publik dan admin memastikan keduanya membaca `Ppid.favicon_path`, `Ppid.logo_path`, serta rute `/media/`.
+- **Relasi:** MasterController, MediaController, view settings, landing hero, renderer embed internal, layout publik dan manager.
+- **Catatan:** test memeriksa kontrak source/markup melalui substring; bukan pengujian upload atau penghapusan file secara end-to-end.
+- **Status:** selesai dibaca; tidak dijalankan pada batch ini.
+
+### `tests/unit/ButtonCtaRendererTest.php`
+- **Kategori:** unit test renderer Objek CTA.
+- **Fungsi:** memverifikasi escaping konten/URL, kelas gaya tombol, atribut aksesibilitas, dan keamanan pembukaan tab baru.
+- **Isi aktual:** merender view `components/objects/button_cta` dengan label berisi tag HTML, URL eksternal dengan query string, teks aksesibilitas, gaya outline, dan opsi tab baru. Assertion memeriksa URL di-escape sebagai atribut, kelas Bootstrap `btn btn-outline-primary` tetap ada bersama hook `public-cta-button--outline` dan `public-cta-button`, aria-label di-escape, target blank disertai `rel="noopener noreferrer"`, dan label diubah menjadi teks escaped. Test kedua memakai URL internal `/layanan`, gaya primary, dan tab baru nonaktif; memeriksa kelas yang sesuai serta tidak adanya target blank/rel.
+- **Relasi:** `app/Views/components/objects/button_cta.php`, konfigurasi objek CTA, helper `site_url()` dan escaping view CI4.
+- **Catatan:** cakupan test adalah hasil HTML renderer untuk dua variasi; tidak menguji penyimpanan konfigurasi CTA di database.
+- **Status:** selesai dibaca; tidak dijalankan pada batch ini.
+
+### `tests/unit/DriveAlbumSyncCommandTest.php`
+- **Kategori:** unit/contract test command dan layanan sinkronisasi Google Drive Album.
+- **Fungsi:** mengunci pemakaian allowlist sumber tepercaya, trigger otomatis, urutan lock dan transaksi sinkronisasi, identitas folder pada log, serta konsistensi allowlist di command/controller/renderer.
+- **Isi aktual:** test pertama memeriksa command `DriveAlbumSync` mengambil sumber dari `TrustedSourceRegistry::driveSources()`, memanggil service sync dengan trigger `otomatis`, memakai nama command `drive:sync-albums`, dan memiliki jalur `EXIT_ERROR`. Test kedua membaca source `GoogleDriveAlbumSyncService`, menemukan posisi advisory lock `GET_LOCK`, pembacaan remote image, awal transaksi, lock row jenis objek `FOR UPDATE`, pembacaan setting sumber Drive, pemeriksaan identitas dengan `hash_equals`, dan penulisan snapshot `drive_album_file`; assertion memastikan urutannya lock → remote read → transaction → type lock → setting read → identity check → snapshot write. Test ini juga mencari query riwayat terbaru, pelepasan lock, dan blok finally. Test ketiga memeriksa kolom `folder_id` pada schema, patch 008, index komposit source/folder/tanggal, registrasi patch di script upgrade v3.1, penyimpanan folder ID oleh service, dan filter folder ID oleh controller. Test keempat memastikan command, controller, dan renderer publik semuanya memanggil allowlist Drive yang sama.
+- **Relasi:** DriveAlbumSync command, GoogleDriveAlbumSyncService, TrustedSourceRegistry, schema.sql, patch 008, script upgrade, ObjekController, PageRendererService.
+- **Catatan:** sebagian besar assertion menguji keberadaan teks dan urutan posisi kode dalam source; test ini bukan simulasi komunikasi Google Drive atau uji konkurensi database nyata.
+- **Status:** selesai dibaca; tidak dijalankan pada batch ini.
+
+### `tests/unit/EmbedHtmlSingleFileContractTest.php`
+- **Kategori:** contract test fitur Embed HTML.
+- **Fungsi:** memastikan alur upload, penyimpanan, rendering, route, sandbox, dan dokumentasi menggunakan satu file HTML mandiri, bukan paket ZIP.
+- **Isi aktual:** membaca library `EmbedHtmlFile`, controller upload manager, controller asset publik, PageRendererService, form objek, view publik, Routes, dan Master CMS. Assertion memeriksa batas ukuran 5 MiB; ekstensi upload harus html; input upload bernama `file_html`; data tersimpan pada key `file_html`; renderer mengambil key tersebut dan membentuk URL `embed-html/{id}`; form menerima `.html,text/html` serta tidak menawarkan `paket_html` atau ZIP; iframe memakai `sandbox="allow-scripts"` tanpa `allow-forms`; response asset menerapkan `form-action 'none'`, `connect-src 'none'`, dan sandbox CSP `allow-scripts`; route hanya memiliki pola ID numerik dan tidak memiliki subpath asset bebas; Master CMS menyebut tepat satu file dan tidak menyatakan ZIP sebagai format yang diterima.
+- **Relasi:** EmbedHtmlFile, EmbedHtmlController, EmbedHtmlAssetController, PageRendererService, form Objek, view publik Embed HTML, Routes, Master CMS.
+- **Catatan:** test ini mengunci kontrak satu file HTML dan pembatasan sandbox melalui pemeriksaan source; tidak menguji upload file berbahaya atau rendering browser aktual.
+- **Status:** selesai dibaca; tidak dijalankan pada batch ini.
