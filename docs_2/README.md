@@ -9,7 +9,7 @@ Paket dokumentasi produk, requirement, keputusan, arsitektur, UI/UX, keamanan, o
 - **Tahap 3 — Sistem dan arsitektur:** delapan keluaran tersedia.
 - **Tahap 4 — UI/UX dan workflow:** sembilan keluaran baseline desain tersedia.
 - **Tahap 5 — Infrastruktur, keamanan, pengujian:** empat keluaran rancangan tersedia.
-- **Tahap 6 — Integrasi dan finalisasi dokumentasi:** Master, indeks, glossary, Reference Inventory, dan validasi silang paket 34 file diselesaikan.
+- **Tahap 6 — Integrasi dan finalisasi dokumentasi:** Master, indeks, glossary, Reference Inventory, validasi silang 34 file, dan rekonsiliasi keputusan pemilik tambahan diselesaikan.
 - **Tahap 7 — Implementasi aplikasi:** belum dimulai.
 
 ## Mulai dari sini
@@ -64,6 +64,11 @@ Paket dokumentasi produk, requirement, keputusan, arsitektur, UI/UX, keamanan, o
 - Dua role internal: Administrator Sistem dan Pengelola Konten; Pengunjung Publik adalah aktor publik, bukan role CMS.
 - Pengelola Konten dapat publish/unpublish dan delete langsung sesuai permission, validasi, integritas relasi, dan audit.
 - Workflow Draft/Terbit tanpa approval berjenjang.
+- Menu dan Submenu mendukung target Page, internal URL, external URL; Menu parent boleh tanpa target.
+- Object lifecycle Draft → Aktif → Nonaktif.
+- Preview hanya menampilkan Draft tersimpan.
+- Delete melalui Trash → Restore/Permanent Purge.
+- SEO V1 otomatis untuk Title, Description, Canonical, Robots, OG Title/Description, dan X Card; OG Image dipilih manual.
 - Page Manager terpisah dari Navigation Manager.
 - Editor.js + CKEditor 5 sebagai arah editor; SortableJS untuk Navigation/item ordering.
 - Katalog 14 jenis Object.
@@ -72,10 +77,10 @@ Paket dokumentasi produk, requirement, keputusan, arsitektur, UI/UX, keamanan, o
 
 ## Baseline teknis rekomendasi
 
-CodeIgniter 4.7.7/PHP 8.2, MySQL 8.4 LTS, Vite 8.x, server-side rendering, local persistent media storage via Storage Adapter, deployment cPanel Apache/LiteSpeed. Status backend/database/build/storage adalah rekomendasi TDR, bukan persetujuan eksplisit pemilik; lihat Technology Decisions. CKEditor 5 license gate harus diselesaikan sebelum distribusi/produksi. Hosting aktual belum diperiksa.
+CodeIgniter 4.7.7, PHP 8.2 compatibility floor (XAMPP lokal), PHP 8.3+ production direkomendasikan, MySQL 8.4 LTS, Vite 8.x, server-side rendering, local persistent media storage via Storage Adapter, deployment cPanel 138.0.46 Apache/LiteSpeed. Status backend/database/build/storage adalah rekomendasi TDR, bukan persetujuan eksplisit pemilik; lihat Technology Decisions. CKEditor 5 license gate harus diselesaikan sebelum distribusi/produksi. PHP 8.2 upstream security support berakhir 31 Desember 2026. PHPUnit 11.5.x hanya Life Support untuk PHP 8.2; target toolchain jangka lanjut adalah PHP 8.4.1+ dengan PHPUnit 13.5.x. cPanel 138.0.46 tidak menjamin versi PHP/MySQL yang dipasang provider.
 
 ## Batas status
 
-Seluruh 62 test case berstatus Not Ready sampai source aplikasi dan environment tersedia. Dokumen ini adalah pedoman implementasi, bukan bukti implementasi, deployment, audit keamanan runtime, backup/restore drill, atau test aplikasi telah dilakukan.
+Seluruh 73 test case berstatus Not Ready sampai source aplikasi dan environment tersedia. Dokumen ini adalah pedoman implementasi, bukan bukti implementasi, deployment, audit keamanan runtime, backup/restore drill, atau test aplikasi telah dilakukan.
 
 Repository PPID adalah tempat sementara dokumentasi dan sumber referensi. Jangan menganggap kode/schema/role PPID sebagai CMS LT. Struktur saat ini terdiri dari 34 file; perubahan jumlah/struktur harus memperbarui Master dan Reference Inventory.
