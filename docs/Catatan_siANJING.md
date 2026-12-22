@@ -221,3 +221,111 @@ Batch ini dibaca langsung dari isi file di branch `main`. Catatan berikut bukan 
 - **Relasi:** Shield SessionAuth, filter ppidSession, login/logout, dan direktori writable/session.
 - **Catatan:** file perlu dilanjutkan jika masih ada konfigurasi setelah bagian yang diambil.
 - **Status:** sebagian dibaca; **perlu verifikasi sisa file**.
+
+
+## 8. Log pembacaan aktual — Batch 2 (Area Konfigurasi CI4 dan PPID)
+
+**Area yang dikerjakan:** konfigurasi inti yang memengaruhi URL, database, keamanan, session, autentikasi, settings, dan perilaku runtime. Tidak membedah semua konfigurasi default CI4 yang tidak relevan.
+
+### `app/Config/Database.php` — pembacaan lengkap
+- **Kategori:** konfigurasi database CI4 yang dimodifikasi.
+- **Fungsi:** menentukan koneksi aplikasi dan koneksi pengujian.
+- **Isi aktual:** `filesPath` menunjuk ke `app/Database`; default group `default`; koneksi utama MySQLi dengan fallback database `ppid`, utf8mb4, strict mode, dan nilai koneksi yang dapat dioverride dari environment. Group `tests` memakai fallback database `ppid_test`. Constructor membaca environment untuk host/user/password/database/driver/debug/port pada koneksi utama dan host/user/password/database/driver/port pada koneksi tes. Jika `PPID_DB_GROUP=tests` atau `ENVIRONMENT=testing`, default group dipindah ke `tests` agar proses Spark/seed yang memakai `db_connect()` tidak menulis ke database aplikasi.
+- **Relasi:** PHPUnit, migration, seeders, Models, scripts database.
+- **Catatan:** pengaman pemilihan group tes penting; jangan mengubah atau menjalankan perintah reset database tanpa prosedur aman.
+- **Status:** selesai dibaca lengkap.
+
+### `app/Config/App.php` — pembacaan lengkap
+- **Kategori:** konfigurasi inti CI4.
+- **Fungsi:** mengatur identitas URL dan parameter runtime aplikasi.
+- **Isi aktual:** baseURL fallback localhost/ppid dan dioverride oleh `app.baseURL`; allowed hostnames kosong; indexPage kosong; URI protocol REQUEST_URI; karakter URL dibatasi ke pola alfanumerik dan karakter URL yang diizinkan; locale default dan supported locale `id`; negosiasi locale nonaktif; timezone `Asia/Jakarta`; charset UTF-8; force HTTPS global fallback false tetapi dapat dioverride dari environment; proxy IP kosong; CSP global nonaktif.
+- **Relasi:** URL helper, routing, redirect, tanggal/waktu, request, dan konfigurasi CSP.
+- **Catatan:** konfigurasi baseURL dan HTTPS dipengaruhi environment; jangan menyimpulkan nilai produksi dari fallback lokal.
+- **Status:** selesai dibaca lengkap.
+
+### `app/Config/Security.php` — pembacaan lengkap
+- **Kategori:** konfigurasi keamanan CI4.
+- **Fungsi:** mengatur perlindungan CSRF.
+- **Isi aktual:** CSRF berbasis session; randomisasi token nonaktif; nama token `csrf_test_name`; header `X-CSRF-TOKEN`; cookie `csrf_cookie_name`; expiry 7200 detik; regenerasi token setiap submit; redirect kegagalan hanya aktif pada production.
+- **Relasi:** filter CSRF global pada Filters.php dan form POST.
+- **Catatan:** nama token/cookie masih memakai nama default CI4; perubahan harus diuji bersama form dan request AJAX.
+- **Status:** selesai dibaca lengkap.
+
+### `app/Config/Session.php` — pembacaan lengkap
+- **Kategori:** konfigurasi session CI4.
+- **Fungsi:** mengatur penyimpanan dan siklus hidup session.
+- **Isi aktual:** driver FileHandler; cookie `ci_session`; expiration 28800 detik; save path `writable/session`; matchIP false; regenerasi ID tiap 300 detik; session lama dihancurkan saat regenerasi; DBGroup null; retry lock 100.000 mikrodetik dan maksimum 300 kali untuk handler yang membutuhkan lock.
+- **Relasi:** Shield SessionAuth, AdminSessionTimeout, login/logout, writable/session.
+- **Catatan:** durasi session framework dan batas waktu absolut/idle buatan PPID harus dibaca bersama implementasi `AdminSessionTimeout` dan event login/logout.
+- **Status:** selesai dibaca lengkap.
+
+### `app/Config/Settings.php`
+- **Kategori:** konfigurasi package Settings.
+- **Fungsi:** memilih backend penyimpanan Settings.
+- **Isi aktual:** pada environment testing menggunakan handler array; di environment lain menggunakan handler database.
+- **Relasi:** package codeigniter4/settings, pengaturan sistem, test isolation.
+- **Catatan:** sengaja memisahkan feature test dari database fixture reset; runtime tetap memakai database.
+- **Status:** selesai dibaca lengkap.
+
+### `app/Config/Events.php`
+- **Kategori:** konfigurasi event CI4 dengan hook khusus PPID.
+- **Fungsi:** mendaftarkan listener lifecycle dan autentikasi.
+- **Isi aktual:** pada pre_system, selain testing, memeriksa agar zlib output compression tidak aktif, membersihkan output buffer dan memulai buffer baru. Saat CI_DEBUG aktif dan bukan CLI, mengaktifkan collector query database, toolbar, dan hot-reload route pada development. Listener login mencatat `ppid_auth_started_at` dan `ppid_last_activity_at`; listener logout menghapus kedua session key tersebut.
+- **Relasi:** Debug Toolbar, database events, HotReloader, Shield login/logout, AdminSessionTimeout.
+- **Catatan:** event login/logout menjadi sumber timestamp awal session absolut dan aktivitas; cocokkan dengan filter timeout.
+- **Status:** selesai dibaca lengkap.
+
+### `app/Config/ContentSecurityPolicy.php`
+- **Kategori:** konfigurasi CSP CI4.
+- **Fungsi:** menyediakan default directive Content Security Policy.
+- **Isi aktual:** reportOnly false; reportURI/reportTo null; upgradeInsecureRequests false; script/style/image/base/child/connect/form/object dan directive lain sebagian besar dibatasi ke self; beberapa directive dibiarkan null agar mengikuti default CI4; nonce style/script menggunakan placeholder dan autoNonce true.
+- **Relasi:** App.php (`CSPEnabled=false`) dan SecureHeaders filter.
+- **Catatan:** CSP global belum aktif melalui App config; jangan menganggap deklarasi directive otomatis diterapkan.
+- **Status:** selesai dibaca lengkap.
+
+### `app/Config/DocTypes.php`
+- **Kategori:** konfigurasi format dokumen CI4.
+- **Fungsi:** daftar doctype HTML/XHTML/MathML/SVG.
+- **Isi aktual:** menyediakan mapping berbagai doctype termasuk HTML5; properti html5 true untuk void element compatibility.
+- **Relasi:** renderer/doctype helper CI4.
+- **Catatan:** tidak tampak memuat logika bisnis PPID dan tidak perlu menjadi fokus rancangan aplikasi baru.
+- **Status:** selesai dibaca lengkap.
+
+### `app/Config/Publisher.php`
+- **Kategori:** konfigurasi Publisher CI4.
+- **Fungsi:** membatasi direktori dan ekstensi yang boleh dipublikasikan oleh Publisher.
+- **Isi aktual:** ROOTPATH menerima pola semua file; FCPATH dibatasi ke ekstensi aset/web tertentu seperti CSS, JS, HTML, XML, JSON, font, gambar, dan SVG.
+- **Relasi:** CI4 Publisher bila digunakan.
+- **Catatan:** perlu cek pemakaian Publisher pada aplikasi sebelum menganggap konfigurasi ini jalur aktif.
+- **Status:** selesai dibaca lengkap.
+
+### `app/Config/Paths.php`
+- **Kategori:** konfigurasi jalur inti CI4.
+- **Fungsi:** menunjukkan lokasi framework, app, writable, tests, views, dan env.
+- **Isi aktual:** systemDirectory menunjuk ke `vendor/codeigniter4/framework/system`; appDirectory ke `app`; writableDirectory ke `writable`; testsDirectory ke `tests`; viewDirectory ke `app/Views`; envDirectory ke root proyek.
+- **Relasi:** front controller, Composer dependency, runtime CI4, tests, dan view renderer.
+- **Catatan:** menegaskan bahwa source framework berada di vendor dependency, bukan perlu disalin/dibaca sebagai source PPID.
+- **Status:** selesai dibaca lengkap.
+
+### `app/Config/Validation.php`
+- **Kategori:** konfigurasi validasi CI4.
+- **Fungsi:** mendaftarkan ruleset dan template pesan validasi.
+- **Isi aktual:** ruleset Rules, FormatRules, FileRules, CreditCardRules; template list/single menggunakan view bawaan CI4; tidak mendefinisikan custom rule di file ini.
+- **Relasi:** validasi request di controller/service.
+- **Catatan:** custom validation logic, jika ada, harus dicari di kode aplikasi, bukan diasumsikan ada di file konfigurasi ini.
+- **Status:** selesai dibaca lengkap.
+
+### `app/Config/Modules.php`
+- **Kategori:** konfigurasi module discovery CI4.
+- **Fungsi:** mengatur auto-discovery package dan elemen aplikasi.
+- **Isi aktual:** auto-discovery aktif, discovery di Composer aktif, daftar allow/exclude package kosong; alias discovery aktif untuk events, filters (ditandai deprecated oleh komentar), registrars, routes, dan services.
+- **Relasi:** Composer packages, Routes, Filters, Events, Services.
+- **Catatan:** perilaku discovery bergantung pada dependency yang terpasang.
+- **Status:** selesai dibaca lengkap.
+
+## 9. Rekap area konfigurasi
+
+- **Selesai dibaca lengkap pada Batch 2:** Database, App, Security, Session, Settings, Events, ContentSecurityPolicy, DocTypes, Publisher, Paths, Validation, Modules.
+- **Sudah dibaca pada Batch 1:** Routes, Filters, Services, Auth, AuthGroups.
+- **Masih tersisa untuk seleksi konfigurasi relevan:** Autoload, Constants, Migrations, CURLRequest, Cache, Email, Encryption, Logger, Toolbar, View, WorkerMode, serta konfigurasi lain hanya jika terbukti digunakan atau dimodifikasi untuk kebutuhan PPID.
+- **Area berikutnya:** `app/Filters` dan `app/Controllers` — baca per file dan telusuri alur akses dari route sampai controller.
