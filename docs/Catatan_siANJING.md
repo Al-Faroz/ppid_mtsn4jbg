@@ -841,3 +841,73 @@ Batch ini dibaca langsung dari isi file di branch `main`. Catatan berikut bukan 
 | Tests / Scripts / CI | Belum dibaca |
 
 **Batch berikutnya:** IntegrationDatasetService, kemudian service integrasi SAPA, WordPress, dan Google Drive.
+
+
+## 26. Log pembacaan aktual — Batch 11 (Services: Dataset, WordPress, SAPA, Google Drive)
+
+### `app/Services/IntegrationDatasetService.php`
+- **Kategori:** service read-only dataset integrasi.
+- **Fungsi:** menyediakan snapshot SAPA dan berita WordPress dalam bentuk terstruktur untuk renderer/controller publik.
+- **Isi aktual:** memetakan kode statistik SAPA ke kode metrik internal; `sapaMetric()` mengambil metrik aktif dan metadata sinkronisasi. `sapaOverview()` menyusun total ulasan, rata-rata, distribusi bintang 1–5, per layanan dari key sumber perLayanan, mengurut layanan berdasarkan rating/jumlah, menghitung total layanan valid, membatasi daftar publik menjadi lima, mengambil lima ulasan terbaru, dan mengembalikan metadata serta available flag. `sapaRecentReviews()` membaca tabel opsional sapa_ulasan dengan limit 1–20. `wordpressNews()` mengambil cache post, memvalidasi URL domain Matsafour, menyusun judul/ringkasan/tanggal/tautan/gambar, dan mengembalikan schema fields serta metadata. `syncMetadata()` menyajikan status attempt terakhir, sukses terakhir, dan stale berdasarkan TTL setting. `safeLocalImagePath()` hanya menerima /media/ID yang menunjuk media lokal aktif ber-MIME gambar dan mengubahnya ke endpoint media tervalidasi. `safeMatsafourUrl()` hanya menerima HTTPS host Matsafour tanpa kredensial/port/fragment.
+- **Relasi:** PageRendererService, PublicWordPressNewsController, tabel sapa_metrik, sapa_ulasan, sapa_log_sinkron, wp_cache_post, wp_log_sinkron, file, Settings.
+- **Catatan:** service ini read-only; snapshot dataset dipersiapkan oleh sync services. Public SAPA service ranking memang menampilkan lima layanan tertinggi, sambil menyimpan jumlah layanan valid total.
+- **Status:** selesai dibaca lengkap.
+
+### `app/Services/WordPressNewsSyncService.php`
+- **Kategori:** service integrasi WordPress Matsafour.
+- **Fungsi:** mengambil, memvalidasi, menormalisasi, dan memublikasikan snapshot berita WordPress ke cache lokal.
+- **Isi aktual:** membaca base URL/timeout/jumlah post dari Settings dengan default Matsafour; memakai MySQL named lock agar sinkronisasi tidak overlap; base URL dan redirect dibatasi ke HTTPS domain Matsafour. Mengambil WP REST API posts dengan featured media/content. Memastikan response HTTP sukses dan JSON top-level list; setiap artikel harus memenuhi bentuk field, ID unik, URL HTTPS host tepat, judul nonkosong, lalu normalisasi judul/ringkasan/tanggal/gambar. Snapshot nonkosong yang mengandung artikel invalid atau duplikat ditolak agar cache lama tidak dihapus parsial. Setelah lolos validasi, transaksi menghapus cache post yang tidak lagi dikembalikan, upsert post baru, mempertahankan gambar lokal override, menulis sync log sukses dan AuditLogger secara atomik. Kegagalan rollback, menulis sync log gagal (best effort), log warning, dan mengembalikan success false. Named lock dilepas pada finally. Method pendukung memvalidasi bentuk artikel, ID unik, list JSON, mempertahankan image override, mengambil cache post, memilih featured image atau gambar inline konten, memvalidasi URL media Matsafour, membatasi redirect/base URL, dan membersihkan HTML ke plain text.
+- **Relasi:** MasterController syncIntegration/saveWordPressImage; IntegrationDatasetService; tabel wp_cache_post, wp_log_sinkron; Settings; AuditLogger; CURLRequest/WordPress REST API.
+- **Catatan:** cache diperlakukan sebagai snapshot publik terkini, bukan arsip append-only. Kegagalan validasi tidak menghapus snapshot terakhir yang berhasil. Override gambar lokal bertahan saat sinkronisasi metadata remote.
+- **Status:** selesai dibaca lengkap.
+
+### `app/Services/SapaStatisticsSyncService.php`
+- **Kategori:** service integrasi SAPA.
+- **Fungsi:** mengambil data agregat dan ulasan SAPA dari Google Apps Script, memvalidasi kontrak, dan memperbarui snapshot lokal.
+- **Isi aktual:** membaca endpoint/timeout dari Settings; named lock mencegah sync bersamaan. Endpoint wajib HTTPS script.google.com/macros/s/.../exec. Mengirim POST action ulasanPublik; redirect 301/302/303/307/308 ditangani eksplisit hanya ke script.googleusercontent.com/macros/echo dan diikuti GET, bukan replay POST. Response harus 2xx dan JSON object dengan terbaru sebagai list. normalizePayload memvalidasi success, total, rata-rata 0–5, distribusi lima bintang, per layanan, konsistensi total distribusi dan total jumlah per layanan. Membentuk metrik agregat dan metrik per layanan dengan key hash stabil. Maksimal 20 ulasan terbaru divalidasi nama/layanan/bintang/urut/waktu/komentar dan dibersihkan dari tag. Transaksi menonaktifkan metrik per layanan lama, upsert metrik, mengganti snapshot ulasan bila tabel ada, menulis log sukses, setting last-sync, dan AuditLogger dalam satu transaksi. Kegagalan rollback, mencatat log gagal best effort dan warning; lock dilepas di finally. `cachedMetrics()` menyediakan metrik aktif yang ditampilkan di beranda. `assertDatabaseWrite()` mengangkat error driver untuk operasi tulis tertentu.
+- **Relasi:** MasterController syncIntegration, IntegrationDatasetService, PageRendererService, tabel sapa_metrik, sapa_ulasan, sapa_log_sinkron, Settings, AuditLogger, Google Apps Script.
+- **Catatan:** validasi total ulasan terhadap distribusi bintang dan jumlah per layanan mencegah snapshot tidak konsisten dipublikasikan. Tabel ulasan bersifat optional untuk kompatibilitas database lama, sedangkan metrik agregat utama tetap menjadi snapshot primer.
+- **Status:** selesai dibaca lengkap.
+
+### `app/Services/GoogleDriveApiClient.php`
+- **Kategori:** adapter read-only Google Drive API v3.
+- **Fungsi:** mengambil metadata gambar folder Drive dan memeriksa izin publik tanpa memutuskan sendiri kebijakan tampilan.
+- **Isi aktual:** menerima DriveAccessTokenProviderInterface dan transport Closure opsional; default transport memakai curlrequest GET tanpa follow redirects. `listImageFiles()` validasi folder ID dan page token, meminta file image dari folder tertentu dengan shared drive support, validasi bentuk metadata, allowlist MIME jpeg/png/gif/webp/avif, normalisasi nama/tanggal/ukuran/deskripsi, dan URL Drive/thumbnail aman. `isPubliclyReadable()` membaca seluruh halaman permission dan hanya menerima permission type anyone + role reader; mendeteksi token pagination berulang dan membatasi halaman. Internal get() menambahkan bearer token, timeout, menolak token invalid, status non-2xx, JSON malformed, dan payload bukan object. Helper normalisasi tanggal/ukuran dan safeGoogleDriveUrl membatasi host HTTPS Google yang diizinkan.
+- **Relasi:** DriveAccessTokenProviderInterface, GoogleServiceAccountTokenProvider, GoogleDriveAlbumSyncService, Google Drive API v3.
+- **Catatan:** pemisahan adapter dan policy sinkronisasi membuat client hanya mengumpulkan metadata/permission; keputusan publik ditangani service album. Redirect transport tidak diikuti otomatis.
+- **Status:** selesai dibaca lengkap.
+
+### `app/Services/GoogleServiceAccountTokenProvider.php`
+- **Kategori:** penyedia OAuth 2.0 service-account.
+- **Fungsi:** menghasilkan bearer token sementara untuk akses Drive read-only.
+- **Isi aktual:** credentials path berasal dari argumen atau environment PPID_GOOGLE_DRIVE_SERVICE_ACCOUNT_FILE; transport dapat diinjeksi. Token cache in-memory hingga mendekati expiry. Membaca JSON service account dari file eksternal yang harus readable dan berada di luar repository, ukuran maksimal 64 KB, memvalidasi type/client_email/private_key/token_uri. Membuat JWT RS256 dengan scope drive.readonly, menandatangani private key OpenSSL, meminta token ke oauth2.googleapis.com/token dengan JWT bearer grant, memvalidasi access_token/token_type bearer/expires_in 60–3600 detik, lalu cache token hingga expiry minus 60 detik. Error dibungkus RuntimeException tanpa menyimpan credential ke repository.
+- **Relasi:** DriveAccessTokenProviderInterface, GoogleDriveApiClient, environment runtime, OpenSSL, Google OAuth token endpoint.
+- **Catatan:** credential JSON wajib disimpan di luar repository; jangan pernah mencatat private key/token ke log atau dokumen.
+- **Status:** selesai dibaca lengkap.
+
+### `app/Services/GoogleDriveAlbumSyncService.php`
+- **Kategori:** service sinkronisasi album Drive.
+- **Fungsi:** memublikasikan snapshot metadata folder Drive tepercaya ke tabel lokal.
+- **Isi aktual:** validasi source key dan folder ID; named lock per source mencegah sync overlap. Semua halaman daftar file dibaca sebelum transaksi; token pagination berulang/berlebihan ditolak. Memeriksa permission tiap file melalui GoogleDriveApiClient. Dalam transaksi, mengunci jenis objek album_foto_drive dan membaca allowlist Settings terbaru; snapshot ditolak jika source key/folder ID berubah selama sync. Upsert metadata file dan status public_readable, menandai file yang tidak lagi ada sebagai available=0, menulis log sukses dan AuditLogger atomik. Kegagalan rollback, mencatat log gagal best effort, dan melepas lock pada finally.
+- **Relasi:** GoogleDriveApiClient, GoogleServiceAccountTokenProvider, TrustedSourceRegistry, MasterController/ObjekController, tabel drive_album_file, drive_album_sync_log, settings, jenis_objek, AuditLogger.
+- **Catatan:** semua remote read selesai sebelum transaksi database dibuka, sehingga snapshot API parsial/gagal tidak menandai cache lama sebagai hilang. Hanya anyone-reader yang dianggap dapat ditampilkan publik.
+- **Status:** selesai dibaca lengkap.
+
+## 27. Rekap kemajuan setelah Batch 11
+
+| Area | Status |
+|---|---|
+| Peta repository | Selesai |
+| Konfigurasi inti terpilih | Selesai untuk file tercatat |
+| Filters / BaseController | Selesai |
+| Libraries / Contracts | Selesai |
+| Semua Controller | Selesai |
+| Services inti halaman | Selesai |
+| Services dataset dan integrasi | Selesai untuk 5 service yang tercatat |
+| Services Google Drive | Selesai |
+| Commands | Belum dibaca |
+| Database / Models / Seeds | Belum dibaca |
+| Views / CSS / JS | Belum dibaca |
+| Tests / Scripts / CI | Belum dibaca |
+
+**Batch berikutnya:** Commands (DriveAlbumSync, SapaSync, WordPressSync), lalu file Database migration/seeder.
